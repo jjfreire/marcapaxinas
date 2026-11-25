@@ -7,7 +7,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 *Keep this section current in every commit: it is how the next session (human or agent) knows where things stand.*
 
 - **Done:** M1 (join by invite, club settings, book of the month, progress), UI on shadcn/ui, rename to marcapaxinas. All checks and e2e tests pass.
-- **Next:** M2, spoiler-free discussion. Before writing it, get answers to open questions 1–4 below from the maintainer; question 5 (visual identity) can run in parallel with `/impeccable init`.
+- **Next:** new palette (replacing the cream background), agent roles in `docs/agents/`, then M2 (spoiler-free discussion). Every M2 question is answered (see Decisions).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
@@ -32,11 +32,12 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] Mark my progress.
 
 ### M2: Spoiler-free discussion (afternoon 2)
-- [ ] Notes anchored to my current position (+ optional page in my edition); feed of the visible ones, grouped by chapter.
-- [ ] Replies to a note (one level), anchored to the replier's position.
+- [ ] Book page with tabs: Notes / Characters / Quotes.
+- [ ] Notes anchored to a position I pick (≤ my progress; + optional page in my edition), minimal formatting, 2,000 characters; feed of the visible ones, grouped by chapter.
+- [ ] Replies to a note (one level), anchored between the parent's position and the replier's progress.
 - [ ] Edit within the club's edit window (the UI says how long is left); delete anytime. A deleted note shows as "deleted" and keeps its replies, which only their authors can delete.
-- [ ] Characters + takes, with the same rule.
-- [ ] Quotes, with the same rule.
+- [ ] Characters (anyone adds; duplicates rejected; admins delete or merge) + takes (1,000 characters), with the same rule.
+- [ ] Quotes (600 characters, optional page), with the same rule.
 - [ ] "N hidden notes / replies ahead": you know there's more without seeing it.
 
 ### M3: The meetup
@@ -44,6 +45,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [ ] Past books with their ratings and quotes (fuel for the December awards).
 
 ### M4: Ship it
+- [ ] Member management: admins promote a member to admin or remove one.
 - [ ] PWA manifest + icons.
 - [ ] Deploy guide for Vercel + Turso and for Docker.
 - [ ] Deploy for our club.
@@ -63,16 +65,19 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - Notes are anchored to a position in the book, in the unit the club picks (chapter, page or %); each book keeps the unit it was created with. Our club: chapters, since everyone reads a different edition. (2026-11-25)
 - Notes can be replied to, one level deep. A reply is anchored to its author's position, so a reader may see a note before all of its replies. (2026-11-25)
 - Authors can edit a note, reply, take or quote for a few minutes after posting (club setting, default 10) and delete it anytime. Deleting a note overwrites its text in the database and leaves a "deleted" placeholder; its replies stay until their own authors delete them. Takes and quotes have no replies, so deleting removes them. (2026-11-25)
+- Notes, replies, character takes and quotes allow minimal formatting: **bold**, *italics*, clickable links and line breaks; nothing else (no headings, lists or images). Limits: notes and replies 2,000 characters, takes 1,000, quotes 600. (2026-11-25)
+- When writing, the author picks the position to anchor at, from 0 up to their own progress (default: their progress). A reply can't be anchored before its parent. (2026-11-25)
+- Spoilers stay filtered by progress forever, also after the meetup: you only see what was anchored at or before where you are. (2026-11-25)
+- Anyone can add a character; a name already in that book is rejected. Admins can delete a character or merge it into another (its takes move over). (2026-11-25)
+- No emoji reactions or other quick-fire interactions, now or later: the app is for thinking things through and writing, not for reacting. (2026-11-25)
+- Each book has its own page with tabs (Notes / Characters / Quotes); home keeps the book, the meetup and the progress, and links there. (2026-11-25)
+- Visual identity: replace the cream background with a well-composed palette first; Galician roots are set aside for now. (2026-11-25)
+- Member management stays minimal: admins can promote another member to admin and remove a member; rotating the invite means changing `INVITE_CODE`. (2026-11-25)
+- Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)
+- The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)
 
 ## Open questions
 
 Ask the maintainer before building the part each one affects; record the answer under Decisions (with the date) and drop it from here. Numbers match the amber markers in `docs/architecture.svg`.
 
-1. **Note format** (M2): plain text with line breaks, or light formatting (bold, italics, links)? Max length? *Leaning: plain text, links made clickable, 2,000 characters.*
-2. **Spoilers after finishing** (M2): once the meetup has passed, does everything in that book become visible to everyone, or does it stay filtered by each member's progress? *Leaning: stays filtered, so someone who dropped the book can still pick it up later.*
-3. **Characters** (M2): can anyone add a character, or only the admin / whoever picked the book? What about duplicates? *Leaning: anyone; an admin can merge or delete.*
-4. **Reactions** (M2 or later): quick emoji reactions on notes, or only written replies? *Leaning: not in M2; propose under "Later, maybe".*
-5. **Visual identity**: the design detector flags the current warm cream background as a generic AI default. Define a deliberate palette and type (perhaps rooted in Galicia: granite, slate, Atlantic blue…) with `/impeccable init` and `/impeccable document`, which write `PRODUCT.md` and `DESIGN.md`.
-6. **Member management** (M4): can admins promote another admin or remove a member? Is changing `INVITE_CODE` enough to rotate the invite? *Leaning: yes to both, minimal UI.*
-7. **Deploy** (M4): Vercel and Turso accounts in the maintainer's name? A custom domain, or the default `*.vercel.app`?
-8. **Open-sourcing**: when does the repo go public: after our club has used it for a month or two?
+1. **Domain** (M4): which one, if any; ideally free (`*.vercel.app`) or very cheap.
