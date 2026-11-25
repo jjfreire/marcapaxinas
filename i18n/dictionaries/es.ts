@@ -74,6 +74,8 @@ export const es = {
     timelineLabel: "Por dónde vamos: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (tú)",
+    finishedTitle: "Terminados",
+    seeAllBooks: "Ver todos los libros del club",
   },
   book: {
     newTitle: "Nuevo libro",
@@ -254,6 +256,9 @@ export const es = {
     readersNone: "Nadie lo lee aún",
     readersOne: "1 lector",
     readersOther: "{count} lectores",
+    tabMine: "Mis libros",
+    tabAll: "Todos",
+    mineEmpty: "Aún no estás leyendo ningún libro.",
   },
 };
 

@@ -13,8 +13,9 @@ export function BottomNav({ locale, labels }: { locale: Locale; labels: Labels }
   const pathname = usePathname();
   const base = `/${locale}`;
   const items = [
-    { href: base, label: labels.home, current: pathname === base || pathname.startsWith(`${base}/books/`) },
-    { href: `${base}/books`, label: labels.books, current: pathname === `${base}/books` },
+    { href: base, label: labels.home, current: pathname === base },
+    // A book's pages belong to Books (they're reached from its shelf too).
+    { href: `${base}/books`, label: labels.books, current: pathname.startsWith(`${base}/books`) },
     { href: `${base}/club`, label: labels.club, current: pathname.startsWith(`${base}/club`) },
     { href: `${base}/me`, label: labels.me, current: pathname.startsWith(`${base}/me`) },
   ];

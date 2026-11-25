@@ -73,6 +73,8 @@ export const gl: Dictionary = {
     timelineLabel: "Por onde imos: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (ti)",
+    finishedTitle: "Rematados",
+    seeAllBooks: "Ver todos os libros do club",
   },
   book: {
     newTitle: "Novo libro",
@@ -253,5 +255,8 @@ export const gl: Dictionary = {
     readersNone: "Aínda ninguén o le",
     readersOne: "1 lector",
     readersOther: "{count} lectores",
+    tabMine: "Os meus libros",
+    tabAll: "Todos",
+    mineEmpty: "Aínda non estás a ler ningún libro.",
   },
 };

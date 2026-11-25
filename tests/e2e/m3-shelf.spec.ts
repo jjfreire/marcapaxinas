@@ -39,12 +39,25 @@ test("only readers write; joining and leaving a book", async () => {
 test("the Books screen splits books by month", async () => {
   await iria.goto("/es");
   await iria.getByRole("link", { name: "Libros", exact: true }).click();
+  // "My books" first: only the one Iria reads, with where she is.
+  await expect(iria.getByRole("listitem").filter({ hasText: "Made in Galiza" })).toContainText("cap. 4");
+  // toBeHidden, not toHaveCount(0): Next keeps the page just left (home,
+  // which names Fariña as the next book) hidden in the DOM.
+  await expect(iria.getByText("Fariña")).toBeHidden();
+  await iria.getByRole("link", { name: "Todos", exact: true }).click();
   const section = (name: string) => iria.locator("section").filter({ has: iria.getByRole("heading", { name }) });
   await expect(section("En curso")).toContainText("Made in Galiza");
-  await expect(section("En curso")).toContainText("1 lector");
+  await expect(section("Próximos")).toContainText("Nadie lo lee aún");
   await expect(section("Próximos")).toContainText("Fariña");
   await expect(section("Leídos")).toContainText("Os Eoas");
   await expect(section("En curso")).not.toContainText("Fariña");
+
+  // A book's pages belong to Books in the bottom navigation.
+  await iria.getByRole("link", { name: /Made in Galiza/ }).click();
+  await expect(iria.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Libros" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 test("the Club screen shows where everyone is this month", async () => {

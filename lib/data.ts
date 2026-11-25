@@ -25,8 +25,15 @@ export async function listMembers() {
 // "YYYY-MM" for today, in the server's time zone. Reads the clock, so it
 // marks the render as request-time.
 export async function currentMonth(): Promise<string> {
+  return (await currentWallTime()).slice(0, 7);
+}
+
+// "YYYY-MM-DDTHH:mm" now, in the server's time zone: the same shape as a
+// book's meetingAt (local wall time), so the two compare as strings.
+export async function currentWallTime(): Promise<string> {
   await connection();
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 

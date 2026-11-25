@@ -1,41 +1,57 @@
+import { cn } from "cn";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Kicker, PageSkeleton, Title } from "@/components/blocks";
+import { Kicker, PageSkeleton, StampText, Title } from "@/components/blocks";
 import { buttonVariants } from "@/components/ui/button";
-import { fmt } from "@/i18n/config";
+import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentMonth } from "@/lib/data";
-import { formatMonth } from "@/lib/format";
+import { formatMonth, formatPosition } from "@/lib/format";
 import { memberPage } from "@/lib/page";
-import { listBooksWithReaders } from "@/lib/shelf";
+import { getMyPositions, listBooksWithReaders } from "@/lib/shelf";
 
-export default function BooksPage() {
+type View = "mine" | "all";
+
+export default function BooksPage({ searchParams }: PageProps<"/[lang]/books">) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Shelf />
+      <Shelf searchParams={searchParams} />
     </Suspense>
   );
 }
 
 type Row = Awaited<ReturnType<typeof listBooksWithReaders>>[number];
 
-// Every book, split by month: this month's (reading), later ones
-// (upcoming, soonest first) and earlier ones (read, latest first).
-function Shelf() {
+// Two card-index tabs (decided 2026-11-25): "My books" (the ones I read or
+// finished, with my stamp) and "All" (the club's whole shelf, so books I
+// don't read can be found, joined or seen with spoilers). Both split by
+// month: this month's, later ones (soonest first), earlier ones.
+function Shelf({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParams">) {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const [rows, month] = await Promise.all([listBooksWithReaders(), currentMonth()]);
+    const [{ tab }, rows, mine, month] = await Promise.all([
+      searchParams,
+      listBooksWithReaders(),
+      getMyPositions(member.id),
+      currentMonth(),
+    ]);
+    // Default: my books, unless I read none.
+    const view: View = tab === "all" || (tab !== "mine" && mine.size === 0) ? "all" : "mine";
+    const shown = view === "mine" ? rows.filter((b) => mine.has(b.id)) : rows;
     const sections = [
-      { id: "reading", title: dict.shelf.reading, books: rows.filter((b) => b.month === month) },
-      { id: "upcoming", title: dict.shelf.upcoming, books: rows.filter((b) => b.month > month).reverse() },
-      { id: "read", title: dict.shelf.read, books: rows.filter((b) => b.month < month) },
+      { id: "reading", title: dict.shelf.reading, books: shown.filter((b) => b.month === month) },
+      { id: "upcoming", title: dict.shelf.upcoming, books: shown.filter((b) => b.month > month).reverse() },
+      { id: "read", title: dict.shelf.read, books: shown.filter((b) => b.month < month) },
     ].filter((s) => s.books.length > 0);
 
     return (
       <>
         <Title>{dict.shelf.title}</Title>
-        {sections.length === 0 && <p className="text-muted-foreground">{dict.shelf.empty}</p>}
+        <ShelfTabs view={view} dict={dict} locale={locale} />
+        {sections.length === 0 && (
+          <p className="text-muted-foreground">{view === "mine" ? dict.shelf.mineEmpty : dict.shelf.empty}</p>
+        )}
         {sections.map((section) => (
           <section key={section.id} aria-labelledby={`shelf-${section.id}`} className="flex flex-col">
             <h2 id={`shelf-${section.id}`} className="flex items-center gap-3">
@@ -51,7 +67,9 @@ function Shelf() {
                     </span>
                     <span className="font-serif text-lg leading-snug font-bold">{book.title}</span>
                     <span className="italic">{book.author}</span>
-                    <span className="font-mono text-sm text-muted-foreground">{readers(dict, book)}</span>
+                    <span className="mt-0.5 font-mono text-sm text-muted-foreground">
+                      {mine.has(book.id) ? <MyStamp book={book} position={mine.get(book.id) ?? 0} dict={dict} /> : readers(dict, book)}
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -66,6 +84,39 @@ function Shelf() {
       </>
     );
   });
+}
+
+// Same card-index tabs as a book's page (lib/book-page.tsx).
+function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; locale: Locale }) {
+  const tabs: { id: View; label: string }[] = [
+    { id: "mine", label: dict.shelf.tabMine },
+    { id: "all", label: dict.shelf.tabAll },
+  ];
+  return (
+    <nav aria-label={dict.shelf.title} className="flex gap-1 border-b-[1.5px] border-foreground">
+      {tabs.map((t) => (
+        <Link
+          key={t.id}
+          href={`/${locale}/books?tab=${t.id}`}
+          aria-current={t.id === view ? "page" : undefined}
+          className={cn(
+            "-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 font-mono text-sm font-bold text-muted-foreground uppercase hover:text-foreground",
+            "aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground",
+          )}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+// Where I am on a book I read: a stamp ("TERMINADO", "CAP. 9") or "not
+// started".
+function MyStamp({ book, position, dict }: { book: Row; position: number; dict: Dictionary }) {
+  if (position >= book.length) return <StampText>{dict.home.finished}</StampText>;
+  if (position === 0) return <>{dict.home.notStarted}</>;
+  return <StampText>{formatPosition(dict, book.anchorUnit, position)}</StampText>;
 }
 
 function readers(dict: Dictionary, book: Row) {
