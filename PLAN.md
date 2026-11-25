@@ -22,8 +22,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** book page navigation: composers behind a button at the end of each list (it scrolls the form into view and focuses it), bordered tappable index rows with "→", and a one-row sticky bar ("←" + tabs, none when there are no tabs). All five points of the beta tester's review are in; both reviews passed for each slice.
 - **Done since:** M4 PWA: manifest, a stamp-red ribbon icon in every size (`scripts/icons.mjs`), standalone viewport and iOS metadata, a branded not-found in three languages (`app/global-not-found.tsx` behind Next's experimental `globalNotFound` flag; if a Next upgrade drops it, a catch-all `app/[lang]/[...rest]/page.tsx` calling `notFound()` is the stable fallback). Deploy guide in `docs/deploy.md`; `vercel-build` migrates before building.
 - **Done since:** M4 member management (both reviews passed in two rounds): soft removal (`members.removed_at`) that keeps what they wrote, admin roles with "one admin remains" re-checked inside the transaction, leaving from Me with a random admin handover. Known minor gaps from the review: the forged-removal e2e lacks a positive control for the removal action id; `leaveClub` doesn't re-check the member is still active (harmless).
-- **Next:** finish deploying our club on Vercel + Turso (`marcapaxinas.vercel.app`): the maintainer reported the home page not loading right after the first deploy; investigating.
-- **Not deployed anywhere yet.** The first deploy is M4.
+- **Done since:** **M4 is done.** Our club runs at `https://marcapaxinas.vercel.app` (Vercel Hobby, function region next to the Turso database in `aws-eu-west-1`; env vars for Production only). The club was created by the maintainer on 2026-11-26. 55 e2e tests pass.
+- **Next:** the club uses it; collect feedback. Then M5 (votes) and M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
 - **Last updated:** 2026-11-26.
 
 ## Principles
@@ -68,8 +68,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 ### M4: Ship it
 - [x] Member management: admins promote a member to admin or remove one.
 - [x] PWA manifest + icons.
-- [ ] Deploy guide for Vercel + Turso and for Docker.
-- [ ] Deploy for our club.
+- [x] Deploy guide for Vercel + Turso and for Docker.
+- [x] Deploy for our club.
 
 ### M5: Votes
 - [ ] An admin opens a vote for a month: suggestion deadline, voting deadline, max suggestions per member. Only in clubs of 3 or more.
