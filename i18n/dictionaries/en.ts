@@ -238,6 +238,14 @@ export const en: Dictionary = {
     copy: "Copy",
     copied: "Copied",
     logout: "Log out on this device",
+    leave: "Leave the club",
+    leaveHelp: "If you leave, what you wrote stays, under your name.",
+    leaveWarning:
+      "You'll lose access on all your devices. To come back you'll need the invite link, and you'll join as someone new.",
+    leaveLastAdmin:
+      "You're the only admin, so someone else in the club, picked at random, will become admin.",
+    leaveConfirm: "Yes, leave the club",
+    leaveAlone: "You're the only member of the club, so you can't leave it.",
   },
   login: {
     title: "Log in on this device",
@@ -252,6 +260,13 @@ export const en: Dictionary = {
     notReading: "Not reading any of this month's books.",
     admin: "admin",
     settings: "Club settings",
+    manage: "Manage {name}",
+    makeAdmin: "Make admin",
+    removeAdmin: "Remove as admin",
+    remove: "Remove from the club",
+    removeWarning:
+      "{name} will lose access on all their devices. What they wrote stays in the club, under their name.",
+    removeConfirm: "Yes, remove {name}",
   },
   shelf: {
     title: "Books",

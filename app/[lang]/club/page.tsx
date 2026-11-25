@@ -1,12 +1,18 @@
+import { cn } from "cn";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageSkeleton, Title } from "@/components/blocks";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { fmt } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/es";
+import type { Member } from "@/lib/auth";
 import { currentMonth } from "@/lib/data";
 import { formatMonth, formatPosition } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
+
+import { changeRole, removeFromClub } from "./actions";
 
 export default function ClubPage() {
   return (
@@ -22,6 +28,7 @@ function Members() {
   return memberPage(async ({ member, dict, locale }) => {
     const month = await currentMonth();
     const board = await getClubBoard(month);
+    const admins = board.filter(({ member: m }) => m.isAdmin).length;
     return (
       <>
         <Title aside={`${dict.clubPage.thisMonth}: ${formatMonth(locale, month)}`}>{dict.clubPage.title}</Title>
@@ -31,7 +38,7 @@ function Members() {
               <span className="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-foreground text-xl" aria-hidden>
                 {m.avatar ?? "🙂"}
               </span>
-              <div className="flex min-w-0 flex-col gap-1">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className={m.id === member.id ? "font-bold" : "font-semibold"}>{m.name}</span>
                   {m.isAdmin && (
@@ -60,6 +67,9 @@ function Members() {
                     ))}
                   </ul>
                 )}
+                {member.isAdmin && (m.id !== member.id || admins > 1) && (
+                  <AdminControls target={m} self={m.id === member.id} dict={dict.clubPage} />
+                )}
               </div>
             </li>
           ))}
@@ -72,4 +82,37 @@ function Members() {
       </>
     );
   });
+}
+
+// For admins: change someone's role, or remove them after confirming here
+// (no browser dialog). Your own row only offers giving up the admin role,
+// and only while another admin remains; leaving is in "Me". The server
+// re-checks all of it (lib/members.ts).
+function AdminControls({ target, self, dict }: { target: Member; self: boolean; dict: Dictionary["clubPage"] }) {
+  return (
+    <div role="group" aria-label={fmt(dict.manage, { name: target.name })} className="mt-2 flex flex-col items-start gap-2">
+      <form action={changeRole}>
+        <input type="hidden" name="memberId" value={target.id} />
+        <input type="hidden" name="admin" value={target.isAdmin ? "0" : "1"} />
+        <Button type="submit" variant="outline">
+          {target.isAdmin ? dict.removeAdmin : dict.makeAdmin}
+        </Button>
+      </form>
+      {!self && (
+        <details className="w-full">
+          <summary className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+            {dict.remove}
+          </summary>
+          <form
+            action={removeFromClub}
+            className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3"
+          >
+            <p>{fmt(dict.removeWarning, { name: target.name })}</p>
+            <input type="hidden" name="memberId" value={target.id} />
+            <Button type="submit">{fmt(dict.removeConfirm, { name: target.name })}</Button>
+          </form>
+        </details>
+      )}
+    </div>
+  );
 }

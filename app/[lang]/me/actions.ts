@@ -14,6 +14,7 @@ import {
   newToken,
   rememberLocale,
 } from "@/lib/auth";
+import { leaveClub } from "@/lib/members";
 
 const LINK_MINUTES = 15;
 const langSchema = z.enum(locales);
@@ -44,6 +45,18 @@ export async function createLoginLink(lang: string): Promise<{ path: string } | 
 
 export async function logout(formData: FormData) {
   const lang = langSchema.parse(formData.get("lang"));
+  await endSession();
+  redirect(`/${lang}`);
+}
+
+// Leaving the club is a soft removal of yourself (lib/members.ts): it ends
+// the session on every device. The only member left can't leave; the page
+// explains why, and leaveClub re-checks it.
+export async function leave(formData: FormData) {
+  const lang = langSchema.parse(formData.get("lang"));
+  const member = await getCurrentMember();
+  if (!member) redirect(`/${lang}`);
+  if (!(await leaveClub(member.id))) redirect(`/${lang}/me`);
   await endSession();
   redirect(`/${lang}`);
 }

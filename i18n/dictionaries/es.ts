@@ -239,6 +239,14 @@ export const es = {
     copy: "Copiar",
     copied: "Copiado",
     logout: "Cerrar sesión en este dispositivo",
+    leave: "Dejar el club",
+    leaveHelp: "Si dejas el club, lo que has escrito se queda, con tu nombre.",
+    leaveWarning:
+      "Perderás el acceso desde todos tus dispositivos. Para volver necesitarás el enlace de invitación, y entrarás como alguien nuevo.",
+    leaveLastAdmin:
+      "Como eres la única persona que administra el club, otra persona pasará a administrarlo, elegida al azar.",
+    leaveConfirm: "Sí, dejar el club",
+    leaveAlone: "Eres la única persona del club, así que no puedes dejarlo.",
   },
   login: {
     title: "Entrar en este dispositivo",
@@ -253,6 +261,13 @@ export const es = {
     notReading: "No lee ningún libro de este mes.",
     admin: "admin",
     settings: "Ajustes del club",
+    manage: "Gestionar a {name}",
+    makeAdmin: "Hacer admin",
+    removeAdmin: "Quitar admin",
+    remove: "Quitar del club",
+    removeWarning:
+      "{name} perderá el acceso desde todos sus dispositivos. Lo que ha escrito se queda en el club, con su nombre.",
+    removeConfirm: "Sí, quitar a {name}",
   },
   shelf: {
     title: "Libros",

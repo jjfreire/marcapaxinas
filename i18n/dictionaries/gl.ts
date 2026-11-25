@@ -238,6 +238,14 @@ export const gl: Dictionary = {
     copy: "Copiar",
     copied: "Copiado",
     logout: "Pechar sesión neste dispositivo",
+    leave: "Deixar o club",
+    leaveHelp: "Se deixas o club, o que escribiches queda, co teu nome.",
+    leaveWarning:
+      "Perderás o acceso desde todos os teus dispositivos. Para volver necesitarás a ligazón de invitación, e entrarás como alguén novo.",
+    leaveLastAdmin:
+      "Como es a única persoa que administra o club, outra persoa pasará a administralo, escollida ao chou.",
+    leaveConfirm: "Si, deixar o club",
+    leaveAlone: "Es a única persoa do club, así que non podes deixalo.",
   },
   login: {
     title: "Entrar neste dispositivo",
@@ -252,6 +260,13 @@ export const gl: Dictionary = {
     notReading: "Non le ningún libro deste mes.",
     admin: "admin",
     settings: "Axustes do club",
+    manage: "Xestionar a {name}",
+    makeAdmin: "Facer admin",
+    removeAdmin: "Quitar admin",
+    remove: "Quitar do club",
+    removeWarning:
+      "{name} perderá o acceso desde todos os seus dispositivos. O que escribiu queda no club, co seu nome.",
+    removeConfirm: "Si, quitar a {name}",
   },
   shelf: {
     title: "Libros",

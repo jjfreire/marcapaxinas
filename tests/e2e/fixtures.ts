@@ -74,6 +74,19 @@ export async function characterId(bookId: string, name: string, exact?: string):
   return String(r.rows[0]?.id);
 }
 
+// Takes everyone made by earlier specs out of the club (the same soft
+// removal the app does), for specs that need to know exactly who is in it,
+// like the member-management one. Their writing stays, as in the app.
+// Pass `id` to mark only that member, keeping their sessions (the app
+// deletes them), to check that a leftover session is refused anyway.
+export async function emptyClub(id?: string) {
+  await ready;
+  await db.execute({
+    sql: `UPDATE members SET removed_at = unixepoch(), is_admin = 0 WHERE removed_at IS NULL${id ? " AND id = ?" : ""}`,
+    args: id ? [id] : [],
+  });
+}
+
 // A top-level note, written straight into the database.
 export async function newNote(bookId: string, memberId: string, position: number, body: string) {
   await ready;
