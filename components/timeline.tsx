@@ -12,10 +12,14 @@ export type TimelineReader = { id: string; name: string; position: number };
 
 const SEAL = 30; // px
 const LANE = 32; // px between stacked rows of seals
-// Seals closer than this (as a share of the line) go to another row. A
-// seal is about 9% of the line on a 340px phone; on wider screens the rows
-// are just a little more generous than needed.
-const MIN_GAP = 9;
+// Seals whose centres are closer than this (as a share of the line) go to
+// another row. Neighbours may overlap by 6px (DESIGN.md), so centres need
+// 24px: 11% of the line on a 320px phone (a ~218px line). On wider screens
+// the rows are just a little more generous than needed.
+const MIN_GAP = 11;
+// At most this many rows; a reader who fits in none of them is counted in
+// a "+N" seal on the top row, so a crowded chapter keeps the card short.
+const MAX_LANES = 3;
 
 export function Timeline({
   unit,
@@ -65,19 +69,32 @@ export function Timeline({
               } as React.CSSProperties
             }
           >
-            {s.kind === "mine" ? dict.home.youSeal : initial(s.reader.name)}
+            {s.kind === "mine"
+              ? dict.home.youSeal
+              : s.kind === "more"
+                ? fmt(dict.home.moreSeal, { count: s.more })
+                : initial(s.reader.name)}
           </span>
         ))}
       </div>
-      <div className="flex justify-between font-mono text-sm text-muted-foreground" aria-hidden>
-        <span>{formatPosition(dict, unit, 1)}</span>
-        <span>{formatPosition(dict, unit, length)}</span>
+      {/* Under the first and last ticks: the line's start means "not
+          started", and position 1 sits at 1/length. */}
+      <div className="relative mx-[15px] h-5 font-mono text-sm text-muted-foreground" aria-hidden>
+        {length > 1 && (
+          <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${100 / length}%` }}>
+            {formatPosition(dict, unit, 1)}
+          </span>
+        )}
+        {/* Centred on the end, but never more than the 15px margin past it. */}
+        <span className="absolute right-0 whitespace-nowrap" style={{ transform: "translateX(min(50%, 15px))" }}>
+          {formatPosition(dict, unit, length)}
+        </span>
       </div>
     </div>
   );
 }
 
-type Kind = "mine" | "finished" | "notStarted" | "reading";
+type Kind = "mine" | "finished" | "notStarted" | "reading" | "more";
 
 function sealColours(kind: Kind) {
   switch (kind) {
@@ -99,23 +116,35 @@ function tickStep(length: number) {
   return Math.ceil(length / 30);
 }
 
-// Readers from the start of the line onwards, each in the lowest row where
-// it doesn't cover the previous seal, so nobody hides anybody. At the same
-// position, mine goes first (lowest, on the line).
-function placeSeals(readers: TimelineReader[], length: number, me: string) {
+type Seal = { reader: TimelineReader; x: number; lane: number; kind: Kind; more: number };
+
+// Mine first, always on the line; then everyone else from the start of the
+// line onwards, each in the lowest row where it covers no other seal by
+// more than 6px. When all MAX_LANES rows are taken there, the seal it
+// clashes with on the top row becomes (or grows) a "+N" seal.
+function placeSeals(readers: TimelineReader[], length: number, me: string): Seal[] {
   const sorted = [...readers].sort(
-    (a, b) => a.position - b.position || Number(b.id === me) - Number(a.id === me) || a.name.localeCompare(b.name),
+    (a, b) => Number(b.id === me) - Number(a.id === me) || a.position - b.position || a.name.localeCompare(b.name),
   );
-  const lastX: number[] = [];
-  return sorted.map((reader) => {
+  const lanes: Seal[][] = [];
+  for (const reader of sorted) {
     const x = (Math.min(reader.position, length) / length) * 100;
-    let lane = lastX.findIndex((prev) => x - prev >= MIN_GAP);
-    if (lane === -1) lane = lastX.length;
-    lastX[lane] = x;
-    const kind: Kind =
-      reader.id === me ? "mine" : reader.position >= length ? "finished" : reader.position === 0 ? "notStarted" : "reading";
-    return { reader, x, lane, kind };
-  });
+    const clashes = (lane: Seal[]) => lane.filter((s) => Math.abs(s.x - x) < MIN_GAP);
+    let lane = 0;
+    while (lane < lanes.length && clashes(lanes[lane]).length > 0) lane++;
+    if (lane < MAX_LANES) {
+      const kind: Kind =
+        reader.id === me ? "mine" : reader.position >= length ? "finished" : reader.position === 0 ? "notStarted" : "reading";
+      (lanes[lane] ??= []).push({ reader, x, lane, kind, more: 0 });
+      continue;
+    }
+    // Mine is always on row 0, so the top row never holds it.
+    const top = clashes(lanes[MAX_LANES - 1]);
+    const seal = top.find((s) => s.kind === "more") ?? top[0];
+    seal.more = seal.kind === "more" ? seal.more + 1 : 2;
+    seal.kind = "more";
+  }
+  return lanes.flat();
 }
 
 // Between -8 and 6 degrees, the same for a member every time.

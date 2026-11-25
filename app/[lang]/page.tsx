@@ -57,9 +57,7 @@ function Home() {
           <SectionHeading id="home-reading">{dict.home.readingTitle}</SectionHeading>
           {home.reading.length === 0 ? (
             <p className="text-muted-foreground">
-              {home.toJoin.length > 0
-                ? `${dict.home.readingNothing} ${dict.home.joinOne}`
-                : dict.home.readingNothing}
+              {home.toJoin.length > 0 ? dict.home.readingNothingJoin : dict.home.readingNothing}
             </p>
           ) : (
             home.reading.map((book) => (
@@ -193,7 +191,7 @@ function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; lo
   return (
     <article aria-labelledby={titleId} className={`${cardClass} gap-2`}>
       <h3 id={titleId} className="font-serif text-lg leading-snug font-bold">
-        <Link href={`/${locale}/books/${book.id}`} className="underline decoration-rule underline-offset-4">
+        <Link href={`/${locale}/books/${book.id}`} className="inline-flex min-h-11 items-center underline decoration-rule underline-offset-4">
           {book.title}
         </Link>
       </h3>

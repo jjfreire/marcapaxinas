@@ -10,6 +10,7 @@ test.describe.configure({ mode: "serial" });
 
 let lastMonth: string;
 let olalla: Page;
+let olallaId: string;
 
 const card = (page: Page, title: string): Locator =>
   page.locator("article").filter({ has: page.getByRole("heading", { name: title }) });
@@ -25,6 +26,7 @@ test.beforeAll(async ({ browser }) => {
   await setProgress(r.id, lastMonth, 10);
   await setProgress(r.id, thisMonth, 3);
   olalla = o.page;
+  olallaId = o.id;
 });
 
 test("last month's unfinished book stays on home, with a timeline of its readers", async () => {
@@ -48,6 +50,25 @@ test("this month's book I don't read offers 'Me apunto'; joining moves it to my 
   const book = card(olalla, "Sempre en Galiza");
   await expect(book.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
   await expect(book.getByRole("img", { name: "Por dónde vamos: Olalla (tú), Sin empezar; Roi, cap. 3" })).toBeVisible();
+});
+
+test("a crowded chapter stacks three rows of seals, then '+N'; the label still lists everyone", async ({ browser }) => {
+  const crowded = await newBook("Cantares gallegos", 10);
+  const names = ["Antía", "Bieito", "Celso", "Dores", "Elvira"];
+  const others = await Promise.all(names.map((n) => newMember(browser, n)));
+  await setProgress(olallaId, crowded, 5);
+  for (const o of others) await setProgress(o.id, crowded, 5);
+
+  await olalla.goto("/es");
+  const timeline = card(olalla, "Cantares gallegos").getByRole("img");
+  await expect(timeline).toHaveAccessibleName(
+    "Por dónde vamos: Antía, cap. 5; Bieito, cap. 5; Celso, cap. 5; Dores, cap. 5; Elvira, cap. 5; Olalla (tú), cap. 5",
+  );
+  // Three rows: mine on the line, Antía above it, and the other four in
+  // one "+4" seal on top.
+  await expect(timeline.getByText("+4", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("B", { exact: true })).toHaveCount(0);
+  await expect(timeline.getByText("TÚ", { exact: true })).toBeVisible();
 });
 
 test("finishing a book takes it off home", async () => {
