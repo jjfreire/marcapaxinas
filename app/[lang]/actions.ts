@@ -16,7 +16,9 @@ const schema = z.object({
 export async function setProgress(formData: FormData) {
   const member = await getCurrentMember();
   if (!member) return;
-  const { bookId, position } = schema.parse(Object.fromEntries(formData));
+  const parsed = schema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const { bookId, position } = parsed.data;
 
   const [book] = await db.select({ length: books.length }).from(books).where(eq(books.id, bookId));
   if (!book || position > book.length) return;

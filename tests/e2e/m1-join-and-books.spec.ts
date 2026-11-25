@@ -57,7 +57,11 @@ test("the first member creates the club and is its admin", async ({ page }) => {
   await page.getByRole("button", { name: "Crear libro" }).click();
 
   await expect(page).toHaveURL(/\/es$/);
+  // Adding a book doesn't make you a reader: it waits under this month's
+  // books until you join it.
   await expect(page.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();
+  await page.getByRole("button", { name: "Me apunto" }).click();
+  await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
   await expect(page.getByText("Lo eligió Fabián")).toBeVisible();
   await expect(page.getByText(/Quedada: viernes, 29 de enero.*20:00 en Casa de Ana/)).toBeVisible();
 });
@@ -73,13 +77,12 @@ test("other members join, aren't admins, and mark their progress", async ({ brow
   await expect(ana.getByText("Solo quien administra el club puede hacer esto.")).toBeVisible();
 
   await ana.goto("/es");
+  await expect(ana.getByText("1 lector")).toBeVisible();
+  await ana.getByRole("button", { name: "Me apunto" }).click();
   await ana.getByLabel("Llevo leído hasta…").selectOption("7");
   await ana.getByRole("button", { name: "Guardar" }).click();
-  const anaRow = ana.getByRole("listitem").filter({ hasText: "Ana" });
-  await expect(anaRow).toContainText("cap. 7");
-  // The board lists the book's readers: marking progress made Ana one;
-  // Fabián added the book but hasn't joined it.
-  await expect(ana.getByRole("listitem").filter({ hasText: "Fabián" })).toHaveCount(0);
+  // The timeline lists the book's readers and where each one is.
+  await expect(ana.getByRole("img", { name: "Por dónde vamos: Ana (tú), cap. 7; Fabián, Sin empezar" })).toBeVisible();
 });
 
 test("a one-time link logs in on another device, only once", async ({ browser }) => {
@@ -110,6 +113,7 @@ test("switching language changes the UI and is remembered on the device", async 
 
   await xan.goto("/");
   await expect(xan).toHaveURL(/\/gl$/);
+  await xan.getByRole("button", { name: "Apúntome" }).click();
   await expect(xan.getByText("Levo lido ata…")).toBeVisible();
   await expect(xan.getByText(/Quedada: venres, 29 de xaneiro/)).toBeVisible();
 });
