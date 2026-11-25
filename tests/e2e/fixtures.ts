@@ -73,3 +73,12 @@ export async function characterId(bookId: string, name: string, exact?: string):
   });
   return String(r.rows[0]?.id);
 }
+
+// A top-level note, written straight into the database.
+export async function newNote(bookId: string, memberId: string, position: number, body: string) {
+  await ready;
+  await db.execute({
+    sql: "INSERT INTO notes (id, book_id, member_id, position, body) VALUES (?, ?, ?, ?, ?)",
+    args: [randomUUID(), bookId, memberId, position, body],
+  });
+}

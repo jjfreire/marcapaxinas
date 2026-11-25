@@ -1,11 +1,11 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { books, progress } from "@/db/schema";
+import { books, progress, spoilerPeeks } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
 
 const schema = z.object({
@@ -31,5 +31,9 @@ export async function setProgress(formData: FormData) {
       // Marking progress also (re)joins the book.
       set: { position, updatedAt: new Date(), leftAt: null },
     });
+  // A reader is behind their own progress again (see books/reading.ts).
+  await db
+    .delete(spoilerPeeks)
+    .where(and(eq(spoilerPeeks.memberId, member.id), eq(spoilerPeeks.bookId, bookId)));
   refresh();
 }
