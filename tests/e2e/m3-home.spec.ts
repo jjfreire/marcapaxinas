@@ -13,7 +13,7 @@ let olalla: Page;
 let olallaId: string;
 
 const card = (page: Page, title: string): Locator =>
-  page.locator("article").filter({ has: page.getByRole("heading", { name: title }) });
+  page.locator("article").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
 test.beforeAll(async ({ browser }) => {
   await ensureClub(10);

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { db } from "@/db";
@@ -24,5 +25,8 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   if (pickedBy && !(await isMember(pickedBy))) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
 
   await db.insert(books).values({ ...book, pickedBy, createdBy: member.id, anchorUnit, length: bookLength });
+  // Drop every cached page under this language (home, Books, the
+  // book page): the client may hold a prefetched copy.
+  revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}`);
 }

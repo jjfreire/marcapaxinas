@@ -15,7 +15,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** M3 foundation. `DESIGN.md` applied (tokens, Literata + Courier Prime, card-index tabs, stamps, bottom navigation Home / Books / Club / Me); schema for book creators, readers (`progress.left_at`) and `club.books_added_by`; `lib/books.ts` permissions; only readers write (`writerFor`), joining and leaving on the book page; Books and Club screens; club settings moved to `/club/settings`. Local SQLite now runs in WAL mode and the e2e fixtures wait for locks: that was the `SQLITE_BUSY` flake.
 - **Done since:** M3 home merged (both reviews passed in two rounds): my unfinished books with a timeline of reader seals, this month's books to join.
 - **Done since:** M3 manage books merged (both reviews passed in two rounds): the "who adds books" setting, editing and deleting books (two steps, counts only), "Edit book" on the book page for its creator and admins.
-- **Next:** merge `m3-notes` (notes chapter index) once its round-2 reviews pass; then M3 is done and M4 (ship it) starts. Open question for the maintainer: should whoever adds a book become a reader automatically? Left for later from the UX review: progress can only be changed on home (the link says so).
+- **Done since:** M3 notes index merged (both reviews passed in two rounds): the Notes tab lists positions with visible notes from your position backwards, each chapter's notes on their own page 20 at a time, prev/next at the top and bottom. **M3 is done**; 31 e2e tests pass.
+- **Next:** the maintainer tries M3 on a phone; then M4 (ship it: member management, PWA, deploy guide, deploy for our club). Open question for the maintainer: should whoever adds a book become a reader automatically? Left for later from the UX review: progress can only be changed on home (the link says so).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
@@ -51,11 +52,11 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 ### M3: The shelf
 - [x] Visual direction "Mestura 1" written down in `DESIGN.md` and applied to the existing screens.
 - [x] Club setting: who adds books (every member / only admins). A book records who added it; its creator and admins edit or delete it.
-- [ ] Several books per month. Members join a book ("Apúntome") and can leave it; the progress board lists its readers.
+- [x] Several books per month. Members join a book ("Apúntome") and can leave it; the progress board lists its readers.
 - [x] Home: my unfinished books (any month), then this month's books I haven't joined. Progress shown as a timeline.
 - [x] Books screen: Read / Reading / Upcoming, by month.
 - [x] Club screen: every member with their avatar and progress on this month's books.
-- [ ] Notes tab as a chapter index; each chapter's notes on their own page, 20 at a time.
+- [x] Notes tab as a chapter index; each chapter's notes on their own page, 20 at a time.
 - [x] Bottom navigation: Home / Books / Club / Me.
 
 ### M4: Ship it

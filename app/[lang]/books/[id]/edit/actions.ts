@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -56,6 +57,9 @@ export async function editBook(id: string, _prev: BookFormState, formData: FormD
       ? { error: "lengthTooShort", fields: { length: "invalid" }, minLength }
       : { error: "lengthTooShortAhead", fields: { length: "invalid" } };
   }
+  // Drop every cached page under this language (home, Books, the
+  // book page): the client may hold a prefetched copy.
+  revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books/${book.id}`);
 }
 
@@ -72,5 +76,8 @@ export async function deleteBook(formData: FormData) {
   const book = await getBook(id);
   if (!member || !book || !canManageBook(member, book)) return;
   await db.delete(books).where(eq(books.id, book.id));
+  // Drop every cached page under this language (home, Books, the
+  // book page): the client may hold a prefetched copy.
+  revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books`);
 }
