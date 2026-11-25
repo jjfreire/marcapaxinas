@@ -25,6 +25,7 @@ function ClubSettings() {
               name: club.name,
               anchorUnit: club.anchorUnit,
               editWindowMinutes: club.editWindowMinutes,
+              booksAddedBy: club.booksAddedBy,
             }}
           />
         </Panel>

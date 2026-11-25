@@ -7,19 +7,26 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { Dictionary } from "@/i18n/dictionaries/es";
+import type { Club } from "@/lib/data";
 import type { FormState } from "@/lib/forms";
 import type { AnchorUnit } from "@/lib/format";
 
 import { saveClub } from "./actions";
 
 const units: AnchorUnit[] = ["chapter", "page", "percent"];
+const bookAdders: Club["booksAddedBy"][] = ["everyone", "admins"];
 
 export function ClubForm({
   dict,
   initial,
 }: {
   dict: Pick<Dictionary, "club" | "common" | "units">;
-  initial: { name: string; anchorUnit: AnchorUnit; editWindowMinutes: number };
+  initial: {
+    name: string;
+    anchorUnit: AnchorUnit;
+    editWindowMinutes: number;
+    booksAddedBy: Club["booksAddedBy"];
+  };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveClub, {});
   const fieldError = (name: string) => {
@@ -66,6 +73,15 @@ export function ClubForm({
           required
           defaultValue={initial.editWindowMinutes}
         />
+      </FormField>
+      <FormField id="booksAddedBy" label={dict.club.booksAddedBy} hint={dict.club.booksAddedByHelp}>
+        <NativeSelect id="booksAddedBy" name="booksAddedBy" defaultValue={initial.booksAddedBy}>
+          {bookAdders.map((who) => (
+            <NativeSelectOption key={who} value={who}>
+              {dict.club.bookAdders[who]}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
       </FormField>
       {message && (
         <p className={`text-sm ${state.ok ? "text-muted-foreground" : "text-destructive"}`}>{message}</p>
