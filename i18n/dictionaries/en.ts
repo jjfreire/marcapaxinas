@@ -267,4 +267,9 @@ export const en: Dictionary = {
     mineEmpty: "You're not reading any book yet.",
     tabsLabel: "Which books",
   },
+  notFound: {
+    title: "Not here",
+    body: "This page doesn't exist, or it's gone.",
+    home: "Go to home",
+  },
 };

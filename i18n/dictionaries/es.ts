@@ -268,6 +268,11 @@ export const es = {
     mineEmpty: "Aún no estás leyendo ningún libro.",
     tabsLabel: "Qué libros ver",
   },
+  notFound: {
+    title: "No está aquí",
+    body: "Esta página no existe o ya no está.",
+    home: "Ir al inicio",
+  },
 };
 
 export type Dictionary = typeof es;

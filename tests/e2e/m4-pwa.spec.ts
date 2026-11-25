@@ -56,3 +56,27 @@ test("pages link the manifest and icons, which are served without redirecting", 
   expect(root.status()).toBe(307);
   expect(root.headers().location).toMatch(/\/gl$/);
 });
+
+// Someone in the installed app who reaches a page that doesn't exist sees
+// it in the app's look, in their language, with a way home.
+test("pages that don't exist keep the app's head and lead home", async ({ browser }) => {
+  for (const [path, locale, title, home, href] of [
+    ["/es/nope", "es-ES", "No está aquí", "Ir al inicio", "/es"],
+    ["/es/join", "es-ES", "No está aquí", "Ir al inicio", "/es"],
+    ["/gl/libros/nada", "gl-ES", "Non está aquí", "Ir ao inicio", "/gl"],
+    ["/en/nope", "en-GB", "Not here", "Go to home", "/en"],
+  ] as const) {
+    const context = await browser.newContext({ locale });
+    const page = await context.newPage();
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    await expect(page.locator("html"), path).toHaveAttribute("lang", href.slice(1));
+    await expect(page.getByRole("heading", { level: 1 }), path).toHaveText(title);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute("content", /viewport-fit=cover/);
+    await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", "marcapaxinas");
+    await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+    await expect(page.getByRole("link", { name: home })).toHaveAttribute("href", href);
+    await context.close();
+  }
+});

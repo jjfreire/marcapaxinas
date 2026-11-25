@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // app/global-not-found.tsx: the root layout is `[lang]`, so unmatched
+    // URLs need a 404 that brings its own document.
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

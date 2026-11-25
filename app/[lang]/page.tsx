@@ -108,8 +108,8 @@ function Home() {
 // it, until the next section's heading pushes it out, so you always know
 // which shelf a card belongs to. The section, not the page, is the sticky's
 // containing block: that is what ends it at the section's bottom (iOS
-// Safari included). It sticks at 0 and pads itself by the safe-area inset,
-// so in standalone mode nothing shows above it. Focused controls keep
+// Safari included). It sticks below the safe-area inset (like the book
+// bar), so there's no extra gap when it isn't stuck. Focused controls keep
 // clear of it and of the bottom nav through `html`'s scroll padding
 // (globals.css). No count when it's 0: the empty line below says so.
 function HomeSection({
@@ -129,7 +129,7 @@ function HomeSection({
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <h2
         id={id}
-        className="sticky top-0 z-[5] border-b border-foreground bg-background pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5 font-serif text-lg leading-tight font-bold"
+        className="sticky top-[env(safe-area-inset-top,0px)] z-[5] border-b border-foreground bg-background pt-3 pb-1.5 font-serif text-lg leading-tight font-bold"
       >
         {count > 0 ? fmt(dict.home.sectionCount, { title, count }) : title}
       </h2>
