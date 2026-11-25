@@ -22,7 +22,7 @@ export function Shell({
 }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
+      <header className="flex items-center justify-between gap-3 px-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-2">
         <Link href={`/${locale}`} className="flex min-h-11 min-w-0 flex-col justify-center">
           <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
             {dict.nav.kicker}

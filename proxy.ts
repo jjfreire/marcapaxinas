@@ -18,6 +18,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and files with an extension (icons, manifest).
+  // Skip Next.js internals and files with an extension: the manifest
+  // (/manifest.webmanifest) and icons (/icon.svg, /apple-icon.png,
+  // /favicon.ico, /icons/*.png) are served as they are.
   matcher: ["/((?!_next/|.*\\..*).*)"],
 };
