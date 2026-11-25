@@ -30,7 +30,9 @@ export function ReadingButton({ bookId, mode, label }: { bookId: string; mode: M
           {label}
         </Button>
       ) : mode === "peek" ? (
-        <Button type="submit" disabled={pending}>
+        // Outline, not filled: seeing spoilers shouldn't be the loudest
+        // control here; "join" (the stamp) is.
+        <Button type="submit" variant="outline" disabled={pending}>
           {label}
         </Button>
       ) : (

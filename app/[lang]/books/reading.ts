@@ -43,6 +43,9 @@ export async function leaveBook(formData: FormData) {
     .update(progress)
     .set({ leftAt: new Date() })
     .where(and(eq(progress.memberId, member.id), eq(progress.bookId, bookId)));
+  // Leaving never starts with the whole book visible: a choice made from a
+  // stale tab while joining would otherwise survive.
+  await clearPeek(member.id, bookId);
   refresh();
 }
 

@@ -73,7 +73,7 @@ test("someone who doesn't read a book can choose to see all of it, with spoilers
 
   // Two steps: open the warning, then confirm.
   await roi.getByText("Ver todo, con spoilers").click();
-  await expect(roi.getByText("incluido el final")).toBeVisible();
+  await expect(roi.getByText(/spoilers incluidos/)).toBeVisible();
   await roi.getByRole("button", { name: "Sí, enséñamelo todo" }).click();
   await expect(roi.getByText("Estás viendo todo el libro, con spoilers.")).toBeVisible();
   await expect(roi.getByText("O final é tremendo")).toBeVisible();

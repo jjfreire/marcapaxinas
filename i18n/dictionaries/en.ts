@@ -115,7 +115,8 @@ export const en: Dictionary = {
     notReadingTitle: "You're not reading this book",
     notReadingHint: "Join to read it with the club: you'll see what's written up to where you are.",
     peek: "See everything, spoilers included",
-    peekWarning: "You'll see the notes, characters and quotes of the whole book, including the ending.",
+    peekWarning:
+      "You'll see everything written about the book, spoilers included, the ending too. You can hide it again whenever you like, and if you join you'll only see up to where you are.",
     peekConfirm: "Yes, show me everything",
     peeking: "You're seeing the whole book, spoilers included.",
     unpeek: "Hide it again",

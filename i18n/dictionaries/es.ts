@@ -116,7 +116,8 @@ export const es = {
     notReadingTitle: "No estás leyendo este libro",
     notReadingHint: "Apúntate para leerlo con el club: verás lo que se escriba hasta donde vayas.",
     peek: "Ver todo, con spoilers",
-    peekWarning: "Vas a ver las notas, los personajes y las citas de todo el libro, incluido el final.",
+    peekWarning:
+      "Verás todo lo que se ha escrito sobre el libro, spoilers incluidos, también del final. Puedes volver a ocultarlo cuando quieras, y si te apuntas solo verás hasta donde vayas.",
     peekConfirm: "Sí, enséñamelo todo",
     peeking: "Estás viendo todo el libro, con spoilers.",
     unpeek: "Volver a ocultar",

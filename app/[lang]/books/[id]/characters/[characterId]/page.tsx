@@ -41,13 +41,16 @@ async function Character({ params }: Pick<Props, "params">) {
   const { id, characterId } = await params;
   return bookPage(id, "characters", async (ctx) => {
     const { book, progress, dict, locale, member, club } = ctx;
+    const canAdmin = member.isAdmin && !ctx.peeking;
     // Not found also when the viewer hasn't reached where it appears.
     const character = await getCharacter(book.id, characterId, progress);
     if (!character) notFound();
     const [takes, hidden, others, now] = await Promise.all([
       listTakes(character.id, progress),
       countHiddenTakes(character.id, progress),
-      member.isAdmin ? listCharacters(book.id, progress) : Promise.resolve([]),
+      // Admin tools act on the admin's real progress; while peeking the page
+      // shows more than that, so they'd silently do nothing: hide them.
+      canAdmin ? listCharacters(book.id, progress) : Promise.resolve([]),
       renderNow(),
     ]);
 
@@ -124,7 +127,7 @@ async function Character({ params }: Pick<Props, "params">) {
           </Panel>
         )}
 
-        {member.isAdmin && (
+        {canAdmin && (
           <Panel className="flex flex-col gap-2">
             <h3 className="font-medium">{dict.characters.adminTitle}</h3>
             {others.length > 1 && (
