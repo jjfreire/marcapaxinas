@@ -101,7 +101,8 @@ export function ComposeReveal({ label, children }: { label: string; children: Re
     // page's scroll-padding keeps it below the sticky book bar), then
     // focus without a second jump.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    region.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    // The wrapper (button + form), so the button stays in view above it.
+    (region.parentElement ?? region).scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
     region
       .querySelector<HTMLElement>("textarea, input:not([type=hidden]), select")
       ?.focus({ preventScroll: true });

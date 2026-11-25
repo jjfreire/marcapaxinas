@@ -106,8 +106,9 @@
   }
   html {
     @apply font-sans;
-    /* Keyboard focus and anchors keep clear of home's sticky section
-       headings at the top and of the fixed bottom navigation. */
+    /* Keyboard focus and anchors keep clear of what sticks at the top
+       (home's section headings, a book's bar) and of the fixed bottom
+       navigation. */
     scroll-padding-top: 5rem;
     scroll-padding-bottom: 8rem;
   }
