@@ -29,7 +29,7 @@ test("only readers write; joining and leaving a book", async () => {
   await expect(brais.getByLabel("Nueva nota")).toHaveCount(0);
 
   await brais.getByRole("button", { name: "Me apunto" }).click();
-  await expect(brais.getByLabel("Nueva nota")).toBeVisible();
+  await expect(brais.getByRole("button", { name: "Escribir una nota" })).toBeVisible();
 
   await brais.getByRole("button", { name: "Dejar de leerlo" }).click();
   await expect(brais.getByRole("button", { name: "Me apunto" })).toBeVisible();

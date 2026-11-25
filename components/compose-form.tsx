@@ -1,7 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type ReactNode, startTransition, useActionState, useEffect, useRef } from "react";
+import {
+  createContext,
+  type ReactNode,
+  startTransition,
+  useActionState,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/forms";
@@ -27,15 +38,18 @@ export function ComposeForm({
   const [state, dispatch, pending] = useActionState<FormState, FormData>(action, {});
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
+  const close = useContext(CloseReveal);
 
   useEffect(() => {
     if (!state.ok) return;
     formRef.current?.reset();
+    // Inside a ComposeReveal, the form folds away again after posting.
+    close?.();
     // The action calls refresh() too, but on some routes (characters)
     // the client didn't apply the refreshed tree; refreshing from here
     // always works.
     router.refresh();
-  }, [state.nonce, state.ok, router]);
+  }, [state.nonce, state.ok, router, close]);
 
   return (
     <form
@@ -60,5 +74,55 @@ export function ComposeForm({
         {submitLabel}
       </Button>
     </form>
+  );
+}
+
+const CloseReveal = createContext<(() => void) | null>(null);
+
+// A composer folded behind one button at the end of a list ("Escribir una
+// nota"), out of the way until asked for. A disclosure: the button says
+// whether it's open and which region it controls; opening moves the focus
+// to the first field, and posting closes it again (the ComposeForm inside
+// calls back) with the focus back on the button. The form is only hidden,
+// never unmounted, so closing it keeps what was typed.
+export function ComposeReveal({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const regionId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const regionRef = useRef<HTMLDivElement>(null);
+  const focusField = useRef(false);
+
+  useEffect(() => {
+    if (!open || !focusField.current) return;
+    focusField.current = false;
+    regionRef.current?.querySelector<HTMLElement>("textarea, input:not([type=hidden]), select")?.focus();
+  }, [open]);
+
+  const close = useCallback(() => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  }, []);
+
+  return (
+    // scroll-mt: clear of the sticky book bar when scrolled to.
+    <div className="flex scroll-mt-28 flex-col gap-3">
+      <Button
+        ref={buttonRef}
+        type="button"
+        variant="outline"
+        aria-expanded={open}
+        aria-controls={regionId}
+        className="self-start"
+        onClick={() => {
+          focusField.current = !open;
+          setOpen(!open);
+        }}
+      >
+        {label}
+      </Button>
+      <div id={regionId} ref={regionRef} hidden={!open} className="scroll-mt-28">
+        <CloseReveal value={close}>{children}</CloseReveal>
+      </div>
+    </div>
   );
 }

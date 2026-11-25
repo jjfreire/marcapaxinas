@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { StampText } from "@/components/blocks";
+import { BookBar } from "@/components/book-bar";
 import { ReadingButton } from "@/components/reading-button";
 import { buttonVariants } from "@/components/ui/button";
 import { positionLabel } from "@/components/discussion";
@@ -37,12 +38,17 @@ export type BookContext = {
   peeking: boolean;
 };
 
-// A book's page: title, where the viewer is, the tabs, then `render`.
-// Call it inside <Suspense>, like memberPage.
+// Where the bar's "←" goes: a tab's own page goes back to Books, a
+// chapter's page to the notes index, a character to the characters list.
+export type Back = "books" | "notes" | "characters";
+
+// A book's page: title, where the viewer is, the sticky bar with the
+// tabs, then `render`. Call it inside <Suspense>, like memberPage.
 export function bookPage(
   bookId: string,
   tab: Tab,
   render: (ctx: BookContext) => Promise<ReactNode> | ReactNode,
+  { back = "books" }: { back?: Back } = {},
 ) {
   return memberPage(async (ctx) => {
     const book = await getBook(bookId);
@@ -63,15 +69,62 @@ export function bookPage(
     return (
       <>
         <BookHeader {...full} />
-        {!nothingToShow && (
-          <>
-            <Tabs book={book} tab={tab} dict={ctx.dict} locale={ctx.locale} />
-            {await render(full)}
-          </>
-        )}
+        <BookBar>
+          <BackRow book={book} back={back} dict={ctx.dict} locale={ctx.locale} />
+          {!nothingToShow && <Tabs book={book} tab={tab} dict={ctx.dict} locale={ctx.locale} />}
+        </BookBar>
+        {!nothingToShow && (await render(full))}
       </>
     );
   });
+}
+
+// The bar's first line: "←" back, and the book's title once the header
+// has scrolled away (the h1 says it already while it's on screen).
+function BackRow({ book, back, dict, locale }: { book: Book; back: Back; dict: Dictionary; locale: Locale }) {
+  const base = `/${locale}/books/${book.id}`;
+  const target = {
+    books: { href: `/${locale}/books`, label: dict.bookPage.backToBooks },
+    notes: { href: base, label: dict.bookPage.backToNotes },
+    characters: { href: `${base}/characters`, label: dict.bookPage.backToCharacters },
+  }[back];
+  return (
+    <div className="flex h-11 items-center gap-1">
+      <Link
+        href={target.href}
+        aria-label={target.label}
+        className="-ml-2.5 grid size-11 shrink-0 place-items-center rounded-sm text-xl hover:bg-muted active:bg-muted"
+      >
+        <span aria-hidden>←</span>
+      </Link>
+      <span
+        aria-hidden
+        className="min-w-0 truncate font-serif font-bold opacity-0 transition-opacity group-data-away/bar:opacity-100 motion-reduce:transition-none"
+      >
+        {book.title}
+      </span>
+    </div>
+  );
+}
+
+// A row of an index (a position with notes, a character): the whole row is
+// the link, bordered, with the main line large, the counts under it and an
+// arrow saying it opens something.
+export function IndexRow({ href, title, detail }: { href: string; title: ReactNode; detail: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-14 items-center gap-3 rounded-sm border-[1.5px] border-border bg-card px-4 py-2.5 hover:border-foreground active:bg-muted"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        {title}
+        <span className="text-sm text-muted-foreground">{detail}</span>
+      </span>
+      <span aria-hidden className="shrink-0 text-xl">
+        →
+      </span>
+    </Link>
+  );
 }
 
 function BookHeader({ book, progress, isReader, peeking, member, dict, locale }: BookContext) {

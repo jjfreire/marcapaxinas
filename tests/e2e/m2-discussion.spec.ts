@@ -37,6 +37,7 @@ const thread = (page: Page, text: string): Locator => page.locator("article").fi
 
 async function postNote(page: Page, text: string, position?: number) {
   await page.goto(url());
+  await page.getByRole("button", { name: "Escribir una nota" }).click();
   await page.getByLabel("Nueva nota").fill(text);
   if (position !== undefined) await page.locator("#note-position").selectOption(String(position));
   await page.getByRole("button", { name: "Publicar nota" }).click();
@@ -131,9 +132,10 @@ test("edit within the window; deleting leaves a placeholder and keeps replies", 
 
 test("characters stay hidden until reached, and a duplicate name doesn't spoil", async () => {
   await xan.goto(url("/characters"));
+  await xan.getByRole("button", { name: "Añadir personaje" }).click();
   await xan.getByLabel("Nombre").fill("Pedro");
   await xan.locator("#character-position").selectOption("8");
-  await xan.getByRole("button", { name: "Añadir personaje" }).click();
+  await xan.getByRole("button", { name: "Guardar personaje" }).click();
   await expect(xan.getByRole("link", { name: /Pedro/ })).toBeVisible();
   const pedro = await characterId(bookId, "Pedro");
 
@@ -147,14 +149,17 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
   // exists ahead: she gets her own character, spelled as she typed it,
   // and the count of what's ahead doesn't move.
   await ana.goto(url("/characters"));
-  await ana.getByLabel("Nombre").fill("pedro");
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
+  await ana.getByLabel("Nombre").fill("pedro");
+  await ana.getByRole("button", { name: "Guardar personaje" }).click();
   await expect(ana.getByRole("link", { name: /^pedro.*cap\. 3/ })).toBeVisible();
   await expect(ana.getByText("Hay 1 personaje más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
 
   // Against a character she can see, a duplicate is an error, and what she typed stays.
-  await ana.getByLabel("Nombre").fill("PEDRO");
+  // Posting folded the form away again.
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
+  await ana.getByLabel("Nombre").fill("PEDRO");
+  await ana.getByRole("button", { name: "Guardar personaje" }).click();
   await expect(ana.getByText("Ese personaje ya está en este libro.").filter({ visible: true })).toBeVisible();
   await expect(ana.getByLabel("Nombre")).toHaveValue("PEDRO");
 
@@ -180,6 +185,7 @@ test("admins merge a twin into the one that appears first; it keeps its position
 test("takes follow the same rule", async () => {
   const pedro = await characterId(bookId, "pedro");
   await xan.goto(url(`/characters/${pedro}`));
+  await xan.getByRole("button", { name: "Escribir una opinión" }).click();
   await xan.getByLabel("¿Qué te parece ahora?").fill("Non me fío nada del");
   await xan.getByRole("button", { name: "Publicar opinión" }).click();
   await expect(xan.getByText("Non me fío nada del").filter({ visible: true })).toBeVisible();
@@ -187,6 +193,7 @@ test("takes follow the same rule", async () => {
   await ana.goto(url(`/characters/${pedro}`));
   await expect(ana.getByText("Non me fío nada del")).toHaveCount(0);
   await expect(ana.getByText("Hay 1 opinión más adelante: la verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await ana.getByRole("button", { name: "Escribir una opinión" }).click();
   await ana.getByLabel("¿Qué te parece ahora?").fill("Parece bo tipo");
   await ana.getByRole("button", { name: "Publicar opinión" }).click();
   await expect(ana.getByText("Parece bo tipo").filter({ visible: true })).toBeVisible();
@@ -204,9 +211,10 @@ test("takes follow the same rule", async () => {
 
 test("quotes follow the same rule", async () => {
   await xan.goto(url("/quotes"));
+  await xan.getByRole("button", { name: "Guardar una cita" }).click();
   await xan.getByLabel("Cita", { exact: true }).fill("A néboa entraba pola ría coma un animal cansado.");
   await xan.getByLabel("Página en tu edición").fill("120");
-  await xan.getByRole("button", { name: "Guardar una cita" }).click();
+  await xan.getByRole("button", { name: "Guardar cita" }).click();
   await expect(xan.getByText("pág. 120 en su edición").filter({ visible: true })).toBeVisible();
 
   await ana.goto(url("/quotes"));
