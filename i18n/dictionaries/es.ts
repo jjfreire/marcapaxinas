@@ -82,6 +82,7 @@ export const es = {
     title: "Título",
     author: "Autor/a",
     month: "Mes",
+    year: "Año",
     pickedBy: "Lo elige",
     nobody: "Nadie en concreto",
     meetingAt: "Fecha y hora de la quedada",

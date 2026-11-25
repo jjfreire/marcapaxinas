@@ -9,8 +9,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canManageBook, countBookContent } from "@/lib/books";
-import { listMembers } from "@/lib/data";
+import { currentMonth, listMembers } from "@/lib/data";
 import { getBook } from "@/lib/discussion";
+import { meetingFormat, monthNames } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 
 import { BookForm } from "../../new/book-form";
@@ -38,7 +39,11 @@ async function EditBook({ params }: Pick<Props, "params">) {
         </Panel>
       );
     }
-    const [members, lost] = await Promise.all([listMembers(), countBookContent(book.id)]);
+    const [members, lost, thisMonth] = await Promise.all([
+      listMembers(),
+      countBookContent(book.id),
+      currentMonth(),
+    ]);
     // Only what there is: no "0 quotes" lines.
     const kinds = (["notes", "quotes", "characters"] as const).filter((kind) => lost[kind] > 0);
     return (
@@ -68,6 +73,9 @@ async function EditBook({ params }: Pick<Props, "params">) {
               meetingPlace: book.meetingPlace,
             }}
             members={members.map(({ id, name, avatar }) => ({ id, name, avatar }))}
+            monthNames={monthNames(locale)}
+            meetingFormat={meetingFormat(locale)}
+            currentYear={Number(thisMonth.slice(0, 4))}
           />
         </Panel>
 

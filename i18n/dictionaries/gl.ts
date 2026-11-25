@@ -81,6 +81,7 @@ export const gl: Dictionary = {
     title: "Título",
     author: "Autor/a",
     month: "Mes",
+    year: "Ano",
     pickedBy: "Escólleo",
     nobody: "Ninguén en concreto",
     meetingAt: "Data e hora da quedada",

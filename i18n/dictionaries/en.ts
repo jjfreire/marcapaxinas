@@ -81,6 +81,7 @@ export const en: Dictionary = {
     title: "Title",
     author: "Author",
     month: "Month",
+    year: "Year",
     pickedBy: "Picked by",
     nobody: "Nobody in particular",
     meetingAt: "Meetup date and time",
