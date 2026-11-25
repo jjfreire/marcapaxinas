@@ -6,12 +6,12 @@ A tiny, self-hosted app for a book club of friends: **spoiler-free async discuss
 
 ## The idea
 
-Each book is split into milestones ("chapters 1–5", "50%", ...). Everyone marks how far they've read, and anything posted is anchored to the milestone where it was written. **You only see what others wrote up to the point you've reached.** No more "don't read the group chat until you finish".
+Everyone marks how far they've read (by chapter, page or %, as the club prefers), and anything posted is anchored to where its author was. **You only see what others wrote up to the point you've reached.** No more "don't read the group chat until you finish".
 
 Planned for the first version:
 
-- Book of the month with milestones, and each member's progress.
-- Notes anchored to a milestone, hidden from anyone who hasn't got there.
+- Book of the month and each member's progress.
+- Notes and replies anchored to a chapter (or page, or %), hidden from anyone who hasn't got there.
 - Character cards with each member's take, which can change as the book goes on.
 - Saved quotes.
 - Blind ratings: hidden until everyone has rated (or the meetup starts).

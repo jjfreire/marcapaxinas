@@ -1,27 +1,54 @@
 // One deployment = one club. Every member of the instance belongs to it.
 //
-// Spoiler rule (the core of the app): anything anchored to a milestone
-// (notes, character takes, quotes) is only shown to a member whose
-// progress on that book has reached that milestone's position.
+// Spoiler rule (the core of the app): every note, reply, character and
+// quote has a `position` in the book (a chapter, a page or a percentage,
+// depending on the book's `anchorUnit`). A member only sees it once their
+// own progress on that book is >= that position. Filter in the query,
+// never in the client.
 
 import { sql } from "drizzle-orm";
 import {
+  type AnySQLiteColumn,
+  check,
+  index,
   integer,
   primaryKey,
   sqliteTable,
   text,
-  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+
+export const anchorUnits = ["chapter", "page", "percent"] as const;
+export const locales = ["gl", "es", "en"] as const;
 
 const id = () =>
   text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID());
 
+const timestamp = (name: string) => integer(name, { mode: "timestamp" });
+
 const createdAt = () =>
-  integer("created_at", { mode: "timestamp" })
+  timestamp("created_at")
     .notNull()
     .default(sql`(unixepoch())`);
+
+// The club's settings: a single row (id = 1), edited by admins in the app.
+export const club = sqliteTable(
+  "club",
+  {
+    id: integer("id").primaryKey().default(1),
+    name: text("name").notNull(),
+    // Default for new books; each book keeps its own (see books.anchorUnit).
+    anchorUnit: text("anchor_unit", { enum: anchorUnits })
+      .notNull()
+      .default("chapter"),
+    // How long after posting a note, reply or quote its author may edit it.
+    // The UI says so next to the edit button.
+    editWindowMinutes: integer("edit_window_minutes").notNull().default(10),
+    createdAt: createdAt(),
+  },
+  (t) => [check("club_single_row", sql`${t.id} = 1`)],
+);
 
 export const members = sqliteTable("members", {
   id: id(),
@@ -29,53 +56,62 @@ export const members = sqliteTable("members", {
   // Short visual identifier shown next to the name, e.g. an emoji.
   avatar: text("avatar"),
   isAdmin: integer("is_admin", { mode: "boolean" }).notNull().default(false),
-  // "gl" | "es" | "en"; null means "use the browser's language".
-  locale: text("locale", { enum: ["gl", "es", "en"] }),
+  // Null means "use the browser's language".
+  locale: text("locale", { enum: locales }),
   createdAt: createdAt(),
 });
 
 // Login is by invite link, not email: no SMTP needed to self-host.
-// We store only a hash of the session token.
+// One session per device. Only hashes of tokens are stored.
 export const sessions = sqliteTable("sessions", {
   tokenHash: text("token_hash").primaryKey(),
   memberId: text("member_id")
     .notNull()
     .references(() => members.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
-  lastSeenAt: integer("last_seen_at", { mode: "timestamp" }),
+  lastSeenAt: timestamp("last_seen_at"),
 });
 
-export const books = sqliteTable("books", {
-  id: id(),
-  title: text("title").notNull(),
-  author: text("author").notNull(),
-  // The month the club reads it, as "YYYY-MM".
-  month: text("month").notNull(),
-  pickedBy: text("picked_by").references(() => members.id, {
-    onDelete: "set null",
-  }),
-  meetingAt: integer("meeting_at", { mode: "timestamp" }),
-  meetingPlace: text("meeting_place"),
-  // Blind ratings stay hidden until everyone has rated or this is set.
-  ratingsRevealedAt: integer("ratings_revealed_at", { mode: "timestamp" }),
+// One-time links to log in on a new device, created from a device that
+// already has a session.
+export const loginLinks = sqliteTable("login_links", {
+  tokenHash: text("token_hash").primaryKey(),
+  memberId: text("member_id")
+    .notNull()
+    .references(() => members.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
   createdAt: createdAt(),
 });
 
-// The checkpoints a book is split into ("Cap. 1–5", "50%", ...).
-export const milestones = sqliteTable(
-  "milestones",
+export const books = sqliteTable(
+  "books",
   {
     id: id(),
-    bookId: text("book_id")
-      .notNull()
-      .references(() => books.id, { onDelete: "cascade" }),
-    position: integer("position").notNull(),
-    label: text("label").notNull(),
+    title: text("title").notNull(),
+    author: text("author").notNull(),
+    // The month the club reads it, as "YYYY-MM".
+    month: text("month").notNull(),
+    pickedBy: text("picked_by").references(() => members.id, {
+      onDelete: "set null",
+    }),
+    // Copied from club.anchorUnit when the book is created, so changing
+    // the club setting never reinterprets an existing book's positions.
+    anchorUnit: text("anchor_unit", { enum: anchorUnits }).notNull(),
+    // Positions go from 1 to `length`: number of chapters, number of
+    // pages, or 100 for percent.
+    length: integer("length").notNull(),
+    meetingAt: timestamp("meeting_at"),
+    meetingPlace: text("meeting_place"),
+    // Blind ratings stay hidden until everyone has rated or this is set.
+    ratingsRevealedAt: timestamp("ratings_revealed_at"),
+    createdAt: createdAt(),
   },
-  (t) => [uniqueIndex("milestones_book_position").on(t.bookId, t.position)],
+  (t) => [check("books_length_positive", sql`${t.length} >= 1`)],
 );
 
-// How far each member has read: the last milestone they reached.
+// How far each member has read: the last position they finished.
+// 0 = not started.
 export const progress = sqliteTable(
   "progress",
   {
@@ -85,29 +121,53 @@ export const progress = sqliteTable(
     bookId: text("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    milestoneId: text("milestone_id")
-      .notNull()
-      .references(() => milestones.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
     updatedAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.memberId, t.bookId] })],
 );
 
-// Free-form thoughts while reading, anchored to where you were.
-export const notes = sqliteTable("notes", {
-  id: id(),
-  bookId: text("book_id")
-    .notNull()
-    .references(() => books.id, { onDelete: "cascade" }),
-  memberId: text("member_id")
-    .notNull()
-    .references(() => members.id, { onDelete: "cascade" }),
-  milestoneId: text("milestone_id")
-    .notNull()
-    .references(() => milestones.id, { onDelete: "cascade" }),
-  body: text("body").notNull(),
-  createdAt: createdAt(),
-});
+// Thoughts while reading, and replies to them (one level deep: a reply's
+// parent is always a top-level note).
+//
+// A reply is anchored to its author's progress when they wrote it, which
+// is >= the parent's position (they could see the parent). So a reader
+// may see a note but not all of its replies yet.
+//
+// Deleting is soft: the body is overwritten with NULL and `deletedAt` is
+// set, so the thread keeps its shape ("deleted note") and replies stay
+// until their own authors delete them.
+export const notes = sqliteTable(
+  "notes",
+  {
+    id: id(),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    parentId: text("parent_id").references((): AnySQLiteColumn => notes.id, {
+      onDelete: "cascade",
+    }),
+    position: integer("position").notNull(),
+    // Optional page in the author's own edition, shown as a hint
+    // ("ch. 7, p. 85 in their edition") when anchoring by chapter.
+    page: integer("page"),
+    body: text("body"),
+    createdAt: createdAt(),
+    editedAt: timestamp("edited_at"),
+    deletedAt: timestamp("deleted_at"),
+  },
+  (t) => [
+    index("notes_book_position").on(t.bookId, t.position),
+    index("notes_parent").on(t.parentId),
+    check(
+      "notes_body_iff_not_deleted",
+      sql`(${t.deletedAt} IS NULL) = (${t.body} IS NOT NULL)`,
+    ),
+  ],
+);
 
 export const characters = sqliteTable("characters", {
   id: id(),
@@ -116,9 +176,7 @@ export const characters = sqliteTable("characters", {
     .references(() => books.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   // Where the character appears: hidden from members who haven't got there.
-  milestoneId: text("milestone_id")
-    .notNull()
-    .references(() => milestones.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
   createdBy: text("created_by").references(() => members.id, {
     onDelete: "set null",
   }),
@@ -127,6 +185,7 @@ export const characters = sqliteTable("characters", {
 
 // A member's opinion of a character at a given point of the book.
 // Several per member, so opinions can evolve as the book goes on.
+// Nobody replies to takes, so deleting one removes it.
 export const characterTakes = sqliteTable("character_takes", {
   id: id(),
   characterId: text("character_id")
@@ -135,13 +194,13 @@ export const characterTakes = sqliteTable("character_takes", {
   memberId: text("member_id")
     .notNull()
     .references(() => members.id, { onDelete: "cascade" }),
-  milestoneId: text("milestone_id")
-    .notNull()
-    .references(() => milestones.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
   body: text("body").notNull(),
   createdAt: createdAt(),
+  editedAt: timestamp("edited_at"),
 });
 
+// Nobody replies to quotes either: deleting one removes it.
 export const quotes = sqliteTable("quotes", {
   id: id(),
   bookId: text("book_id")
@@ -150,12 +209,11 @@ export const quotes = sqliteTable("quotes", {
   memberId: text("member_id")
     .notNull()
     .references(() => members.id, { onDelete: "cascade" }),
-  milestoneId: text("milestone_id")
-    .notNull()
-    .references(() => milestones.id, { onDelete: "cascade" }),
-  text: text("text").notNull(),
+  position: integer("position").notNull(),
   page: integer("page"),
+  text: text("text").notNull(),
   createdAt: createdAt(),
+  editedAt: timestamp("edited_at"),
 });
 
 export const ratings = sqliteTable(
@@ -167,8 +225,11 @@ export const ratings = sqliteTable(
     bookId: text("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    score: integer("score").notNull(), // 1–10
+    score: integer("score").notNull(),
     createdAt: createdAt(),
   },
-  (t) => [primaryKey({ columns: [t.memberId, t.bookId] })],
+  (t) => [
+    primaryKey({ columns: [t.memberId, t.bookId] }),
+    check("ratings_score_range", sql`${t.score} BETWEEN 1 AND 10`),
+  ],
 );

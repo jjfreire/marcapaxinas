@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ff54b0e6-5dd6-4aec-95a2-007d021dbfe3",
+  "id": "36662fa3-1a63-412c-a7c7-f139dfb7f603",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "books": {
@@ -40,6 +40,20 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false,
+          "autoincrement": false
+        },
+        "anchor_unit": {
+          "name": "anchor_unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "length": {
+          "name": "length",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
           "autoincrement": false
         },
         "meeting_at": {
@@ -90,7 +104,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "books_length_positive": {
+          "name": "books_length_positive",
+          "value": "\"books\".\"length\" >= 1"
+        }
+      }
     },
     "character_takes": {
       "name": "character_takes",
@@ -116,9 +135,9 @@
           "notNull": true,
           "autoincrement": false
         },
-        "milestone_id": {
-          "name": "milestone_id",
-          "type": "text",
+        "position": {
+          "name": "position",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -137,6 +156,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(unixepoch())"
+        },
+        "edited_at": {
+          "name": "edited_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -160,19 +186,6 @@
           "tableTo": "members",
           "columnsFrom": [
             "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "character_takes_milestone_id_milestones_id_fk": {
-          "name": "character_takes_milestone_id_milestones_id_fk",
-          "tableFrom": "character_takes",
-          "tableTo": "milestones",
-          "columnsFrom": [
-            "milestone_id"
           ],
           "columnsTo": [
             "id"
@@ -209,9 +222,9 @@
           "notNull": true,
           "autoincrement": false
         },
-        "milestone_id": {
-          "name": "milestone_id",
-          "type": "text",
+        "position": {
+          "name": "position",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -247,19 +260,6 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "characters_milestone_id_milestones_id_fk": {
-          "name": "characters_milestone_id_milestones_id_fk",
-          "tableFrom": "characters",
-          "tableTo": "milestones",
-          "columnsFrom": [
-            "milestone_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
         "characters_created_by_members_id_fk": {
           "name": "characters_created_by_members_id_fk",
           "tableFrom": "characters",
@@ -271,6 +271,120 @@
             "id"
           ],
           "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "club": {
+      "name": "club",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "anchor_unit": {
+          "name": "anchor_unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'chapter'"
+        },
+        "edit_window_minutes": {
+          "name": "edit_window_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 10
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "club_single_row": {
+          "name": "club_single_row",
+          "value": "\"club\".\"id\" = 1"
+        }
+      }
+    },
+    "login_links": {
+      "name": "login_links",
+      "columns": {
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "member_id": {
+          "name": "member_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "used_at": {
+          "name": "used_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(unixepoch())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "login_links_member_id_members_id_fk": {
+          "name": "login_links_member_id_members_id_fk",
+          "tableFrom": "login_links",
+          "tableTo": "members",
+          "columnsFrom": [
+            "member_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -332,67 +446,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "milestones": {
-      "name": "milestones",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "book_id": {
-          "name": "book_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "position": {
-          "name": "position",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "milestones_book_position": {
-          "name": "milestones_book_position",
-          "columns": [
-            "book_id",
-            "position"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "milestones_book_id_books_id_fk": {
-          "name": "milestones_book_id_books_id_fk",
-          "tableFrom": "milestones",
-          "tableTo": "books",
-          "columnsFrom": [
-            "book_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "notes": {
       "name": "notes",
       "columns": {
@@ -417,18 +470,32 @@
           "notNull": true,
           "autoincrement": false
         },
-        "milestone_id": {
-          "name": "milestone_id",
+        "parent_id": {
+          "name": "parent_id",
           "type": "text",
           "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "page": {
+          "name": "page",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "body": {
           "name": "body",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
@@ -438,9 +505,39 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(unixepoch())"
+        },
+        "edited_at": {
+          "name": "edited_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "notes_book_position": {
+          "name": "notes_book_position",
+          "columns": [
+            "book_id",
+            "position"
+          ],
+          "isUnique": false
+        },
+        "notes_parent": {
+          "name": "notes_parent",
+          "columns": [
+            "parent_id"
+          ],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {
         "notes_book_id_books_id_fk": {
           "name": "notes_book_id_books_id_fk",
@@ -468,12 +565,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "notes_milestone_id_milestones_id_fk": {
-          "name": "notes_milestone_id_milestones_id_fk",
+        "notes_parent_id_notes_id_fk": {
+          "name": "notes_parent_id_notes_id_fk",
           "tableFrom": "notes",
-          "tableTo": "milestones",
+          "tableTo": "notes",
           "columnsFrom": [
-            "milestone_id"
+            "parent_id"
           ],
           "columnsTo": [
             "id"
@@ -484,7 +581,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "notes_body_iff_not_deleted": {
+          "name": "notes_body_iff_not_deleted",
+          "value": "(\"notes\".\"deleted_at\" IS NULL) = (\"notes\".\"body\" IS NOT NULL)"
+        }
+      }
     },
     "progress": {
       "name": "progress",
@@ -503,12 +605,13 @@
           "notNull": true,
           "autoincrement": false
         },
-        "milestone_id": {
-          "name": "milestone_id",
-          "type": "text",
+        "position": {
+          "name": "position",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": 0
         },
         "created_at": {
           "name": "created_at",
@@ -540,19 +643,6 @@
           "tableTo": "books",
           "columnsFrom": [
             "book_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "progress_milestone_id_milestones_id_fk": {
-          "name": "progress_milestone_id_milestones_id_fk",
-          "tableFrom": "progress",
-          "tableTo": "milestones",
-          "columnsFrom": [
-            "milestone_id"
           ],
           "columnsTo": [
             "id"
@@ -597,16 +687,9 @@
           "notNull": true,
           "autoincrement": false
         },
-        "milestone_id": {
-          "name": "milestone_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "text": {
-          "name": "text",
-          "type": "text",
+        "position": {
+          "name": "position",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -618,6 +701,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "text": {
+          "name": "text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "integer",
@@ -625,6 +715,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "(unixepoch())"
+        },
+        "edited_at": {
+          "name": "edited_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -648,19 +745,6 @@
           "tableTo": "members",
           "columnsFrom": [
             "member_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "quotes_milestone_id_milestones_id_fk": {
-          "name": "quotes_milestone_id_milestones_id_fk",
-          "tableFrom": "quotes",
-          "tableTo": "milestones",
-          "columnsFrom": [
-            "milestone_id"
           ],
           "columnsTo": [
             "id"
@@ -745,7 +829,12 @@
         }
       },
       "uniqueConstraints": {},
-      "checkConstraints": {}
+      "checkConstraints": {
+        "ratings_score_range": {
+          "name": "ratings_score_range",
+          "value": "\"ratings\".\"score\" BETWEEN 1 AND 10"
+        }
+      }
     },
     "sessions": {
       "name": "sessions",
