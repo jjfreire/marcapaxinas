@@ -68,9 +68,9 @@ test("month and year selects in Galician post the right month; the meetup is wri
   const preview = admin.locator("[aria-live=polite]").filter({ hasText: /\S/ });
   await expect(preview).toHaveCount(0);
   await meetup.fill("2027-01-28T20:00");
-  await expect(admin.getByText("xoves, 28 de xaneiro, 20:00", { exact: true })).toBeVisible();
+  await expect(admin.getByText("Quedada: xoves, 28 de xaneiro, 20:00", { exact: true })).toBeVisible();
   await meetup.fill("2027-01-29T19:30");
-  await expect(admin.getByText("venres, 29 de xaneiro, 19:30", { exact: true })).toBeVisible();
+  await expect(admin.getByText("Quedada: venres, 29 de xaneiro, 19:30", { exact: true })).toBeVisible();
 
   await admin.getByRole("button", { name: "Crear libro" }).click();
   await expect(admin).toHaveURL(/\/gl$/);
@@ -85,18 +85,18 @@ test("editing keeps the month, the year and the meetup", async () => {
   await expect(admin.getByLabel("Mes", { exact: true })).toHaveValue("03");
   await expect(admin.getByLabel("Ano", { exact: true })).toHaveValue(String(nextYear));
   await expect(admin.getByLabel("Data e hora da quedada (opcional)")).toHaveValue("2027-01-29T19:30");
-  await expect(admin.getByText("venres, 29 de xaneiro, 19:30", { exact: true })).toBeVisible();
+  await expect(admin.getByText("Quedada: venres, 29 de xaneiro, 19:30", { exact: true })).toBeVisible();
 
   // In Spanish, the same book reads in Spanish.
   await admin.goto(`/es/books/${bookId}/edit`);
   await expect(admin.getByLabel("Mes", { exact: true }).locator("option:checked")).toHaveText("Marzo");
-  await expect(admin.getByText("viernes, 29 de enero, 19:30", { exact: true })).toBeVisible();
+  await expect(admin.getByText("Quedada: viernes, 29 de enero, 19:30", { exact: true })).toBeVisible();
 
   await admin.goto(`/gl/books/${bookId}/edit`);
   await admin.getByLabel("Mes", { exact: true }).selectOption({ label: "Decembro" });
   // Clearing the meetup clears what's written under it.
   await admin.getByLabel("Data e hora da quedada (opcional)").fill("");
-  await expect(admin.getByText("venres, 29 de xaneiro, 19:30", { exact: true })).toHaveCount(0);
+  await expect(admin.getByText("Quedada: venres, 29 de xaneiro, 19:30", { exact: true })).toHaveCount(0);
   await admin.getByRole("button", { name: "Gardar" }).click();
   await expect(admin).toHaveURL(new RegExp(`/gl/books/${bookId}$`));
   const r = await db.execute({ sql: "SELECT month, meeting_at FROM books WHERE id = ?", args: [bookId] });

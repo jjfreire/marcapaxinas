@@ -85,6 +85,7 @@ export const en: Dictionary = {
     pickedBy: "Picked by",
     nobody: "Nobody in particular",
     meetingAt: "Meetup date and time",
+    meetingPreview: "Meetup: {date}",
     meetingPlace: "Meetup place",
     optional: "optional",
     submit: "Create book",

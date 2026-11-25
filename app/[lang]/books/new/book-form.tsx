@@ -130,6 +130,7 @@ export function BookForm({
       </FormField>
       <MeetingAtField
         label={optional(dict.book.meetingAt)}
+        preview={dict.book.meetingPreview}
         format={meetingFormat}
         initial={initial.meetingAt ?? undefined}
         error={fieldError("meetingAt")}

@@ -86,6 +86,7 @@ export const es = {
     pickedBy: "Lo elige",
     nobody: "Nadie en concreto",
     meetingAt: "Fecha y hora de la quedada",
+    meetingPreview: "Quedada: {date}",
     meetingPlace: "Lugar de la quedada",
     optional: "opcional",
     submit: "Crear libro",

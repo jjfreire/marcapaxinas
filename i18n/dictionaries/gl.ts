@@ -85,6 +85,7 @@ export const gl: Dictionary = {
     pickedBy: "Escólleo",
     nobody: "Ninguén en concreto",
     meetingAt: "Data e hora da quedada",
+    meetingPreview: "Quedada: {date}",
     meetingPlace: "Lugar da quedada",
     optional: "opcional",
     submit: "Crear libro",
