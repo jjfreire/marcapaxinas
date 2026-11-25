@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: {
     // A fresh database on every run, against a production build.
     // `rm -rf .next`: Turbopack's build cache once served stale CSS.
-    command: `rm -f data/e2e.db && pnpm db:migrate && rm -rf .next && pnpm build && pnpm start -p ${PORT}`,
+    command: `rm -f data/e2e.db data/e2e.db-wal data/e2e.db-shm && pnpm db:migrate && rm -rf .next && pnpm build && pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/es`,
     timeout: 240_000,
     reuseExistingServer: false,

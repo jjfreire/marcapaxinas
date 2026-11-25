@@ -33,6 +33,16 @@ export async function getProgress(memberId: string, bookId: string): Promise<num
   return row?.position ?? 0;
 }
 
+// Where the viewer is on a book and whether they read it (joined and not
+// left). Leaving keeps the position, so what they could see stays visible.
+export async function getReading(memberId: string, bookId: string) {
+  const [row] = await db
+    .select({ position: progress.position, leftAt: progress.leftAt })
+    .from(progress)
+    .where(and(eq(progress.memberId, memberId), eq(progress.bookId, bookId)));
+  return { position: row?.position ?? 0, isReader: !!row && row.leftAt === null };
+}
+
 // "Now", for edit windows in a render. Reading the clock makes the render
 // request-time (Cache Components), hence connection() first.
 export async function renderNow(): Promise<Date> {

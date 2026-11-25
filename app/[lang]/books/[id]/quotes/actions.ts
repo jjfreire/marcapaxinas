@@ -13,6 +13,7 @@ import {
   positionError,
   positionSchema,
   readerFor,
+  writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
@@ -27,7 +28,7 @@ export async function createQuote(_prev: FormState, formData: FormData): Promise
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, text, page, position } = parsed.data;
-  const reader = await readerFor(bookId);
+  const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   const error = positionError(position, 0, reader.progress);
   if (error) return { error };

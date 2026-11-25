@@ -11,6 +11,10 @@ export const gl: Dictionary = {
     invalid: "Non é válido.",
   },
   nav: {
+    kicker: "Club de lectura",
+    books: "Libros",
+    meShort: "Eu",
+    main: "Principal",
     home: "Inicio",
     club: "Club",
     me: "A miña conta",
@@ -78,6 +82,9 @@ export const gl: Dictionary = {
     notStarted: "Aínda non comezaches",
     updateProgress: "Cambiar na portada",
     goToDiscussion: "Ir á conversa",
+    join: "Apúntome",
+    joinHint: "Apúntate para escribir notas, personaxes e citas.",
+    leave: "Deixar de lelo",
   },
   discussion: {
     visibleFrom: "Visible desde",
@@ -176,5 +183,22 @@ export const gl: Dictionary = {
     submit: "Entrar",
     invalid:
       "Esta ligazón caducou ou xa se usou. Xera outra desde un dispositivo onde teñas a sesión aberta.",
+  },
+  clubPage: {
+    title: "Club",
+    thisMonth: "Este mes",
+    notReading: "Non le ningún libro deste mes.",
+    admin: "admin",
+    settings: "Axustes do club",
+  },
+  shelf: {
+    title: "Libros",
+    reading: "En curso",
+    upcoming: "Próximos",
+    read: "Lidos",
+    empty: "Aínda non hai libros.",
+    readersNone: "Aínda ninguén o le",
+    readersOne: "1 lector",
+    readersOther: "{count} lectores",
   },
 };

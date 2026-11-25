@@ -39,6 +39,7 @@ test("the first member creates the club and is its admin", async ({ page }) => {
 
   // Club settings: chapters by default; change the edit window.
   await page.getByRole("link", { name: "Club", exact: true }).click();
+  await page.getByRole("link", { name: "Ajustes del club" }).click();
   await expect(page.getByLabel("Cómo marcamos el progreso")).toHaveValue("chapter");
   await page.getByLabel("Minutos para editar una nota después de publicarla").fill("15");
   await page.getByRole("button", { name: "Guardar" }).click();
@@ -64,9 +65,11 @@ test("the first member creates the club and is its admin", async ({ page }) => {
 test("other members join, aren't admins, and mark their progress", async ({ browser }) => {
   const ana = await joinAs(browser, "Ana", 1);
   await expect(ana.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();
-  await expect(ana.getByRole("link", { name: "Club", exact: true })).toHaveCount(0);
-
-  await ana.goto("/es/club");
+  // Everyone sees the Club screen; only admins get to its settings.
+  await ana.getByRole("link", { name: "Club", exact: true }).click();
+  await expect(ana.getByRole("listitem").filter({ hasText: "Fabián" })).toContainText("admin");
+  await expect(ana.getByRole("link", { name: "Ajustes del club" })).toHaveCount(0);
+  await ana.goto("/es/club/settings");
   await expect(ana.getByText("Solo quien administra el club puede hacer esto.")).toBeVisible();
 
   await ana.goto("/es");
@@ -74,7 +77,9 @@ test("other members join, aren't admins, and mark their progress", async ({ brow
   await ana.getByRole("button", { name: "Guardar" }).click();
   const anaRow = ana.getByRole("listitem").filter({ hasText: "Ana" });
   await expect(anaRow).toContainText("cap. 7");
-  await expect(ana.getByRole("listitem").filter({ hasText: "Fabián" })).toContainText("Sin empezar");
+  // The board lists the book's readers: marking progress made Ana one;
+  // Fabián added the book but hasn't joined it.
+  await expect(ana.getByRole("listitem").filter({ hasText: "Fabián" })).toHaveCount(0);
 });
 
 test("a one-time link logs in on another device, only once", async ({ browser }) => {

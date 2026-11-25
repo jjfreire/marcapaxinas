@@ -120,15 +120,19 @@ export function Byline({
 }) {
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(createdAt);
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
-      <span className="font-medium text-foreground">
+    <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-sm text-muted-foreground">
+      <span className="font-bold text-foreground">
         {author.avatar} {author.name}
       </span>
-      {showPosition && <span>{positionLabel(dict, unit, position)}</span>}
-      {page && <span>{fmt(dict.discussion.inTheirEdition, { page })}</span>}
+      {/* Commas, not "·": DESIGN.md. */}
       <span>
-        {date}
-        {editedAt && ` (${dict.discussion.edited})`}
+        {[
+          showPosition && positionLabel(dict, unit, position),
+          page && fmt(dict.discussion.inTheirEdition, { page }),
+          editedAt ? `${date} (${dict.discussion.edited})` : date,
+        ]
+          .filter(Boolean)
+          .join(", ")}
       </span>
     </p>
   );
@@ -139,7 +143,7 @@ export function Byline({
 export function Ahead({ count, one, other }: { count: number; one: string; other: string }) {
   if (count === 0) return null;
   return (
-    <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
+    <p className="rounded-md border-2 border-dashed border-stamp px-4 py-4 text-center motion-safe:-rotate-1">
       {count === 1 ? one : fmt(other, { count })}
     </p>
   );

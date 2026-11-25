@@ -37,8 +37,9 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
         {threads.length === 0 && <p className="text-muted-foreground">{ctx.dict.notes.empty}</p>}
         {[...groups.entries()].map(([position, list]) => (
           <section key={position} className="flex flex-col gap-3">
-            <h2 className="font-serif text-lg font-semibold">
+            <h2 className="flex items-center gap-3 font-mono text-sm font-bold tracking-widest text-muted-foreground uppercase">
               {positionLabel(ctx.dict, ctx.book.anchorUnit, position)}
+              <span className="h-px flex-1 bg-rule" aria-hidden />
             </h2>
             {list.map((thread) => (
               <ThreadCard key={thread.id} thread={thread} ctx={ctx} now={now} />
@@ -46,7 +47,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
           </section>
         ))}
         <Ahead count={ahead.notes} one={ctx.dict.notes.aheadOne} other={ctx.dict.notes.aheadOther} />
-        <NoteComposer ctx={ctx} />
+        {ctx.isReader && <NoteComposer ctx={ctx} />}
       </>
     );
   });
@@ -132,7 +133,7 @@ function ThreadCard({ thread, ctx, now }: { thread: Thread; ctx: BookContext; no
     <Panel className="flex flex-col gap-3">
       <NoteBody note={thread} ctx={ctx} now={now} />
       {(thread.replies.length > 0 || thread.hiddenReplies > 0) && (
-        <ul className="flex flex-col gap-4 border-l-2 border-border pl-4">
+        <ul className="flex flex-col gap-4 border-l-2 border-stamp pl-4">
           {thread.replies.map((reply) => (
             <li key={reply.id} className="flex flex-col gap-2">
               <NoteBody note={reply} ctx={ctx} now={now} isReply />
@@ -147,7 +148,7 @@ function ThreadCard({ thread, ctx, now }: { thread: Thread; ctx: BookContext; no
           )}
         </ul>
       )}
-      {thread.body !== null && (
+      {thread.body !== null && ctx.isReader && (
         <details className="group">
           <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-lg text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
             {dict.notes.reply}

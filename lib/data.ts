@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNull, lte } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -60,18 +60,18 @@ export async function getNextBook(after: Book): Promise<Book | null> {
   return next ?? null;
 }
 
-// Every member with their position on the book (0 if they haven't
-// marked any), furthest first.
+// The book's readers (joined, not left) with their position, furthest
+// first.
 export async function getProgressBoard(bookId: string) {
-  const rows = await db
+  return db
     .select({
       id: members.id,
       name: members.name,
       avatar: members.avatar,
       position: progress.position,
     })
-    .from(members)
-    .leftJoin(progress, and(eq(progress.memberId, members.id), eq(progress.bookId, bookId)))
+    .from(progress)
+    .innerJoin(members, eq(members.id, progress.memberId))
+    .where(and(eq(progress.bookId, bookId), isNull(progress.leftAt)))
     .orderBy(desc(progress.position), asc(members.name));
-  return rows.map((row) => ({ ...row, position: row.position ?? 0 }));
 }

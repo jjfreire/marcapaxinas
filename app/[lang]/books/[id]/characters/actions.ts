@@ -15,6 +15,7 @@ import {
   positionError,
   positionSchema,
   readerFor,
+  writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
@@ -29,7 +30,7 @@ export async function createCharacter(_prev: FormState, formData: FormData): Pro
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, characterName: name, position } = parsed.data;
-  const reader = await readerFor(bookId);
+  const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   const error = positionError(position, 0, reader.progress);
   if (error) return { error };
@@ -71,7 +72,7 @@ export async function createTake(_prev: FormState, formData: FormData): Promise<
   const parsed = takeSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, characterId, position, body } = parsed.data;
-  const reader = await readerFor(bookId);
+  const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   const character = await visibleCharacter(bookId, characterId, reader.progress);
   if (!character) return { error: "notAllowed" };

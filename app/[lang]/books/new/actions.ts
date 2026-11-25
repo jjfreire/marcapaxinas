@@ -7,7 +7,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { books, members } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import { requireAdmin } from "@/lib/admin";
+import { getCurrentMember } from "@/lib/auth";
+import { canAddBooks } from "@/lib/books";
 import { getClub } from "@/lib/data";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 
@@ -26,13 +27,12 @@ const schema = z.object({
 });
 
 export async function createBook(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!(await requireAdmin())) return { error: "forbidden" };
+  const member = await getCurrentMember();
+  const club = await getClub();
+  if (!member || !club || !canAddBooks(member, club)) return { error: "forbidden" };
   const parsed = schema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { lang, pickedBy, length, ...book } = parsed.data;
-
-  const club = await getClub();
-  if (!club) return { error: "forbidden" };
 
   // The book keeps the unit the club uses today; percent always runs to 100.
   const anchorUnit = club.anchorUnit;
@@ -44,6 +44,6 @@ export async function createBook(_prev: FormState, formData: FormData): Promise<
     if (!exists) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
   }
 
-  await db.insert(books).values({ ...book, pickedBy, anchorUnit, length: bookLength });
+  await db.insert(books).values({ ...book, pickedBy, createdBy: member.id, anchorUnit, length: bookLength });
   redirect(`/${lang}`);
 }

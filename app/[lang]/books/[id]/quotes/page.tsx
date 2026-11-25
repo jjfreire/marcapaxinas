@@ -21,7 +21,7 @@ export default function QuotesPage({ params }: PageProps<"/[lang]/books/[id]/quo
 
 async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "params">) {
   const { id } = await params;
-  return bookPage(id, "quotes", async ({ book, progress, dict, locale, member, club }) => {
+  return bookPage(id, "quotes", async ({ book, progress, dict, locale, member, club, isReader }) => {
     const [list, ahead, now] = await Promise.all([
       listQuotes(book.id, progress),
       countAhead(book.id, progress),
@@ -64,22 +64,24 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
           </Panel>
         ))}
         <Ahead count={ahead.quotes} one={dict.quotes.aheadOne} other={dict.quotes.aheadOther} />
-        <Panel>
-          <ComposeForm
-            action={createQuote}
-            hidden={{ bookId: book.id }}
-            submitLabel={dict.quotes.add}
-            messages={{
-              invalidForm: dict.discussion.saveFailed,
-              notAllowed: dict.discussion.notAllowed,
-              positionTooFar: dict.discussion.positionTooFar,
-            }}
-          >
-            <TextField id="quote-text" name="text" label={dict.quotes.text} max={limits.quote} dict={dict} locale={locale} />
-            <PositionField id="quote-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
-            {book.anchorUnit === "chapter" && <PageField id="quote-page" dict={dict} />}
-          </ComposeForm>
-        </Panel>
+        {isReader && (
+          <Panel>
+            <ComposeForm
+              action={createQuote}
+              hidden={{ bookId: book.id }}
+              submitLabel={dict.quotes.add}
+              messages={{
+                invalidForm: dict.discussion.saveFailed,
+                notAllowed: dict.discussion.notAllowed,
+                positionTooFar: dict.discussion.positionTooFar,
+              }}
+            >
+              <TextField id="quote-text" name="text" label={dict.quotes.text} max={limits.quote} dict={dict} locale={locale} />
+              <PositionField id="quote-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
+              {book.anchorUnit === "chapter" && <PageField id="quote-page" dict={dict} />}
+            </ComposeForm>
+          </Panel>
+        )}
       </>
     );
   });

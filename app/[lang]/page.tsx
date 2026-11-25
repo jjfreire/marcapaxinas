@@ -10,6 +10,7 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { type Book, getCurrentBook, getNextBook, getProgressBoard, listMembers } from "@/lib/data";
 import { formatMeeting, formatMonth, formatPosition } from "@/lib/format";
+import { canAddBooks } from "@/lib/books";
 import { memberPage } from "@/lib/page";
 
 import { setProgress } from "./actions";
@@ -23,13 +24,13 @@ export default function HomePage() {
 }
 
 function Home() {
-  return memberPage(async ({ member, dict, locale }) => {
+  return memberPage(async ({ member, club, dict, locale }) => {
     const book = await getCurrentBook();
     if (!book) {
       return (
         <Panel className="flex flex-col items-start gap-4">
           <p className="text-muted-foreground">{dict.home.noBook}</p>
-          {member.isAdmin && (
+          {canAddBooks(member, club) && (
             <Link href={`/${locale}/books/new`} className={buttonVariants()}>
               {dict.home.addFirstBook}
             </Link>
@@ -59,7 +60,7 @@ function Home() {
             {formatMonth(locale, next.month)})
           </p>
         )}
-        {member.isAdmin && (
+        {canAddBooks(member, club) && (
           <Link href={`/${locale}/books/new`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
             {dict.home.addBook}
           </Link>

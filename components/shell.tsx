@@ -1,13 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
-
+import { BottomNav } from "@/components/bottom-nav";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 
-// Header + page body for a logged-in member.
+// Header + page body + bottom navigation for a logged-in member.
 export function Shell({
   member,
   dict,
@@ -21,29 +20,28 @@ export function Shell({
   clubName: string;
   children: ReactNode;
 }) {
-  // Ghost buttons: 44px tall, so they are easy to hit with a thumb.
-  const link = buttonVariants({ variant: "ghost", className: "px-3 text-muted-foreground" });
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 pb-16 pt-4">
-      <header className="flex items-center justify-between gap-3">
-        <Link href={`/${locale}`} className="truncate font-serif text-lg font-semibold">
-          {clubName}
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
+        <Link href={`/${locale}`} className="flex min-h-11 min-w-0 flex-col justify-center">
+          <span className="font-mono text-xs font-bold tracking-widest text-muted-foreground uppercase">
+            {dict.nav.kicker}
+          </span>
+          <span className="truncate font-serif text-xl font-bold leading-tight">{clubName}</span>
         </Link>
-        <nav className="-mr-3 flex shrink-0 items-center">
-          <Link href={`/${locale}`} className={link}>
-            {dict.nav.home}
-          </Link>
-          {member.isAdmin && (
-            <Link href={`/${locale}/club`} className={link}>
-              {dict.nav.club}
-            </Link>
-          )}
-          <Link href={`/${locale}/me`} className={link} aria-label={dict.nav.me}>
-            {member.avatar ?? "🙂"}
-          </Link>
-        </nav>
+        <Link
+          href={`/${locale}/me`}
+          aria-label={dict.nav.me}
+          className="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-foreground text-xl"
+        >
+          {member.avatar ?? "🙂"}
+        </Link>
       </header>
-      <main className="flex flex-col gap-5">{children}</main>
+      <main className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-28">{children}</main>
+      <BottomNav
+        locale={locale}
+        labels={{ home: dict.nav.home, books: dict.nav.books, club: dict.nav.club, me: dict.nav.meShort, main: dict.nav.main }}
+      />
     </div>
   );
 }
@@ -52,7 +50,7 @@ export function Shell({
 export function Bare({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-10">
-      <p className="font-serif text-lg text-muted-foreground">marcapaxinas</p>
+      <p className="font-mono text-sm font-bold tracking-widest text-muted-foreground uppercase">marcapaxinas</p>
       {children}
     </main>
   );

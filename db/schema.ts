@@ -18,6 +18,8 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 export const anchorUnits = ["chapter", "page", "percent"] as const;
+// Who can add books to the club (decided 2026-11-25).
+export const bookAdders = ["everyone", "admins"] as const;
 
 // Length limits for what members write (decided 2026-11-25). Enforced by
 // Zod in the Server Actions and by CHECKs here.
@@ -49,6 +51,9 @@ export const club = sqliteTable(
     // How long after posting a note, reply or quote its author may edit it.
     // The UI says so next to the edit button.
     editWindowMinutes: integer("edit_window_minutes").notNull().default(10),
+    // Who adds books: every member, or only admins. A book's creator and
+    // admins can always edit or delete it.
+    booksAddedBy: text("books_added_by", { enum: bookAdders }).notNull().default("everyone"),
     createdAt: createdAt(),
   },
   (t) => [check("club_single_row", sql`${t.id} = 1`)],
@@ -99,6 +104,11 @@ export const books = sqliteTable(
     pickedBy: text("picked_by").references(() => members.id, {
       onDelete: "set null",
     }),
+    // Who added it to the app (null for books added before M3, or if that
+    // member was removed): they and admins may edit or delete it.
+    createdBy: text("created_by").references(() => members.id, {
+      onDelete: "set null",
+    }),
     // Copied from club.anchorUnit when the book is created, so changing
     // the club setting never reinterprets an existing book's positions.
     anchorUnit: text("anchor_unit", { enum: anchorUnits }).notNull(),
@@ -119,6 +129,11 @@ export const books = sqliteTable(
 
 // How far each member has read: the last position they finished.
 // 0 = not started.
+//
+// A row also means "this member reads this book" (they joined it, or
+// marked progress): they appear on its progress board and can write in
+// it. Leaving sets `leftAt` and keeps the position, so what they could
+// already see stays visible and what they wrote stays.
 export const progress = sqliteTable(
   "progress",
   {
@@ -130,6 +145,7 @@ export const progress = sqliteTable(
       .references(() => books.id, { onDelete: "cascade" }),
     position: integer("position").notNull().default(0),
     updatedAt: createdAt(),
+    leftAt: timestamp("left_at"),
   },
   (t) => [primaryKey({ columns: [t.memberId, t.bookId] })],
 );

@@ -13,6 +13,7 @@ import {
   positionError,
   positionSchema,
   readerFor,
+  writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
@@ -30,7 +31,7 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, parentId, position, page, body } = parsed.data;
 
-  const reader = await readerFor(bookId);
+  const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
 
   let min = 0;

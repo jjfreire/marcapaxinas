@@ -22,7 +22,7 @@ export default function CharactersPage({ params }: PageProps<"/[lang]/books/[id]
 
 async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/characters">, "params">) {
   const { id } = await params;
-  return bookPage(id, "characters", async ({ book, progress, dict, locale }) => {
+  return bookPage(id, "characters", async ({ book, progress, dict, locale, isReader }) => {
     const [list, ahead] = await Promise.all([listCharacters(book.id, progress), countAhead(book.id, progress)]);
     return (
       <>
@@ -51,24 +51,26 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
           </ul>
         )}
         <Ahead count={ahead.characters} one={dict.characters.aheadOne} other={dict.characters.aheadOther} />
-        <Panel>
-          <ComposeForm
-            action={createCharacter}
-            hidden={{ bookId: book.id }}
-            submitLabel={dict.characters.add}
-            messages={{
-              invalidForm: dict.discussion.saveFailed,
-              notAllowed: dict.discussion.notAllowed,
-              positionTooFar: dict.discussion.positionTooFar,
-              duplicate: dict.characters.duplicate,
-            }}
-          >
-            <FormField id="character-name" label={dict.characters.name}>
-              <Input id="character-name" name="characterName" required maxLength={limits.characterName} />
-            </FormField>
-            <PositionField id="character-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
-          </ComposeForm>
-        </Panel>
+        {isReader && (
+          <Panel>
+            <ComposeForm
+              action={createCharacter}
+              hidden={{ bookId: book.id }}
+              submitLabel={dict.characters.add}
+              messages={{
+                invalidForm: dict.discussion.saveFailed,
+                notAllowed: dict.discussion.notAllowed,
+                positionTooFar: dict.discussion.positionTooFar,
+                duplicate: dict.characters.duplicate,
+              }}
+            >
+              <FormField id="character-name" label={dict.characters.name}>
+                <Input id="character-name" name="characterName" required maxLength={limits.characterName} />
+              </FormField>
+              <PositionField id="character-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
+            </ComposeForm>
+          </Panel>
+        )}
       </>
     );
   });

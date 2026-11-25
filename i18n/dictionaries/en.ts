@@ -11,6 +11,10 @@ export const en: Dictionary = {
     invalid: "Not valid.",
   },
   nav: {
+    kicker: "Book club",
+    books: "Books",
+    meShort: "Me",
+    main: "Main",
     home: "Home",
     club: "Club",
     me: "My account",
@@ -78,6 +82,9 @@ export const en: Dictionary = {
     notStarted: "You haven't started yet",
     updateProgress: "Change on home",
     goToDiscussion: "Go to the discussion",
+    join: "I'm reading it",
+    joinHint: "Join to write notes, characters and quotes.",
+    leave: "Stop reading it",
   },
   discussion: {
     visibleFrom: "Visible from",
@@ -176,5 +183,22 @@ export const en: Dictionary = {
     submit: "Log in",
     invalid:
       "This link has expired or was already used. Generate a new one from a device where you're logged in.",
+  },
+  clubPage: {
+    title: "Club",
+    thisMonth: "This month",
+    notReading: "Not reading any of this month's books.",
+    admin: "admin",
+    settings: "Club settings",
+  },
+  shelf: {
+    title: "Books",
+    reading: "Reading",
+    upcoming: "Upcoming",
+    read: "Read",
+    empty: "No books yet.",
+    readersNone: "Nobody is reading it yet",
+    readersOne: "1 reader",
+    readersOther: "{count} readers",
   },
 };

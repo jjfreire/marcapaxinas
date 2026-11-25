@@ -4,20 +4,39 @@ import { z } from "zod";
 
 import { getCurrentMember, type Member } from "@/lib/auth";
 import { type Book, type Club, getClub } from "@/lib/data";
-import { editableUntil, getBook, getProgress } from "@/lib/discussion";
+import { editableUntil, getBook, getReading } from "@/lib/discussion";
 
 // Shared checks for the discussion Server Actions. Each action re-reads
 // the session and the viewer's progress from the database: nothing about
 // who you are or how far you've read is trusted from the form.
 
-export type Reader = { member: Member; book: Book; club: Club; progress: number };
+export type Reader = {
+  member: Member;
+  book: Book;
+  club: Club;
+  progress: number;
+  // Joined the book (and hasn't left): only readers write in it.
+  isReader: boolean;
+};
 
 export async function readerFor(bookId: string): Promise<Reader | null> {
   const member = await getCurrentMember();
   if (!member) return null;
-  const [book, club] = await Promise.all([getBook(bookId), getClub()]);
+  const [book, club, reading] = await Promise.all([
+    getBook(bookId),
+    getClub(),
+    getReading(member.id, bookId),
+  ]);
   if (!book || !club) return null;
-  return { member, book, club, progress: await getProgress(member.id, bookId) };
+  return { member, book, club, progress: reading.position, isReader: reading.isReader };
+}
+
+// For actions that add something to a book: the viewer must be one of its
+// readers. Editing or deleting your own things doesn't need it, so leaving
+// a book never strands what you wrote.
+export async function writerFor(bookId: string): Promise<Reader | null> {
+  const reader = await readerFor(bookId);
+  return reader?.isReader ? reader : null;
 }
 
 export const idSchema = z.uuid();

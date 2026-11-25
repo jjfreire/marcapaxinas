@@ -10,8 +10,11 @@ import type { Browser, Page } from "@playwright/test";
 
 export const BASE_URL = "http://localhost:3100";
 const db = createClient({ url: "file:./data/e2e.db" });
+// The server writes to the same file; wait for its lock instead of failing.
+const ready = db.execute("PRAGMA busy_timeout = 5000");
 
 export async function ensureClub(editWindowMinutes = 10) {
+  await ready;
   await db.execute("INSERT OR IGNORE INTO club (id, name) VALUES (1, 'Club de proba')");
   await db.execute({ sql: "UPDATE club SET edit_window_minutes = ? WHERE id = 1", args: [editWindowMinutes] });
 }
@@ -40,10 +43,12 @@ export async function newMember(
   return { id, page: await context.newPage() };
 }
 
-export async function newBook(title: string, length = 20): Promise<string> {
+// `monthOffset`: 0 for this month, -1 for last month, 1 for next month.
+export async function newBook(title: string, length = 20, { monthOffset = 0 } = {}): Promise<string> {
   const id = randomUUID();
   const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const d = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+  const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   await db.execute({
     sql: "INSERT INTO books (id, title, author, month, anchor_unit, length) VALUES (?, ?, 'Autora de proba', ?, 'chapter', ?)",
     args: [id, title, month, length],

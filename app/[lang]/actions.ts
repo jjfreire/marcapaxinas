@@ -26,7 +26,8 @@ export async function setProgress(formData: FormData) {
     .values({ memberId: member.id, bookId, position })
     .onConflictDoUpdate({
       target: [progress.memberId, progress.bookId],
-      set: { position, updatedAt: new Date() },
+      // Marking progress also (re)joins the book.
+      set: { position, updatedAt: new Date(), leftAt: null },
     });
   refresh();
 }

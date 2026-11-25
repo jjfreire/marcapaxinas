@@ -99,28 +99,30 @@ async function Character({ params }: Pick<Props, "params">) {
         ))}
         <Ahead count={hidden} one={dict.characters.takesAheadOne} other={dict.characters.takesAheadOther} />
 
-        <Panel>
-          <ComposeForm
-            action={createTake}
-            hidden={{ bookId: book.id, characterId: character.id }}
-            submitLabel={dict.characters.takeSubmit}
-            messages={{
-              invalidForm: dict.discussion.saveFailed,
-              notAllowed: dict.discussion.notAllowed,
-              positionTooFar: dict.discussion.positionTooFar,
-              positionBeforeParent: dict.characters.takeBeforeCharacter,
-            }}
-          >
-            <TextField id="take-body" name="body" label={dict.characters.newTake} max={limits.take} dict={dict} locale={locale} />
-            <PositionField
-              id="take-position"
-              dict={dict}
-              unit={book.anchorUnit}
-              min={character.position}
-              progress={progress}
-            />
-          </ComposeForm>
-        </Panel>
+        {ctx.isReader && (
+          <Panel>
+            <ComposeForm
+              action={createTake}
+              hidden={{ bookId: book.id, characterId: character.id }}
+              submitLabel={dict.characters.takeSubmit}
+              messages={{
+                invalidForm: dict.discussion.saveFailed,
+                notAllowed: dict.discussion.notAllowed,
+                positionTooFar: dict.discussion.positionTooFar,
+                positionBeforeParent: dict.characters.takeBeforeCharacter,
+              }}
+            >
+              <TextField id="take-body" name="body" label={dict.characters.newTake} max={limits.take} dict={dict} locale={locale} />
+              <PositionField
+                id="take-position"
+                dict={dict}
+                unit={book.anchorUnit}
+                min={character.position}
+                progress={progress}
+              />
+            </ComposeForm>
+          </Panel>
+        )}
 
         {member.isAdmin && (
           <Panel className="flex flex-col gap-2">

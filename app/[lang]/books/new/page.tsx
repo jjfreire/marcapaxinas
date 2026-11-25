@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { currentMonth, listMembers } from "@/lib/data";
+import { canAddBooks } from "@/lib/books";
 import { memberPage } from "@/lib/page";
 
 import { BookForm } from "./book-form";
@@ -16,7 +17,14 @@ export default function NewBookPage() {
 
 function NewBook() {
   return memberPage(
-    async ({ club, dict, locale }) => {
+    async ({ member, club, dict, locale }) => {
+      if (!canAddBooks(member, club)) {
+        return (
+          <Panel>
+            <p>{dict.common.forbidden}</p>
+          </Panel>
+        );
+      }
       const [members, defaultMonth] = await Promise.all([listMembers(), currentMonth()]);
       return (
         <>
@@ -33,6 +41,5 @@ function NewBook() {
         </>
       );
     },
-    { adminOnly: true },
   );
 }

@@ -2,61 +2,75 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* shadcn/ui tokens. Palette from Radix Colors (MIT, radix-ui/colors):
-   sage neutrals (grey with a faint green), jade as the one action colour
-   (bookcloth green), tomato for errors. Every text/background pair meets
-   WCAG AA (4.5:1 text, 3:1 control borders) in both themes; dark mode
-   follows the system and is composed from the dark scales, not inverted. */
+/* shadcn/ui tokens, set to the "Mestura 1" direction in DESIGN.md: a
+   library checkout card. Paper ground, ink-blue type, one accent (the
+   stamp red) for what is yours or needs doing; ruled lines for lists.
+   Every text/background pair meets WCAG AA (4.5:1 text, 3:1 control
+   borders) in both themes. Dark mode ("night library") follows the
+   system and is composed from the same roles, not inverted. */
 
 :root {
-  --background: #f7f9f8; /* sage 2 */
-  --foreground: #1a211e; /* sage 12 */
-  --card: #ffffff;
-  --card-foreground: #1a211e;
-  --popover: #ffffff;
-  --popover-foreground: #1a211e;
-  --primary: #208368; /* jade 11: 4.66:1 with white */
-  --primary-foreground: #ffffff;
-  --secondary: #eef1f0; /* sage 3 */
-  --secondary-foreground: #1a211e;
-  --muted: #e6e9e8; /* sage 4 */
-  --muted-foreground: #5f6563; /* sage 11 */
-  --accent: #e6f7ed; /* jade 3 */
-  --accent-foreground: #1d3b31; /* jade 12 */
-  --destructive: #d13415; /* tomato 11 */
-  --border: #d7dad9; /* sage 6 */
-  --input: #868e8b; /* sage 9: 3.36:1 on white */
-  --ring: #56ba9f; /* jade 8 */
-  --radius: 0.75rem;
+  --background: #f3eee3; /* paper */
+  --foreground: #1e2b3a; /* ink: 12.4:1 on paper */
+  --card: #fbf8f1;
+  --card-foreground: #1e2b3a;
+  --popover: #fbf8f1;
+  --popover-foreground: #1e2b3a;
+  --primary: #1e2b3a; /* ink buttons, card-coloured text: 13.5:1 */
+  --primary-foreground: #fbf8f1;
+  --secondary: #ebe4d6;
+  --secondary-foreground: #1e2b3a;
+  --muted: #e6dfcf;
+  --muted-foreground: #5b6470; /* 5.2:1 on paper */
+  --accent: #ebe4d6;
+  --accent-foreground: #1e2b3a;
+  --destructive: #a12622; /* errors only; not the stamp */
+  --border: #c9bfa8; /* card edge */
+  --input: #1e2b3a; /* control borders are ink */
+  --ring: #b23a2a;
+  --stamp: #b23a2a; /* 5.1:1 on paper, card text on it 5.6:1 */
+  --stamp-foreground: #fbf8f1;
+  --rule: #a9bccb; /* ruled lines, decorative only */
+  --hatch: #e2d9c6;
+  --radius: 0.25rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #101211; /* sage dark 1 */
-    --foreground: #eceeed; /* sage dark 12 */
-    --card: #171918; /* sage dark 2 */
-    --card-foreground: #eceeed;
-    --popover: #202221; /* sage dark 3 */
-    --popover-foreground: #eceeed;
-    --primary: #29a383; /* jade dark 9: 5.97:1 with the dark text */
-    --primary-foreground: #101211;
-    --secondary: #202221;
-    --secondary-foreground: #eceeed;
-    --muted: #272a29; /* sage dark 4 */
-    --muted-foreground: #adb5b2; /* sage dark 11 */
-    --accent: #0f2e22; /* jade dark 3 */
-    --accent-foreground: #adf0d4; /* jade dark 12 */
-    --destructive: #ff977d; /* tomato dark 11 */
-    --border: #373b39; /* sage dark 6 */
-    --input: #63706b; /* sage dark 9 */
-    --ring: #2a7e68; /* jade dark 8 */
+    --background: #14181f;
+    --foreground: #ece6d8; /* 14.3:1 */
+    --card: #1b2029;
+    --card-foreground: #ece6d8;
+    --popover: #1b2029;
+    --popover-foreground: #ece6d8;
+    --primary: #ece6d8;
+    --primary-foreground: #14181f;
+    --secondary: #232a35;
+    --secondary-foreground: #ece6d8;
+    --muted: #262d38;
+    --muted-foreground: #a3a9b2; /* 7.5:1 */
+    --accent: #232a35;
+    --accent-foreground: #ece6d8;
+    --destructive: #ff8f80;
+    --border: #3a4452;
+    --input: #a3a9b2;
+    --ring: #e8806e;
+    --stamp: #e8806e; /* 6.6:1 */
+    --stamp-foreground: #14181f;
+    --rule: #4a5866;
+    --hatch: #262d38;
   }
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-literata);
   --font-serif: var(--font-literata);
   --font-heading: var(--font-literata);
+  --font-mono: var(--font-courier);
+  --color-stamp: var(--stamp);
+  --color-stamp-foreground: var(--stamp-foreground);
+  --color-rule: var(--rule);
+  --color-hatch: var(--hatch);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

@@ -12,6 +12,10 @@ export const es = {
     invalid: "No es válido.",
   },
   nav: {
+    kicker: "Club de lectura",
+    books: "Libros",
+    meShort: "Yo",
+    main: "Principal",
     home: "Inicio",
     club: "Club",
     me: "Mi cuenta",
@@ -79,6 +83,9 @@ export const es = {
     notStarted: "Aún no has empezado",
     updateProgress: "Cambiar en la portada",
     goToDiscussion: "Ir a la conversación",
+    join: "Me apunto",
+    joinHint: "Apúntate para escribir notas, personajes y citas.",
+    leave: "Dejar de leerlo",
   },
   discussion: {
     visibleFrom: "Visible desde",
@@ -177,6 +184,23 @@ export const es = {
     submit: "Entrar",
     invalid:
       "Este enlace ha caducado o ya se usó. Genera otro desde un dispositivo donde tengas la sesión abierta.",
+  },
+  clubPage: {
+    title: "Club",
+    thisMonth: "Este mes",
+    notReading: "No lee ningún libro de este mes.",
+    admin: "admin",
+    settings: "Ajustes del club",
+  },
+  shelf: {
+    title: "Libros",
+    reading: "En curso",
+    upcoming: "Próximos",
+    read: "Leídos",
+    empty: "Aún no hay libros.",
+    readersNone: "Nadie lo lee aún",
+    readersOne: "1 lector",
+    readersOther: "{count} lectores",
   },
 };
 
