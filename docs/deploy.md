@@ -40,7 +40,7 @@ Free on both Hobby plans for a club of friends. You need a GitHub account with t
 In the Turso dashboard, **Create database**:
 
 - **Name**: anything, e.g. `marcapaxinas`.
-- **Region**: the same part of the world as the Vercel region you'll pick below (for a club in Spain: an EU region such as Frankfurt or Ireland). Every page talks to the database, so a database far from the app makes every page slow.
+- **Region**: close to your members (for a club in Spain: Ireland or Frankfurt). You'll put the app in the same region below. Every page talks to the database, so a database far from the app makes every page slow.
 
 Then, on the database's page:
 
@@ -60,7 +60,7 @@ In Vercel, **Add New… → Project**, import the repository. Before deploying:
   - `INVITE_CODE` = your random code
 - Leave the build settings as they are: the repository's `vercel-build` script applies the database migrations and then builds, on every deploy.
 
-Deploy. Then, in **Settings → Functions**, set the **region** next to your Turso database (e.g. Frankfurt, `fra1`) and redeploy once.
+Deploy. Then, in **Settings → Functions → Function Region**, pick the region of your Turso database and redeploy once. Turso's region is in the database URL: `aws-eu-west-1` is Ireland, so Vercel's Dublin (`dub1`); `aws-eu-central-1` is Frankfurt (`fra1`).
 
 ### 3. Create the club
 
