@@ -75,6 +75,21 @@ export const en: Dictionary = {
     optional: "optional",
     submit: "Create book",
     percentNote: "Progress goes from 1 to 100%.",
+    editLink: "Edit book",
+    editTitle: "Edit book",
+    back: "Back to the book",
+    notManager: "Only whoever added this book or a club admin can change it.",
+    unitFixed: "Progress is marked {unit}. That can't be changed.",
+    lengthTooShort: "It can't be less than {min}: the book has already been read or discussed up to there.",
+    delete: "Delete book",
+    deleteWarning:
+      "It goes for the whole club, along with everyone's progress, and it can't be undone. You'll lose:",
+    lost: {
+      notes: { one: "1 note or reply", other: "{count} notes and replies" },
+      quotes: { one: "1 quote", other: "{count} quotes" },
+      characters: { one: "1 character, with its takes", other: "{count} characters, with their takes" },
+    },
+    confirmDelete: "Yes, delete the book",
   },
   bookPage: {
     tabs: { notes: "Notes", characters: "Characters", quotes: "Quotes" },
@@ -165,6 +180,9 @@ export const en: Dictionary = {
     anchorHelp:
       "Applies to new books. By chapter works even if everyone reads a different edition.",
     editWindow: "Minutes to edit a note after posting it",
+    booksAddedBy: "Who adds books",
+    booksAddedByHelp: "Whoever adds a book can edit or delete it, and so can club admins.",
+    bookAdders: { everyone: "Any member", admins: "Only club admins" },
   },
   me: {
     title: "My account",

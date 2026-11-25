@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { anchorUnits, club } from "@/db/schema";
+import { anchorUnits, bookAdders, club } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 
@@ -12,6 +12,7 @@ const schema = z.object({
   name: z.string().min(1).max(60),
   anchorUnit: z.enum(anchorUnits),
   editWindowMinutes: z.coerce.number().int().min(0).max(120),
+  booksAddedBy: z.enum(bookAdders),
 });
 
 export async function saveClub(_prev: FormState, formData: FormData): Promise<FormState> {

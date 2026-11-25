@@ -76,6 +76,21 @@ export const es = {
     optional: "opcional",
     submit: "Crear libro",
     percentNote: "Se marca del 1 al 100 %.",
+    editLink: "Editar libro",
+    editTitle: "Editar libro",
+    back: "Volver al libro",
+    notManager: "Solo quien añadió este libro o quien administra el club puede cambiarlo.",
+    unitFixed: "El progreso se marca {unit}. Eso no se puede cambiar.",
+    lengthTooShort: "No puede ser menos de {min}: el libro ya se ha leído o comentado hasta ahí.",
+    delete: "Borrar libro",
+    deleteWarning:
+      "Se borra para todo el club, con el progreso de cada lector, y no se puede deshacer. Se perderá:",
+    lost: {
+      notes: { one: "1 nota o respuesta", other: "{count} notas y respuestas" },
+      quotes: { one: "1 cita", other: "{count} citas" },
+      characters: { one: "1 personaje, con sus opiniones", other: "{count} personajes, con sus opiniones" },
+    },
+    confirmDelete: "Sí, borrar el libro",
   },
   bookPage: {
     tabs: { notes: "Notas", characters: "Personajes", quotes: "Citas" },
@@ -166,6 +181,9 @@ export const es = {
     anchorHelp:
       "Se aplica a los libros nuevos. Por capítulo funciona aunque cada uno lea una edición distinta.",
     editWindow: "Minutos para editar una nota después de publicarla",
+    booksAddedBy: "Quién añade libros",
+    booksAddedByHelp: "Quien añade un libro puede editarlo o borrarlo, igual que quien administra el club.",
+    bookAdders: { everyone: "Cualquier miembro", admins: "Solo quien administra el club" },
   },
   me: {
     title: "Mi cuenta",

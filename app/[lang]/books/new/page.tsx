@@ -5,6 +5,7 @@ import { currentMonth, listMembers } from "@/lib/data";
 import { canAddBooks } from "@/lib/books";
 import { memberPage } from "@/lib/page";
 
+import { createBook } from "./actions";
 import { BookForm } from "./book-form";
 
 export default function NewBookPage() {
@@ -31,10 +32,12 @@ function NewBook() {
           <Title>{dict.book.newTitle}</Title>
           <Panel>
             <BookForm
+              action={createBook}
+              submitLabel={dict.book.submit}
               dict={{ book: dict.book, common: dict.common, units: dict.units }}
               locale={locale}
               unit={club.anchorUnit}
-              defaultMonth={defaultMonth}
+              initial={{ month: defaultMonth }}
               members={members.map(({ id, name, avatar }) => ({ id, name, avatar }))}
             />
           </Panel>

@@ -10,6 +10,7 @@ import { positionLabel } from "@/components/discussion";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
+import { canManageBook } from "@/lib/books";
 import type { Book, Club } from "@/lib/data";
 import { getBook, getReading } from "@/lib/discussion";
 import { memberPage } from "@/lib/page";
@@ -50,7 +51,7 @@ export function bookPage(
   });
 }
 
-function BookHeader({ book, progress, isReader, dict, locale }: BookContext) {
+function BookHeader({ book, progress, isReader, member, dict, locale }: BookContext) {
   return (
     <header className="flex flex-col gap-1">
       <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{book.title}</h1>
@@ -68,6 +69,14 @@ function BookHeader({ book, progress, isReader, dict, locale }: BookContext) {
         <Link href={`/${locale}`} className={buttonVariants({ variant: "link", className: "px-0 font-mono text-sm" })}>
           {dict.bookPage.updateProgress}
         </Link>
+        {canManageBook(member, book) && (
+          <Link
+            href={`/${locale}/books/${book.id}/edit`}
+            className={buttonVariants({ variant: "link", className: "px-0 font-mono text-sm" })}
+          >
+            {dict.book.editLink}
+          </Link>
+        )}
       </p>
       {isReader ? (
         <form action={leaveBook}>
