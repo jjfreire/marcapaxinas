@@ -18,7 +18,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** M3 notes index merged (both reviews passed in two rounds): the Notes tab lists positions with visible notes from your position backwards, each chapter's notes on their own page 20 at a time, prev/next at the top and bottom. **M3 is done**; 31 e2e tests pass.
 - **Done since:** from the maintainer's M3 review: someone who doesn't read a book can see it all with spoilers after confirming (`spoiler_peeks`), and gets that choice instead of empty tabs. Both reviews passed in two rounds. Also from that review: finished books stay on home until their meetup; Books has "My books" / "All" tabs with my stamp on each book. Both reviews passed in two rounds.
 - **Done since:** from a beta tester's phone review (2026-11-25): one typeface (Literata); the book form's month as two selects in the app's language and a written-out meetup preview under the native picker, plus the iOS date-input overflow fix (unverified on a real iPhone).
-- **In progress:** book page navigation (`m3-book-nav`: composers behind a button, tappable index rows, sticky book bar) and home sections (`m3-home-sections`: bigger sticky headings with counts, cards by section), both in review.
+- **Done since:** home sections you can tell apart: bigger sticky headings with counts, a full card for what I read, a quiet one for finished books, a dashed one for books to join.
+- **In progress:** book page navigation (`m3-book-nav`: composers behind a button, tappable index rows, sticky book bar), in review.
 - **Next:** the maintainer tries M3 on a phone; then M4 (ship it: member management, PWA, deploy guide, deploy for our club). Left for later from the UX review: progress can only be changed on home (the link says so).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
