@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 
-import { Card, Skeleton, Title } from "@/components/ui";
+import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { memberPage } from "@/lib/page";
 
 import { ClubForm } from "./club-form";
 
 export default function ClubPage() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <ClubSettings />
     </Suspense>
   );
@@ -18,7 +18,7 @@ function ClubSettings() {
     ({ club, dict }) => (
       <>
         <Title>{dict.club.title}</Title>
-        <Card>
+        <Panel>
           <ClubForm
             dict={{ club: dict.club, common: dict.common, units: dict.units }}
             initial={{
@@ -27,7 +27,7 @@ function ClubSettings() {
               editWindowMinutes: club.editWindowMinutes,
             }}
           />
-        </Card>
+        </Panel>
       </>
     ),
     { adminOnly: true },

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Card, Skeleton, Title } from "@/components/ui";
+import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { currentMonth, listMembers } from "@/lib/data";
 import { memberPage } from "@/lib/page";
 
@@ -8,7 +8,7 @@ import { BookForm } from "./book-form";
 
 export default function NewBookPage() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <NewBook />
     </Suspense>
   );
@@ -21,7 +21,7 @@ function NewBook() {
       return (
         <>
           <Title>{dict.book.newTitle}</Title>
-          <Card>
+          <Panel>
             <BookForm
               dict={{ book: dict.book, common: dict.common, units: dict.units }}
               locale={locale}
@@ -29,7 +29,7 @@ function NewBook() {
               defaultMonth={defaultMonth}
               members={members.map(({ id, name, avatar }) => ({ id, name, avatar }))}
             />
-          </Card>
+          </Panel>
         </>
       );
     },

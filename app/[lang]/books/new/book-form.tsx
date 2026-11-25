@@ -2,7 +2,10 @@
 
 import { useActionState } from "react";
 
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import { FormField } from "@/components/blocks";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
@@ -33,46 +36,58 @@ export function BookForm({
     state.error === "forbidden" ? dict.common.forbidden : state.error && dict.common.invalidForm;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="lang" value={locale} />
-      <Field label={dict.book.title} error={fieldError("title")}>
-        <input name="title" required maxLength={200} className={inputClass} />
-      </Field>
-      <Field label={dict.book.author} error={fieldError("author")}>
-        <input name="author" required maxLength={200} className={inputClass} />
-      </Field>
-      <div className="grid grid-cols-2 gap-4">
-        <Field label={dict.book.month} error={fieldError("month")}>
-          <input name="month" type="month" required defaultValue={defaultMonth} className={inputClass} />
-        </Field>
+      <FormField id="title" label={dict.book.title} error={fieldError("title")}>
+        <Input id="title" name="title" required maxLength={200} />
+      </FormField>
+      <FormField id="author" label={dict.book.author} error={fieldError("author")}>
+        <Input id="author" name="author" required maxLength={200} />
+      </FormField>
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+        <FormField id="month" label={dict.book.month} error={fieldError("month")}>
+          <Input id="month" name="month" type="month" required defaultValue={defaultMonth} />
+        </FormField>
         {unit === "percent" ? (
-          <p className="self-end pb-2 text-sm text-muted">{dict.book.percentNote}</p>
+          <p className="self-end pb-2 text-sm text-muted-foreground">{dict.book.percentNote}</p>
         ) : (
-          <Field label={dict.units[unit].length} error={fieldError("length")}>
-            <input name="length" type="number" min={1} max={10000} required className={inputClass} />
-          </Field>
+          <FormField id="length" label={dict.units[unit].length} error={fieldError("length")}>
+            <Input
+              id="length"
+              name="length"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={10000}
+              required
+            />
+          </FormField>
         )}
       </div>
-      <Field label={dict.book.pickedBy} error={fieldError("pickedBy")}>
-        <select name="pickedBy" defaultValue="" className={inputClass}>
-          <option value="">{dict.book.nobody}</option>
+      <FormField id="pickedBy" label={dict.book.pickedBy} error={fieldError("pickedBy")}>
+        <NativeSelect id="pickedBy" name="pickedBy" defaultValue="">
+          <NativeSelectOption value="">{dict.book.nobody}</NativeSelectOption>
           {members.map((m) => (
-            <option key={m.id} value={m.id}>
+            <NativeSelectOption key={m.id} value={m.id}>
               {m.avatar} {m.name}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-      </Field>
-      <Field label={optional(dict.book.meetingAt)} error={fieldError("meetingAt")}>
-        <input name="meetingAt" type="datetime-local" className={inputClass} />
-      </Field>
-      <Field label={optional(dict.book.meetingPlace)} error={fieldError("meetingPlace")}>
-        <input name="meetingPlace" maxLength={200} className={inputClass} />
-      </Field>
-      {formError && <p className="text-sm text-accent">{formError}</p>}
-      <button type="submit" disabled={pending} className={buttonClass}>
+        </NativeSelect>
+      </FormField>
+      <FormField id="meetingAt" label={optional(dict.book.meetingAt)} error={fieldError("meetingAt")}>
+        <Input id="meetingAt" name="meetingAt" type="datetime-local" />
+      </FormField>
+      <FormField
+        id="meetingPlace"
+        label={optional(dict.book.meetingPlace)}
+        error={fieldError("meetingPlace")}
+      >
+        <Input id="meetingPlace" name="meetingPlace" maxLength={200} />
+      </FormField>
+      {formError && <p className="text-sm text-destructive">{formError}</p>}
+      <Button type="submit" disabled={pending}>
         {dict.book.submit}
-      </button>
+      </Button>
     </form>
   );
 }

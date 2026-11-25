@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageSkeleton, Title } from "@/components/blocks";
 import { Bare } from "@/components/shell";
-import { Skeleton, Title } from "@/components/ui";
 import { getDictionary, getLocale } from "@/i18n";
 import { getCurrentMember, isValidInviteCode } from "@/lib/auth";
 import { countMembers } from "@/lib/data";
@@ -11,7 +11,7 @@ import { JoinForm } from "./join-form";
 
 export default function JoinPage({ params }: PageProps<"/[lang]/join/[code]">) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <Join params={params} />
     </Suspense>
   );
@@ -30,7 +30,7 @@ async function Join({ params }: Pick<PageProps<"/[lang]/join/[code]">, "params">
     return (
       <Bare>
         <Title>{dict.join.title}</Title>
-        <p className="text-muted">{dict.join.invalidInvite}</p>
+        <p className="text-muted-foreground">{dict.join.invalidInvite}</p>
       </Bare>
     );
   }
@@ -39,7 +39,7 @@ async function Join({ params }: Pick<PageProps<"/[lang]/join/[code]">, "params">
   return (
     <Bare>
       <Title>{isFirst ? dict.join.titleFirst : dict.join.title}</Title>
-      {isFirst && <p className="text-muted">{dict.join.firstHelp}</p>}
+      {isFirst && <p className="text-muted-foreground">{dict.join.firstHelp}</p>}
       <JoinForm
         dict={{ join: dict.join, common: dict.common }}
         locale={locale}

@@ -2,7 +2,10 @@
 
 import { useActionState } from "react";
 
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import { FormField } from "@/components/blocks";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
 import type { AnchorUnit } from "@/lib/format";
@@ -30,34 +33,46 @@ export function ClubForm({
       : state.error && dict.common.invalidForm;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <Field label={dict.club.name} error={fieldError("name")}>
-        <input name="name" required maxLength={60} defaultValue={initial.name} className={inputClass} />
-      </Field>
-      <Field label={dict.club.anchorUnit} hint={dict.club.anchorHelp} error={fieldError("anchorUnit")}>
-        <select name="anchorUnit" defaultValue={initial.anchorUnit} className={inputClass}>
+    <form action={action} className="flex flex-col gap-5">
+      <FormField id="name" label={dict.club.name} error={fieldError("name")}>
+        <Input id="name" name="name" required maxLength={60} defaultValue={initial.name} />
+      </FormField>
+      <FormField
+        id="anchorUnit"
+        label={dict.club.anchorUnit}
+        hint={dict.club.anchorHelp}
+        error={fieldError("anchorUnit")}
+      >
+        <NativeSelect id="anchorUnit" name="anchorUnit" defaultValue={initial.anchorUnit}>
           {units.map((unit) => (
-            <option key={unit} value={unit}>
+            <NativeSelectOption key={unit} value={unit}>
               {dict.units[unit].name}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-      </Field>
-      <Field label={dict.club.editWindow} error={fieldError("editWindowMinutes")}>
-        <input
+        </NativeSelect>
+      </FormField>
+      <FormField
+        id="editWindowMinutes"
+        label={dict.club.editWindow}
+        error={fieldError("editWindowMinutes")}
+      >
+        <Input
+          id="editWindowMinutes"
           name="editWindowMinutes"
           type="number"
+          inputMode="numeric"
           min={0}
           max={120}
           required
           defaultValue={initial.editWindowMinutes}
-          className={inputClass}
         />
-      </Field>
-      {message && <p className={`text-sm ${state.ok ? "text-muted" : "text-accent"}`}>{message}</p>}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      </FormField>
+      {message && (
+        <p className={`text-sm ${state.ok ? "text-muted-foreground" : "text-destructive"}`}>{message}</p>
+      )}
+      <Button type="submit" disabled={pending}>
         {dict.common.save}
-      </button>
+      </Button>
     </form>
   );
 }

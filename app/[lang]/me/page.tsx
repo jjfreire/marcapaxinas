@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
-import { Card, secondaryButtonClass, Skeleton, Title } from "@/components/ui";
+import { PageSkeleton, Panel, Title } from "@/components/blocks";
+import { Button } from "@/components/ui/button";
 import { localeNames, locales } from "@/i18n/config";
 import { memberPage } from "@/lib/page";
 
@@ -9,7 +10,7 @@ import { DeviceLink } from "./device-link";
 
 export default function MePage() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <Me />
     </Suspense>
   );
@@ -22,34 +23,35 @@ function Me() {
         {member.avatar} {member.name}
       </Title>
 
-      <Card className="flex flex-col gap-3">
+      <Panel className="flex flex-col gap-3">
         <h2 className="font-medium">{dict.me.language}</h2>
         <div className="flex flex-wrap gap-2">
           {locales.map((code) => (
             <form key={code} action={setLanguage}>
               <input type="hidden" name="lang" value={code} />
-              <button
+              <Button
                 type="submit"
+                variant="outline"
                 aria-pressed={code === locale}
-                className={`${secondaryButtonClass} aria-pressed:border-accent aria-pressed:bg-accent-soft`}
+                className="aria-pressed:border-primary aria-pressed:bg-accent"
               >
                 {localeNames[code]}
-              </button>
+              </Button>
             </form>
           ))}
         </div>
-      </Card>
+      </Panel>
 
-      <Card className="flex flex-col gap-3">
+      <Panel className="flex flex-col gap-3">
         <h2 className="font-medium">{dict.me.devices}</h2>
         <DeviceLink dict={dict.me} locale={locale} />
-      </Card>
+      </Panel>
 
       <form action={logout}>
         <input type="hidden" name="lang" value={locale} />
-        <button type="submit" className="text-sm text-muted underline">
+        <Button type="submit" variant="link" className="px-0 text-muted-foreground">
           {dict.me.logout}
-        </button>
+        </Button>
       </form>
     </>
   ));

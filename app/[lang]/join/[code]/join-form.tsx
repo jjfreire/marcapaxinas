@@ -2,7 +2,10 @@
 
 import { useActionState } from "react";
 
-import { buttonClass, Field, inputClass } from "@/components/ui";
+import { FormField } from "@/components/blocks";
+import { Button } from "@/components/ui/button";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { avatars } from "@/lib/avatars";
@@ -30,24 +33,24 @@ export function JoinForm({
     state.error === "invalidInvite" ? dict.join.invalidInvite : state.error && dict.common.invalidForm;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="lang" value={locale} />
       <input type="hidden" name="code" value={code} />
       {isFirst && (
-        <Field label={dict.join.clubName} error={fieldError("clubName")}>
-          <input name="clubName" required maxLength={60} className={inputClass} />
-        </Field>
+        <FormField id="clubName" label={dict.join.clubName} error={fieldError("clubName")}>
+          <Input id="clubName" name="clubName" required maxLength={60} />
+        </FormField>
       )}
-      <Field label={dict.join.name} error={fieldError("name")}>
-        <input name="name" required maxLength={40} autoComplete="given-name" className={inputClass} />
-      </Field>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-medium">{dict.join.avatar}</legend>
+      <FormField id="name" label={dict.join.name} error={fieldError("name")}>
+        <Input id="name" name="name" required maxLength={40} autoComplete="given-name" />
+      </FormField>
+      <FieldSet>
+        <FieldLegend variant="label">{dict.join.avatar}</FieldLegend>
         <div className="grid grid-cols-6 gap-2">
           {avatars.map((avatar, i) => (
             <label
               key={avatar}
-              className="flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-line bg-card text-2xl has-checked:border-accent has-checked:bg-accent-soft"
+              className="flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-input bg-card text-2xl has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input
                 type="radio"
@@ -60,11 +63,11 @@ export function JoinForm({
             </label>
           ))}
         </div>
-      </fieldset>
-      {formError && <p className="text-sm text-accent">{formError}</p>}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      </FieldSet>
+      {formError && <p className="text-sm text-destructive">{formError}</p>}
+      <Button type="submit" disabled={pending}>
         {dict.join.submit}
-      </button>
+      </Button>
     </form>
   );
 }

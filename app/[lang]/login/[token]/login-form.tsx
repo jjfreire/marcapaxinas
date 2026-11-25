@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { buttonClass } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
@@ -23,10 +23,10 @@ export function LoginForm({
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="lang" value={locale} />
       <input type="hidden" name="token" value={token} />
-      {state.error && <p className="text-sm text-accent">{dict.invalid}</p>}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      {state.error && <p className="text-sm text-destructive">{dict.invalid}</p>}
+      <Button type="submit" disabled={pending}>
         {dict.submit}
-      </button>
+      </Button>
     </form>
   );
 }

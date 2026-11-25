@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
+
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
@@ -19,14 +21,15 @@ export function Shell({
   clubName: string;
   children: ReactNode;
 }) {
-  const link = "rounded-md px-2 py-1 text-sm text-muted hover:text-ink";
+  // Ghost buttons: 44px tall, so they are easy to hit with a thumb.
+  const link = buttonVariants({ variant: "ghost", className: "px-3 text-muted-foreground" });
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-5 px-4 pb-16 pt-4">
       <header className="flex items-center justify-between gap-3">
         <Link href={`/${locale}`} className="truncate font-serif text-lg font-semibold">
           {clubName}
         </Link>
-        <nav className="flex shrink-0 items-center gap-1">
+        <nav className="-mr-3 flex shrink-0 items-center">
           <Link href={`/${locale}`} className={link}>
             {dict.nav.home}
           </Link>
@@ -49,7 +52,7 @@ export function Shell({
 export function Bare({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-10">
-      <p className="font-serif text-lg text-muted">marcapaxinas</p>
+      <p className="font-serif text-lg text-muted-foreground">marcapaxinas</p>
       {children}
     </main>
   );

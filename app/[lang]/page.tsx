@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { buttonClass, Card, inputClass, secondaryButtonClass, Skeleton } from "@/components/ui";
+import { PageSkeleton, Panel } from "@/components/blocks";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
@@ -13,7 +16,7 @@ import { setProgress } from "./actions";
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<PageSkeleton />}>
       <Home />
     </Suspense>
   );
@@ -24,14 +27,14 @@ function Home() {
     const book = await getCurrentBook();
     if (!book) {
       return (
-        <Card className="flex flex-col items-start gap-4">
-          <p className="text-muted">{dict.home.noBook}</p>
+        <Panel className="flex flex-col items-start gap-4">
+          <p className="text-muted-foreground">{dict.home.noBook}</p>
           {member.isAdmin && (
-            <Link href={`/${locale}/books/new`} className={buttonClass}>
+            <Link href={`/${locale}/books/new`} className={buttonVariants()}>
               {dict.home.addFirstBook}
             </Link>
           )}
-        </Card>
+        </Panel>
       );
     }
     const [board, members, next] = await Promise.all([
@@ -48,13 +51,13 @@ function Home() {
         <ProgressForm book={book} mine={mine} dict={dict} />
         <Board book={book} board={board} member={member} dict={dict} />
         {next && (
-          <p className="text-sm text-muted">
-            {dict.home.upcoming}: <span className="text-ink">{next.title}</span> ·{" "}
+          <p className="text-sm text-muted-foreground">
+            {dict.home.upcoming}: <span className="text-foreground">{next.title}</span> ·{" "}
             {formatMonth(locale, next.month)}
           </p>
         )}
         {member.isAdmin && (
-          <Link href={`/${locale}/books/new`} className={`${secondaryButtonClass} self-start`}>
+          <Link href={`/${locale}/books/new`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
             {dict.home.addBook}
           </Link>
         )}
@@ -75,20 +78,20 @@ function BookCard({
   locale: Locale;
 }) {
   return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-sm text-muted">{formatMonth(locale, book.month)}</p>
+    <Panel className="flex flex-col gap-1">
+      <p className="text-sm text-muted-foreground">{formatMonth(locale, book.month)}</p>
       <h1 className="font-serif text-3xl font-semibold leading-tight">{book.title}</h1>
       <p className="text-lg">{book.author}</p>
       {pickerName && (
-        <p className="text-sm text-muted">{fmt(dict.home.pickedBy, { name: pickerName })}</p>
+        <p className="text-sm text-muted-foreground">{fmt(dict.home.pickedBy, { name: pickerName })}</p>
       )}
       {book.meetingAt && (
-        <p className="mt-3 rounded-lg bg-accent-soft px-3 py-2 text-sm">
+        <p className="mt-3 rounded-lg bg-accent px-3 py-2 text-sm">
           {fmt(dict.home.meeting, { date: formatMeeting(locale, book.meetingAt) })}
           {book.meetingPlace && ` ${fmt(dict.home.meetingPlace, { place: book.meetingPlace })}`}
         </p>
       )}
-    </Card>
+    </Panel>
   );
 }
 
@@ -102,7 +105,7 @@ function ProgressForm({ book, mine, dict }: { book: Book; mine: number; dict: Di
         : formatPosition(dict, book.anchorUnit, n);
 
   return (
-    <Card>
+    <Panel>
       <form action={setProgress} className="flex flex-col gap-2">
         <input type="hidden" name="bookId" value={book.id} />
         <label htmlFor="position" className="text-sm font-medium">
@@ -110,31 +113,29 @@ function ProgressForm({ book, mine, dict }: { book: Book; mine: number; dict: Di
         </label>
         <div className="flex gap-2">
           {book.anchorUnit === "chapter" && book.length <= 300 ? (
-            <select id="position" name="position" defaultValue={mine} key={mine} className={inputClass}>
+            <NativeSelect id="position" name="position" defaultValue={mine} key={mine}>
               {positions.map((n) => (
-                <option key={n} value={n}>
+                <NativeSelectOption key={n} value={n}>
                   {label(n)}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           ) : (
-            <input
+            <Input
               id="position"
               name="position"
               type="number"
+              inputMode="numeric"
               min={0}
               max={book.length}
               defaultValue={mine}
               key={mine}
-              className={inputClass}
             />
           )}
-          <button type="submit" className={buttonClass}>
-            {dict.common.save}
-          </button>
+          <Button type="submit">{dict.common.save}</Button>
         </div>
       </form>
-    </Card>
+    </Panel>
   );
 }
 
@@ -150,7 +151,7 @@ function Board({
   dict: Dictionary;
 }) {
   return (
-    <Card className="flex flex-col gap-3">
+    <Panel className="flex flex-col gap-3">
       <h2 className="font-medium">{dict.home.progressTitle}</h2>
       <ul className="flex flex-col gap-3">
         {board.map((row) => (
@@ -159,7 +160,7 @@ function Board({
               <span className={row.id === member.id ? "font-semibold" : ""}>
                 {row.avatar} {row.name}
               </span>
-              <span className="text-muted">
+              <span className="text-muted-foreground">
                 {row.position === 0
                   ? dict.home.notStarted
                   : row.position >= book.length
@@ -167,15 +168,15 @@ function Board({
                     : formatPosition(dict, book.anchorUnit, row.position)}
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-line">
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full rounded-full bg-accent"
+                className="h-full rounded-full bg-primary"
                 style={{ width: `${(row.position / book.length) * 100}%` }}
               />
             </div>
           </li>
         ))}
       </ul>
-    </Card>
+    </Panel>
   );
 }

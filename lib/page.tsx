@@ -3,7 +3,7 @@ import "server-only";
 import type { ReactNode } from "react";
 
 import { Bare, Shell } from "@/components/shell";
-import { Card, Title } from "@/components/ui";
+import { Panel, Title } from "@/components/blocks";
 import { getDictionary, getLocale } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
@@ -31,7 +31,7 @@ export async function memberPage(
     return (
       <Bare>
         <Title>{dict.welcome.title}</Title>
-        <p className="text-muted">{dict.welcome.body}</p>
+        <p className="text-muted-foreground">{dict.welcome.body}</p>
       </Bare>
     );
   }
@@ -39,9 +39,9 @@ export async function memberPage(
   return (
     <Shell member={member} dict={dict} locale={locale} clubName={club.name}>
       {adminOnly && !member.isAdmin ? (
-        <Card>
+        <Panel>
           <p>{dict.common.forbidden}</p>
-        </Card>
+        </Panel>
       ) : (
         await render(ctx)
       )}

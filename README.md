@@ -68,7 +68,7 @@ Then open `http://localhost:3000/join/<INVITE_CODE>`: the first person to join c
 | `pnpm db:migrate` | Apply pending migrations |
 | `pnpm db:studio` | Browse the database |
 
-Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind, Drizzle ORM on libSQL/SQLite, Zod, Playwright.
+Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind v4, shadcn/ui on Base UI, Drizzle ORM on libSQL/SQLite, Zod, Playwright.
 
 ## License
 

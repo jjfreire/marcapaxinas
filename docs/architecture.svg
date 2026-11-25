@@ -37,7 +37,7 @@
     <text x="722" y="199" font-size="11" font-weight="400" fill="#475569" text-anchor="end">one session per device</text>
     <rect x="436" y="220" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <text x="448" y="243" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Pages</text>
-    <text x="722" y="243" font-size="11" font-weight="400" fill="#475569" text-anchor="end">server components, gl/es/en</text>
+    <text x="722" y="243" font-size="11" font-weight="400" fill="#475569" text-anchor="end">shadcn/ui on Base UI, gl/es/en</text>
     <rect x="436" y="264" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-zod" x="446" y="272" width="20" height="20" fill="#408AFF"/>
     <text x="474" y="287" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Server actions</text>

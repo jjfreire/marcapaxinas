@@ -1,43 +1,94 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* shadcn/ui tokens with marcapaxinas' palette: warm paper, ink, and a
+   bookmark red as the primary colour. Dark mode follows the system. */
 
 :root {
-  --paper: #fbf7f0;
+  --background: #fbf7f0;
+  --foreground: #1f1b16;
   --card: #ffffff;
-  --ink: #1f1b16;
-  --muted: #6b6257;
-  --line: #e6dccd;
-  --accent: #b3412e;
-  --accent-ink: #ffffff;
-  --accent-soft: #f6e3dd;
+  --card-foreground: #1f1b16;
+  --popover: #ffffff;
+  --popover-foreground: #1f1b16;
+  --primary: #b3412e;
+  --primary-foreground: #ffffff;
+  --secondary: #f3ede3;
+  --secondary-foreground: #1f1b16;
+  --muted: #ece4d7;
+  --muted-foreground: #6b6257;
+  --accent: #f6e3dd;
+  --accent-foreground: #1f1b16;
+  --destructive: #a3261a;
+  --border: #e6dccd;
+  --input: #ddd2c1;
+  --ring: #b3412e;
+  --radius: 0.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #17140f;
+    --background: #17140f;
+    --foreground: #efe8dc;
     --card: #211d17;
-    --ink: #efe8dc;
-    --muted: #a89f92;
-    --line: #362f26;
-    --accent: #e07a5f;
-    --accent-ink: #17140f;
-    --accent-soft: #3a2620;
+    --card-foreground: #efe8dc;
+    --popover: #211d17;
+    --popover-foreground: #efe8dc;
+    --primary: #e07a5f;
+    --primary-foreground: #17140f;
+    --secondary: #2a251e;
+    --secondary-foreground: #efe8dc;
+    --muted: #362f26;
+    --muted-foreground: #a89f92;
+    --accent: #3a2620;
+    --accent-foreground: #efe8dc;
+    --destructive: #f08a6e;
+    --border: #362f26;
+    --input: #3d362c;
+    --ring: #e07a5f;
   }
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-card: var(--card);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-soft: var(--accent-soft);
   --font-sans: var(--font-geist-sans);
   --font-serif: var(--font-literata);
+  --font-heading: var(--font-literata);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

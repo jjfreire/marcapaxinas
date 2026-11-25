@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 
-import { buttonClass, inputClass, secondaryButtonClass } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 
@@ -30,18 +31,18 @@ export function DeviceLink({ dict, locale }: { dict: Dictionary["me"]; locale: L
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted">{dict.devicesHelp}</p>
+      <p className="text-sm text-muted-foreground">{dict.devicesHelp}</p>
       {url && (
         <div className="flex gap-2">
-          <input readOnly value={url} className={inputClass} onFocus={(e) => e.target.select()} />
-          <button type="button" onClick={copy} className={secondaryButtonClass}>
+          <Input readOnly value={url} aria-label={dict.devices} onFocus={(e) => e.target.select()} />
+          <Button type="button" variant="outline" onClick={copy}>
             {copied ? dict.copied : dict.copy}
-          </button>
+          </Button>
         </div>
       )}
-      <button type="button" onClick={generate} disabled={pending} className={buttonClass}>
+      <Button type="button" onClick={generate} disabled={pending}>
         {dict.generate}
-      </button>
+      </Button>
     </div>
   );
 }
