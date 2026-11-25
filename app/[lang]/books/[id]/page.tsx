@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageSkeleton, StampText } from "@/components/blocks";
 import { Ahead, positionLabel } from "@/components/discussion";
+import { buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import { bookPage } from "@/lib/book-page";
 import { countAhead, listNotePositions } from "@/lib/discussion";
@@ -27,14 +27,16 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
     const [positions, ahead] = await Promise.all([
       listNotePositions(book.id, progress),
       countAhead(book.id, progress),
-      // Without it, joining from this page ("Me apunto") returned the new
-      // tree but the client kept the old one (the composer didn't show).
-      // Same symptom as the characters list in CLAUDE.md.
-      connection(),
     ]);
 
     return (
       <>
+        {ctx.isReader && (
+          // The composer is at the end, past every row: a way down to it.
+          <a href="#note-body" className={buttonVariants({ variant: "outline", className: "self-start" })}>
+            {dict.notes.write}
+          </a>
+        )}
         <Ahead
           count={ahead.notes}
           one={dict.notes.aheadOne}
@@ -58,13 +60,15 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
                         {/* Your own position is stamped, as on the card. */}
                         {p.position === progress ? <StampText>{label}</StampText> : label}
                       </span>
-                      <span className="flex gap-3 font-mono text-sm text-muted-foreground">
-                        <span>{p.notes === 1 ? dict.notes.countOne : fmt(dict.notes.countOther, { count: p.notes })}</span>
-                        {p.replies > 0 && (
-                          <span>
-                            {p.replies === 1 ? dict.notes.repliesOne : fmt(dict.notes.repliesOther, { count: p.replies })}
-                          </span>
-                        )}
+                      {/* Commas, like the byline ("4 notas, 2 respuestas"). */}
+                      <span className="font-mono text-sm text-muted-foreground">
+                        {[
+                          p.notes === 1 ? dict.notes.countOne : fmt(dict.notes.countOther, { count: p.notes }),
+                          p.replies > 0 &&
+                            (p.replies === 1 ? dict.notes.repliesOne : fmt(dict.notes.repliesOther, { count: p.replies })),
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
                       </span>
                     </Link>
                   </li>

@@ -147,6 +147,8 @@ export const es = {
     notThereYet: "Lo que haya aquí lo verás cuando llegues.",
     showing: "{shown} de {total} notas",
     showMore: "Ver más notas",
+    write: "Escribir una nota",
+    around: "Puntos del libro con notas",
   },
   characters: {
     empty: "Aún no hay personajes hasta aquí.",

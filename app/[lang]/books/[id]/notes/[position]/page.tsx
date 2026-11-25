@@ -10,6 +10,7 @@ import { fmt } from "@/i18n/config";
 import { bookPage } from "@/lib/book-page";
 import { listThreadsAt, neighbourPositions, renderNow } from "@/lib/discussion";
 
+import { FocusHash } from "../focus-hash";
 import { NoteComposer, ThreadItem } from "../parts";
 
 type Props = PageProps<"/[lang]/books/[id]/notes/[position]">;
@@ -81,10 +82,35 @@ async function NotesAt({ params, searchParams }: Props) {
       renderNow(),
     ]);
 
+    // Previous and next positions with visible notes, under the heading
+    // and again at the end.
+    const neighbours = (edge: string) =>
+      (around.previous !== null || around.next !== null) && (
+        <nav
+          aria-label={dict.notes.around}
+          className={`flex flex-wrap justify-between gap-2 border-rule font-mono text-sm ${edge}`}
+        >
+          {around.previous !== null ? (
+            <Link href={`${base}/notes/${around.previous}`} className="inline-flex h-11 items-center">
+              ← {fmt(dict.notes.previous, { position: positionLabel(dict, book.anchorUnit, around.previous) })}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {around.next !== null && (
+            <Link href={`${base}/notes/${around.next}`} className="inline-flex h-11 items-center">
+              {fmt(dict.notes.next, { position: positionLabel(dict, book.anchorUnit, around.next) })} →
+            </Link>
+          )}
+        </nav>
+      );
+
     return (
       <>
+        <FocusHash key={limit} />
         {back}
         {heading}
+        {neighbours("-mt-3 border-b pb-2")}
         {threads.length === 0 ? (
           <p className="text-muted-foreground">{dict.notes.emptyHere}</p>
         ) : (
@@ -94,35 +120,23 @@ async function NotesAt({ params, searchParams }: Props) {
             ))}
           </div>
         )}
-        {total > threads.length && (
+        {total > PAGE && (
           <div className="flex flex-col items-start gap-2">
-            <p className="font-mono text-sm text-muted-foreground">
+            {/* A status, so "show more" is announced: "40 de 45 notas". */}
+            <p role="status" className="font-mono text-sm text-muted-foreground">
               {fmt(dict.notes.showing, { shown: threads.length, total })}
             </p>
-            <Link
-              href={`${base}/notes/${position}?n=${limit + PAGE}#t${limit + 1}`}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              {dict.notes.showMore}
-            </Link>
+            {total > threads.length && (
+              <Link
+                href={`${base}/notes/${position}?n=${limit + PAGE}#t${limit + 1}`}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                {dict.notes.showMore}
+              </Link>
+            )}
           </div>
         )}
-        {(around.previous !== null || around.next !== null) && (
-          <nav className="flex flex-wrap justify-between gap-2 border-t border-rule pt-2 font-mono text-sm">
-            {around.previous !== null ? (
-              <Link href={`${base}/notes/${around.previous}`} className="inline-flex h-11 items-center">
-                ← {fmt(dict.notes.previous, { position: positionLabel(dict, book.anchorUnit, around.previous) })}
-              </Link>
-            ) : (
-              <span />
-            )}
-            {around.next !== null && (
-              <Link href={`${base}/notes/${around.next}`} className="inline-flex h-11 items-center">
-                {fmt(dict.notes.next, { position: positionLabel(dict, book.anchorUnit, around.next) })} →
-              </Link>
-            )}
-          </nav>
-        )}
+        {neighbours("border-t pt-2")}
         {ctx.isReader && <NoteComposer ctx={ctx} position={position} />}
       </>
     );

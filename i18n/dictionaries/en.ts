@@ -146,6 +146,8 @@ export const en: Dictionary = {
     notThereYet: "Whatever is here, you'll see it when you get there.",
     showing: "{shown} of {total} notes",
     showMore: "Show more notes",
+    write: "Write a note",
+    around: "Places in the book with notes",
   },
   characters: {
     empty: "No characters up to here yet.",

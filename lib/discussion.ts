@@ -86,17 +86,20 @@ const noteFields = {
 };
 
 // A top-level note is shown while it's live, or deleted but still holding
-// live replies (as a placeholder, without its text).
+// live replies the viewer can see (as a placeholder, without its text).
 const replies = alias(notes, "replies");
-const shownThread = or(
-  isNull(notes.deletedAt),
-  exists(
-    db
-      .select({ one: sql`1` })
-      .from(replies)
-      .where(and(eq(replies.parentId, notes.id), isNull(replies.deletedAt))),
-  ),
-);
+const shownThread = (viewerProgress: number) =>
+  or(
+    isNull(notes.deletedAt),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(replies)
+        .where(
+          and(eq(replies.parentId, notes.id), isNull(replies.deletedAt), lte(replies.position, viewerProgress)),
+        ),
+    ),
+  );
 
 // Visible threads at one position, in the viewer's book.
 const threadsAt = (bookId: string, position: number, viewerProgress: number) =>
@@ -105,7 +108,7 @@ const threadsAt = (bookId: string, position: number, viewerProgress: number) =>
     isNull(notes.parentId),
     eq(notes.position, position),
     lte(notes.position, viewerProgress),
-    shownThread,
+    shownThread(viewerProgress),
   );
 
 export type NotePosition = { position: number; notes: number; replies: number };
@@ -120,7 +123,7 @@ export async function listNotePositions(bookId: string, viewerProgress: number):
       .select({ position: notes.position, n: count() })
       .from(notes)
       .where(
-        and(eq(notes.bookId, bookId), isNull(notes.parentId), lte(notes.position, viewerProgress), shownThread),
+        and(eq(notes.bookId, bookId), isNull(notes.parentId), lte(notes.position, viewerProgress), shownThread(viewerProgress)),
       )
       .groupBy(notes.position)
       .orderBy(desc(notes.position)),
@@ -207,7 +210,7 @@ export async function neighbourPositions(bookId: string, position: number, viewe
     eq(notes.bookId, bookId),
     isNull(notes.parentId),
     lte(notes.position, viewerProgress),
-    shownThread,
+    shownThread(viewerProgress),
   );
   const [[before], [after]] = await Promise.all([
     db

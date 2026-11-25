@@ -27,14 +27,14 @@ async function seedNote(
   memberId: string,
   position: number,
   body: string,
-  { parentId, deleted = false }: { parentId?: string; deleted?: boolean } = {},
+  { parentId, deleted = false, book = bookId }: { parentId?: string; deleted?: boolean; book?: string } = {},
 ) {
   await ready;
   const id = randomUUID();
   clock += 1;
   await db.execute({
     sql: "INSERT INTO notes (id, book_id, member_id, parent_id, position, body, created_at, deleted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    args: [id, bookId, memberId, parentId ?? null, position, deleted ? null : body, clock, deleted ? clock : null],
+    args: [id, book, memberId, parentId ?? null, position, deleted ? null : body, clock, deleted ? clock : null],
   });
   return id;
 }
@@ -69,7 +69,7 @@ test("the index goes from your position backwards, with counts", async () => {
     /^cap\. 87\s*1 nota$/,
     /^cap\. 50\s*25 notas$/,
     /^cap\. 40\s*1 nota$/,
-    /^cap\. 3\s*2 notas\s*1 respuesta$/,
+    /^cap\. 3\s*2 notas, 1 respuesta$/,
   ]);
   // The ahead marker sits on top, above your position.
   const marker = bea.getByText("Hay 1 nota más adelante: la verás cuando llegues.");
@@ -119,13 +119,21 @@ test("a position shows 20 notes, then the rest with “show more”", async () =
   await expect(bea.locator("article")).toHaveCount(20);
   await expect(bea.locator("article").first()).toContainText("Nota número 01");
   await expect(bea.locator("article").last()).toContainText("Nota número 20");
-  await expect(bea.getByText("20 de 25 notas")).toBeVisible();
-  await expect(bea.getByRole("link", { name: "Anterior: cap. 40" })).toBeVisible();
-  await expect(bea.getByRole("link", { name: "Siguiente: cap. 87" })).toBeVisible();
+  await expect(bea.getByRole("status")).toHaveText("20 de 25 notas");
+  // Under the heading and at the end.
+  await expect(bea.getByRole("navigation", { name: "Puntos del libro con notas" })).toHaveCount(2);
+  await expect(bea.getByRole("link", { name: "Anterior: cap. 40" })).toHaveCount(2);
+  await expect(bea.getByRole("link", { name: "Siguiente: cap. 87" })).toHaveCount(2);
+  // Under the heading, top-level notes don't repeat the position.
+  await expect(bea.locator("article").first().locator("p").first()).not.toContainText("cap.");
 
   await bea.getByRole("link", { name: "Ver más notas" }).click();
   await expect(bea).toHaveURL(/\?n=40#t21$/);
   await expect(bea.locator("article")).toHaveCount(25);
+  // Focus lands on the first new note, and the count is announced.
+  await expect(bea.locator("#t21")).toBeFocused();
+  await expect(bea.locator("#t21")).toContainText("Nota número 21");
+  await expect(bea.getByRole("status")).toHaveText("25 de 25 notas");
   await expect(bea.locator("article").last()).toContainText("Nota número 25");
   await expect(bea.getByRole("link", { name: "Ver más notas" })).toHaveCount(0);
 });
@@ -139,6 +147,9 @@ test("reply and write from a position's page", async () => {
   await note.getByRole("button", { name: "Publicar respuesta" }).click();
   await expect(note.getByText("Eu tamén o vin vir").filter({ visible: true })).toBeVisible();
 
+  // Replies keep their position in the byline.
+  await expect(note.locator("li").filter({ hasText: "Eu tamén o vin vir" }).getByText(/cap\. 87/)).toBeVisible();
+
   // A new note there is anchored at that position by default.
   await bea.goto(url("/notes/40"));
   await expect(bea.locator("#note-position")).toHaveValue("40");
@@ -148,11 +159,38 @@ test("reply and write from a position's page", async () => {
   await expect(bea.locator("article").filter({ hasText: "Volvín a lelo" })).toBeVisible();
 
   await bea.goto(url());
-  await expect(rows(bea).filter({ hasText: "cap. 87" })).toHaveText(/1 nota\s*1 respuesta/);
+  // Readers get a way down to the composer from the top.
+  await expect(bea.getByRole("link", { name: "Escribir una nota" })).toHaveAttribute("href", "#note-body");
+  await expect(rows(bea).filter({ hasText: "cap. 87" })).toHaveText(/1 nota, 1 respuesta$/);
   await expect(rows(bea).filter({ hasText: "cap. 40" })).toHaveText(/2 notas/);
 
   // Caio never sees it, and nothing in his index moves but the count ahead.
   await caio.goto(url());
   await expect(rows(caio)).toHaveCount(1);
   await expect(caio.getByText("Hay 29 notas más adelante: las verás cuando llegues.")).toBeVisible();
+});
+
+test("a deleted note whose replies are all ahead doesn't show", async () => {
+  const other = await newBook("Libro con borrados", 30);
+  await setProgress(beaId, other, 20);
+  await setProgress(caioId, other, 5);
+  await seedNote(beaId, 1, "Abre cunha tormenta", { book: other });
+  const gone = await seedNote(beaId, 3, "", { book: other, deleted: true });
+  await seedNote(beaId, 15, "Isto pasa moito despois", { book: other, parentId: gone });
+  await seedNote(beaId, 4, "A carta chega tarde", { book: other });
+
+  // Caio, at 5, has nothing to read at 3: no row, no link to it.
+  await caio.goto(`/es/books/${other}`);
+  await expect(rows(caio)).toHaveText([/^cap\. 4/, /^cap\. 1/]);
+  await caio.goto(`/es/books/${other}/notes/1`);
+  await expect(caio.getByRole("link", { name: "Siguiente: cap. 4" })).toHaveCount(2);
+  await caio.goto(`/es/books/${other}/notes/4`);
+  await expect(caio.getByRole("link", { name: "Anterior: cap. 1" })).toHaveCount(2);
+  await expect(caio.getByRole("link", { name: /cap\. 3/ })).toHaveCount(0);
+
+  // Bea, at 20, sees the placeholder with its reply.
+  await bea.goto(`/es/books/${other}`);
+  await expect(rows(bea).filter({ hasText: "cap. 3" })).toHaveText(/1 nota, 1 respuesta$/);
+  await bea.goto(`/es/books/${other}/notes/3`);
+  await expect(bea.locator("article")).toHaveText([/Nota eliminada[^]*Isto pasa moito despois/]);
 });

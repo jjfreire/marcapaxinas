@@ -146,6 +146,8 @@ export const gl: Dictionary = {
     notThereYet: "O que haxa aquí veralo cando chegues.",
     showing: "{shown} de {total} notas",
     showMore: "Ver máis notas",
+    write: "Escribir unha nota",
+    around: "Puntos do libro con notas",
   },
   characters: {
     empty: "Aínda non hai personaxes ata aquí.",
