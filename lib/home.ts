@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt } from "drizzle-orm";
 
 import { db } from "@/db";
 import { books, members, progress } from "@/db/schema";
@@ -13,8 +13,10 @@ import type { Book } from "@/lib/data";
 export type Reader = { id: string; name: string; position: number };
 export type HomeBook = Book & { pickerName: string | null; readers: Reader[] };
 
-export async function getHome(memberId: string, month: string) {
-  const [total, mine, monthBooks, [next]] = await Promise.all([
+// `now` is the server's wall time ("YYYY-MM-DDTHH:mm", see currentWallTime).
+export async function getHome(memberId: string, now: string) {
+  const month = now.slice(0, 7);
+  const [total, mine, done, monthBooks, [next]] = await Promise.all([
     db.$count(books),
     // Books I read (joined, not left) and haven't finished, any month.
     db
@@ -22,6 +24,15 @@ export async function getHome(memberId: string, month: string) {
       .from(progress)
       .innerJoin(books, eq(books.id, progress.bookId))
       .where(and(eq(progress.memberId, memberId), isNull(progress.leftAt), lt(progress.position, books.length)))
+      .orderBy(desc(books.month), asc(books.createdAt)),
+    // Books I finished, still on home until their meetup has passed (or,
+    // without a meetup, until their month is over), decided 2026-11-25:
+    // whoever finishes early still needs to see when and where you meet.
+    db
+      .select({ book: books })
+      .from(progress)
+      .innerJoin(books, eq(books.id, progress.bookId))
+      .where(and(eq(progress.memberId, memberId), isNull(progress.leftAt), gte(progress.position, books.length)))
       .orderBy(desc(books.month), asc(books.createdAt)),
     db.select().from(books).where(eq(books.month, month)).orderBy(asc(books.createdAt)),
     db
@@ -54,8 +65,13 @@ export async function getHome(memberId: string, month: string) {
   return {
     hasBooks: total > 0,
     reading: mine.map((r) => ({ ...withReaders(r.book), position: r.position })),
-    // This month's books I don't read (never joined, or left). A book I
-    // finished is neither here nor in `reading`: it lives on the Books screen.
+    finished: done
+      .map((r) => r.book)
+      // Compared by day, not minute: meetingAt is the club's wall time and
+      // `now` the server's (UTC on Vercel), so the card stays through the
+      // meetup's whole day in any time zone.
+      .filter((b) => (b.meetingAt ? b.meetingAt.slice(0, 10) >= now.slice(0, 10) : b.month >= month)),
+    // This month's books I don't read (never joined, or left).
     toJoin: monthBooks.filter((b) => !rows.some((r) => r.bookId === b.id && r.id === memberId)).map(withReaders),
     thisMonthCount: monthBooks.length,
     next: next ?? null,

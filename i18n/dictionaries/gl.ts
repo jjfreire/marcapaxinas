@@ -73,6 +73,8 @@ export const gl: Dictionary = {
     timelineLabel: "Por onde imos: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (ti)",
+    finishedTitle: "Rematados",
+    seeAllBooks: "Ver todos os libros do club",
   },
   book: {
     newTitle: "Novo libro",
@@ -120,6 +122,7 @@ export const gl: Dictionary = {
     peekConfirm: "Si, amósamo todo",
     peeking: "Estás a ver todo o libro, con spoilers.",
     unpeek: "Ocultalo de novo",
+    tabsLabel: "Seccións do libro",
   },
   discussion: {
     visibleFrom: "Visible desde",
@@ -253,5 +256,9 @@ export const gl: Dictionary = {
     readersNone: "Aínda ninguén o le",
     readersOne: "1 lector",
     readersOther: "{count} lectores",
+    tabMine: "Os meus libros",
+    tabAll: "Todos",
+    mineEmpty: "Aínda non estás a ler ningún libro.",
+    tabsLabel: "Que libros ver",
   },
 };

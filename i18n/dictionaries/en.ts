@@ -73,6 +73,8 @@ export const en: Dictionary = {
     timelineLabel: "Where we are: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (you)",
+    finishedTitle: "Finished",
+    seeAllBooks: "See all the club's books",
   },
   book: {
     newTitle: "New book",
@@ -120,6 +122,7 @@ export const en: Dictionary = {
     peekConfirm: "Yes, show me everything",
     peeking: "You're seeing the whole book, spoilers included.",
     unpeek: "Hide it again",
+    tabsLabel: "Book sections",
   },
   discussion: {
     visibleFrom: "Visible from",
@@ -253,5 +256,9 @@ export const en: Dictionary = {
     readersNone: "Nobody is reading it yet",
     readersOne: "1 reader",
     readersOther: "{count} readers",
+    tabMine: "My books",
+    tabAll: "All",
+    mineEmpty: "You're not reading any book yet.",
+    tabsLabel: "Which books",
   },
 };

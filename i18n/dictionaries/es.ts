@@ -74,6 +74,8 @@ export const es = {
     timelineLabel: "Por dónde vamos: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (tú)",
+    finishedTitle: "Terminados",
+    seeAllBooks: "Ver todos los libros del club",
   },
   book: {
     newTitle: "Nuevo libro",
@@ -121,6 +123,7 @@ export const es = {
     peekConfirm: "Sí, enséñamelo todo",
     peeking: "Estás viendo todo el libro, con spoilers.",
     unpeek: "Volver a ocultar",
+    tabsLabel: "Secciones del libro",
   },
   discussion: {
     visibleFrom: "Visible desde",
@@ -254,6 +257,10 @@ export const es = {
     readersNone: "Nadie lo lee aún",
     readersOne: "1 lector",
     readersOther: "{count} lectores",
+    tabMine: "Mis libros",
+    tabAll: "Todos",
+    mineEmpty: "Aún no estás leyendo ningún libro.",
+    tabsLabel: "Qué libros ver",
   },
 };
 

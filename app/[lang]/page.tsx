@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -10,8 +11,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
-import { currentMonth } from "@/lib/data";
+import { currentWallTime } from "@/lib/data";
 import { formatMeeting, formatMonth, formatPosition } from "@/lib/format";
+import type { Book } from "@/lib/data";
 import { getHome, type HomeBook } from "@/lib/home";
 import { memberPage } from "@/lib/page";
 
@@ -25,12 +27,14 @@ export default function HomePage() {
   );
 }
 
-// My unfinished books from any month (newest month first), then this
-// month's books I don't read. Finished books live on the Books screen.
+// My unfinished books from any month (newest month first), the ones I
+// finished until their meetup passes, then this month's books I don't read.
+// Everything else is on the Books screen.
 function Home() {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const month = await currentMonth();
-    const home = await getHome(member.id, month);
+    const now = await currentWallTime();
+    const month = now.slice(0, 7);
+    const home = await getHome(member.id, now);
     const addLink = canAddBooks(member, club) && (
       <Link
         href={`/${locale}/books/new`}
@@ -65,6 +69,14 @@ function Home() {
             ))
           )}
         </section>
+        {home.finished.length > 0 && (
+          <section aria-labelledby="home-finished" className="flex flex-col gap-3">
+            <SectionHeading id="home-finished">{dict.home.finishedTitle}</SectionHeading>
+            {home.finished.map((book) => (
+              <FinishedCard key={book.id} book={book} dict={dict} locale={locale} />
+            ))}
+          </section>
+        )}
         {home.toJoin.length > 0 && (
           <section aria-labelledby="home-join" className="flex flex-col gap-3">
             <SectionHeading id="home-join">
@@ -76,6 +88,10 @@ function Home() {
           </section>
         )}
         {home.thisMonthCount === 0 && <p className="text-muted-foreground">{dict.home.noBookThisMonth}</p>}
+        {/* Always there, so the club's whole shelf is never hard to find. */}
+        <Link href={`/${locale}/books?tab=all`} className={cn(buttonVariants({ variant: "link" }), "self-start px-0")}>
+          {dict.home.seeAllBooks}
+        </Link>
         {home.next && (
           <p className="text-muted-foreground">
             {dict.home.upcoming}: <span className="text-foreground italic">{home.next.title}</span> (
@@ -127,17 +143,40 @@ function BookCard({
         <div className="mt-1 h-0.5 bg-stamp" aria-hidden />
       </header>
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} />
-      {book.meetingAt && (
-        <p className="font-mono text-sm">
-          {fmt(dict.home.meeting, { date: formatMeeting(locale, book.meetingAt) })}
-          {book.meetingPlace && ` ${fmt(dict.home.meetingPlace, { place: book.meetingPlace })}`}
-        </p>
-      )}
+      <MeetingLine book={book} dict={dict} locale={locale} />
       <ProgressForm book={book} mine={book.position} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>
         {dict.bookPage.goToDiscussion}
       </Link>
     </article>
+  );
+}
+
+// A finished book while its meetup is still ahead: when and where, and the
+// way back to the conversation. No timeline or progress control.
+function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
+  return (
+    <article aria-labelledby={`done-${book.id}`} className="flex flex-col gap-2 rounded-md border border-border bg-card p-4">
+      <Kicker>{formatMonth(locale, book.month)}</Kicker>
+      <h3 id={`done-${book.id}`} className="font-serif text-xl leading-tight font-bold">
+        {book.title}
+      </h3>
+      <p className="italic">{book.author}</p>
+      {book.meetingAt && <MeetingLine book={book} dict={dict} locale={locale} />}
+      <Link href={`/${locale}/books/${book.id}`} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
+        {dict.bookPage.goToDiscussion}
+      </Link>
+    </article>
+  );
+}
+
+function MeetingLine({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
+  if (!book.meetingAt) return null;
+  return (
+    <p className="font-mono text-sm">
+      {fmt(dict.home.meeting, { date: formatMeeting(locale, book.meetingAt) })}
+      {book.meetingPlace && ` ${fmt(dict.home.meetingPlace, { place: book.meetingPlace })}`}
+    </p>
   );
 }
 

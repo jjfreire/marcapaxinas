@@ -78,7 +78,23 @@ test("finishing a book takes it off home", async () => {
   await expect(olalla.getByRole("heading", { name: "A esmorga" })).toHaveCount(0);
   await expect(card(olalla, "Sempre en Galiza")).toBeVisible();
 
-  // Still on the Books screen.
+  // Still on the Books screen, under "My books", stamped as finished.
   await olalla.getByRole("link", { name: "Libros", exact: true }).click();
-  await expect(olalla.getByText("A esmorga")).toBeVisible();
+  await expect(olalla.getByRole("link", { name: "Mis libros" })).toHaveAttribute("aria-current", "page");
+  await expect(olalla.getByRole("listitem").filter({ hasText: "A esmorga" })).toContainText("Terminado");
+});
+
+test("a book finished before its meetup stays on home until the meetup", async () => {
+  // This month's book has no meetup: it stays until the month is over.
+  await olalla.goto("/es");
+  const book = card(olalla, "Sempre en Galiza");
+  await book.getByLabel("Llevo leído hasta…").selectOption("30");
+  await book.getByRole("button", { name: "Guardar" }).click();
+  const finished = olalla.locator("section").filter({ has: olalla.getByRole("heading", { name: "Terminados" }) });
+  await expect(finished).toContainText("Sempre en Galiza");
+  await expect(finished).toContainText("Terminado");
+  await expect(finished.getByRole("link", { name: "Ir a la conversación" })).toBeVisible();
+  // The way to the club's whole shelf.
+  await olalla.getByRole("link", { name: "Ver todos los libros del club" }).click();
+  await expect(olalla.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "page");
 });

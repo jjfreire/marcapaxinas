@@ -13,12 +13,23 @@ export async function listBooksWithReaders() {
       title: books.title,
       author: books.author,
       month: books.month,
+      length: books.length,
+      anchorUnit: books.anchorUnit,
       readers: count(progress.memberId),
     })
     .from(books)
     .leftJoin(progress, and(eq(progress.bookId, books.id), isNull(progress.leftAt)))
     .groupBy(books.id)
     .orderBy(desc(books.month), asc(books.createdAt));
+}
+
+// Where `memberId` is on each book they read (joined, not left).
+export async function getMyPositions(memberId: string) {
+  const rows = await db
+    .select({ bookId: progress.bookId, position: progress.position })
+    .from(progress)
+    .where(and(eq(progress.memberId, memberId), isNull(progress.leftAt)));
+  return new Map(rows.map((r) => [r.bookId, r.position]));
 }
 
 // Every member, and where each one is on the books of `month` they read.
