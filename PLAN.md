@@ -20,7 +20,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** from a beta tester's phone review (2026-11-25): one typeface (Literata); the book form's month as two selects in the app's language and a written-out meetup preview under the native picker, plus the iOS date-input overflow fix (unverified on a real iPhone).
 - **Done since:** home sections you can tell apart: bigger sticky headings with counts, a full card for what I read, a quiet one for finished books, a dashed one for books to join.
 - **Done since:** book page navigation: composers behind a button at the end of each list (it scrolls the form into view and focuses it), bordered tappable index rows with "→", and a one-row sticky bar ("←" + tabs, none when there are no tabs). All five points of the beta tester's review are in; both reviews passed for each slice.
-- **Next:** M4. Member management and the PWA (one implementer each), the deploy guide and Vercel setup (main session), then deploying our club with the maintainer.
+- **Done since:** M4 PWA: manifest, a stamp-red ribbon icon in every size (`scripts/icons.mjs`), standalone viewport and iOS metadata, a branded not-found in three languages (`app/global-not-found.tsx` behind Next's experimental `globalNotFound` flag; if a Next upgrade drops it, a catch-all `app/[lang]/[...rest]/page.tsx` calling `notFound()` is the stable fallback). Deploy guide in `docs/deploy.md`; `vercel-build` migrates before building.
+- **Next:** merge member management once its round-2 reviews pass; deploy our club on Vercel + Turso with the maintainer.
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-26.
 
@@ -65,7 +66,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 ### M4: Ship it
 - [ ] Member management: admins promote a member to admin or remove one.
-- [ ] PWA manifest + icons.
+- [x] PWA manifest + icons.
 - [ ] Deploy guide for Vercel + Turso and for Docker.
 - [ ] Deploy for our club.
 
