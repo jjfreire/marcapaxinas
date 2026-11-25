@@ -31,7 +31,8 @@ export async function join(_prev: FormState, formData: FormData): Promise<FormSt
     const isFirst = (await tx.$count(members)) === 0;
     if (isFirst) {
       if (!clubName) return null;
-      await tx.insert(club).values({ name: clubName });
+      // Upsert: a club row can outlive its members (e.g. a DB reset by hand).
+      await tx.insert(club).values({ name: clubName }).onConflictDoUpdate({ target: club.id, set: { name: clubName } });
     }
     const [member] = await tx
       .insert(members)

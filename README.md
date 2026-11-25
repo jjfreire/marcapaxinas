@@ -60,6 +60,8 @@ pnpm dev
 
 Then open `http://localhost:3000/join/<INVITE_CODE>`: the first person to join creates the club and becomes its admin.
 
+To try it from a phone on the same network, run `pnpm dev -H 0.0.0.0` and open `http://<your computer's IP>:3000/join/<INVITE_CODE>` (`next.config.ts` allows `192.168.*.*` and `10.*.*.*` in development).
+
 | Command | What it does |
 |---|---|
 | `pnpm check` | Lint + typecheck |
