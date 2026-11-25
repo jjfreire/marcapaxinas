@@ -9,7 +9,7 @@ import { books } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canManageBook, isMember, minBookLength } from "@/lib/books";
-import { getBook } from "@/lib/discussion";
+import { getBook, getProgress } from "@/lib/discussion";
 import { fieldErrors, formValues } from "@/lib/forms";
 
 const bookId = z.uuid();
@@ -47,7 +47,15 @@ export async function editBook(id: string, _prev: BookFormState, formData: FormD
       .where(eq(books.id, book.id));
     return null;
   });
-  if (minLength !== null) return { error: "lengthTooShort", fields: { length: "invalid" }, minLength };
+  if (minLength !== null) {
+    // The minimum may come from content or a reader past the editor's own
+    // progress (someone wrote there and moved back, or left): only say
+    // where it is if the editor has read that far.
+    const own = await getProgress(member.id, book.id);
+    return minLength <= own
+      ? { error: "lengthTooShort", fields: { length: "invalid" }, minLength }
+      : { error: "lengthTooShortAhead", fields: { length: "invalid" } };
+  }
   redirect(`/${lang}/books/${book.id}`);
 }
 
@@ -57,7 +65,9 @@ const deleteSchema = z.object({ lang: z.enum(locales), bookId });
 // and their takes, quotes, progress and ratings all reference it with
 // ON DELETE CASCADE (libSQL and Turso enforce foreign keys).
 export async function deleteBook(formData: FormData) {
-  const { lang, bookId: id } = deleteSchema.parse(Object.fromEntries(formData));
+  const parsed = deleteSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const { lang, bookId: id } = parsed.data;
   const member = await getCurrentMember();
   const book = await getBook(id);
   if (!member || !book || !canManageBook(member, book)) return;

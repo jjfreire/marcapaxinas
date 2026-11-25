@@ -81,9 +81,11 @@ export const gl: Dictionary = {
     notManager: "Só quen engadiu este libro ou quen administra o club pode cambialo.",
     unitFixed: "O progreso márcase {unit}. Iso non se pode cambiar.",
     lengthTooShort: "Non pode ser menos de {min}: o libro xa se leu ou comentou ata aí.",
+    lengthTooShortAhead: "O libro xa se leu ou comentou máis alá dese punto.",
     delete: "Borrar libro",
-    deleteWarning:
-      "Bórrase para todo o club, co progreso de cada lector, e non se pode desfacer. Perderase:",
+    deleteWarning: "Bórrase para todo o club, co progreso de cada lector, e non se pode desfacer.",
+    lostIntro: "Isto é o que se perderá:",
+    nothingLost: "Este libro non ten notas, citas nin personaxes.",
     lost: {
       notes: { one: "1 nota ou resposta", other: "{count} notas e respostas" },
       quotes: { one: "1 cita", other: "{count} citas" },
@@ -181,7 +183,7 @@ export const gl: Dictionary = {
       "Aplícase aos libros novos. Por capítulo funciona aínda que cada quen lea unha edición distinta.",
     editWindow: "Minutos para editar unha nota despois de publicala",
     booksAddedBy: "Quen engade libros",
-    booksAddedByHelp: "Quen engade un libro pode editalo ou borralo, igual ca quen administra o club.",
+    booksAddedByHelp: "Con «Só quen administra o club», os demais membros non poden engadir libros. Quen engade un libro pode editalo ou borralo, igual ca quen administra o club.",
     bookAdders: { everyone: "Calquera membro", admins: "Só quen administra o club" },
   },
   me: {

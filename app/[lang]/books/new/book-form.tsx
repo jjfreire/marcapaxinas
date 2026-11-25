@@ -47,6 +47,7 @@ export function BookForm({
     if (name === "length" && state.error === "lengthTooShort" && state.minLength) {
       return fmt(dict.book.lengthTooShort, { min: state.minLength });
     }
+    if (name === "length" && state.error === "lengthTooShortAhead") return dict.book.lengthTooShortAhead;
     const key = state.fields?.[name];
     return key ? dict.common[key] : undefined;
   };

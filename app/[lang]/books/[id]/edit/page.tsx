@@ -1,9 +1,11 @@
+import { cn } from "cn";
+import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canManageBook, countBookContent } from "@/lib/books";
@@ -37,6 +39,8 @@ async function EditBook({ params }: Pick<Props, "params">) {
       );
     }
     const [members, lost] = await Promise.all([listMembers(), countBookContent(book.id)]);
+    // Only what there is: no "0 quotes" lines.
+    const kinds = (["notes", "quotes", "characters"] as const).filter((kind) => lost[kind] > 0);
     return (
       <>
         <Link
@@ -69,22 +73,40 @@ async function EditBook({ params }: Pick<Props, "params">) {
 
         <Panel>
           {/* Asks once more before acting: it can't be undone. */}
-          <details>
-            <summary className="-ml-3 inline-flex h-11 cursor-pointer list-none items-center rounded-lg px-3 text-muted-foreground hover:bg-muted [&::-webkit-details-marker]:hidden">
+          <details className="group">
+            <summary
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden",
+              )}
+            >
               {dict.book.delete}
+              <ChevronDownIcon aria-hidden className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
             </summary>
-            <form action={deleteBook} className="flex flex-col gap-3 pt-2">
+            <form action={deleteBook} className="flex flex-col gap-3 pt-3">
               <input type="hidden" name="lang" value={locale} />
               <input type="hidden" name="bookId" value={book.id} />
               <p>{dict.book.deleteWarning}</p>
-              <ul className="flex flex-col font-mono text-sm">
-                {(["notes", "quotes", "characters"] as const).map((kind) => (
-                  <li key={kind} className="border-b border-rule py-2">
-                    {lostLine(dict, kind, lost[kind])}
-                  </li>
-                ))}
-              </ul>
-              <Button type="submit" variant="destructive" className="self-start">
+              {kinds.length === 0 ? (
+                <p>{dict.book.nothingLost}</p>
+              ) : (
+                <>
+                  <p>{dict.book.lostIntro}</p>
+                  <ul className="flex flex-col font-mono text-sm">
+                    {kinds.map((kind) => (
+                      <li key={kind} className="border-b border-rule py-2">
+                        {lostLine(dict, kind, lost[kind])}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {/* The point of no return: a solid fill, unlike the step before. */}
+              <Button
+                type="submit"
+                variant="destructive"
+                className="self-start bg-destructive text-background hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90"
+              >
                 {dict.book.confirmDelete}
               </Button>
             </form>

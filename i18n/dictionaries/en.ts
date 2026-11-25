@@ -81,9 +81,11 @@ export const en: Dictionary = {
     notManager: "Only whoever added this book or a club admin can change it.",
     unitFixed: "Progress is marked {unit}. That can't be changed.",
     lengthTooShort: "It can't be less than {min}: the book has already been read or discussed up to there.",
+    lengthTooShortAhead: "The book has already been read or discussed past that point.",
     delete: "Delete book",
-    deleteWarning:
-      "It goes for the whole club, along with everyone's progress, and it can't be undone. You'll lose:",
+    deleteWarning: "It goes for the whole club, along with everyone's progress, and it can't be undone.",
+    lostIntro: "This is what will be lost:",
+    nothingLost: "This book has no notes, quotes or characters.",
     lost: {
       notes: { one: "1 note or reply", other: "{count} notes and replies" },
       quotes: { one: "1 quote", other: "{count} quotes" },
@@ -181,7 +183,7 @@ export const en: Dictionary = {
       "Applies to new books. By chapter works even if everyone reads a different edition.",
     editWindow: "Minutes to edit a note after posting it",
     booksAddedBy: "Who adds books",
-    booksAddedByHelp: "Whoever adds a book can edit or delete it, and so can club admins.",
+    booksAddedByHelp: "With “Only club admins”, other members can't add books. Whoever adds a book can edit or delete it, and so can club admins.",
     bookAdders: { everyone: "Any member", admins: "Only club admins" },
   },
   me: {

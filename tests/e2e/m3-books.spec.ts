@@ -127,9 +127,8 @@ test("an admin edits anyone's book, never shorter than what's used", async () =>
   await admin.getByRole("link", { name: "Editar libro" }).click();
   await admin.getByLabel("Número de capítulos").fill("5");
   await admin.getByRole("button", { name: "Guardar" }).click();
-  await expect(
-    admin.getByText("No puede ser menos de 9: el libro ya se ha leído o comentado hasta ahí."),
-  ).toBeVisible();
+  // The admin hasn't started it, so the error doesn't say where.
+  await expect(admin.getByText("El libro ya se ha leído o comentado más allá de ese punto.")).toBeVisible();
   await expect(admin.getByLabel("Número de capítulos")).toHaveValue("5");
 
   await admin.getByLabel("Número de capítulos").fill("9");
@@ -137,6 +136,47 @@ test("an admin edits anyone's book, never shorter than what's used", async () =>
   await expect(admin).toHaveURL(new RegExp(`/es/books/${anaBook}$`));
   const r = await db.execute({ sql: "SELECT length AS n FROM books WHERE id = ?", args: [anaBook] });
   expect(Number(r.rows[0]?.n)).toBe(9);
+});
+
+test("the length error doesn't say where content is past the editor's progress", async () => {
+  // Bea read to ch. 250, wrote there, then moved her progress back to 100.
+  // Ana, who added the book, is at ch. 20.
+  const book = randomUUID();
+  await db.execute({
+    sql: "INSERT INTO books (id, title, author, month, anchor_unit, length, created_by) VALUES (?, 'Os papeis de Bea', 'Autora de proba', '2026-01', 'chapter', 300, ?)",
+    args: [book, anaId],
+  });
+  await db.execute({
+    sql: "INSERT INTO notes (id, book_id, member_id, position, body) VALUES (?, ?, ?, 250, 'Nota agochada')",
+    args: [randomUUID(), book, beaId],
+  });
+  await setProgress(beaId, book, 100);
+  await setProgress(anaId, book, 20);
+
+  await ana.goto(`/es/books/${book}/edit`);
+  await ana.getByLabel("Número de capítulos").fill("50");
+  const response = ana.waitForResponse((r) => r.request().method() === "POST" && r.url().includes(`/books/${book}/edit`));
+  await ana.getByRole("button", { name: "Guardar" }).click();
+  const body = await (await response).text();
+  await expect(ana.getByText("El libro ya se ha leído o comentado más allá de ese punto.")).toBeVisible();
+  expect(body).not.toContain("minLength");
+  expect(body).not.toMatch(/[^0-9a-f-]250[^0-9a-f-]/);
+  await expect(ana.locator("main")).not.toContainText("250");
+  const r = await db.execute({ sql: "SELECT length AS n FROM books WHERE id = ?", args: [book] });
+  expect(Number(r.rows[0]?.n)).toBe(300);
+
+  // Once Ana has read that far herself, the number shows.
+  await setProgress(anaId, book, 250);
+  await ana.getByRole("button", { name: "Guardar" }).click();
+  await expect(ana.getByText("No puede ser menos de 250: el libro ya se ha leído o comentado hasta ahí.")).toBeVisible();
+});
+
+test("deleting an empty book says there's nothing in it", async () => {
+  const empty = await newBook("Un libro baleiro", 5);
+  await admin.goto(`/es/books/${empty}/edit`);
+  await admin.getByText("Borrar libro", { exact: true }).click();
+  await expect(admin.getByText("Este libro no tiene notas, citas ni personajes.")).toBeVisible();
+  await expect(admin.getByText("Esto es lo que se perderá:")).toHaveCount(0);
 });
 
 test("deleting a book warns with the counts and takes everything in it", async () => {

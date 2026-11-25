@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cn } from "cn";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,6 +16,10 @@ import type { Book, Club } from "@/lib/data";
 import { getBook, getReading } from "@/lib/discussion";
 import { memberPage } from "@/lib/page";
 import { joinBook, leaveBook } from "@/app/[lang]/books/reading";
+
+// Merged with cn: buttonVariants alone only concatenates, so the size's
+// px-4 would beat px-0 and indent a link that wraps to its own line.
+const headerLink = cn(buttonVariants({ variant: "link" }), "px-0 font-mono text-sm");
 
 export type Tab = "notes" | "characters" | "quotes";
 
@@ -66,13 +71,13 @@ function BookHeader({ book, progress, isReader, member, dict, locale }: BookCont
             </YouAreAt>
           )}
         </span>
-        <Link href={`/${locale}`} className={buttonVariants({ variant: "link", className: "px-0 font-mono text-sm" })}>
+        <Link href={`/${locale}`} className={headerLink}>
           {dict.bookPage.updateProgress}
         </Link>
         {canManageBook(member, book) && (
           <Link
             href={`/${locale}/books/${book.id}/edit`}
-            className={buttonVariants({ variant: "link", className: "px-0 font-mono text-sm" })}
+            className={headerLink}
           >
             {dict.book.editLink}
           </Link>

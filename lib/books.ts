@@ -26,13 +26,16 @@ export function canManageBook(member: Member, book: Pick<Book, "createdBy">) {
 }
 
 // The shortest length a book can be edited down to: the highest position
-// anything on it already uses (notes and replies, characters and their
-// takes, quotes, and every member's progress, including readers who left).
+// anything on it already uses (notes and replies not deleted, characters
+// and their takes, quotes, and every member's progress, including readers
+// who left). It can lie past the caller's own progress: don't show it to
+// them unless they have read that far (see editBook).
 // At least 1. Pass a transaction to check and update atomically.
 export async function minBookLength(bookId: string, tx: Db = db): Promise<number> {
   const [row] = await tx.all<{ max: number | null }>(sql`
     SELECT max(position) AS max FROM (
-      SELECT ${notes.position} AS position FROM ${notes} WHERE ${notes.bookId} = ${bookId}
+      SELECT ${notes.position} AS position FROM ${notes}
+        WHERE ${notes.bookId} = ${bookId} AND ${notes.deletedAt} IS NULL
       UNION ALL SELECT ${characters.position} FROM ${characters} WHERE ${characters.bookId} = ${bookId}
       UNION ALL SELECT ${characterTakes.position} FROM ${characterTakes}
         JOIN ${characters} ON ${characters.id} = ${characterTakes.characterId}
@@ -71,7 +74,8 @@ export const bookFields = z.object({
 });
 
 // What the book form's actions return: `minLength` comes with the
-// "lengthTooShort" error, so the form can say how short it may be.
+// "lengthTooShort" error, so the form can say how short it may be, only
+// when the editor has read that far ("lengthTooShortAhead" otherwise).
 export type BookFormState = FormState & { minLength?: number };
 
 // Who picked it must be a member of the club.
