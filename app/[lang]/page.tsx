@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { joinBook } from "@/app/[lang]/books/reading";
-import { Kicker, PageSkeleton, StampText, Title } from "@/components/blocks";
+import { Kicker, PageSkeleton, Title } from "@/components/blocks";
 import { Timeline } from "@/components/timeline";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -157,10 +157,7 @@ function BookCard({
 function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
   return (
     <article aria-labelledby={`done-${book.id}`} className="flex flex-col gap-2 rounded-md border border-border bg-card p-4">
-      <p className="flex flex-wrap items-center justify-between gap-x-4">
-        <Kicker>{formatMonth(locale, book.month)}</Kicker>
-        <StampText>{dict.home.finished}</StampText>
-      </p>
+      <Kicker>{formatMonth(locale, book.month)}</Kicker>
       <h3 id={`done-${book.id}`} className="font-serif text-xl leading-tight font-bold">
         {book.title}
       </h3>

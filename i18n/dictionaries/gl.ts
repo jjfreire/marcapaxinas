@@ -122,6 +122,7 @@ export const gl: Dictionary = {
     peekConfirm: "Si, amósamo todo",
     peeking: "Estás a ver todo o libro, con spoilers.",
     unpeek: "Ocultalo de novo",
+    tabsLabel: "Seccións do libro",
   },
   discussion: {
     visibleFrom: "Visible desde",
@@ -258,5 +259,6 @@ export const gl: Dictionary = {
     tabMine: "Os meus libros",
     tabAll: "Todos",
     mineEmpty: "Aínda non estás a ler ningún libro.",
+    tabsLabel: "Que libros ver",
   },
 };

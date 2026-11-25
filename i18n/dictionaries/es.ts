@@ -123,6 +123,7 @@ export const es = {
     peekConfirm: "Sí, enséñamelo todo",
     peeking: "Estás viendo todo el libro, con spoilers.",
     unpeek: "Volver a ocultar",
+    tabsLabel: "Secciones del libro",
   },
   discussion: {
     visibleFrom: "Visible desde",
@@ -259,6 +260,7 @@ export const es = {
     tabMine: "Mis libros",
     tabAll: "Todos",
     mineEmpty: "Aún no estás leyendo ningún libro.",
+    tabsLabel: "Qué libros ver",
   },
 };
 

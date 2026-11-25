@@ -122,6 +122,7 @@ export const en: Dictionary = {
     peekConfirm: "Yes, show me everything",
     peeking: "You're seeing the whole book, spoilers included.",
     unpeek: "Hide it again",
+    tabsLabel: "Book sections",
   },
   discussion: {
     visibleFrom: "Visible from",
@@ -258,5 +259,6 @@ export const en: Dictionary = {
     tabMine: "My books",
     tabAll: "All",
     mineEmpty: "You're not reading any book yet.",
+    tabsLabel: "Which books",
   },
 };

@@ -91,7 +91,10 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
               dict.bookPage.notStarted
             ) : (
               <YouAreAt template={dict.bookPage.youAreAt}>
-                <StampText>{positionLabel(dict, book.anchorUnit, progress)}</StampText>
+                {/* Same stamp as home and Books: finished, or the position. */}
+                <StampText>
+                  {progress >= book.length ? dict.home.finished : positionLabel(dict, book.anchorUnit, progress)}
+                </StampText>
               </YouAreAt>
             )}
           </span>
@@ -168,7 +171,7 @@ function Tabs({ book, tab, dict, locale }: { book: Book; tab: Tab; dict: Diction
     { id: "quotes", href: `${base}/quotes` },
   ];
   return (
-    <nav className="flex gap-1 border-b-[1.5px] border-foreground">
+    <nav aria-label={dict.bookPage.tabsLabel} className="flex gap-1 border-b-[1.5px] border-foreground">
       {tabs.map((t) => (
         <Link
           key={t.id}

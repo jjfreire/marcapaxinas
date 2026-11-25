@@ -67,7 +67,10 @@ export async function getHome(memberId: string, now: string) {
     reading: mine.map((r) => ({ ...withReaders(r.book), position: r.position })),
     finished: done
       .map((r) => r.book)
-      .filter((b) => (b.meetingAt ? b.meetingAt >= now : b.month >= month)),
+      // Compared by day, not minute: meetingAt is the club's wall time and
+      // `now` the server's (UTC on Vercel), so the card stays through the
+      // meetup's whole day in any time zone.
+      .filter((b) => (b.meetingAt ? b.meetingAt.slice(0, 10) >= now.slice(0, 10) : b.month >= month)),
     // This month's books I don't read (never joined, or left).
     toJoin: monthBooks.filter((b) => !rows.some((r) => r.bookId === b.id && r.id === memberId)).map(withReaders),
     thisMonthCount: monthBooks.length,

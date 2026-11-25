@@ -50,7 +50,17 @@ function Shelf({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParams"
         <Title>{dict.shelf.title}</Title>
         <ShelfTabs view={view} dict={dict} locale={locale} />
         {sections.length === 0 && (
-          <p className="text-muted-foreground">{view === "mine" ? dict.shelf.mineEmpty : dict.shelf.empty}</p>
+          <p className="text-muted-foreground">
+            {view === "mine" ? dict.shelf.mineEmpty : dict.shelf.empty}
+            {view === "mine" && (
+              <>
+                {" "}
+                <Link href={`/${locale}/books?tab=all`} className="text-foreground underline decoration-rule underline-offset-4">
+                  {dict.home.seeAllBooks}
+                </Link>
+              </>
+            )}
+          </p>
         )}
         {sections.map((section) => (
           <section key={section.id} aria-labelledby={`shelf-${section.id}`} className="flex flex-col">
@@ -93,7 +103,7 @@ function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; local
     { id: "all", label: dict.shelf.tabAll },
   ];
   return (
-    <nav aria-label={dict.shelf.title} className="flex gap-1 border-b-[1.5px] border-foreground">
+    <nav aria-label={dict.shelf.tabsLabel} className="flex gap-1 border-b-[1.5px] border-foreground">
       {tabs.map((t) => (
         <Link
           key={t.id}
