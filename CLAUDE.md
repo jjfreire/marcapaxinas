@@ -38,4 +38,4 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 
 ## Diagrams
 
-`docs/architecture.svg` is plain SVG, edited by hand: white background, slate palette, brand icons from Simple Icons (CC0). Solid boxes are in the repo, dashed ones are decided but not built; amber numbers mark open questions from `PLAN.md`. A change that adds, removes or builds a piece updates the diagram in the same commit (a dashed box turns solid when it's built; a question's marker goes when it's answered).
+`docs/architecture.svg` is plain SVG, edited by hand: white background, slate palette, brand icons from Simple Icons (CC0). Solid boxes are in the repo, dashed ones are decided but not built; amber numbers mark open questions from `PLAN.md`. `docs/spoilers.svg`, in the same style, explains the spoiler rule (shown in the README); a change to the rule updates it too. A change that adds, removes or builds a piece updates the architecture diagram in the same commit (a dashed box turns solid when it's built; a question's marker goes when it's answered).

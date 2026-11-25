@@ -10,12 +10,15 @@ A tiny, self-hosted app for a book club of friends: **spoiler-free async discuss
 
 Everyone marks how far they've read (by chapter, page or %, as the club prefers), and anything posted is anchored to where its author was. **You only see what others wrote up to the point you've reached.** No more "don't read the group chat until you finish".
 
+![The spoiler rule](docs/spoilers.svg)
+
 Planned for the first version:
 
-- Book of the month and each member's progress.
+- The month's books (one, or several to debate together), who's reading each, and how far they've got.
 - Notes and replies anchored to a chapter (or page, or %), hidden from anyone who hasn't got there.
 - Character cards with each member's take, which can change as the book goes on.
 - Saved quotes.
+- Votes to pick upcoming books.
 - Blind ratings: hidden until everyone has rated (or the meetup starts).
 
 It is deliberately small: one club per deployment, no feeds, no chat (you already have a group chat), no book APIs.
