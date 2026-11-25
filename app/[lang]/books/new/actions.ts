@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { db } from "@/db";
-import { books } from "@/db/schema";
+import { books, progress } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canAddBooks, isMember } from "@/lib/books";
 import { getClub } from "@/lib/data";
@@ -24,7 +24,13 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   if (!bookLength) return { error: "invalidForm", fields: { length: "required" } };
   if (pickedBy && !(await isMember(pickedBy))) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
 
-  await db.insert(books).values({ ...book, pickedBy, createdBy: member.id, anchorUnit, length: bookLength });
+  const [created] = await db
+    .insert(books)
+    .values({ ...book, pickedBy, createdBy: member.id, anchorUnit, length: bookLength })
+    .returning({ id: books.id });
+  // Whoever adds a book almost always reads it, so they join it; they can
+  // leave it from the book page (decided 2026-11-25).
+  await db.insert(progress).values({ memberId: member.id, bookId: created.id });
   // Drop every cached page under this language (home, Books, the
   // book page): the client may hold a prefetched copy.
   revalidatePath(`/${lang}`, "layout");

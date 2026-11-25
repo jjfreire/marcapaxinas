@@ -57,10 +57,9 @@ test("the first member creates the club and is its admin", async ({ page }) => {
   await page.getByRole("button", { name: "Crear libro" }).click();
 
   await expect(page).toHaveURL(/\/es$/);
-  // Adding a book doesn't make you a reader: it waits under this month's
-  // books until you join it.
+  // Adding a book makes you one of its readers: it's already among your
+  // readings, with nothing to join.
   await expect(page.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();
-  await page.getByRole("button", { name: "Me apunto" }).click();
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
   await expect(page.getByText("Lo eligió Fabián")).toBeVisible();
   await expect(page.getByText(/Quedada: viernes, 29 de enero.*20:00 en Casa de Ana/)).toBeVisible();
