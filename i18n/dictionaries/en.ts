@@ -213,7 +213,7 @@ export const en: Dictionary = {
     empty: "No quotes up to here yet.",
     aheadOne: "There's 1 more quote ahead: you'll see it when you get there.",
     aheadOther: "There are {count} more quotes ahead: you'll see them when you get there.",
-    add: "Save a quote",
+    add: "Add a quote",
     text: "Quote",
     submit: "Save quote",
   },

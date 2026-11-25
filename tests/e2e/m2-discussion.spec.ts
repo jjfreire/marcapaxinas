@@ -211,7 +211,7 @@ test("takes follow the same rule", async () => {
 
 test("quotes follow the same rule", async () => {
   await xan.goto(url("/quotes"));
-  await xan.getByRole("button", { name: "Guardar una cita" }).click();
+  await xan.getByRole("button", { name: "Añadir una cita" }).click();
   await xan.getByLabel("Cita", { exact: true }).fill("A néboa entraba pola ría coma un animal cansado.");
   await xan.getByLabel("Página en tu edición").fill("120");
   await xan.getByRole("button", { name: "Guardar cita" }).click();

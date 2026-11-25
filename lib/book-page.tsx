@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { StampText } from "@/components/blocks";
-import { BookBar } from "@/components/book-bar";
 import { ReadingButton } from "@/components/reading-button";
 import { buttonVariants } from "@/components/ui/button";
 import { positionLabel } from "@/components/discussion";
@@ -69,19 +68,34 @@ export function bookPage(
     return (
       <>
         <BookHeader {...full} />
-        <BookBar>
-          <BackRow book={book} back={back} dict={ctx.dict} locale={ctx.locale} />
-          {!nothingToShow && <Tabs book={book} tab={tab} dict={ctx.dict} locale={ctx.locale} />}
-        </BookBar>
-        {!nothingToShow && (await render(full))}
+        {!nothingToShow && (
+          <>
+            <BookBar book={book} tab={tab} back={back} dict={ctx.dict} locale={ctx.locale} />
+            {await render(full)}
+          </>
+        )}
       </>
     );
   });
 }
 
-// The bar's first line: "←" back, and the book's title once the header
-// has scrolled away (the h1 says it already while it's on screen).
-function BackRow({ book, back, dict, locale }: { book: Book; back: Back; dict: Dictionary; locale: Locale }) {
+// One 44px row that sticks to the top: "←" back, then the tabs, on the
+// ink line. Paper behind it so the page doesn't show through. Its height
+// is covered by `scroll-padding-top` on <html> (globals.css), so focus
+// and anchors land below it.
+function BookBar({
+  book,
+  tab,
+  back,
+  dict,
+  locale,
+}: {
+  book: Book;
+  tab: Tab;
+  back: Back;
+  dict: Dictionary;
+  locale: Locale;
+}) {
   const base = `/${locale}/books/${book.id}`;
   const target = {
     books: { href: `/${locale}/books`, label: dict.bookPage.backToBooks },
@@ -89,7 +103,7 @@ function BackRow({ book, back, dict, locale }: { book: Book; back: Back; dict: D
     characters: { href: `${base}/characters`, label: dict.bookPage.backToCharacters },
   }[back];
   return (
-    <div className="flex h-11 items-center gap-1">
+    <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
       <Link
         href={target.href}
         aria-label={target.label}
@@ -97,12 +111,7 @@ function BackRow({ book, back, dict, locale }: { book: Book; back: Back; dict: D
       >
         <span aria-hidden>←</span>
       </Link>
-      <span
-        aria-hidden
-        className="min-w-0 truncate font-serif font-bold opacity-0 transition-opacity group-data-away/bar:opacity-100 motion-reduce:transition-none"
-      >
-        {book.title}
-      </span>
+      <Tabs book={book} tab={tab} dict={dict} locale={locale} />
     </div>
   );
 }
@@ -224,13 +233,13 @@ function Tabs({ book, tab, dict, locale }: { book: Book; tab: Tab; dict: Diction
     { id: "quotes", href: `${base}/quotes` },
   ];
   return (
-    <nav aria-label={dict.bookPage.tabsLabel} className="flex gap-1 border-b-[1.5px] border-foreground">
+    <nav aria-label={dict.bookPage.tabsLabel} className="flex min-w-0 gap-0.5 min-[360px]:gap-1">
       {tabs.map((t) => (
         <Link
           key={t.id}
           href={t.href}
           aria-current={t.id === tab ? "page" : undefined}
-          className="-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 text-sm font-bold text-muted-foreground uppercase hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
+          className="-mb-[1.5px] inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
         >
           {dict.bookPage.tabs[t.id]}
         </Link>

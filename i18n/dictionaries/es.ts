@@ -214,7 +214,7 @@ export const es = {
     empty: "Aún no hay citas hasta aquí.",
     aheadOne: "Hay 1 cita más adelante: la verás cuando llegues.",
     aheadOther: "Hay {count} citas más adelante: las verás cuando llegues.",
-    add: "Guardar una cita",
+    add: "Añadir una cita",
     text: "Cita",
     submit: "Guardar cita",
   },

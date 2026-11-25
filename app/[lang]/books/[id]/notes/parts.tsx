@@ -92,12 +92,12 @@ function NoteBody({ note, ctx, now, isReply }: { note: NoteView; ctx: BookContex
 }
 
 // One note and its replies, as a ruled line of the feed. `anchor` is the
-// element id "show more" jumps to; scroll-mt keeps it clear of the
-// sticky book bar.
+// element id "show more" jumps to (scroll-padding-top on <html> keeps it
+// clear of the sticky book bar).
 export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: BookContext; now: Date; anchor: string }) {
   const { dict, locale, book, progress } = ctx;
   return (
-    <article id={anchor} tabIndex={-1} className="flex scroll-mt-28 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex-col gap-3 border-b border-rule py-4 last:border-b-0">
+    <article id={anchor} tabIndex={-1} className="flex outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex-col gap-3 border-b border-rule py-4 last:border-b-0">
       <NoteBody note={thread} ctx={ctx} now={now} />
       {(thread.replies.length > 0 || thread.hiddenReplies > 0) && (
         <ul className="ml-2 flex flex-col gap-4 border-l-2 border-stamp pl-4">

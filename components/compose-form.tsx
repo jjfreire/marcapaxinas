@@ -95,7 +95,16 @@ export function ComposeReveal({ label, children }: { label: string; children: Re
   useEffect(() => {
     if (!open || !focusField.current) return;
     focusField.current = false;
-    regionRef.current?.querySelector<HTMLElement>("textarea, input:not([type=hidden]), select")?.focus();
+    const region = regionRef.current;
+    if (!region) return;
+    // Bring the form up from behind the bottom navigation first (the
+    // page's scroll-padding keeps it below the sticky book bar), then
+    // focus without a second jump.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    region.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    region
+      .querySelector<HTMLElement>("textarea, input:not([type=hidden]), select")
+      ?.focus({ preventScroll: true });
   }, [open]);
 
   const close = useCallback(() => {
@@ -104,8 +113,7 @@ export function ComposeReveal({ label, children }: { label: string; children: Re
   }, []);
 
   return (
-    // scroll-mt: clear of the sticky book bar when scrolled to.
-    <div className="flex scroll-mt-28 flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <Button
         ref={buttonRef}
         type="button"
@@ -120,7 +128,7 @@ export function ComposeReveal({ label, children }: { label: string; children: Re
       >
         {label}
       </Button>
-      <div id={regionId} ref={regionRef} hidden={!open} className="scroll-mt-28">
+      <div id={regionId} ref={regionRef} hidden={!open}>
         <CloseReveal value={close}>{children}</CloseReveal>
       </div>
     </div>

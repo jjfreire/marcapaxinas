@@ -213,7 +213,7 @@ export const gl: Dictionary = {
     empty: "Aínda non hai citas ata aquí.",
     aheadOne: "Hai 1 cita máis adiante: verala cando chegues.",
     aheadOther: "Hai {count} citas máis adiante: veralas cando chegues.",
-    add: "Gardar unha cita",
+    add: "Engadir unha cita",
     text: "Cita",
     submit: "Gardar cita",
   },
