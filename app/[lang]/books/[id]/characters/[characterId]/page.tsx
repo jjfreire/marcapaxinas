@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { FormField, PageSkeleton, Panel } from "@/components/blocks";
-import { ComposeForm } from "@/components/compose-form";
+import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PositionField, positionLabel, TextField } from "@/components/discussion";
 import { Button } from "@/components/ui/button";
@@ -56,13 +55,7 @@ async function Character({ params }: Pick<Props, "params">) {
 
     return (
       <>
-        <Link
-          href={`/${locale}/books/${book.id}/characters`}
-          className="-mt-2 inline-flex h-11 items-center self-start text-sm text-primary"
-        >
-          ← {dict.characters.back}
-        </Link>
-        <header className="-mt-3 flex flex-col">
+        <header className="flex flex-col">
           <h2 className="font-serif text-3xl font-semibold">{character.name}</h2>
           <p className="text-sm text-muted-foreground">
             {fmt(dict.characters.appearsAt, { position: positionLabel(dict, book.anchorUnit, character.position) })}
@@ -103,6 +96,7 @@ async function Character({ params }: Pick<Props, "params">) {
         <Ahead count={hidden} one={dict.characters.takesAheadOne} other={dict.characters.takesAheadOther} />
 
         {ctx.isReader && (
+          <ComposeReveal label={dict.characters.writeTake}>
           <Panel>
             <ComposeForm
               action={createTake}
@@ -125,6 +119,7 @@ async function Character({ params }: Pick<Props, "params">) {
               />
             </ComposeForm>
           </Panel>
+          </ComposeReveal>
         )}
 
         {canAdmin && (
@@ -173,5 +168,5 @@ async function Character({ params }: Pick<Props, "params">) {
         )}
       </>
     );
-  });
+  }, { back: "characters" });
 }

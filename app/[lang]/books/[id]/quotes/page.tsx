@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel } from "@/components/blocks";
-import { ComposeForm } from "@/components/compose-form";
+import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
@@ -65,11 +65,12 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
         ))}
         <Ahead count={ahead.quotes} one={dict.quotes.aheadOne} other={dict.quotes.aheadOther} />
         {isReader && (
+          <ComposeReveal label={dict.quotes.add}>
           <Panel>
             <ComposeForm
               action={createQuote}
               hidden={{ bookId: book.id }}
-              submitLabel={dict.quotes.add}
+              submitLabel={dict.quotes.submit}
               messages={{
                 invalidForm: dict.discussion.saveFailed,
                 notAllowed: dict.discussion.notAllowed,
@@ -81,6 +82,7 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
               {book.anchorUnit === "chapter" && <PageField id="quote-page" dict={dict} />}
             </ComposeForm>
           </Panel>
+          </ComposeReveal>
         )}
       </>
     );

@@ -57,18 +57,11 @@ async function NotesAt({ params, searchParams }: Props) {
         <span className="h-px flex-1 bg-rule" aria-hidden />
       </h2>
     );
-    const back = (
-      <Link href={base} className="-mt-2 inline-flex h-11 items-center self-start text-sm">
-        ← {dict.notes.back}
-      </Link>
-    );
-
     // Past the viewer's progress nothing is read: the page is the same
     // whether or not anything is anchored here.
     if (position > progress) {
       return (
         <>
-          {back}
           {heading}
           <AheadMarker heading={dict.notes.aheadHeading}>{dict.notes.notThereYet}</AheadMarker>
         </>
@@ -108,7 +101,6 @@ async function NotesAt({ params, searchParams }: Props) {
     return (
       <>
         <FocusHash key={limit} />
-        {back}
         {heading}
         {neighbours("-mt-3 border-b pb-2")}
         {threads.length === 0 ? (
@@ -140,5 +132,5 @@ async function NotesAt({ params, searchParams }: Props) {
         {ctx.isReader && <NoteComposer ctx={ctx} position={position} />}
       </>
     );
-  });
+  }, { back: "notes" });
 }

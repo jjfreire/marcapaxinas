@@ -3,7 +3,7 @@
 
 import { AuthorControls } from "@/components/author-controls";
 import { Panel } from "@/components/blocks";
-import { ComposeForm } from "@/components/compose-form";
+import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
@@ -23,10 +23,12 @@ function messages(ctx: BookContext) {
 }
 
 // A new note, anchored at the viewer's progress unless `position` says
-// otherwise (a chapter's page defaults to that chapter).
+// otherwise (a chapter's page defaults to that chapter). Folded behind
+// "Escribir una nota" until asked for.
 export function NoteComposer({ ctx, position }: { ctx: BookContext; position?: number }) {
   const { dict, locale, book, progress } = ctx;
   return (
+    <ComposeReveal label={dict.notes.write}>
     <Panel>
       <ComposeForm action={createNote} hidden={{ bookId: book.id }} submitLabel={dict.notes.submit} messages={messages(ctx)}>
         <TextField id="note-body" name="body" label={dict.notes.new} max={limits.note} dict={dict} locale={locale} />
@@ -41,6 +43,7 @@ export function NoteComposer({ ctx, position }: { ctx: BookContext; position?: n
         {book.anchorUnit === "chapter" && <PageField id="note-page" dict={dict} />}
       </ComposeForm>
     </Panel>
+    </ComposeReveal>
   );
 }
 
@@ -89,11 +92,12 @@ function NoteBody({ note, ctx, now, isReply }: { note: NoteView; ctx: BookContex
 }
 
 // One note and its replies, as a ruled line of the feed. `anchor` is the
-// element id "show more" jumps to.
+// element id "show more" jumps to (scroll-padding-top on <html> keeps it
+// clear of the sticky book bar).
 export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: BookContext; now: Date; anchor: string }) {
   const { dict, locale, book, progress } = ctx;
   return (
-    <article id={anchor} tabIndex={-1} className="flex scroll-mt-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex-col gap-3 border-b border-rule py-4 last:border-b-0">
+    <article id={anchor} tabIndex={-1} className="flex outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex-col gap-3 border-b border-rule py-4 last:border-b-0">
       <NoteBody note={thread} ctx={ctx} now={now} />
       {(thread.replies.length > 0 || thread.hiddenReplies > 0) && (
         <ul className="ml-2 flex flex-col gap-4 border-l-2 border-stamp pl-4">
