@@ -39,6 +39,21 @@ test("last month's unfinished book stays on home, with a timeline of its readers
   await expect(book.getByText("TÚ", { exact: true })).toBeVisible();
 });
 
+test("section headings show their count and stay at the top while scrolling", async () => {
+  const reading = olalla.getByRole("region", { name: "Mis lecturas (1)" });
+  // Other specs add books this month too, so only the shape of the count
+  // is known here.
+  const join = olalla.getByRole("region", { name: /^Libros de este mes \(\d+\)$/ });
+  await expect(reading.getByRole("heading", { level: 2, name: "Mis lecturas (1)" })).toBeVisible();
+  await expect(reading.getByRole("heading", { name: "A esmorga" })).toBeVisible();
+  // The book to join is in its own section, on a dashed card.
+  const joinCard = join.locator("article").filter({ hasText: "Sempre en Galiza" });
+  await expect(joinCard.getByRole("button", { name: "Me apunto" })).toBeVisible();
+  await expect(joinCard).toHaveCSS("border-top-style", "dashed");
+  await expect(reading.locator("article").first()).toHaveCSS("border-top-style", "solid");
+  await expect(join.getByRole("heading", { level: 2 })).toHaveCSS("position", "sticky");
+});
+
 test("this month's book I don't read offers 'Me apunto'; joining moves it to my readings", async () => {
   const join = card(olalla, "Sempre en Galiza");
   await expect(join).toContainText("1 lector");
@@ -90,10 +105,14 @@ test("a book finished before its meetup stays on home until the meetup", async (
   const book = card(olalla, "Sempre en Galiza");
   await book.getByLabel("Llevo leído hasta…").selectOption("30");
   await book.getByRole("button", { name: "Guardar" }).click();
-  const finished = olalla.locator("section").filter({ has: olalla.getByRole("heading", { name: "Terminados" }) });
-  await expect(finished).toContainText("Sempre en Galiza");
-  await expect(finished).toContainText("Terminado");
+  const finished = olalla.getByRole("region", { name: "Terminados (1)" });
+  await expect(finished.getByRole("heading", { name: "Sempre en Galiza" })).toBeVisible();
   await expect(finished.getByRole("link", { name: "Ir a la conversación" })).toBeVisible();
+  // Compact: no timeline and no progress control on a finished card.
+  await expect(finished.getByRole("img")).toHaveCount(0);
+  await expect(finished.getByLabel("Llevo leído hasta…")).toHaveCount(0);
+  // Cantares gallegos is still being read.
+  await expect(olalla.getByRole("heading", { level: 2, name: "Mis lecturas (1)" })).toBeVisible();
   // The way to the club's whole shelf.
   await olalla.getByRole("link", { name: "Ver todos los libros del club" }).click();
   await expect(olalla.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "page");

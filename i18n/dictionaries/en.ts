@@ -75,6 +75,7 @@ export const en: Dictionary = {
     timelineMe: "{name} (you)",
     finishedTitle: "Finished",
     seeAllBooks: "See all the club's books",
+    sectionCount: "{title} ({count})",
   },
   book: {
     newTitle: "New book",

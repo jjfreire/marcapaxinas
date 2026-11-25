@@ -75,6 +75,7 @@ export const gl: Dictionary = {
     timelineMe: "{name} (ti)",
     finishedTitle: "Rematados",
     seeAllBooks: "Ver todos os libros do club",
+    sectionCount: "{title} ({count})",
   },
   book: {
     newTitle: "Novo libro",
