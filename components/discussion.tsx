@@ -1,5 +1,7 @@
 // Server-rendered pieces shared by the notes, characters and quotes tabs.
 
+import type { ReactNode } from "react";
+
 import type { AuthorControlsCopy } from "@/components/author-controls";
 import { FormField } from "@/components/blocks";
 import { Input } from "@/components/ui/input";
@@ -15,25 +17,28 @@ export function positionLabel(dict: Dictionary, unit: AnchorUnit, n: number) {
 }
 
 // Where to anchor what you write: from `min` up to your own progress,
-// your progress by default (the safest choice).
+// your progress by default (the safest choice); a chapter's own page
+// passes its position as `defaultValue`.
 export function PositionField({
   id,
   dict,
   unit,
   min,
   progress,
+  defaultValue = progress,
 }: {
   id: string;
   dict: Dictionary;
   unit: AnchorUnit;
   min: number;
   progress: number;
+  defaultValue?: number;
 }) {
   const options = Array.from({ length: progress - min + 1 }, (_, i) => min + i);
   return (
     <FormField id={id} label={dict.discussion.visibleFrom} hint={dict.discussion.visibleFromHint}>
       {unit === "chapter" && options.length <= 300 ? (
-        <NativeSelect id={id} name="position" defaultValue={progress}>
+        <NativeSelect id={id} name="position" defaultValue={defaultValue}>
           {options.map((n) => (
             <NativeSelectOption key={n} value={n}>
               {n === progress
@@ -50,7 +55,7 @@ export function PositionField({
           inputMode="numeric"
           min={min}
           max={progress}
-          defaultValue={progress}
+          defaultValue={defaultValue}
           required
         />
       )}
@@ -139,13 +144,29 @@ export function Byline({
 }
 
 // "There are 3 more notes ahead": only a number, never what they are.
-// `one` and `other` are the strings for that kind of thing.
-export function Ahead({ count, one, other }: { count: number; one: string; other: string }) {
+// `one` and `other` are the strings for that kind of thing; `heading`
+// adds the stamped "not there yet" label (DESIGN.md, ahead marker).
+export function Ahead({
+  count,
+  one,
+  other,
+  heading,
+}: {
+  count: number;
+  one: string;
+  other: string;
+  heading?: string;
+}) {
   if (count === 0) return null;
+  return <AheadMarker heading={heading}>{count === 1 ? one : fmt(other, { count })}</AheadMarker>;
+}
+
+export function AheadMarker({ heading, children }: { heading?: string; children: ReactNode }) {
   return (
-    <p className="rounded-md border-2 border-dashed border-stamp px-4 py-4 text-center motion-safe:-rotate-1">
-      {count === 1 ? one : fmt(other, { count })}
-    </p>
+    <div className="flex flex-col gap-1 rounded-md border-2 border-dashed border-stamp px-4 py-4 text-center motion-safe:-rotate-1">
+      {heading && <p className="font-mono text-xs font-bold tracking-widest text-stamp uppercase">{heading}</p>}
+      <p>{children}</p>
+    </div>
   );
 }
 
