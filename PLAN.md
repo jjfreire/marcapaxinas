@@ -8,7 +8,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 - **Done:** M1 (join by invite, club settings, book of the month, progress), UI on shadcn/ui, rename to marcapaxinas. All checks and e2e tests pass.
 - **Done since:** new palette (Radix sage/jade/tomato, WCAG AA, design detector clean).
-- **Next:** agent roles in `docs/agents/`, then M2 (spoiler-free discussion). Every M2 question is answered (see Decisions).
+- **Done since:** agent roles in `docs/agents/` (+ project subagents `marcapaxinas-*`).
+- **Next:** M2 (spoiler-free discussion): foundation (schema tweaks, formatting, position picker, book page with tabs), then notes + replies, characters + takes, quotes; both reviewers before closing it. Every M2 question is answered (see Decisions).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
