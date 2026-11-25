@@ -22,11 +22,11 @@
     <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A" text-anchor="start">marcapaxinas: architecture at a glance</text>
     <text x="40" y="62" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Solid: in the repo. Dashed: decided, not built yet. Amber numbers: open questions (none right now).</text>
 
-    <rect x="40" y="130" width="250" height="230" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="40" y="130" width="250" height="230" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-pwa" x="64" y="152" width="30" height="30" fill="#5A0FC8"/>
     <text x="64" y="218" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">Members' phones</text>
-    <text x="64" y="244" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Browser today; installable PWA</text>
-    <text x="64" y="264" font-size="13" font-weight="400" fill="#334155" text-anchor="start">in M4. No app stores.</text>
+    <text x="64" y="244" font-size="13" font-weight="400" fill="#334155" text-anchor="start">In the browser, or installed</text>
+    <text x="64" y="264" font-size="13" font-weight="400" fill="#334155" text-anchor="start">as a PWA. No app stores.</text>
     <text x="64" y="290" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Only renders what the server</text>
     <text x="64" y="310" font-size="13" font-weight="400" fill="#334155" text-anchor="start">sends, already filtered</text>
     <path d="M290,255 H416" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>

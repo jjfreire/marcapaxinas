@@ -1,17 +1,11 @@
-import type { Metadata } from "next";
-import { Literata } from "next/font/google";
-
 import { locales } from "@/i18n/config";
 import { getLocale } from "@/i18n";
+import { appMetadata, appViewport, serif } from "@/lib/head";
 
 import "../globals.css";
 
-// DESIGN.md: one typeface, Literata, for everything (decided 2026-11-25).
-const serif = Literata({ variable: "--font-literata", subsets: ["latin"], style: ["normal", "italic"] });
-
-export const metadata: Metadata = {
-  title: "marcapaxinas",
-};
+export const metadata = appMetadata;
+export const viewport = appViewport;
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

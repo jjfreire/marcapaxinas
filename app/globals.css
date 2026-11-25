@@ -108,8 +108,8 @@
     @apply font-sans;
     /* Keyboard focus and anchors keep clear of what sticks at the top
        (home's section headings, a book's bar) and of the fixed bottom
-       navigation. */
-    scroll-padding-top: 5rem;
+       navigation, and of the status bar when the app is installed. */
+    scroll-padding-top: calc(5rem + env(safe-area-inset-top, 0px));
     scroll-padding-bottom: 8rem;
   }
   /* No single word alone on a paragraph's last line. */

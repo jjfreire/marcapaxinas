@@ -267,4 +267,9 @@ export const gl: Dictionary = {
     mineEmpty: "Aínda non estás a ler ningún libro.",
     tabsLabel: "Que libros ver",
   },
+  notFound: {
+    title: "Non está aquí",
+    body: "Esta páxina non existe ou xa non está.",
+    home: "Ir ao inicio",
+  },
 };
