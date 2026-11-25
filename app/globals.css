@@ -106,6 +106,10 @@
   }
   html {
     @apply font-sans;
+    /* Keyboard focus and anchors keep clear of home's sticky section
+       headings at the top and of the fixed bottom navigation. */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 8rem;
   }
   /* No single word alone on a paragraph's last line. */
   p {

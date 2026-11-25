@@ -108,9 +108,10 @@ function Home() {
 // it, until the next section's heading pushes it out, so you always know
 // which shelf a card belongs to. The section, not the page, is the sticky's
 // containing block: that is what ends it at the section's bottom (iOS
-// Safari included). Focused controls keep clear of the stuck heading and
-// of the bottom navigation with scroll margins. No count when it's 0: the
-// empty line below says so.
+// Safari included). It sticks at 0 and pads itself by the safe-area inset,
+// so in standalone mode nothing shows above it. Focused controls keep
+// clear of it and of the bottom nav through `html`'s scroll padding
+// (globals.css). No count when it's 0: the empty line below says so.
 function HomeSection({
   id,
   title,
@@ -125,13 +126,10 @@ function HomeSection({
   children: ReactNode;
 }) {
   return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-4 [&_:is(a,button,input,select)]:scroll-mt-20 [&_:is(a,button,input,select)]:scroll-mb-32"
-    >
+    <section aria-labelledby={id} className="flex flex-col gap-4">
       <h2
         id={id}
-        className="sticky top-[env(safe-area-inset-top,0px)] z-[5] border-b border-foreground bg-background pt-3 pb-1.5 font-serif text-[1.375rem] leading-tight font-bold"
+        className="sticky top-0 z-[5] border-b border-foreground bg-background pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5 font-serif text-[1.375rem] leading-tight font-bold"
       >
         {count > 0 ? fmt(dict.home.sectionCount, { title, count }) : title}
       </h2>
@@ -264,7 +262,7 @@ function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; lo
   return (
     <article
       aria-labelledby={titleId}
-      className="flex flex-col gap-2 rounded-md border-2 border-dashed border-border bg-card p-4 text-card-foreground"
+      className="flex flex-col gap-2 rounded-md border-2 border-dashed border-muted-foreground/50 bg-card p-4 text-card-foreground"
     >
       <h3 id={titleId} className="font-serif text-lg leading-snug font-bold">
         <Link href={`/${locale}/books/${book.id}`} className="inline-flex min-h-11 items-center underline decoration-rule underline-offset-4">
