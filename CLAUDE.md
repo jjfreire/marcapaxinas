@@ -4,6 +4,13 @@
 
 Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. Its core is spoiler-free async discussion: content is anchored to a position in the book (chapter, page or %) and only shown to members who have read that far. Read `README.md` for the pitch and `PLAN.md` for scope and milestones.
 
+## Working in this repo
+
+- **Start with the Status section of `PLAN.md`**: where things stand, what's next, and which open questions block it.
+- **Ask the maintainer for requirements whenever something isn't settled** in `PLAN.md` (behaviour, copy, scope, look). Don't guess: propose a default with a one-line reason, ask, then record the answer under Decisions with the date. The maintainer writes in Spanish; answer in Spanish.
+- **Every commit leaves the repo ready for another session**: `pnpm check` and `pnpm test:e2e` green, the Status section of `PLAN.md` updated, milestone checkboxes ticked, `docs/architecture.svg` current. Push after committing.
+- Design tooling: impeccable is pinned in devDependencies and installed for this project only with `pnpm setup:agent` (skill in `.claude/skills/`, hooks in the untracked `.claude/settings.local.json`; both gitignored). Use `/impeccable critique` and `/impeccable audit` when a milestone's screens are done, and `pnpm lint:design` (static) or `pnpm exec impeccable detect http://localhost:3000/...` (rendered pages). Its live mode stays off: `.claude/settings.json` sets `IMPECCABLE_LIVE_COPY_AGENT=off`, so it never launches an agent without permission prompts. Extra components can come from coss ui through the shadcn CLI (`pnpm dlx shadcn@latest add @coss/<name>`) when shadcn lacks one; anti-slop was considered and not adopted.
+
 ## Rules
 
 - **The app's name is `marcapaxinas`**: lowercase and without an accent, in every language and everywhere it names the app (UI, titles, README, repo, PWA manifest). The common noun keeps its correct spelling in each language: *marcapáxinas* (gl), *marcapáginas* (es), *bookmark* (en). E.g. "marcapaxinas é unha app que fai de marcapáxinas para o teu club".

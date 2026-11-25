@@ -1,0 +1,6 @@
+{
+  "env": {
+    "IMPECCABLE_LIVE_COPY_AGENT": "off",
+    "DO_NOT_TRACK": "1"
+  }
+}

@@ -47,3 +47,10 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# impeccable: installed per machine with `pnpm setup:agent` (pinned in
+# devDependencies); its hooks live in the untracked settings.local.json
+/.claude/skills/impeccable/
+/.claude/agents/impeccable-*
+/.claude/settings.local.json
+/.impeccable/config.local.json

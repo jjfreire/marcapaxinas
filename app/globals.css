@@ -91,4 +91,8 @@
   html {
     @apply font-sans;
   }
+  /* No single word alone on a paragraph's last line. */
+  p {
+    text-wrap: pretty;
+  }
 }

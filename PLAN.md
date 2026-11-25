@@ -2,6 +2,15 @@
 
 Goal: something the club can use in January 2027, built in a couple of afternoons, and simple enough that any group of friends can self-host it.
 
+## Status
+
+*Keep this section current in every commit: it is how the next session (human or agent) knows where things stand.*
+
+- **Done:** M1 (join by invite, club settings, book of the month, progress), UI on shadcn/ui, rename to marcapaxinas. All checks and e2e tests pass.
+- **Next:** M2, spoiler-free discussion. Before writing it, get answers to open questions 1–4 below from the maintainer; question 5 (visual identity) can run in parallel with `/impeccable init`.
+- **Not deployed anywhere yet.** The first deploy is M4.
+- **Last updated:** 2026-11-25.
+
 ## Principles
 
 - **Small on purpose.** The only settings are the club's (name, how books are anchored, edit window). A feature that needs more settings probably doesn't belong.
@@ -57,4 +66,13 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 ## Open questions
 
-None right now.
+Ask the maintainer before building the part each one affects; record the answer under Decisions (with the date) and drop it from here. Numbers match the amber markers in `docs/architecture.svg`.
+
+1. **Note format** (M2): plain text with line breaks, or light formatting (bold, italics, links)? Max length? *Leaning: plain text, links made clickable, 2,000 characters.*
+2. **Spoilers after finishing** (M2): once the meetup has passed, does everything in that book become visible to everyone, or does it stay filtered by each member's progress? *Leaning: stays filtered, so someone who dropped the book can still pick it up later.*
+3. **Characters** (M2): can anyone add a character, or only the admin / whoever picked the book? What about duplicates? *Leaning: anyone; an admin can merge or delete.*
+4. **Reactions** (M2 or later): quick emoji reactions on notes, or only written replies? *Leaning: not in M2; propose under "Later, maybe".*
+5. **Visual identity**: the design detector flags the current warm cream background as a generic AI default. Define a deliberate palette and type (perhaps rooted in Galicia: granite, slate, Atlantic blue…) with `/impeccable init` and `/impeccable document`, which write `PRODUCT.md` and `DESIGN.md`.
+6. **Member management** (M4): can admins promote another admin or remove a member? Is changing `INVITE_CODE` enough to rotate the invite? *Leaning: yes to both, minimal UI.*
+7. **Deploy** (M4): Vercel and Turso accounts in the maintainer's name? A custom domain, or the default `*.vercel.app`?
+8. **Open-sourcing**: when does the repo go public: after our club has used it for a month or two?

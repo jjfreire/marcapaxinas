@@ -19,7 +19,7 @@
   </defs>
   <rect width="1190" height="650" fill="#ffffff"/>
     <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A" text-anchor="start">marcapaxinas: architecture at a glance</text>
-    <text x="40" y="62" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Solid: in the repo. Dashed: decided, not built yet. Amber numbers: open questions from PLAN.md (none right now).</text>
+    <text x="40" y="62" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Solid: in the repo. Dashed: decided, not built yet. Amber numbers: open questions, numbered as in PLAN.md.</text>
     <rect x="40" y="130" width="250" height="250" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
     <use href="#i-pwa" x="64" y="152" width="30" height="30" fill="#5A0FC8"/>
     <text x="64" y="218" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">Members' phones</text>
@@ -38,13 +38,19 @@
     <rect x="436" y="220" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <text x="448" y="243" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Pages</text>
     <text x="722" y="243" font-size="11" font-weight="400" fill="#475569" text-anchor="end">shadcn/ui on Base UI, gl/es/en</text>
+    <circle cx="734" cy="220" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+    <text x="734" y="224" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">5</text>
     <rect x="436" y="264" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-zod" x="446" y="272" width="20" height="20" fill="#408AFF"/>
     <text x="474" y="287" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Server actions</text>
     <text x="722" y="287" font-size="11" font-weight="400" fill="#475569" text-anchor="end">every input parsed</text>
+    <circle cx="734" cy="264" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+    <text x="734" y="268" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">1</text>
     <rect x="436" y="308" width="298" height="36" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 5"/>
     <text x="448" y="331" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">Spoiler filter</text>
     <text x="722" y="331" font-size="11" font-weight="400" fill="#475569" text-anchor="end">position &lt;= my progress, in SQL</text>
+    <circle cx="734" cy="308" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+    <text x="734" y="312" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">2</text>
     <rect x="436" y="352" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-drizzle" x="446" y="360" width="20" height="20" fill="#0F172A"/>
     <text x="474" y="375" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Drizzle ORM</text>
@@ -74,6 +80,8 @@
     <use href="#i-vercel" x="56" y="538" width="24" height="24" fill="#000000"/>
     <use href="#i-turso" x="88" y="538" width="24" height="24" fill="#1A9C80"/>
     <text x="124" y="556" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Vercel Hobby + Turso</text>
+    <circle cx="380" cy="520" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+    <text x="380" y="524" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">7</text>
     <text x="56" y="586" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Free. Our club. No disk: DB lives in Turso.</text>
     <rect x="425" y="520" width="340" height="90" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-docker" x="441" y="538" width="24" height="24" fill="#2496ED"/>
