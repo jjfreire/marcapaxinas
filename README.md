@@ -37,18 +37,12 @@ Set `DATABASE_URL` to choose where the database lives:
 | Raspberry Pi / old PC (+ Cloudflare Tunnel) | `file:/app/data/marcapaxinas.db` | Free |
 | Any VPS with Docker | `file:/app/data/marcapaxinas.db` | Whatever the VPS costs |
 
-### Docker
+Step by step, for both setups: **[docs/deploy.md](docs/deploy.md)**. In short:
 
 ```sh
 cp .env.example .env   # set INVITE_CODE
-docker compose up -d
+docker compose up -d   # or deploy to Vercel with a Turso database
 ```
-
-The database is stored in `./data`. Migrations run on every start. Back up that folder.
-
-### Vercel + Turso
-
-TODO: step-by-step guide once the first version is deployed.
 
 ## Development
 
@@ -73,7 +67,7 @@ To try it from a phone on the same network, run `pnpm dev -H 0.0.0.0` and open `
 | `pnpm db:migrate` | Apply pending migrations |
 | `pnpm db:studio` | Browse the database |
 
-Palette: [Radix Colors](https://github.com/radix-ui/colors) (sage, jade, tomato), checked for WCAG AA in light and dark.
+Look: a library checkout card (paper, ink, a red stamp; Literata), described in [DESIGN.md](DESIGN.md) and checked for WCAG AA in light and dark.
 
 Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind v4, shadcn/ui on Base UI, Drizzle ORM on libSQL/SQLite, Zod, Playwright.
 
