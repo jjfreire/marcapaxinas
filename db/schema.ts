@@ -270,6 +270,24 @@ export const quotes = sqliteTable(
   ],
 );
 
+// A member who doesn't read a book chose to see all of it, spoilers
+// included, after confirming (decided 2026-11-25). While the row exists
+// their pages show the book as if they had finished it; they still can't
+// write in it. Joining the book removes the row.
+export const spoilerPeeks = sqliteTable(
+  "spoiler_peeks",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.memberId, t.bookId] })],
+);
+
 export const ratings = sqliteTable(
   "ratings",
   {

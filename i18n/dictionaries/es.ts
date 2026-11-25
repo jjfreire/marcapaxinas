@@ -112,8 +112,15 @@ export const es = {
     updateProgress: "Cambiar en la portada",
     goToDiscussion: "Ir a la conversación",
     join: "Me apunto",
-    joinHint: "Apúntate para escribir notas, personajes y citas.",
     leave: "Dejar de leerlo",
+    notReadingTitle: "No estás leyendo este libro",
+    notReadingHint: "Apúntate para leerlo con el club: verás lo que se escriba hasta donde vayas.",
+    peek: "Ver todo, con spoilers",
+    peekWarning:
+      "Verás todo lo que se ha escrito sobre el libro, spoilers incluidos, también del final. Puedes volver a ocultarlo cuando quieras, y si te apuntas solo verás hasta donde vayas.",
+    peekConfirm: "Sí, enséñamelo todo",
+    peeking: "Estás viendo todo el libro, con spoilers.",
+    unpeek: "Volver a ocultar",
   },
   discussion: {
     visibleFrom: "Visible desde",

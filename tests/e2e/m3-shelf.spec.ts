@@ -4,7 +4,7 @@
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { ensureClub, newBook, newMember, setProgress } from "./fixtures";
+import { ensureClub, newBook, newMember, newNote, setProgress } from "./fixtures";
 
 test.describe.configure({ mode: "serial" });
 
@@ -25,7 +25,7 @@ test.beforeAll(async ({ browser }) => {
 
 test("only readers write; joining and leaving a book", async () => {
   await brais.goto(`/es/books/${current}`);
-  await expect(brais.getByText("Apúntate para escribir notas, personajes y citas.")).toBeVisible();
+  await expect(brais.getByRole("heading", { name: "No estás leyendo este libro" })).toBeVisible();
   await expect(brais.getByLabel("Nueva nota")).toHaveCount(0);
 
   await brais.getByRole("button", { name: "Me apunto" }).click();
@@ -54,4 +54,46 @@ test("the Club screen shows where everyone is this month", async () => {
   await expect(iria.getByRole("listitem").filter({ hasText: "Brais" }).first()).toContainText(
     "No lee ningún libro de este mes.",
   );
+});
+
+test("someone who doesn't read a book can choose to see all of it, with spoilers", async ({ browser }) => {
+  const book = await newBook("Longa noite de pedra", 10);
+  const reader = await newMember(browser, "Antía");
+  const peeker = await newMember(browser, "Roi");
+  await setProgress(reader.id, book, 10);
+  await newNote(book, reader.id, 9, "O final é tremendo");
+  const roi = peeker.page;
+  const chapter9 = `/es/books/${book}/notes/9`;
+
+  // Not reading: the choice, no tabs, nothing from the book.
+  await roi.goto(chapter9);
+  await expect(roi.getByRole("heading", { name: "No estás leyendo este libro" })).toBeVisible();
+  await expect(roi.getByRole("link", { name: "Personajes" })).toHaveCount(0);
+  await expect(roi.getByText("O final é tremendo")).toHaveCount(0);
+
+  // Two steps: open the warning, then confirm.
+  await roi.getByText("Ver todo, con spoilers").click();
+  await expect(roi.getByText(/spoilers incluidos/)).toBeVisible();
+  await roi.getByRole("button", { name: "Sí, enséñamelo todo" }).click();
+  await expect(roi.getByText("Estás viendo todo el libro, con spoilers.")).toBeVisible();
+  await expect(roi.getByText("O final é tremendo")).toBeVisible();
+  // Seeing isn't writing, and it doesn't make Roi a reader.
+  await expect(roi.getByLabel("Nueva nota")).toHaveCount(0);
+  await roi.goto("/es/books");
+  await expect(roi.getByRole("listitem").filter({ hasText: "Longa noite de pedra" })).toContainText("1 lector");
+
+  // It's remembered, and can be undone.
+  await roi.goto(chapter9);
+  await expect(roi.getByText("O final é tremendo")).toBeVisible();
+  await roi.getByRole("button", { name: "Volver a ocultar" }).click();
+  await expect(roi.getByRole("heading", { name: "No estás leyendo este libro" })).toBeVisible();
+  await expect(roi.getByText("O final é tremendo")).toHaveCount(0);
+
+  // Joining puts Roi back behind his own progress.
+  await roi.getByText("Ver todo, con spoilers").click();
+  await roi.getByRole("button", { name: "Sí, enséñamelo todo" }).click();
+  await expect(roi.getByText("O final é tremendo")).toBeVisible();
+  await roi.getByRole("button", { name: "Me apunto" }).click();
+  await expect(roi.getByText("Estás viendo todo el libro, con spoilers.")).toHaveCount(0);
+  await expect(roi.getByText("O final é tremendo")).toHaveCount(0);
 });

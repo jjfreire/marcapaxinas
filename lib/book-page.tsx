@@ -29,9 +29,12 @@ export type BookContext = {
   dict: Dictionary;
   locale: Locale;
   book: Book;
+  // How far the viewer sees: their progress, or the whole book when they
+  // chose to see it with spoilers (`peeking`).
   progress: number;
   // Joined and not left: only readers see the forms to write.
   isReader: boolean;
+  peeking: boolean;
 };
 
 // A book's page: title, where the viewer is, the tabs, then `render`.
@@ -45,53 +48,101 @@ export function bookPage(
     const book = await getBook(bookId);
     if (!book) notFound();
     const reading = await getReading(ctx.member.id, book.id);
-    const full = { ...ctx, book, progress: reading.position, isReader: reading.isReader };
+    const full = {
+      ...ctx,
+      book,
+      // Seeing it all is the same filter as having finished it, so every
+      // query keeps its `position <= progress` rule unchanged.
+      progress: reading.peeking ? book.length : reading.position,
+      isReader: reading.isReader,
+      peeking: reading.peeking,
+    };
+    // Someone who doesn't read the book and has seen none of it gets the
+    // choice (join, or see everything) instead of empty tabs.
+    const nothingToShow = !full.isReader && !full.peeking && full.progress === 0;
     return (
       <>
         <BookHeader {...full} />
-        <Tabs book={book} tab={tab} dict={ctx.dict} locale={ctx.locale} />
-        {await render(full)}
+        {!nothingToShow && (
+          <>
+            <Tabs book={book} tab={tab} dict={ctx.dict} locale={ctx.locale} />
+            {await render(full)}
+          </>
+        )}
       </>
     );
   });
 }
 
-function BookHeader({ book, progress, isReader, member, dict, locale }: BookContext) {
+function BookHeader({ book, progress, isReader, peeking, member, dict, locale }: BookContext) {
   return (
     <header className="flex flex-col gap-1">
       <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{book.title}</h1>
       <p className="italic">{book.author}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-sm">
-        <span>
-          {progress === 0 ? (
-            dict.bookPage.notStarted
-          ) : (
-            <YouAreAt template={dict.bookPage.youAreAt}>
-              <StampText>{positionLabel(dict, book.anchorUnit, progress)}</StampText>
-            </YouAreAt>
-          )}
+        {/* Always rendered, so screen readers announce it when it fills
+            in after confirming (the panel that had the focus is gone). */}
+        <span role="status" className={peeking ? "font-bold" : "sr-only"}>
+          {peeking ? dict.bookPage.peeking : ""}
         </span>
-        <Link href={`/${locale}`} className={headerLink}>
-          {dict.bookPage.updateProgress}
-        </Link>
+        {!peeking && (isReader || progress > 0) && (
+          <span>
+            {progress === 0 ? (
+              dict.bookPage.notStarted
+            ) : (
+              <YouAreAt template={dict.bookPage.youAreAt}>
+                <StampText>{positionLabel(dict, book.anchorUnit, progress)}</StampText>
+              </YouAreAt>
+            )}
+          </span>
+        )}
+        {isReader && (
+          <Link href={`/${locale}`} className={headerLink}>
+            {dict.bookPage.updateProgress}
+          </Link>
+        )}
         {canManageBook(member, book) && (
-          <Link
-            href={`/${locale}/books/${book.id}/edit`}
-            className={headerLink}
-          >
+          <Link href={`/${locale}/books/${book.id}/edit`} className={headerLink}>
             {dict.book.editLink}
           </Link>
         )}
       </p>
       {isReader ? (
         <ReadingButton bookId={book.id} mode="leave" label={dict.bookPage.leave} />
-      ) : (
-        <div className="mt-2 flex flex-col items-start gap-2">
-          <p className="text-muted-foreground">{dict.bookPage.joinHint}</p>
+      ) : peeking ? (
+        <div className="flex flex-wrap items-center gap-x-4">
+          <ReadingButton bookId={book.id} mode="unpeek" label={dict.bookPage.unpeek} />
           <ReadingButton bookId={book.id} mode="join" label={dict.bookPage.join} />
         </div>
+      ) : (
+        <NotReading bookId={book.id} dict={dict} />
       )}
     </header>
+  );
+}
+
+// For someone who doesn't read the book: join it (spoiler-safe, up to
+// their progress) or, after confirming here, see all of it with spoilers.
+function NotReading({ bookId, dict }: { bookId: string; dict: Dictionary }) {
+  return (
+    <section aria-labelledby="not-reading" className="mt-3 flex flex-col gap-3 rounded-md border border-border bg-card p-4">
+      <h2 id="not-reading" className="font-serif text-lg font-bold">
+        {dict.bookPage.notReadingTitle}
+      </h2>
+      <p>{dict.bookPage.notReadingHint}</p>
+      <div className="flex flex-col items-start gap-3">
+        <ReadingButton bookId={bookId} mode="join" label={dict.bookPage.join} />
+        <details className="group w-full">
+          <summary className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+            {dict.bookPage.peek}
+          </summary>
+          <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+            <p>{dict.bookPage.peekWarning}</p>
+            <ReadingButton bookId={bookId} mode="peek" label={dict.bookPage.peekConfirm} />
+          </div>
+        </details>
+      </div>
+    </section>
   );
 }
 

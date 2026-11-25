@@ -5,7 +5,7 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { connection } from "next/server";
 
 import { db } from "@/db";
-import { books, characters, characterTakes, members, notes, progress, quotes } from "@/db/schema";
+import { books, characters, characterTakes, members, notes, progress, quotes, spoilerPeeks } from "@/db/schema";
 
 import type { Book } from "./data";
 
@@ -37,11 +37,21 @@ export async function getProgress(memberId: string, bookId: string): Promise<num
 // Where the viewer is on a book and whether they read it (joined and not
 // left). Leaving keeps the position, so what they could see stays visible.
 export async function getReading(memberId: string, bookId: string) {
-  const [row] = await db
-    .select({ position: progress.position, leftAt: progress.leftAt })
-    .from(progress)
-    .where(and(eq(progress.memberId, memberId), eq(progress.bookId, bookId)));
-  return { position: row?.position ?? 0, isReader: !!row && row.leftAt === null };
+  const [[row], peeks] = await Promise.all([
+    db
+      .select({ position: progress.position, leftAt: progress.leftAt })
+      .from(progress)
+      .where(and(eq(progress.memberId, memberId), eq(progress.bookId, bookId))),
+    db.$count(spoilerPeeks, and(eq(spoilerPeeks.memberId, memberId), eq(spoilerPeeks.bookId, bookId))),
+  ]);
+  const isReader = !!row && row.leftAt === null;
+  return {
+    position: row?.position ?? 0,
+    isReader,
+    // Chose to see the whole book with spoilers. Only counts for someone
+    // who doesn't read it: joining removes the choice anyway.
+    peeking: !isReader && peeks > 0,
+  };
 }
 
 // "Now", for edit windows in a render. Reading the clock makes the render

@@ -111,8 +111,15 @@ export const en: Dictionary = {
     updateProgress: "Change on home",
     goToDiscussion: "Go to the discussion",
     join: "I'm reading it",
-    joinHint: "Join to write notes, characters and quotes.",
     leave: "Stop reading it",
+    notReadingTitle: "You're not reading this book",
+    notReadingHint: "Join to read it with the club: you'll see what's written up to where you are.",
+    peek: "See everything, spoilers included",
+    peekWarning:
+      "You'll see everything written about the book, spoilers included, the ending too. You can hide it again whenever you like, and if you join you'll only see up to where you are.",
+    peekConfirm: "Yes, show me everything",
+    peeking: "You're seeing the whole book, spoilers included.",
+    unpeek: "Hide it again",
   },
   discussion: {
     visibleFrom: "Visible from",

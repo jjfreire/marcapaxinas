@@ -58,7 +58,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
                     >
                       <span className="font-mono text-sm font-bold tracking-widest uppercase">
                         {/* Your own position is stamped, as on the card. */}
-                        {p.position === progress ? <StampText>{label}</StampText> : label}
+                        {!ctx.peeking && p.position === progress ? <StampText>{label}</StampText> : label}
                       </span>
                       {/* Commas, like the byline ("4 notas, 2 respuestas"). */}
                       <span className="font-mono text-sm text-muted-foreground">

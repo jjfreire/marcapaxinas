@@ -119,7 +119,7 @@ test("a position shows 20 notes, then the rest with “show more”", async () =
   await expect(bea.locator("article")).toHaveCount(20);
   await expect(bea.locator("article").first()).toContainText("Nota número 01");
   await expect(bea.locator("article").last()).toContainText("Nota número 20");
-  await expect(bea.getByRole("status")).toHaveText("20 de 25 notas");
+  await expect(bea.getByRole("status").filter({ hasText: "notas" })).toHaveText("20 de 25 notas");
   // Under the heading and at the end.
   await expect(bea.getByRole("navigation", { name: "Puntos del libro con notas" })).toHaveCount(2);
   await expect(bea.getByRole("link", { name: "Anterior: cap. 40" })).toHaveCount(2);
@@ -133,7 +133,7 @@ test("a position shows 20 notes, then the rest with “show more”", async () =
   // Focus lands on the first new note, and the count is announced.
   await expect(bea.locator("#t21")).toBeFocused();
   await expect(bea.locator("#t21")).toContainText("Nota número 21");
-  await expect(bea.getByRole("status")).toHaveText("25 de 25 notas");
+  await expect(bea.getByRole("status").filter({ hasText: "notas" })).toHaveText("25 de 25 notas");
   await expect(bea.locator("article").last()).toContainText("Nota número 25");
   await expect(bea.getByRole("link", { name: "Ver más notas" })).toHaveCount(0);
 });

@@ -111,8 +111,15 @@ export const gl: Dictionary = {
     updateProgress: "Cambiar na portada",
     goToDiscussion: "Ir á conversa",
     join: "Apúntome",
-    joinHint: "Apúntate para escribir notas, personaxes e citas.",
     leave: "Deixar de lelo",
+    notReadingTitle: "Non estás a ler este libro",
+    notReadingHint: "Apúntate para lelo co club: verás o que se escriba ata onde vaias.",
+    peek: "Ver todo, con spoilers",
+    peekWarning:
+      "Verás todo o que se escribiu sobre o libro, spoilers incluídos, tamén do final. Podes ocultalo de novo cando queiras, e se te apuntas só verás ata onde vaias.",
+    peekConfirm: "Si, amósamo todo",
+    peeking: "Estás a ver todo o libro, con spoilers.",
+    unpeek: "Ocultalo de novo",
   },
   discussion: {
     visibleFrom: "Visible desde",
