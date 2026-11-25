@@ -13,7 +13,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** both reviewers ran on M2 (round 1). Spoilers: no direct leak; the duplicate-name and merge side channels are fixed (see Decisions). UX: edit/delete now report errors and keep the text, admin actions ask to confirm, per-kind "more ahead" copy, notes counted once, hints read by screen readers, copy fixed in gl/es, composer last on every tab, 44px targets, full-strength focus ring.
 - **Done since:** the maintainer tried M2 on a phone, which led to M3 being redesigned (several books per month, joining a book, shelves, votes; see Decisions). Visual direction picked ("Mestura 1", `DESIGN.md`); "·" separators removed from the UI. Copy button works over plain HTTP (falls back from `navigator.clipboard`).
 - **Done since:** M3 foundation. `DESIGN.md` applied (tokens, Literata + Courier Prime, card-index tabs, stamps, bottom navigation Home / Books / Club / Me); schema for book creators, readers (`progress.left_at`) and `club.books_added_by`; `lib/books.ts` permissions; only readers write (`writerFor`), joining and leaving on the book page; Books and Club screens; club settings moved to `/club/settings`. Local SQLite now runs in WAL mode and the e2e fixtures wait for locks: that was the `SQLITE_BUSY` flake.
-- **Next:** the three M3 slices, one implementer each: (1) home: my unfinished books + this month's unjoined books, progress timeline, "Apúntome"; (2) the notes chapter index and chapter pages; (3) adding, editing and deleting books, and the "who adds books" setting. Left for later from the UX review: progress can only be changed on home (the link says so).
+- **Done since:** M3 home merged (both reviews passed in two rounds): my unfinished books with a timeline of reader seals, this month's books to join.
+- **Next:** merge the other two M3 slices once their reviews pass: the notes chapter index (`m3-notes`) and adding/editing/deleting books (`m3-books`). Open question for the maintainer: should whoever adds a book become a reader automatically? Left for later from the UX review: progress can only be changed on home (the link says so).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
@@ -50,7 +51,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] Visual direction "Mestura 1" written down in `DESIGN.md` and applied to the existing screens.
 - [ ] Club setting: who adds books (every member / only admins). A book records who added it; its creator and admins edit or delete it.
 - [ ] Several books per month. Members join a book ("Apúntome") and can leave it; the progress board lists its readers.
-- [ ] Home: my unfinished books (any month), then this month's books I haven't joined. Progress shown as a timeline.
+- [x] Home: my unfinished books (any month), then this month's books I haven't joined. Progress shown as a timeline.
 - [x] Books screen: Read / Reading / Upcoming, by month.
 - [x] Club screen: every member with their avatar and progress on this month's books.
 - [ ] Notes tab as a chapter index; each chapter's notes on their own page, 20 at a time.

@@ -53,4 +53,6 @@ next-env.d.ts
 /.claude/skills/impeccable/
 /.claude/agents/impeccable-*
 /.claude/settings.local.json
+# Agent worktrees (Claude Code subagents)
+/.claude/worktrees/
 /.impeccable/config.local.json

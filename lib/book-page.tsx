@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { StampText } from "@/components/blocks";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ReadingButton } from "@/components/reading-button";
+import { buttonVariants } from "@/components/ui/button";
 import { positionLabel } from "@/components/discussion";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
@@ -13,7 +14,6 @@ import type { Member } from "@/lib/auth";
 import type { Book, Club } from "@/lib/data";
 import { getBook, getReading } from "@/lib/discussion";
 import { memberPage } from "@/lib/page";
-import { joinBook, leaveBook } from "@/app/[lang]/books/reading";
 
 export type Tab = "notes" | "characters" | "quotes";
 
@@ -70,20 +70,12 @@ function BookHeader({ book, progress, isReader, dict, locale }: BookContext) {
         </Link>
       </p>
       {isReader ? (
-        <form action={leaveBook}>
-          <input type="hidden" name="bookId" value={book.id} />
-          <Button type="submit" variant="link" className="px-0 font-mono text-sm text-muted-foreground">
-            {dict.bookPage.leave}
-          </Button>
-        </form>
+        <ReadingButton bookId={book.id} mode="leave" label={dict.bookPage.leave} />
       ) : (
-        <form action={joinBook} className="mt-2 flex flex-col items-start gap-2">
-          <input type="hidden" name="bookId" value={book.id} />
+        <div className="mt-2 flex flex-col items-start gap-2">
           <p className="text-muted-foreground">{dict.bookPage.joinHint}</p>
-          <Button type="submit" variant="stamp" size="lg">
-            {dict.bookPage.join}
-          </Button>
-        </form>
+          <ReadingButton bookId={book.id} mode="join" label={dict.bookPage.join} />
+        </div>
       )}
     </header>
   );

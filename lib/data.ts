@@ -1,10 +1,10 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, isNull, lte } from "drizzle-orm";
+import { asc } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
-import { books, club, members, progress } from "@/db/schema";
+import { books, club, members } from "@/db/schema";
 
 export type Club = typeof club.$inferSelect;
 export type Book = typeof books.$inferSelect;
@@ -30,48 +30,3 @@ export async function currentMonth(): Promise<string> {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
-// The book being read: the latest one whose month has started. Before
-// the first month starts, the next one.
-export async function getCurrentBook(): Promise<Book | null> {
-  const month = await currentMonth();
-  const [started] = await db
-    .select()
-    .from(books)
-    .where(lte(books.month, month))
-    .orderBy(desc(books.month), desc(books.createdAt))
-    .limit(1);
-  if (started) return started;
-  const [next] = await db
-    .select()
-    .from(books)
-    .where(gt(books.month, month))
-    .orderBy(asc(books.month), asc(books.createdAt))
-    .limit(1);
-  return next ?? null;
-}
-
-export async function getNextBook(after: Book): Promise<Book | null> {
-  const [next] = await db
-    .select()
-    .from(books)
-    .where(gt(books.month, after.month))
-    .orderBy(asc(books.month), asc(books.createdAt))
-    .limit(1);
-  return next ?? null;
-}
-
-// The book's readers (joined, not left) with their position, furthest
-// first.
-export async function getProgressBoard(bookId: string) {
-  return db
-    .select({
-      id: members.id,
-      name: members.name,
-      avatar: members.avatar,
-      position: progress.position,
-    })
-    .from(progress)
-    .innerJoin(members, eq(members.id, progress.memberId))
-    .where(and(eq(progress.bookId, bookId), isNull(progress.leftAt)))
-    .orderBy(desc(progress.position), asc(members.name));
-}
