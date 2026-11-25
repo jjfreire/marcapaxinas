@@ -1,0 +1,10 @@
+services:
+  marcapaginas:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      INVITE_CODE: ${INVITE_CODE:?set INVITE_CODE in .env}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

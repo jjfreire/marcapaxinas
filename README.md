@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# marcapáginas
 
-## Getting Started
+A tiny, self-hosted app for a book club of friends: **spoiler-free async discussion while you read**, plus the little rituals for the monthly meetup.
 
-First, run the development server:
+> Status: early development. Built first for one real club of ~10 friends starting in January 2027.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## The idea
+
+Each book is split into milestones ("chapters 1–5", "50%", ...). Everyone marks how far they've read, and anything posted is anchored to the milestone where it was written. **You only see what others wrote up to the point you've reached.** No more "don't read the group chat until you finish".
+
+Planned for the first version:
+
+- Book of the month with milestones, and each member's progress.
+- Notes anchored to a milestone, hidden from anyone who hasn't got there.
+- Character cards with each member's take, which can change as the book goes on.
+- Saved quotes.
+- Blind ratings: hidden until everyone has rated (or the meetup starts).
+
+It is deliberately small: one club per deployment, no feeds, no chat (you already have a group chat), no book APIs.
+
+## Self-hosting
+
+![Architecture](docs/architecture.svg)
+
+One app, one SQLite database, one club. No email server: members join with an invite link. Installable on phones as a PWA. In Galician, Spanish and English.
+
+Set `DATABASE_URL` to choose where the database lives:
+
+| Where | `DATABASE_URL` | Cost |
+|---|---|---|
+| Vercel (Hobby) + [Turso](https://turso.tech) | `libsql://…` + `DATABASE_AUTH_TOKEN` | Free tiers are enough for a club |
+| Raspberry Pi / old PC (+ Cloudflare Tunnel) | `file:/app/data/marcapaginas.db` | Free |
+| Any VPS with Docker | `file:/app/data/marcapaginas.db` | Whatever the VPS costs |
+
+### Docker
+
+```sh
+cp .env.example .env   # set INVITE_CODE
+docker compose up -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The database is stored in `./data`. Migrations run on every start. Back up that folder.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Vercel + Turso
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+TODO: step-by-step guide once the first version is deployed.
 
-## Learn More
+## Development
 
-To learn more about Next.js, take a look at the following resources:
+Requires Node 22 and pnpm.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sh
+pnpm install
+cp .env.example .env
+pnpm db:migrate   # creates ./data/marcapaginas.db
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+|---|---|
+| `pnpm check` | Lint + typecheck |
+| `pnpm db:generate` | New migration after editing `db/schema.ts` |
+| `pnpm db:migrate` | Apply pending migrations |
+| `pnpm db:studio` | Browse the database |
 
-## Deploy on Vercel
+Stack: Next.js (App Router), TypeScript, Tailwind, Drizzle ORM on libSQL/SQLite, Zod.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[AGPL-3.0](LICENSE). You can use, modify and host it freely; if you offer a modified version to others over a network, you must share your changes.
