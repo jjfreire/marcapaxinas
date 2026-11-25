@@ -14,7 +14,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** the maintainer tried M2 on a phone, which led to M3 being redesigned (several books per month, joining a book, shelves, votes; see Decisions). Visual direction picked ("Mestura 1", `DESIGN.md`); "·" separators removed from the UI. Copy button works over plain HTTP (falls back from `navigator.clipboard`).
 - **Done since:** M3 foundation. `DESIGN.md` applied (tokens, Literata + Courier Prime, card-index tabs, stamps, bottom navigation Home / Books / Club / Me); schema for book creators, readers (`progress.left_at`) and `club.books_added_by`; `lib/books.ts` permissions; only readers write (`writerFor`), joining and leaving on the book page; Books and Club screens; club settings moved to `/club/settings`. Local SQLite now runs in WAL mode and the e2e fixtures wait for locks: that was the `SQLITE_BUSY` flake.
 - **Done since:** M3 home merged (both reviews passed in two rounds): my unfinished books with a timeline of reader seals, this month's books to join.
-- **Next:** merge the other two M3 slices once their reviews pass: the notes chapter index (`m3-notes`) and adding/editing/deleting books (`m3-books`). Open question for the maintainer: should whoever adds a book become a reader automatically? Left for later from the UX review: progress can only be changed on home (the link says so).
+- **Done since:** M3 manage books merged (both reviews passed in two rounds): the "who adds books" setting, editing and deleting books (two steps, counts only), "Edit book" on the book page for its creator and admins.
+- **Next:** merge `m3-notes` (notes chapter index) once its round-2 reviews pass; then M3 is done and M4 (ship it) starts. Open question for the maintainer: should whoever adds a book become a reader automatically? Left for later from the UX review: progress can only be changed on home (the link says so).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
@@ -49,7 +50,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 ### M3: The shelf
 - [x] Visual direction "Mestura 1" written down in `DESIGN.md` and applied to the existing screens.
-- [ ] Club setting: who adds books (every member / only admins). A book records who added it; its creator and admins edit or delete it.
+- [x] Club setting: who adds books (every member / only admins). A book records who added it; its creator and admins edit or delete it.
 - [ ] Several books per month. Members join a book ("Apúntome") and can leave it; the progress board lists its readers.
 - [x] Home: my unfinished books (any month), then this month's books I haven't joined. Progress shown as a timeline.
 - [x] Books screen: Read / Reading / Upcoming, by month.
@@ -104,6 +105,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - Votes: any admin can open one for a given month, in clubs of at least 3 members (with 2 there's nothing to vote). It sets a suggestion deadline, a voting deadline (independent of the month: voting on March's book can end on 12 January) and a max number of suggestions per member. Members suggest books with the same fields as a book plus an optional reason; the admin admits or discards each one. Voting uses 3-2-1 stamps on different candidates, one stamp fewer than there are candidates and at most three (2 candidates: one stamp; 3: 2 and 1; 4 or more: 3, 2 and 1; 1 candidate: no vote, the admin confirms it). Results stay hidden until it closes; the admin can close either phase early and breaks ties. The winner becomes that month's book. Who adds books (the setting above) still applies outside votes. (2026-11-25)
 - Milestone order: the shelf (M3), then ship it (M4) so the club uses it in January, then votes (M5), then the meetup (M6). (2026-11-25)
 - Repo layout stays as it is: the root holds what each tool expects there; no move to `src/`. (2026-11-25)
+- Editing a book's length: the minimum (highest position used by live notes, replies, characters, takes, quotes or anyone's progress) is shown as a number only when it is within the editor's own progress; otherwise the error just says the book has been read or discussed past that point. Known limit: a manager can still find the highest used position by trying lengths (never what is there); removing it would mean dropping the floor and orphaning positions. (2026-11-25, after the M3 spoiler review)
 - Member management stays minimal: admins can promote another member to admin and remove a member; rotating the invite means changing `INVITE_CODE`. (2026-11-25)
 - Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)
 - The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)
