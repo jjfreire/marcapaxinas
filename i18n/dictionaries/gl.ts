@@ -238,6 +238,16 @@ export const gl: Dictionary = {
     copy: "Copiar",
     copied: "Copiado",
     logout: "Pechar sesión neste dispositivo",
+    leaveTitle: "Saír do club",
+    leave: "Deixar o club",
+    leaveHelp: "Se deixas o club, o que escribiches queda, co teu nome.",
+    leaveWarning:
+      "Perderás o acceso desde todos os teus dispositivos. Para volver necesitarás a ligazón de invitación, e entrarás como alguén novo.",
+    leaveLastAdmin:
+      "Es a única persoa que administra o club: se te vas, pasará a selo outra persoa, escollida ao chou. Se prefires escoller ti, fai admin a alguén en Club antes de marchar.",
+    leaveConfirm: "Si, deixar o club",
+    leaveCancel: "Cancelar",
+    leaveAlone: "Es a única persoa do club, así que non podes deixalo.",
   },
   login: {
     title: "Entrar neste dispositivo",
@@ -252,6 +262,22 @@ export const gl: Dictionary = {
     notReading: "Non le ningún libro deste mes.",
     admin: "admin",
     settings: "Axustes do club",
+    manage: "Xestionar",
+    manageFor: "Xestionar a {name}",
+    makeAdmin: "Facer admin",
+    makeAdminFor: "Facer admin a {name}",
+    removeAdmin: "Quitar o rol de admin",
+    removeAdminFor: "Quitar o rol de admin a {name}",
+    removeOwnAdminWarning:
+      "Deixarás de administrar o club. Só outra persoa admin poderá devolverche o rol.",
+    removeOwnAdminConfirm: "Si, quitarme o rol de admin",
+    remove: "Quitar do club",
+    removeFor: "Quitar do club a {name}",
+    removeWarning:
+      "{name} perderá o acceso desde todos os seus dispositivos. O que escribiu queda no club, co seu nome. Poderá volver coa ligazón de invitación, como alguén novo.",
+    removeConfirm: "Si, quitar do club",
+    removeConfirmFor: "Si, quitar do club a {name}",
+    cancel: "Cancelar",
   },
   shelf: {
     title: "Libros",

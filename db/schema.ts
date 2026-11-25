@@ -68,6 +68,11 @@ export const members = sqliteTable("members", {
   // Null means "use the browser's language".
   locale: text("locale", { enum: locales }),
   createdAt: createdAt(),
+  // Set when an admin removes them or they leave (decided 2026-11-26). The
+  // row stays, so what they wrote keeps their name; they lose access and
+  // drop out of every list of members and readers. Never delete a member
+  // row: notes, takes, quotes and progress cascade with it.
+  removedAt: timestamp("removed_at"),
 });
 
 // Login is by invite link, not email: no SMTP needed to self-host.

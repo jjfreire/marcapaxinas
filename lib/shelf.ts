@@ -5,7 +5,8 @@ import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { books, members, progress } from "@/db/schema";
 
-// Books with how many readers each (joined, not left), newest month first.
+// Books with how many readers each (joined, not left, still in the club),
+// newest month first.
 export async function listBooksWithReaders() {
   return db
     .select({
@@ -15,10 +16,11 @@ export async function listBooksWithReaders() {
       month: books.month,
       length: books.length,
       anchorUnit: books.anchorUnit,
-      readers: count(progress.memberId),
+      readers: count(members.id),
     })
     .from(books)
     .leftJoin(progress, and(eq(progress.bookId, books.id), isNull(progress.leftAt)))
+    .leftJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
     .groupBy(books.id)
     .orderBy(desc(books.month), asc(books.createdAt));
 }
@@ -32,11 +34,11 @@ export async function getMyPositions(memberId: string) {
   return new Map(rows.map((r) => [r.bookId, r.position]));
 }
 
-// Every member, and where each one is on the books of `month` they read.
+// Every member still in the club, and where each one is on the books of `month` they read.
 // Positions are progress, not content: no spoiler rule applies.
 export async function getClubBoard(month: string) {
   const [people, monthBooks] = await Promise.all([
-    db.select().from(members).orderBy(asc(members.name)),
+    db.select().from(members).where(isNull(members.removedAt)).orderBy(asc(members.name)),
     db
       .select({ id: books.id, title: books.title, anchorUnit: books.anchorUnit, length: books.length })
       .from(books)

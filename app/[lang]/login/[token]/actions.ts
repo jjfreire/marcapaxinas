@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { loginLinks } from "@/db/schema";
+import { loginLinks, members } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { hashToken, startSession } from "@/lib/auth";
 import type { FormState } from "@/lib/forms";
@@ -32,6 +32,10 @@ export async function consumeLoginLink(_prev: FormState, formData: FormData): Pr
     )
     .returning({ memberId: loginLinks.memberId });
   if (!link) return { error: "invalid" };
+  // Never a session for someone removed from the club (their links are
+  // deleted on removal; this is the backstop).
+  const stillMember = await db.$count(members, and(eq(members.id, link.memberId), isNull(members.removedAt)));
+  if (!stillMember) return { error: "invalid" };
 
   await startSession(link.memberId, lang);
   redirect(`/${lang}`);
