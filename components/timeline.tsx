@@ -57,7 +57,7 @@ export function Timeline({
         {seals.map((s) => (
           <span
             key={s.reader.id}
-            className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] font-mono text-xs font-bold uppercase motion-safe:rotate-(--tilt) ${sealColours(s.kind)}`}
+            className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] text-xs font-bold uppercase motion-safe:rotate-(--tilt) ${sealColours(s.kind)}`}
             style={
               {
                 left: `${s.x}%`,
@@ -79,7 +79,7 @@ export function Timeline({
       </div>
       {/* Under the first and last ticks: the line's start means "not
           started", and position 1 sits at 1/length. */}
-      <div className="relative mx-[15px] h-5 font-mono text-sm text-muted-foreground" aria-hidden>
+      <div className="relative mx-[15px] h-5 text-sm text-muted-foreground" aria-hidden>
         {length > 1 && (
           <span className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${100 / length}%` }}>
             {formatPosition(dict, unit, 1)}

@@ -56,12 +56,12 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
                       href={`/${locale}/books/${book.id}/notes/${p.position}`}
                       className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 hover:bg-muted/50"
                     >
-                      <span className="font-mono text-sm font-bold tracking-widest uppercase">
+                      <span className="text-sm font-bold tracking-widest uppercase">
                         {/* Your own position is stamped, as on the card. */}
                         {!ctx.peeking && p.position === progress ? <StampText>{label}</StampText> : label}
                       </span>
                       {/* Commas, like the byline ("4 notas, 2 respuestas"). */}
-                      <span className="font-mono text-sm text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         {[
                           p.notes === 1 ? dict.notes.countOne : fmt(dict.notes.countOther, { count: p.notes }),
                           p.replies > 0 &&

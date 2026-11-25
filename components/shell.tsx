@@ -24,7 +24,7 @@ export function Shell({
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-2">
         <Link href={`/${locale}`} className="flex min-h-11 min-w-0 flex-col justify-center">
-          <span className="font-mono text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
             {dict.nav.kicker}
           </span>
           <span className="truncate font-serif text-xl font-bold leading-tight">{clubName}</span>
@@ -50,7 +50,7 @@ export function Shell({
 export function Bare({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-10">
-      <p className="font-mono text-sm font-bold tracking-widest text-muted-foreground uppercase">marcapaxinas</p>
+      <p className="text-sm font-bold tracking-widest text-muted-foreground uppercase">marcapaxinas</p>
       {children}
     </main>
   );

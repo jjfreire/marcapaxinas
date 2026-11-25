@@ -13,7 +13,7 @@ const buttonVariants = cva(
         // DESIGN.md: a rubber stamp, for "join" and other calls to action
         // that are about you.
         stamp:
-          "border-2! border-dashed border-stamp! bg-transparent font-mono font-bold tracking-wider text-stamp uppercase hover:bg-stamp/10",
+          "border-2! border-dashed border-stamp! bg-transparent font-bold tracking-wider text-stamp uppercase hover:bg-stamp/10",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

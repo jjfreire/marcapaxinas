@@ -30,7 +30,7 @@ export function BottomNav({ locale, labels }: { locale: Locale; labels: Labels }
             <Link
               href={item.href}
               aria-current={item.current ? "page" : undefined}
-              className="-mt-0.5 grid min-h-14 place-items-center border-t-[3px] border-transparent font-mono text-sm font-bold tracking-wide uppercase aria-[current=page]:border-stamp aria-[current=page]:text-stamp"
+              className="-mt-0.5 grid min-h-14 place-items-center border-t-[3px] border-transparent text-sm font-bold tracking-wide uppercase aria-[current=page]:border-stamp aria-[current=page]:text-stamp"
             >
               {item.label}
             </Link>

@@ -14,7 +14,7 @@ export function Title({ children, aside }: { children: ReactNode; aside?: ReactN
   return (
     <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
       <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{children}</h1>
-      {aside && <span className="font-mono text-sm text-muted-foreground">{aside}</span>}
+      {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
     </div>
   );
 }
@@ -22,7 +22,7 @@ export function Title({ children, aside }: { children: ReactNode; aside?: ReactN
 // Small typed label, as on a library card: mono, uppercase, tracked.
 export function Kicker({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`font-mono text-xs font-bold tracking-widest text-muted-foreground uppercase ${className}`}>
+    <span className={`text-xs font-bold tracking-widest text-muted-foreground uppercase ${className}`}>
       {children}
     </span>
   );
@@ -32,7 +32,7 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 export function StampText({ children, tilt = -3 }: { children: ReactNode; tilt?: number }) {
   return (
     <span
-      className="inline-block rounded-sm border-[1.5px] border-stamp px-1.5 font-mono font-bold text-stamp uppercase motion-safe:rotate-(--tilt)"
+      className="inline-block rounded-sm border-[1.5px] border-stamp px-1.5 font-bold text-stamp uppercase motion-safe:rotate-(--tilt)"
       style={{ "--tilt": `${tilt}deg` } as React.CSSProperties}
     >
       {children}

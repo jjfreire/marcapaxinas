@@ -35,7 +35,7 @@ function Members() {
                 <p className="flex flex-wrap items-baseline gap-x-2">
                   <span className={m.id === member.id ? "font-bold" : "font-semibold"}>{m.name}</span>
                   {m.isAdmin && (
-                    <span className="font-mono text-xs font-bold tracking-widest text-muted-foreground uppercase">
+                    <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
                       {dict.clubPage.admin}
                     </span>
                   )}
@@ -49,7 +49,7 @@ function Members() {
                         <Link href={`/${locale}/books/${book.id}`} className="italic underline decoration-rule underline-offset-4">
                           {book.title}
                         </Link>
-                        <span className="font-mono">
+                        <span className="">
                           {position === 0
                             ? dict.home.notStarted
                             : position >= book.length

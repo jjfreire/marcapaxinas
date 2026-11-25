@@ -92,7 +92,7 @@ async function EditBook({ params }: Pick<Props, "params">) {
               ) : (
                 <>
                   <p>{dict.book.lostIntro}</p>
-                  <ul className="flex flex-col font-mono text-sm">
+                  <ul className="flex flex-col text-sm">
                     {kinds.map((kind) => (
                       <li key={kind} className="border-b border-rule py-2">
                         {lostLine(dict, kind, lost[kind])}

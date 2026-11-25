@@ -52,13 +52,13 @@ async function NotesAt({ params, searchParams }: Props) {
     const label = positionLabel(dict, book.anchorUnit, position);
 
     const heading = (
-      <h2 className="flex items-center gap-3 font-mono text-sm font-bold tracking-widest uppercase">
+      <h2 className="flex items-center gap-3 text-sm font-bold tracking-widest uppercase">
         {label}
         <span className="h-px flex-1 bg-rule" aria-hidden />
       </h2>
     );
     const back = (
-      <Link href={base} className="-mt-2 inline-flex h-11 items-center self-start font-mono text-sm">
+      <Link href={base} className="-mt-2 inline-flex h-11 items-center self-start text-sm">
         ← {dict.notes.back}
       </Link>
     );
@@ -88,7 +88,7 @@ async function NotesAt({ params, searchParams }: Props) {
       (around.previous !== null || around.next !== null) && (
         <nav
           aria-label={dict.notes.around}
-          className={`flex flex-wrap justify-between gap-2 border-rule font-mono text-sm ${edge}`}
+          className={`flex flex-wrap justify-between gap-2 border-rule text-sm ${edge}`}
         >
           {around.previous !== null ? (
             <Link href={`${base}/notes/${around.previous}`} className="inline-flex h-11 items-center">
@@ -123,7 +123,7 @@ async function NotesAt({ params, searchParams }: Props) {
         {total > PAGE && (
           <div className="flex flex-col items-start gap-2">
             {/* A status, so "show more" is announced: "40 de 45 notas". */}
-            <p role="status" className="font-mono text-sm text-muted-foreground">
+            <p role="status" className="text-sm text-muted-foreground">
               {fmt(dict.notes.showing, { shown: threads.length, total })}
             </p>
             {total > threads.length && (

@@ -39,7 +39,7 @@ export function ReadingButton({ bookId, mode, label }: { bookId: string; mode: M
         <Button
           type="submit"
           variant="link"
-          className="px-0 font-mono text-sm text-muted-foreground"
+          className="px-0 text-sm text-muted-foreground"
           disabled={pending}
         >
           {label}

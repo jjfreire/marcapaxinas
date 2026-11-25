@@ -103,7 +103,7 @@ export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: 
             </li>
           ))}
           {thread.hiddenReplies > 0 && (
-            <li className="font-mono text-sm text-muted-foreground">
+            <li className="text-sm text-muted-foreground">
               {thread.hiddenReplies === 1
                 ? dict.notes.repliesAheadOne
                 : fmt(dict.notes.repliesAheadOther, { count: thread.hiddenReplies })}
@@ -113,7 +113,7 @@ export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: 
       )}
       {thread.body !== null && ctx.isReader && (
         <details className="group">
-          <summary className="inline-flex h-11 cursor-pointer list-none items-center font-mono text-sm font-bold tracking-wider uppercase [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex h-11 cursor-pointer list-none items-center text-sm font-bold tracking-wider uppercase [&::-webkit-details-marker]:hidden">
             {dict.notes.reply}
           </summary>
           <div className="pt-2">

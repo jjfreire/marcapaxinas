@@ -173,7 +173,7 @@ function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; lo
 function MeetingLine({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
   if (!book.meetingAt) return null;
   return (
-    <p className="font-mono text-sm">
+    <p className="text-sm">
       {fmt(dict.home.meeting, { date: formatMeeting(locale, book.meetingAt) })}
       {book.meetingPlace && ` ${fmt(dict.home.meetingPlace, { place: book.meetingPlace })}`}
     </p>
@@ -241,14 +241,14 @@ function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; lo
             {shown.map((r) => (
               <span
                 key={r.id}
-                className="-ml-1.5 grid size-[30px] place-items-center rounded-full border-[1.5px] border-foreground bg-card font-mono text-xs font-bold uppercase first:ml-0"
+                className="-ml-1.5 grid size-[30px] place-items-center rounded-full border-[1.5px] border-foreground bg-card text-xs font-bold uppercase first:ml-0"
               >
                 {Array.from(r.name.trim())[0] ?? "?"}
               </span>
             ))}
           </span>
         )}
-        <span className="font-mono text-sm text-muted-foreground">{readers(dict, book.readers.length)}</span>
+        <span className="text-sm text-muted-foreground">{readers(dict, book.readers.length)}</span>
       </div>
       <form action={joinBook} className="mt-1">
         <input type="hidden" name="bookId" value={book.id} />

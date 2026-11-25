@@ -19,7 +19,7 @@ import { memberPage } from "@/lib/page";
 
 // Merged with cn: buttonVariants alone only concatenates, so the size's
 // px-4 would beat px-0 and indent a link that wraps to its own line.
-const headerLink = cn(buttonVariants({ variant: "link" }), "px-0 font-mono text-sm");
+const headerLink = cn(buttonVariants({ variant: "link" }), "px-0 text-sm");
 
 export type Tab = "notes" | "characters" | "quotes";
 
@@ -79,7 +79,7 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
     <header className="flex flex-col gap-1">
       <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{book.title}</h1>
       <p className="italic">{book.author}</p>
-      <p className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-sm">
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
         {/* Always rendered, so screen readers announce it when it fills
             in after confirming (the panel that had the focus is gone). */}
         <span role="status" className={peeking ? "font-bold" : "sr-only"}>
@@ -177,7 +177,7 @@ function Tabs({ book, tab, dict, locale }: { book: Book; tab: Tab; dict: Diction
           key={t.id}
           href={t.href}
           aria-current={t.id === tab ? "page" : undefined}
-          className="-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 font-mono text-sm font-bold text-muted-foreground uppercase hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
+          className="-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 text-sm font-bold text-muted-foreground uppercase hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
         >
           {dict.bookPage.tabs[t.id]}
         </Link>

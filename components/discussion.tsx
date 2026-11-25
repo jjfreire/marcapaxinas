@@ -125,7 +125,7 @@ export function Byline({
 }) {
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(createdAt);
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-sm text-muted-foreground">
+    <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
       <span className="font-bold text-foreground">
         {author.avatar} {author.name}
       </span>
@@ -164,7 +164,7 @@ export function Ahead({
 export function AheadMarker({ heading, children }: { heading?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1 rounded-md border-2 border-dashed border-stamp px-4 py-4 text-center motion-safe:-rotate-1">
-      {heading && <p className="font-mono text-xs font-bold tracking-widest text-stamp uppercase">{heading}</p>}
+      {heading && <p className="text-xs font-bold tracking-widest text-stamp uppercase">{heading}</p>}
       <p>{children}</p>
     </div>
   );

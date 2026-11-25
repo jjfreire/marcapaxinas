@@ -72,12 +72,12 @@ function Shelf({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParams"
               {section.books.map((book) => (
                 <li key={book.id} className="border-b border-rule">
                   <Link href={`/${locale}/books/${book.id}`} className="flex flex-col gap-0.5 py-3">
-                    <span className="font-mono text-xs text-muted-foreground uppercase">
+                    <span className="text-xs text-muted-foreground uppercase">
                       {formatMonth(locale, book.month)}
                     </span>
                     <span className="font-serif text-lg leading-snug font-bold">{book.title}</span>
                     <span className="italic">{book.author}</span>
-                    <span className="mt-0.5 font-mono text-sm text-muted-foreground">
+                    <span className="mt-0.5 text-sm text-muted-foreground">
                       {mine.has(book.id) ? <MyStamp book={book} position={mine.get(book.id) ?? 0} dict={dict} /> : readers(dict, book)}
                     </span>
                   </Link>
@@ -110,7 +110,7 @@ function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; local
           href={`/${locale}/books?tab=${t.id}`}
           aria-current={t.id === view ? "page" : undefined}
           className={cn(
-            "-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 font-mono text-sm font-bold text-muted-foreground uppercase hover:text-foreground",
+            "-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 text-sm font-bold text-muted-foreground uppercase hover:text-foreground",
             "aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground",
           )}
         >
