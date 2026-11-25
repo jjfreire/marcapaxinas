@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
@@ -57,8 +57,7 @@ function Home() {
     return (
       <>
         <Title>{formatMonth(locale, month)}</Title>
-        <section aria-labelledby="home-reading" className="flex flex-col gap-5">
-          <SectionHeading id="home-reading">{dict.home.readingTitle}</SectionHeading>
+        <HomeSection id="home-reading" title={dict.home.readingTitle} count={home.reading.length} dict={dict}>
           {home.reading.length === 0 ? (
             <p className="text-muted-foreground">
               {home.toJoin.length > 0 ? dict.home.readingNothingJoin : dict.home.readingNothing}
@@ -68,24 +67,25 @@ function Home() {
               <BookCard key={book.id} book={book} me={member.id} dict={dict} locale={locale} />
             ))
           )}
-        </section>
+        </HomeSection>
         {home.finished.length > 0 && (
-          <section aria-labelledby="home-finished" className="flex flex-col gap-3">
-            <SectionHeading id="home-finished">{dict.home.finishedTitle}</SectionHeading>
+          <HomeSection id="home-finished" title={dict.home.finishedTitle} count={home.finished.length} dict={dict}>
             {home.finished.map((book) => (
               <FinishedCard key={book.id} book={book} dict={dict} locale={locale} />
             ))}
-          </section>
+          </HomeSection>
         )}
         {home.toJoin.length > 0 && (
-          <section aria-labelledby="home-join" className="flex flex-col gap-3">
-            <SectionHeading id="home-join">
-              {home.toJoin.length < home.thisMonthCount ? dict.home.moreThisMonth : dict.home.monthBooksTitle}
-            </SectionHeading>
+          <HomeSection
+            id="home-join"
+            title={home.toJoin.length < home.thisMonthCount ? dict.home.moreThisMonth : dict.home.monthBooksTitle}
+            count={home.toJoin.length}
+            dict={dict}
+          >
             {home.toJoin.map((book) => (
               <JoinCard key={book.id} book={book} dict={dict} locale={locale} />
             ))}
-          </section>
+          </HomeSection>
         )}
         {home.thisMonthCount === 0 && <p className="text-muted-foreground">{dict.home.noBookThisMonth}</p>}
         {/* Always there, so the club's whole shelf is never hard to find. */}
@@ -104,12 +104,37 @@ function Home() {
   });
 }
 
-function SectionHeading({ id, children }: { id: string; children: string }) {
+// A home section whose heading stays at the top while you scroll through
+// it, until the next section's heading pushes it out, so you always know
+// which shelf a card belongs to. The section, not the page, is the sticky's
+// containing block: that is what ends it at the section's bottom (iOS
+// Safari included). It sticks at 0 and pads itself by the safe-area inset,
+// so in standalone mode nothing shows above it. Focused controls keep
+// clear of it and of the bottom nav through `html`'s scroll padding
+// (globals.css). No count when it's 0: the empty line below says so.
+function HomeSection({
+  id,
+  title,
+  count,
+  dict,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  dict: Dictionary;
+  children: ReactNode;
+}) {
   return (
-    <h2 id={id} className="flex items-center gap-3">
-      <Kicker>{children}</Kicker>
-      <span className="h-px flex-1 bg-rule" aria-hidden />
-    </h2>
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <h2
+        id={id}
+        className="sticky top-0 z-[5] border-b border-foreground bg-background pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5 font-serif text-[1.375rem] leading-tight font-bold"
+      >
+        {count > 0 ? fmt(dict.home.sectionCount, { title, count }) : title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -153,17 +178,22 @@ function BookCard({
 }
 
 // A finished book while its meetup is still ahead: when and where, and the
-// way back to the conversation. No timeline or progress control.
+// way back to the conversation. No timeline or progress control. Compact
+// and quiet, flat on the paper with no stacked edge: it's done and only
+// waits for the meetup.
 function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
   return (
-    <article aria-labelledby={`done-${book.id}`} className="flex flex-col gap-2 rounded-md border border-border bg-card p-4">
+    <article
+      aria-labelledby={`done-${book.id}`}
+      className="flex flex-col gap-1.5 rounded-md border border-border bg-background px-4 py-3"
+    >
       <Kicker>{formatMonth(locale, book.month)}</Kicker>
-      <h3 id={`done-${book.id}`} className="font-serif text-xl leading-tight font-bold">
+      <h3 id={`done-${book.id}`} className="font-serif text-lg leading-snug font-bold">
         {book.title}
       </h3>
-      <p className="italic">{book.author}</p>
+      <p className="-mt-1 text-sm text-muted-foreground italic">{book.author}</p>
       {book.meetingAt && <MeetingLine book={book} dict={dict} locale={locale} />}
-      <Link href={`/${locale}/books/${book.id}`} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
+      <Link href={`/${locale}/books/${book.id}`} className={cn(buttonVariants({ variant: "outline" }), "mt-1 self-start")}>
         {dict.bookPage.goToDiscussion}
       </Link>
     </article>
@@ -223,12 +253,17 @@ function ProgressForm({ book, mine, dict }: { book: HomeBook; mine: number; dict
   );
 }
 
-// A book of this month I don't read: who reads it, and "Me apunto".
+// A book of this month I don't read: who reads it, and "Me apunto". A
+// dashed card-edge border instead of the stacked edge: not in my drawer
+// yet. It echoes the button's dashed stamp without a second patch of red.
 function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; locale: Locale }) {
   const titleId = `join-${book.id}`;
   const shown = book.readers.slice(0, 6);
   return (
-    <article aria-labelledby={titleId} className={`${cardClass} gap-2`}>
+    <article
+      aria-labelledby={titleId}
+      className="flex flex-col gap-2 rounded-md border-2 border-dashed border-muted-foreground/50 bg-card p-4 text-card-foreground"
+    >
       <h3 id={titleId} className="font-serif text-lg leading-snug font-bold">
         <Link href={`/${locale}/books/${book.id}`} className="inline-flex min-h-11 items-center underline decoration-rule underline-offset-4">
           {book.title}

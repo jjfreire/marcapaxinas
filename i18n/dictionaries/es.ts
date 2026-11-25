@@ -76,6 +76,7 @@ export const es = {
     timelineMe: "{name} (tú)",
     finishedTitle: "Terminados",
     seeAllBooks: "Ver todos los libros del club",
+    sectionCount: "{title} ({count})",
   },
   book: {
     newTitle: "Nuevo libro",
