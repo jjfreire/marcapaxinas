@@ -13,7 +13,14 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 - UI copy in Galician, Spanish and English, never hardcoded: every string goes through i18n, in all three languages. Code, identifiers, comments, docs and commits in English.
 - Validate every server action input with Zod.
 - Schema changes: edit `db/schema.ts`, then `pnpm db:generate`. Never edit a migration once it has been deployed anywhere; add a new one.
-- `pnpm check` must pass before committing.
+- `pnpm check` must pass before committing, and `pnpm test:e2e` too when a user-visible flow changes. Each milestone adds an e2e test that walks its flows (`tests/e2e/`).
+
+## How the app is put together
+
+- Every route lives under `app/[lang]/` (`gl`, `es`, `en`); `proxy.ts` redirects anything else to the device's language (cookie, then `Accept-Language`). UI copy is in `i18n/dictionaries/`: `es.ts` is the source of truth and the `Dictionary` type makes `gl.ts` and `en.ts` complete. Server Components get it with `getDictionary()`; Client Components receive the slice they need as props; Server Actions get the locale as a `lang` form field.
+- Cache Components is on. Anything that reads the session (`getCurrentMember()`), `params` or the clock renders inside `<Suspense>`; pages use `memberPage()` from `lib/page.tsx` inside one. Call `await connection()` before `new Date()` in a render (see `currentMonth()`).
+- Server Actions re-check the session (and `requireAdmin()` where it applies) and parse input with Zod; forms show errors with `useActionState` and `FormState` (`lib/forms.ts`).
+- Sessions and one-time login links store only SHA-256 hashes of their tokens (`lib/auth.ts`). One-time links are used by a POST from a button, never by the GET of the link, because chat apps fetch links for previews.
 
 ## Diagrams
 

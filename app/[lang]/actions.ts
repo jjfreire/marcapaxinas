@@ -1,0 +1,32 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { refresh } from "next/cache";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { books, progress } from "@/db/schema";
+import { getCurrentMember } from "@/lib/auth";
+
+const schema = z.object({
+  bookId: z.uuid(),
+  position: z.coerce.number().int().min(0),
+});
+
+export async function setProgress(formData: FormData) {
+  const member = await getCurrentMember();
+  if (!member) return;
+  const { bookId, position } = schema.parse(Object.fromEntries(formData));
+
+  const [book] = await db.select({ length: books.length }).from(books).where(eq(books.id, bookId));
+  if (!book || position > book.length) return;
+
+  await db
+    .insert(progress)
+    .values({ memberId: member.id, bookId, position })
+    .onConflictDoUpdate({
+      target: [progress.memberId, progress.bookId],
+      set: { position, updatedAt: new Date() },
+    });
+  refresh();
+}

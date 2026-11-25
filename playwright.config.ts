@@ -1,0 +1,25 @@
+import { defineConfig } from "@playwright/test";
+
+const PORT = 3100;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  // The tests share one club and run in order.
+  workers: 1,
+  fullyParallel: false,
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // Uses the installed Chrome: no browser download needed.
+    channel: "chrome",
+    locale: "es-ES",
+    trace: "retain-on-failure",
+  },
+  webServer: {
+    // A fresh database on every run, against a production build.
+    command: `rm -f data/e2e.db && pnpm db:migrate && pnpm build && pnpm start -p ${PORT}`,
+    url: `http://localhost:${PORT}/es`,
+    timeout: 240_000,
+    reuseExistingServer: false,
+    env: { DATABASE_URL: "file:./data/e2e.db", INVITE_CODE: "test-invite" },
+  },
+});

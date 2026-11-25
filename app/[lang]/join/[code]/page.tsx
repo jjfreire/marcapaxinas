@@ -1,0 +1,51 @@
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+import { Bare } from "@/components/shell";
+import { Skeleton, Title } from "@/components/ui";
+import { getDictionary, getLocale } from "@/i18n";
+import { getCurrentMember, isValidInviteCode } from "@/lib/auth";
+import { countMembers } from "@/lib/data";
+
+import { JoinForm } from "./join-form";
+
+export default function JoinPage({ params }: PageProps<"/[lang]/join/[code]">) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <Join params={params} />
+    </Suspense>
+  );
+}
+
+async function Join({ params }: Pick<PageProps<"/[lang]/join/[code]">, "params">) {
+  const { code } = await params;
+  const [dict, locale, member] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+    getCurrentMember(),
+  ]);
+  if (member) redirect(`/${locale}`);
+
+  if (!isValidInviteCode(code)) {
+    return (
+      <Bare>
+        <Title>{dict.join.title}</Title>
+        <p className="text-muted">{dict.join.invalidInvite}</p>
+      </Bare>
+    );
+  }
+
+  const isFirst = (await countMembers()) === 0;
+  return (
+    <Bare>
+      <Title>{isFirst ? dict.join.titleFirst : dict.join.title}</Title>
+      {isFirst && <p className="text-muted">{dict.join.firstHelp}</p>}
+      <JoinForm
+        dict={{ join: dict.join, common: dict.common }}
+        locale={locale}
+        code={code}
+        isFirst={isFirst}
+      />
+    </Bare>
+  );
+}

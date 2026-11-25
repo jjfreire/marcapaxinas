@@ -1,0 +1,49 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { loginLinks, members } from "@/db/schema";
+import { locales } from "@/i18n/config";
+import {
+  endSession,
+  getCurrentMember,
+  hashToken,
+  newToken,
+  rememberLocale,
+} from "@/lib/auth";
+
+const LINK_MINUTES = 15;
+const langSchema = z.enum(locales);
+
+export async function setLanguage(formData: FormData) {
+  const lang = langSchema.parse(formData.get("lang"));
+  const member = await getCurrentMember();
+  if (!member) redirect(`/${lang}`);
+  await db.update(members).set({ locale: lang }).where(eq(members.id, member.id));
+  await rememberLocale(lang);
+  redirect(`/${lang}/me`);
+}
+
+// Returns the path of a fresh one-time login link for the current member.
+// The token is shown once and only its hash is stored.
+export async function createLoginLink(lang: string): Promise<{ path: string } | null> {
+  const locale = langSchema.parse(lang);
+  const member = await getCurrentMember();
+  if (!member) return null;
+  const token = newToken();
+  await db.insert(loginLinks).values({
+    tokenHash: hashToken(token),
+    memberId: member.id,
+    expiresAt: new Date(Date.now() + LINK_MINUTES * 60_000),
+  });
+  return { path: `/${locale}/login/${token}` };
+}
+
+export async function logout(formData: FormData) {
+  const lang = langSchema.parse(formData.get("lang"));
+  await endSession();
+  redirect(`/${lang}`);
+}

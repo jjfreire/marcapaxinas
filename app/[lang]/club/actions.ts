@@ -1,0 +1,24 @@
+"use server";
+
+import { refresh } from "next/cache";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { anchorUnits, club } from "@/db/schema";
+import { requireAdmin } from "@/lib/admin";
+import { fieldErrors, type FormState, formValues } from "@/lib/forms";
+
+const schema = z.object({
+  name: z.string().min(1).max(60),
+  anchorUnit: z.enum(anchorUnits),
+  editWindowMinutes: z.coerce.number().int().min(0).max(120),
+});
+
+export async function saveClub(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!(await requireAdmin())) return { error: "forbidden" };
+  const parsed = schema.safeParse(formValues(formData));
+  if (!parsed.success) return fieldErrors(parsed.error);
+  await db.update(club).set(parsed.data);
+  refresh();
+  return { ok: true };
+}

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "36662fa3-1a63-412c-a7c7-f139dfb7f603",
+  "id": "855f86a3-0eb9-4472-8571-7d07e2608420",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "books": {
@@ -58,7 +58,7 @@
         },
         "meeting_at": {
           "name": "meeting_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

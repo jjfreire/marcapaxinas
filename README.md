@@ -56,14 +56,17 @@ pnpm db:migrate   # creates ./data/marcapaginas.db
 pnpm dev
 ```
 
+Then open `http://localhost:3000/join/<INVITE_CODE>`: the first person to join creates the club and becomes its admin.
+
 | Command | What it does |
 |---|---|
 | `pnpm check` | Lint + typecheck |
+| `pnpm test:e2e` | End-to-end tests in Chrome, against a production build and a fresh database |
 | `pnpm db:generate` | New migration after editing `db/schema.ts` |
 | `pnpm db:migrate` | Apply pending migrations |
 | `pnpm db:studio` | Browse the database |
 
-Stack: Next.js (App Router), TypeScript, Tailwind, Drizzle ORM on libSQL/SQLite, Zod.
+Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind, Drizzle ORM on libSQL/SQLite, Zod, Playwright.
 
 ## License
 

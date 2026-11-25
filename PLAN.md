@@ -14,13 +14,13 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 ## Milestones
 
 ### M1: Join and books (afternoon 1)
-- [ ] i18n setup: gl, es, en; language per member, default from the browser.
-- [ ] Invite link `/join/<INVITE_CODE>`: pick a name and avatar, get a session cookie. The first member becomes admin.
-- [ ] One session per device. Log in on a new device with a one-time link generated from a device already logged in.
-- [ ] Club settings (admins): name, anchor unit for new books (chapter / page / %), edit window.
-- [ ] Admin creates the book of the month: title, author, month, who picked it, number of chapters (or pages).
-- [ ] Home: current book, meetup date and place, everyone's progress.
-- [ ] Mark my progress.
+- [x] i18n setup: gl, es, en; language per member, default from the browser.
+- [x] Invite link `/join/<INVITE_CODE>`: pick a name and avatar, get a session cookie. The first member becomes admin.
+- [x] One session per device. Log in on a new device with a one-time link generated from a device already logged in.
+- [x] Club settings (admins): name, anchor unit for new books (chapter / page / %), edit window.
+- [x] Admin creates the book of the month: title, author, month, who picked it, number of chapters (or pages).
+- [x] Home: current book, meetup date and place, everyone's progress.
+- [x] Mark my progress.
 
 ### M2: Spoiler-free discussion (afternoon 2)
 - [ ] Notes anchored to my current position (+ optional page in my edition); feed of the visible ones, grouped by chapter.

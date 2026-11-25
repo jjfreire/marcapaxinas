@@ -23,8 +23,8 @@
     <rect x="40" y="130" width="250" height="250" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
     <use href="#i-pwa" x="64" y="152" width="30" height="30" fill="#5A0FC8"/>
     <text x="64" y="218" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">Members' phones</text>
-    <text x="64" y="244" font-size="13" font-weight="400" fill="#334155" text-anchor="start">PWA: installed from the browser,</text>
-    <text x="64" y="264" font-size="13" font-weight="400" fill="#334155" text-anchor="start">no app stores</text>
+    <text x="64" y="244" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Browser today; installable PWA</text>
+    <text x="64" y="264" font-size="13" font-weight="400" fill="#334155" text-anchor="start">in M4. No app stores.</text>
     <text x="64" y="290" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Only renders what the server</text>
     <text x="64" y="310" font-size="13" font-weight="400" fill="#334155" text-anchor="start">sends, already filtered</text>
     <text x="64" y="356" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">UI in Galician, Spanish, English</text>
@@ -32,13 +32,13 @@
     <use href="#i-nextdotjs" x="440" y="126" width="28" height="28" fill="#000000"/>
     <text x="478" y="140" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">marcapáginas app</text>
     <text x="478" y="158" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Next.js 16 (App Router) + TypeScript</text>
-    <rect x="436" y="176" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="436" y="176" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <text x="448" y="199" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Invite-link login</text>
     <text x="722" y="199" font-size="11" font-weight="400" fill="#475569" text-anchor="end">one session per device</text>
-    <rect x="436" y="220" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="436" y="220" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <text x="448" y="243" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Pages</text>
     <text x="722" y="243" font-size="11" font-weight="400" fill="#475569" text-anchor="end">server components, gl/es/en</text>
-    <rect x="436" y="264" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <rect x="436" y="264" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-zod" x="446" y="272" width="20" height="20" fill="#408AFF"/>
     <text x="474" y="287" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Server actions</text>
     <text x="722" y="287" font-size="11" font-weight="400" fill="#475569" text-anchor="end">every input parsed</text>
@@ -52,7 +52,7 @@
     <rect x="436" y="396" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <text x="448" y="419" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">libSQL client</text>
     <text x="722" y="419" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DATABASE_URL picks the DB</text>
-    <path d="M290,255 H416" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)" stroke-dasharray="6 5"/>
+    <path d="M290,255 H416" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>
     <text x="355" y="246" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">HTTPS</text>
     <rect x="880" y="130" width="270" height="110" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-sqlite" x="896" y="150" width="28" height="28" fill="#003B57"/>

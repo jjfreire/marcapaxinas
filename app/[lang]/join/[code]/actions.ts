@@ -1,0 +1,46 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { club, members } from "@/db/schema";
+import { locales } from "@/i18n/config";
+import { getCurrentMember, isValidInviteCode, startSession } from "@/lib/auth";
+import { avatars } from "@/lib/avatars";
+import { fieldErrors, type FormState, formValues } from "@/lib/forms";
+
+const schema = z.object({
+  lang: z.enum(locales),
+  code: z.string(),
+  name: z.string().min(1).max(40),
+  avatar: z.enum(avatars).optional(),
+  clubName: z.string().min(1).max(60).optional(),
+});
+
+export async function join(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = schema.safeParse(formValues(formData));
+  if (!parsed.success) return fieldErrors(parsed.error);
+  const { lang, code, name, avatar, clubName } = parsed.data;
+
+  if (!isValidInviteCode(code)) return { error: "invalidInvite" };
+  if (await getCurrentMember()) redirect(`/${lang}`);
+
+  // The first member creates the club and becomes its admin.
+  const memberId = await db.transaction(async (tx) => {
+    const isFirst = (await tx.$count(members)) === 0;
+    if (isFirst) {
+      if (!clubName) return null;
+      await tx.insert(club).values({ name: clubName });
+    }
+    const [member] = await tx
+      .insert(members)
+      .values({ name, avatar, isAdmin: isFirst, locale: lang })
+      .returning({ id: members.id });
+    return member.id;
+  });
+  if (!memberId) return { error: "invalidForm", fields: { clubName: "required" } };
+
+  await startSession(memberId, lang);
+  redirect(`/${lang}`);
+}

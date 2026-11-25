@@ -6,7 +6,7 @@ CREATE TABLE `books` (
 	`picked_by` text,
 	`anchor_unit` text NOT NULL,
 	`length` integer NOT NULL,
-	`meeting_at` integer,
+	`meeting_at` text,
 	`meeting_place` text,
 	`ratings_revealed_at` integer,
 	`created_at` integer DEFAULT (unixepoch()) NOT NULL,

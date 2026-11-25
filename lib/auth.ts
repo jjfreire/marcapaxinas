@@ -1,0 +1,73 @@
+import "server-only";
+
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+
+import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { cache } from "react";
+
+import { db } from "@/db";
+import { members, sessions } from "@/db/schema";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
+
+const SESSION_COOKIE = "mp_session";
+const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+
+export type Member = typeof members.$inferSelect;
+
+export const newToken = () => randomBytes(32).toString("base64url");
+export const hashToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+export function isValidInviteCode(code: string): boolean {
+  const expected = process.env.INVITE_CODE;
+  if (!expected) return false;
+  // Hash both sides so the comparison is constant-time whatever the length.
+  return timingSafeEqual(
+    createHash("sha256").update(code).digest(),
+    createHash("sha256").update(expected).digest(),
+  );
+}
+
+const cookieOptions = {
+  httpOnly: true,
+  // Plain http is fine for `next dev`; deployments are behind https.
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/",
+  maxAge: ONE_YEAR_SECONDS,
+} as const;
+
+// Server Actions only (cookies can't be set while rendering).
+export async function startSession(memberId: string, locale: Locale) {
+  const token = newToken();
+  await db.insert(sessions).values({ tokenHash: hashToken(token), memberId });
+  const jar = await cookies();
+  jar.set(SESSION_COOKIE, token, cookieOptions);
+  jar.set(LOCALE_COOKIE, locale, { ...cookieOptions, httpOnly: false });
+}
+
+export async function endSession() {
+  const jar = await cookies();
+  const token = jar.get(SESSION_COOKIE)?.value;
+  if (token) await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
+  jar.delete(SESSION_COOKIE);
+}
+
+export async function rememberLocale(locale: Locale) {
+  (await cookies()).set(LOCALE_COOKIE, locale, { ...cookieOptions, httpOnly: false });
+}
+
+// The member logged in on this device, or null. Reads a cookie, so in a
+// page it must run inside a <Suspense> boundary. Deduplicated per request.
+export const getCurrentMember = cache(async (): Promise<Member | null> => {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const [row] = await db
+    .select({ member: members })
+    .from(sessions)
+    .innerJoin(members, eq(sessions.memberId, members.id))
+    .where(eq(sessions.tokenHash, hashToken(token)))
+    .limit(1);
+  return row?.member ?? null;
+});

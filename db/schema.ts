@@ -101,7 +101,10 @@ export const books = sqliteTable(
     // Positions go from 1 to `length`: number of chapters, number of
     // pages, or 100 for percent.
     length: integer("length").notNull(),
-    meetingAt: timestamp("meeting_at"),
+    // Local wall-clock time of the meetup, "YYYY-MM-DDTHH:mm" (what an
+    // <input type="datetime-local"> gives). The club meets in one place,
+    // so no time zone is stored.
+    meetingAt: text("meeting_at"),
     meetingPlace: text("meeting_place"),
     // Blind ratings stay hidden until everyone has rated or this is set.
     ratingsRevealedAt: timestamp("ratings_revealed_at"),

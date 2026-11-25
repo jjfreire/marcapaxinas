@@ -1,0 +1,110 @@
+// M1: join with the invite link, set up the club, add the book of the
+// month, mark progress, log in on another device, switch language.
+
+import { type Browser, expect, type Page, test } from "@playwright/test";
+
+test.describe.configure({ mode: "serial" });
+
+const INVITE = "/es/join/test-invite";
+
+async function joinAs(browser: Browser, name: string, avatarIndex = 0): Promise<Page> {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(INVITE);
+  await page.getByLabel("Tu nombre").fill(name);
+  await page.locator('input[name="avatar"]').nth(avatarIndex).check({ force: true });
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/es$/);
+  return page;
+}
+
+test("without a session you need an invite; bad invites are rejected", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.getByText("Necesitas una invitación")).toBeVisible();
+
+  await page.goto("/es/join/wrong-code");
+  await expect(page.getByText("Este enlace de invitación no es válido.")).toBeVisible();
+});
+
+test("the first member creates the club and is its admin", async ({ page }) => {
+  await page.goto(INVITE);
+  await expect(page.getByRole("heading", { name: "Crea el club" })).toBeVisible();
+  await page.getByLabel("Nombre del club").fill("Os do martes");
+  await page.getByLabel("Tu nombre").fill("Fabián");
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.getByRole("link", { name: "Os do martes" })).toBeVisible();
+  await expect(page.getByText("Todavía no hay ningún libro.")).toBeVisible();
+
+  // Club settings: chapters by default; change the edit window.
+  await page.getByRole("link", { name: "Club", exact: true }).click();
+  await expect(page.getByLabel("Cómo marcamos el progreso")).toHaveValue("chapter");
+  await page.getByLabel("Minutos para editar una nota después de publicarla").fill("15");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Guardado.")).toBeVisible();
+
+  // The book of the month.
+  await page.getByRole("link", { name: "Inicio" }).click();
+  await page.getByRole("link", { name: "Añade el primer libro" }).click();
+  await page.getByLabel("Título").fill("O lapis do carpinteiro");
+  await page.getByLabel("Autor/a").fill("Manuel Rivas");
+  await page.getByLabel("Número de capítulos").fill("20");
+  await page.getByLabel("Lo elige").selectOption({ label: "📚 Fabián" });
+  await page.getByLabel("Fecha y hora de la quedada (opcional)").fill("2027-01-29T20:00");
+  await page.getByLabel("Lugar de la quedada (opcional)").fill("Casa de Ana");
+  await page.getByRole("button", { name: "Crear libro" }).click();
+
+  await expect(page).toHaveURL(/\/es$/);
+  await expect(page.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();
+  await expect(page.getByText("Lo eligió Fabián")).toBeVisible();
+  await expect(page.getByText(/Quedada: viernes, 29 de enero.*20:00 en Casa de Ana/)).toBeVisible();
+});
+
+test("other members join, aren't admins, and mark their progress", async ({ browser }) => {
+  const ana = await joinAs(browser, "Ana", 1);
+  await expect(ana.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();
+  await expect(ana.getByRole("link", { name: "Club", exact: true })).toHaveCount(0);
+
+  await ana.goto("/es/club");
+  await expect(ana.getByText("Solo quien administra el club puede hacer esto.")).toBeVisible();
+
+  await ana.goto("/es");
+  await ana.getByLabel("Llevo leído hasta…").selectOption("7");
+  await ana.getByRole("button", { name: "Guardar" }).click();
+  const anaRow = ana.getByRole("listitem").filter({ hasText: "Ana" });
+  await expect(anaRow).toContainText("cap. 7");
+  await expect(ana.getByRole("listitem").filter({ hasText: "Fabián" })).toContainText("Sin empezar");
+});
+
+test("a one-time link logs in on another device, only once", async ({ browser }) => {
+  const ana = await joinAs(browser, "Ana bis", 2);
+  await ana.goto("/es/me");
+  await ana.getByRole("button", { name: "Generar enlace" }).click();
+  const link = await ana.locator("input[readonly]").inputValue();
+  expect(link).toMatch(/\/es\/login\/[\w-]{20,}$/);
+
+  const phone = await (await browser.newContext()).newPage();
+  await phone.goto(link);
+  await expect(phone.getByText("Vas a entrar como Ana bis.")).toBeVisible();
+  await phone.getByRole("button", { name: "Entrar" }).click();
+  await expect(phone).toHaveURL(/\/es$/);
+  await expect(phone.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();
+
+  const thief = await (await browser.newContext()).newPage();
+  await thief.goto(link);
+  await expect(thief.getByText(/Este enlace ha caducado o ya se usó/)).toBeVisible();
+});
+
+test("switching language changes the UI and is remembered on the device", async ({ browser }) => {
+  const xan = await joinAs(browser, "Xan", 3);
+  await xan.goto("/es/me");
+  await xan.getByRole("button", { name: "Galego" }).click();
+  await expect(xan).toHaveURL(/\/gl\/me$/);
+  await expect(xan.getByText("Entrar desde outro dispositivo")).toBeVisible();
+
+  await xan.goto("/");
+  await expect(xan).toHaveURL(/\/gl$/);
+  await expect(xan.getByText("Levo lido ata…")).toBeVisible();
+  await expect(xan.getByText(/Quedada: venres, 29 de xaneiro/)).toBeVisible();
+});
