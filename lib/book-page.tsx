@@ -80,23 +80,21 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
       <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{book.title}</h1>
       <p className="italic">{book.author}</p>
       <p className="mt-1 flex flex-wrap items-center gap-x-3 font-mono text-sm">
-        {/* role=status: after confirming, the panel that had the focus is gone. */}
-        {peeking ? (
-          <span role="status" className="font-bold">
-            {dict.bookPage.peeking}
+        {/* Always rendered, so screen readers announce it when it fills
+            in after confirming (the panel that had the focus is gone). */}
+        <span role="status" className={peeking ? "font-bold" : "sr-only"}>
+          {peeking ? dict.bookPage.peeking : ""}
+        </span>
+        {!peeking && (isReader || progress > 0) && (
+          <span>
+            {progress === 0 ? (
+              dict.bookPage.notStarted
+            ) : (
+              <YouAreAt template={dict.bookPage.youAreAt}>
+                <StampText>{positionLabel(dict, book.anchorUnit, progress)}</StampText>
+              </YouAreAt>
+            )}
           </span>
-        ) : (
-          (isReader || progress > 0) && (
-            <span>
-              {progress === 0 ? (
-                dict.bookPage.notStarted
-              ) : (
-                <YouAreAt template={dict.bookPage.youAreAt}>
-                  <StampText>{positionLabel(dict, book.anchorUnit, progress)}</StampText>
-                </YouAreAt>
-              )}
-            </span>
-          )
         )}
         {isReader && (
           <Link href={`/${locale}`} className={headerLink}>
