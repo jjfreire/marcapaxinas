@@ -1,6 +1,7 @@
 import "server-only";
 
-import { and, asc, count, eq, gt, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, gt, inArray, isNull, lt, lte, max, min, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -84,58 +85,141 @@ const noteFields = {
   author,
 };
 
-// Top-level notes the viewer can see, oldest position first, each with its
-// visible replies and how many more are ahead. A deleted note stays as a
-// placeholder only while it still has replies.
-export async function listThreads(bookId: string, viewerProgress: number): Promise<Thread[]> {
-  const top = await db
-    .select(noteFields)
-    .from(notes)
-    .innerJoin(members, eq(notes.memberId, members.id))
-    .where(and(eq(notes.bookId, bookId), isNull(notes.parentId), lte(notes.position, viewerProgress)))
-    .orderBy(asc(notes.position), asc(notes.createdAt));
-  if (top.length === 0) return [];
+// A top-level note is shown while it's live, or deleted but still holding
+// live replies (as a placeholder, without its text).
+const replies = alias(notes, "replies");
+const shownThread = or(
+  isNull(notes.deletedAt),
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(replies)
+      .where(and(eq(replies.parentId, notes.id), isNull(replies.deletedAt))),
+  ),
+);
+
+// Visible threads at one position, in the viewer's book.
+const threadsAt = (bookId: string, position: number, viewerProgress: number) =>
+  and(
+    eq(notes.bookId, bookId),
+    isNull(notes.parentId),
+    eq(notes.position, position),
+    lte(notes.position, viewerProgress),
+    shownThread,
+  );
+
+export type NotePosition = { position: number; notes: number; replies: number };
+
+// The notes index: every position with visible threads, from the viewer's
+// progress backwards, with how many visible notes and live visible replies
+// each has. Replies count under their note's position.
+export async function listNotePositions(bookId: string, viewerProgress: number): Promise<NotePosition[]> {
+  const parents = alias(notes, "parents");
+  const [threads, replyCounts] = await Promise.all([
+    db
+      .select({ position: notes.position, n: count() })
+      .from(notes)
+      .where(
+        and(eq(notes.bookId, bookId), isNull(notes.parentId), lte(notes.position, viewerProgress), shownThread),
+      )
+      .groupBy(notes.position)
+      .orderBy(desc(notes.position)),
+    db
+      .select({ position: parents.position, n: count() })
+      .from(notes)
+      .innerJoin(parents, eq(notes.parentId, parents.id))
+      .where(
+        and(
+          eq(parents.bookId, bookId),
+          lte(parents.position, viewerProgress),
+          lte(notes.position, viewerProgress),
+          isNull(notes.deletedAt),
+        ),
+      )
+      .groupBy(parents.position),
+  ]);
+  const repliesBy = new Map(replyCounts.map((r) => [r.position, r.n]));
+  return threads.map((t) => ({ position: t.position, notes: t.n, replies: repliesBy.get(t.position) ?? 0 }));
+}
+
+// One position's threads in conversation order (oldest first), the first
+// `limit` of them, each with its visible replies (oldest first) and how
+// many live ones are ahead. Past the viewer's progress it returns nothing,
+// whatever is anchored there.
+export async function listThreadsAt(
+  bookId: string,
+  position: number,
+  viewerProgress: number,
+  limit: number,
+): Promise<{ threads: Thread[]; total: number }> {
+  if (position > viewerProgress) return { threads: [], total: 0 };
+  const where = threadsAt(bookId, position, viewerProgress);
+  const [top, total] = await Promise.all([
+    db
+      .select(noteFields)
+      .from(notes)
+      .innerJoin(members, eq(notes.memberId, members.id))
+      .where(where)
+      .orderBy(asc(notes.createdAt), asc(notes.id))
+      .limit(limit),
+    db.$count(notes, where),
+  ]);
+  if (top.length === 0) return { threads: [], total };
   const ids = top.map((n) => n.id);
 
-  const replies = await db
-    .select({ ...noteFields, parentId: notes.parentId })
-    .from(notes)
-    .innerJoin(members, eq(notes.memberId, members.id))
-    .where(and(inArray(notes.parentId, ids), lte(notes.position, viewerProgress)))
-    .orderBy(asc(notes.position), asc(notes.createdAt));
-
-  const hidden = await db
-    .select({ parentId: notes.parentId, n: count() })
-    .from(notes)
-    .where(and(inArray(notes.parentId, ids), gt(notes.position, viewerProgress), isNull(notes.deletedAt)))
-    .groupBy(notes.parentId);
-
-  const liveReplies = await db
-    .select({ parentId: notes.parentId, n: count() })
-    .from(notes)
-    .where(and(inArray(notes.parentId, ids), isNull(notes.deletedAt)))
-    .groupBy(notes.parentId);
-
+  const [shown, hidden] = await Promise.all([
+    // Deleted replies have nothing under them, so they just disappear.
+    db
+      .select({ ...noteFields, parentId: notes.parentId })
+      .from(notes)
+      .innerJoin(members, eq(notes.memberId, members.id))
+      .where(and(inArray(notes.parentId, ids), lte(notes.position, viewerProgress), isNull(notes.deletedAt)))
+      .orderBy(asc(notes.createdAt), asc(notes.id)),
+    db
+      .select({ parentId: notes.parentId, n: count() })
+      .from(notes)
+      .where(and(inArray(notes.parentId, ids), gt(notes.position, viewerProgress), isNull(notes.deletedAt)))
+      .groupBy(notes.parentId),
+  ]);
   const hiddenBy = new Map(hidden.map((h) => [h.parentId, h.n]));
-  const liveBy = new Map(liveReplies.map((h) => [h.parentId, h.n]));
-  return top
-    .filter((note) => note.body !== null || (liveBy.get(note.id) ?? 0) > 0)
-    .map((note) => ({
-      ...note,
-      // Deleted replies have nothing under them, so they just disappear.
-      replies: replies
-        .filter((r) => r.parentId === note.id && r.body !== null)
-        .map((r) => ({
-          id: r.id,
-          author: r.author,
-          position: r.position,
-          page: r.page,
-          body: r.body,
-          createdAt: r.createdAt,
-          editedAt: r.editedAt,
-        })),
-      hiddenReplies: hiddenBy.get(note.id) ?? 0,
-    }));
+  const threads = top.map((note) => ({
+    ...note,
+    replies: shown
+      .filter((r) => r.parentId === note.id)
+      .map((r) => ({
+        id: r.id,
+        author: r.author,
+        position: r.position,
+        page: r.page,
+        body: r.body,
+        createdAt: r.createdAt,
+        editedAt: r.editedAt,
+      })),
+    hiddenReplies: hiddenBy.get(note.id) ?? 0,
+  }));
+  return { threads, total };
+}
+
+// The closest positions before and after `position` that have visible
+// threads; only positions up to the viewer's progress are considered.
+export async function neighbourPositions(bookId: string, position: number, viewerProgress: number) {
+  const visible = and(
+    eq(notes.bookId, bookId),
+    isNull(notes.parentId),
+    lte(notes.position, viewerProgress),
+    shownThread,
+  );
+  const [[before], [after]] = await Promise.all([
+    db
+      .select({ position: max(notes.position) })
+      .from(notes)
+      .where(and(visible, lt(notes.position, position))),
+    db
+      .select({ position: min(notes.position) })
+      .from(notes)
+      .where(and(visible, gt(notes.position, position))),
+  ]);
+  return { previous: before?.position ?? null, next: after?.position ?? null };
 }
 
 // --- Characters and takes -----------------------------------------------------
