@@ -7,7 +7,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 *Keep this section current in every commit: it is how the next session (human or agent) knows where things stand.*
 
 - **Done:** M1 (join by invite, club settings, book of the month, progress), UI on shadcn/ui, rename to marcapaxinas. All checks and e2e tests pass.
-- **Next:** new palette (replacing the cream background), agent roles in `docs/agents/`, then M2 (spoiler-free discussion). Every M2 question is answered (see Decisions).
+- **Done since:** new palette (Radix sage/jade/tomato, WCAG AA, design detector clean).
+- **Next:** agent roles in `docs/agents/`, then M2 (spoiler-free discussion). Every M2 question is answered (see Decisions).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 

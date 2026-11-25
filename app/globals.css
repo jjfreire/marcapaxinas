@@ -2,51 +2,54 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* shadcn/ui tokens with marcapaxinas' palette: warm paper, ink, and a
-   bookmark red as the primary colour. Dark mode follows the system. */
+/* shadcn/ui tokens. Palette from Radix Colors (MIT, radix-ui/colors):
+   sage neutrals (grey with a faint green), jade as the one action colour
+   (bookcloth green), tomato for errors. Every text/background pair meets
+   WCAG AA (4.5:1 text, 3:1 control borders) in both themes; dark mode
+   follows the system and is composed from the dark scales, not inverted. */
 
 :root {
-  --background: #fbf7f0;
-  --foreground: #1f1b16;
+  --background: #f7f9f8; /* sage 2 */
+  --foreground: #1a211e; /* sage 12 */
   --card: #ffffff;
-  --card-foreground: #1f1b16;
+  --card-foreground: #1a211e;
   --popover: #ffffff;
-  --popover-foreground: #1f1b16;
-  --primary: #b3412e;
+  --popover-foreground: #1a211e;
+  --primary: #208368; /* jade 11: 4.66:1 with white */
   --primary-foreground: #ffffff;
-  --secondary: #f3ede3;
-  --secondary-foreground: #1f1b16;
-  --muted: #ece4d7;
-  --muted-foreground: #6b6257;
-  --accent: #f6e3dd;
-  --accent-foreground: #1f1b16;
-  --destructive: #a3261a;
-  --border: #e6dccd;
-  --input: #ddd2c1;
-  --ring: #b3412e;
+  --secondary: #eef1f0; /* sage 3 */
+  --secondary-foreground: #1a211e;
+  --muted: #e6e9e8; /* sage 4 */
+  --muted-foreground: #5f6563; /* sage 11 */
+  --accent: #e6f7ed; /* jade 3 */
+  --accent-foreground: #1d3b31; /* jade 12 */
+  --destructive: #d13415; /* tomato 11 */
+  --border: #d7dad9; /* sage 6 */
+  --input: #868e8b; /* sage 9: 3.36:1 on white */
+  --ring: #56ba9f; /* jade 8 */
   --radius: 0.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #17140f;
-    --foreground: #efe8dc;
-    --card: #211d17;
-    --card-foreground: #efe8dc;
-    --popover: #211d17;
-    --popover-foreground: #efe8dc;
-    --primary: #e07a5f;
-    --primary-foreground: #17140f;
-    --secondary: #2a251e;
-    --secondary-foreground: #efe8dc;
-    --muted: #362f26;
-    --muted-foreground: #a89f92;
-    --accent: #3a2620;
-    --accent-foreground: #efe8dc;
-    --destructive: #f08a6e;
-    --border: #362f26;
-    --input: #3d362c;
-    --ring: #e07a5f;
+    --background: #101211; /* sage dark 1 */
+    --foreground: #eceeed; /* sage dark 12 */
+    --card: #171918; /* sage dark 2 */
+    --card-foreground: #eceeed;
+    --popover: #202221; /* sage dark 3 */
+    --popover-foreground: #eceeed;
+    --primary: #29a383; /* jade dark 9: 5.97:1 with the dark text */
+    --primary-foreground: #101211;
+    --secondary: #202221;
+    --secondary-foreground: #eceeed;
+    --muted: #272a29; /* sage dark 4 */
+    --muted-foreground: #adb5b2; /* sage dark 11 */
+    --accent: #0f2e22; /* jade dark 3 */
+    --accent-foreground: #adf0d4; /* jade dark 12 */
+    --destructive: #ff977d; /* tomato dark 11 */
+    --border: #373b39; /* sage dark 6 */
+    --input: #63706b; /* sage dark 9 */
+    --ring: #2a7e68; /* jade dark 8 */
   }
 }
 

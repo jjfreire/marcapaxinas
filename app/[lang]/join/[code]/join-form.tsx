@@ -50,7 +50,7 @@ export function JoinForm({
           {avatars.map((avatar, i) => (
             <label
               key={avatar}
-              className="flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-input bg-card text-2xl has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="flex aspect-square cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-2xl has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input
                 type="radio"

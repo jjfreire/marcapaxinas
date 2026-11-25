@@ -68,6 +68,8 @@ Then open `http://localhost:3000/join/<INVITE_CODE>`: the first person to join c
 | `pnpm db:migrate` | Apply pending migrations |
 | `pnpm db:studio` | Browse the database |
 
+Palette: [Radix Colors](https://github.com/radix-ui/colors) (sage, jade, tomato), checked for WCAG AA in light and dark.
+
 Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind v4, shadcn/ui on Base UI, Drizzle ORM on libSQL/SQLite, Zod, Playwright.
 
 ## License
