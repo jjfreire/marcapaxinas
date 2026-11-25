@@ -84,7 +84,7 @@ export async function createTake(_prev: FormState, formData: FormData): Promise<
   return { ok: true, nonce: Date.now() };
 }
 
-const editSchema = z.object({ body: z.string().trim().min(1).max(limits.take) });
+const editSchema = z.object({ text: z.string().trim().min(1).max(limits.take) });
 
 async function ownTake(bookId: string, takeId: string) {
   const reader = await readerFor(idSchema.parse(bookId));
@@ -97,23 +97,32 @@ async function ownTake(bookId: string, takeId: string) {
   return take && take.memberId === reader.member.id ? { reader, take } : null;
 }
 
-export async function editTake(bookId: string, takeId: string, formData: FormData) {
+export async function editTake(
+  bookId: string,
+  takeId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const parsed = editSchema.safeParse(formValues(formData));
+  if (!parsed.success) return { error: "saveFailed" };
   const own = await ownTake(bookId, takeId);
-  if (!parsed.success || !own || !canStillEdit(own.take.createdAt, own.reader.club)) return;
+  if (!own) return { error: "notAllowed" };
+  if (!canStillEdit(own.take.createdAt, own.reader.club)) return { error: "editExpired" };
   await db
     .update(characterTakes)
-    .set({ body: parsed.data.body, editedAt: new Date() })
+    .set({ body: parsed.data.text, editedAt: new Date() })
     .where(eq(characterTakes.id, own.take.id));
   refresh();
+  return { ok: true, nonce: Date.now() };
 }
 
 // Nobody replies to takes, so deleting removes the row.
-export async function deleteTake(bookId: string, takeId: string) {
+export async function deleteTake(bookId: string, takeId: string): Promise<FormState> {
   const own = await ownTake(bookId, takeId);
-  if (!own) return;
+  if (!own) return { error: "notAllowed" };
   await db.delete(characterTakes).where(eq(characterTakes.id, own.take.id));
   refresh();
+  return { ok: true, nonce: Date.now() };
 }
 
 // --- Admin -------------------------------------------------------------------

@@ -48,18 +48,27 @@ async function ownQuote(bookId: string, quoteId: string) {
 
 const editSchema = z.object({ text: z.string().trim().min(1).max(limits.quote) });
 
-export async function editQuote(bookId: string, quoteId: string, formData: FormData) {
+export async function editQuote(
+  bookId: string,
+  quoteId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const parsed = editSchema.safeParse(formValues(formData));
+  if (!parsed.success) return { error: "saveFailed" };
   const own = await ownQuote(bookId, quoteId);
-  if (!parsed.success || !own || !canStillEdit(own.quote.createdAt, own.reader.club)) return;
+  if (!own) return { error: "notAllowed" };
+  if (!canStillEdit(own.quote.createdAt, own.reader.club)) return { error: "editExpired" };
   await db.update(quotes).set({ text: parsed.data.text, editedAt: new Date() }).where(eq(quotes.id, own.quote.id));
   refresh();
+  return { ok: true, nonce: Date.now() };
 }
 
 // Nobody replies to quotes, so deleting removes the row.
-export async function deleteQuote(bookId: string, quoteId: string) {
+export async function deleteQuote(bookId: string, quoteId: string): Promise<FormState> {
   const own = await ownQuote(bookId, quoteId);
-  if (!own) return;
+  if (!own) return { error: "notAllowed" };
   await db.delete(quotes).where(eq(quotes.id, own.quote.id));
   refresh();
+  return { ok: true, nonce: Date.now() };
 }

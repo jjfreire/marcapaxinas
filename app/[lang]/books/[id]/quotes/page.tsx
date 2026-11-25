@@ -2,7 +2,8 @@ import { Suspense } from "react";
 
 import { PageSkeleton, Panel } from "@/components/blocks";
 import { ComposeForm } from "@/components/compose-form";
-import { Ahead, AuthorControls, Byline, PageField, PositionField, TextField } from "@/components/discussion";
+import { AuthorControls } from "@/components/author-controls";
+import { Ahead, authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { bookPage } from "@/lib/book-page";
 import { countAhead, listQuotes, minutesLeftToEdit, renderNow } from "@/lib/discussion";
@@ -46,32 +47,35 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
             />
             {quote.author.id === member.id && (
               <AuthorControls
-                // A new key after an edit closes the open edit form.
+                // A new key after an edit closes the edit form.
                 key={quote.editedAt?.getTime() ?? 0}
-                dict={dict}
-                minutesLeft={minutesLeftToEdit(quote.createdAt, club.editWindowMinutes, now)}
-                editAction={editQuote.bind(null, book.id, quote.id)}
-                deleteAction={deleteQuote.bind(null, book.id, quote.id)}
-                textName="text"
+                id={quote.id}
                 text={quote.text}
                 max={limits.quote}
+                canEdit={minutesLeftToEdit(quote.createdAt, club.editWindowMinutes, now) > 0}
+                editAction={editQuote.bind(null, book.id, quote.id)}
+                deleteAction={deleteQuote.bind(null, book.id, quote.id)}
+                copy={authorCopy(dict, locale, {
+                  minutesLeft: minutesLeftToEdit(quote.createdAt, club.editWindowMinutes, now),
+                  max: limits.quote,
+                })}
               />
             )}
           </Panel>
         ))}
-        <Ahead count={ahead.quotes} dict={dict} />
+        <Ahead count={ahead.quotes} one={dict.quotes.aheadOne} other={dict.quotes.aheadOther} />
         <Panel>
           <ComposeForm
             action={createQuote}
             hidden={{ bookId: book.id }}
-            submitLabel={dict.quotes.submit}
+            submitLabel={dict.quotes.add}
             messages={{
-              invalidForm: dict.common.invalidForm,
+              invalidForm: dict.discussion.saveFailed,
               notAllowed: dict.discussion.notAllowed,
               positionTooFar: dict.discussion.positionTooFar,
             }}
           >
-            <TextField id="quote-text" name="text" label={dict.quotes.add} max={limits.quote} dict={dict} />
+            <TextField id="quote-text" name="text" label={dict.quotes.text} max={limits.quote} dict={dict} locale={locale} />
             <PositionField id="quote-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
             {book.anchorUnit === "chapter" && <PageField id="quote-page" dict={dict} />}
           </ComposeForm>

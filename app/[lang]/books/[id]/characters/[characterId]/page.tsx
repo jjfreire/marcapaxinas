@@ -4,7 +4,8 @@ import { Suspense } from "react";
 
 import { FormField, PageSkeleton, Panel } from "@/components/blocks";
 import { ComposeForm } from "@/components/compose-form";
-import { Ahead, AuthorControls, Byline, PositionField, positionLabel, TextField } from "@/components/discussion";
+import { AuthorControls } from "@/components/author-controls";
+import { Ahead, authorCopy, Byline, PositionField, positionLabel, TextField } from "@/components/discussion";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { limits } from "@/db/schema";
@@ -23,6 +24,10 @@ import { RichText } from "@/lib/rich-text";
 import { createTake, deleteCharacter, deleteTake, editTake, mergeCharacter } from "../actions";
 
 type Props = PageProps<"/[lang]/books/[id]/characters/[characterId]">;
+
+// Admin actions ask once more before acting: they can't be undone.
+const confirmSummary =
+  "-ml-3 inline-flex h-11 cursor-pointer list-none items-center rounded-lg px-3 text-muted-foreground hover:bg-muted [&::-webkit-details-marker]:hidden";
 
 export default function CharacterPage({ params }: Props) {
   return (
@@ -55,7 +60,7 @@ async function Character({ params }: Pick<Props, "params">) {
           ← {dict.characters.back}
         </Link>
         <header className="-mt-3 flex flex-col">
-          <h2 className="font-serif text-2xl font-semibold">{character.name}</h2>
+          <h2 className="font-serif text-3xl font-semibold">{character.name}</h2>
           <p className="text-sm text-muted-foreground">
             {fmt(dict.characters.appearsAt, { position: positionLabel(dict, book.anchorUnit, character.position) })}
           </p>
@@ -76,20 +81,23 @@ async function Character({ params }: Pick<Props, "params">) {
             <RichText text={take.body} />
             {take.author.id === member.id && (
               <AuthorControls
-                // A new key after an edit closes the open edit form.
+                // A new key after an edit closes the edit form.
                 key={take.editedAt?.getTime() ?? 0}
-                dict={dict}
-                minutesLeft={minutesLeftToEdit(take.createdAt, club.editWindowMinutes, now)}
-                editAction={editTake.bind(null, book.id, take.id)}
-                deleteAction={deleteTake.bind(null, book.id, take.id)}
-                textName="body"
+                id={take.id}
                 text={take.body}
                 max={limits.take}
+                canEdit={minutesLeftToEdit(take.createdAt, club.editWindowMinutes, now) > 0}
+                editAction={editTake.bind(null, book.id, take.id)}
+                deleteAction={deleteTake.bind(null, book.id, take.id)}
+                copy={authorCopy(dict, locale, {
+                  minutesLeft: minutesLeftToEdit(take.createdAt, club.editWindowMinutes, now),
+                  max: limits.take,
+                })}
               />
             )}
           </Panel>
         ))}
-        <Ahead count={hidden} dict={dict} />
+        <Ahead count={hidden} one={dict.characters.takesAheadOne} other={dict.characters.takesAheadOther} />
 
         <Panel>
           <ComposeForm
@@ -97,13 +105,13 @@ async function Character({ params }: Pick<Props, "params">) {
             hidden={{ bookId: book.id, characterId: character.id }}
             submitLabel={dict.characters.takeSubmit}
             messages={{
-              invalidForm: dict.common.invalidForm,
+              invalidForm: dict.discussion.saveFailed,
               notAllowed: dict.discussion.notAllowed,
               positionTooFar: dict.discussion.positionTooFar,
               positionBeforeParent: dict.characters.takeBeforeCharacter,
             }}
           >
-            <TextField id="take-body" name="body" label={dict.characters.newTake} max={limits.take} dict={dict} />
+            <TextField id="take-body" name="body" label={dict.characters.newTake} max={limits.take} dict={dict} locale={locale} />
             <PositionField
               id="take-position"
               dict={dict}
@@ -115,41 +123,47 @@ async function Character({ params }: Pick<Props, "params">) {
         </Panel>
 
         {member.isAdmin && (
-          <Panel className="flex flex-col gap-4">
+          <Panel className="flex flex-col gap-2">
             <h3 className="font-medium">{dict.characters.adminTitle}</h3>
             {others.length > 1 && (
-              <form action={mergeCharacter} className="flex flex-col gap-3">
+              <details>
+                <summary className={confirmSummary}>{dict.characters.merge}</summary>
+                <form action={mergeCharacter} className="flex flex-col gap-3 pt-2">
+                  <input type="hidden" name="lang" value={locale} />
+                  <input type="hidden" name="bookId" value={book.id} />
+                  <input type="hidden" name="characterId" value={character.id} />
+                  <FormField id="merge-target" label={dict.characters.mergeInto} hint={dict.characters.mergeHint}>
+                    <NativeSelect id="merge-target" name="targetId" required defaultValue="">
+                      <NativeSelectOption value="" disabled>
+                        {dict.characters.mergePlaceholder}
+                      </NativeSelectOption>
+                      {others
+                        .filter((c) => c.id !== character.id)
+                        .map((c) => (
+                          <NativeSelectOption key={c.id} value={c.id}>
+                            {c.name}
+                          </NativeSelectOption>
+                        ))}
+                    </NativeSelect>
+                  </FormField>
+                  <Button type="submit" variant="outline" className="self-start">
+                    {dict.characters.confirmMerge}
+                  </Button>
+                </form>
+              </details>
+            )}
+            <details>
+              <summary className={confirmSummary}>{dict.characters.deleteCharacter}</summary>
+              <form action={deleteCharacter} className="flex flex-col gap-3 pt-2">
                 <input type="hidden" name="lang" value={locale} />
                 <input type="hidden" name="bookId" value={book.id} />
                 <input type="hidden" name="characterId" value={character.id} />
-                <FormField id="merge-target" label={dict.characters.mergeInto} hint={dict.characters.mergeHint}>
-                  <NativeSelect id="merge-target" name="targetId" required defaultValue="">
-                    <NativeSelectOption value="" disabled>
-                      …
-                    </NativeSelectOption>
-                    {others
-                      .filter((c) => c.id !== character.id)
-                      .map((c) => (
-                        <NativeSelectOption key={c.id} value={c.id}>
-                          {c.name}
-                        </NativeSelectOption>
-                      ))}
-                  </NativeSelect>
-                </FormField>
-                <Button type="submit" variant="outline" className="self-start">
-                  {dict.characters.merge}
+                <p className="text-sm text-muted-foreground">{dict.characters.deleteCharacterHint}</p>
+                <Button type="submit" variant="destructive" className="self-start">
+                  {dict.characters.confirmDeleteCharacter}
                 </Button>
               </form>
-            )}
-            <form action={deleteCharacter} className="flex flex-col gap-3">
-              <input type="hidden" name="lang" value={locale} />
-              <input type="hidden" name="bookId" value={book.id} />
-              <input type="hidden" name="characterId" value={character.id} />
-              <p className="text-sm text-muted-foreground">{dict.characters.deleteCharacterHint}</p>
-              <Button type="submit" variant="destructive" className="self-start">
-                {dict.characters.deleteCharacter}
-              </Button>
-            </form>
+            </details>
           </Panel>
         )}
       </>

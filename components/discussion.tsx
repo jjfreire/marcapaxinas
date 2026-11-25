@@ -1,7 +1,7 @@
 // Server-rendered pieces shared by the notes, characters and quotes tabs.
 
+import type { AuthorControlsCopy } from "@/components/author-controls";
 import { FormField } from "@/components/blocks";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -73,6 +73,7 @@ export function TextField({
   label,
   max,
   dict,
+  locale,
   defaultValue,
 }: {
   id: string;
@@ -80,13 +81,15 @@ export function TextField({
   label: string;
   max: number;
   dict: Dictionary;
+  locale: Locale;
   defaultValue?: string;
 }) {
   return (
     <FormField
       id={id}
       label={label}
-      hint={fmt(dict.discussion.formatting, { max: max.toLocaleString() })}
+      // In the reader's language: "2000" in gl/es, "2,000" in en.
+      hint={fmt(dict.discussion.formatting, { max: max.toLocaleString(locale) })}
     >
       <Textarea id={id} name={name} required maxLength={max} defaultValue={defaultValue} />
     </FormField>
@@ -102,9 +105,12 @@ export function Byline({
   unit,
   dict,
   locale,
+  showPosition = true,
 }: {
   author: Author;
   position: number;
+  // False under a heading that already says the position.
+  showPosition?: boolean;
   page?: number | null;
   createdAt: Date;
   editedAt?: Date | null;
@@ -118,7 +124,7 @@ export function Byline({
       <span className="font-medium text-foreground">
         {author.avatar} {author.name}
       </span>
-      <span>{positionLabel(dict, unit, position)}</span>
+      {showPosition && <span>{positionLabel(dict, unit, position)}</span>}
       {page && <span>{fmt(dict.discussion.inTheirEdition, { page })}</span>}
       <span>
         {date}
@@ -128,72 +134,33 @@ export function Byline({
   );
 }
 
-// "There are 3 more ahead": only a number, never what they are.
-export function Ahead({ count, dict }: { count: number; dict: Dictionary }) {
+// "There are 3 more notes ahead": only a number, never what they are.
+// `one` and `other` are the strings for that kind of thing.
+export function Ahead({ count, one, other }: { count: number; one: string; other: string }) {
   if (count === 0) return null;
   return (
     <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-secondary-foreground">
-      {count === 1 ? dict.discussion.aheadOne : fmt(dict.discussion.aheadOther, { count })}
+      {count === 1 ? one : fmt(other, { count })}
     </p>
   );
 }
 
-// Edit (while the window lasts) and delete, for the author. Plain
-// <details> and forms: no client JavaScript needed.
-export function AuthorControls({
-  dict,
-  minutesLeft,
-  editAction,
-  deleteAction,
-  textName,
-  text,
-  max,
-  deleteHint,
-}: {
-  dict: Dictionary;
-  minutesLeft: number;
-  editAction: (formData: FormData) => Promise<void>;
-  deleteAction: (formData: FormData) => Promise<void>;
-  textName: string;
-  text: string;
-  max: number;
-  deleteHint?: string;
-}) {
-  const summary =
-    "inline-flex h-11 cursor-pointer list-none items-center rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted [&::-webkit-details-marker]:hidden";
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="-ml-3 flex flex-wrap gap-1">
-        {minutesLeft > 0 && (
-          <details className="group w-full">
-            <summary className={summary}>{dict.discussion.edit}</summary>
-            <form action={editAction} className="flex flex-col gap-3 pl-3 pt-2">
-              <p className="text-sm text-muted-foreground">
-                {fmt(dict.discussion.editWindow, { minutes: minutesLeft })}
-              </p>
-              <Textarea
-                name={textName}
-                required
-                maxLength={max}
-                defaultValue={text}
-                aria-label={dict.discussion.edit}
-              />
-              <Button type="submit" className="self-start">
-                {dict.discussion.save}
-              </Button>
-            </form>
-          </details>
-        )}
-        <details className="w-full">
-          <summary className={summary}>{dict.discussion.delete}</summary>
-          <form action={deleteAction} className="flex flex-col gap-3 pl-3 pt-2">
-            {deleteHint && <p className="text-sm text-muted-foreground">{deleteHint}</p>}
-            <Button type="submit" variant="destructive" className="self-start">
-              {dict.discussion.confirmDelete}
-            </Button>
-          </form>
-        </details>
-      </div>
-    </div>
-  );
+// The copy for AuthorControls, in the reader's language.
+export function authorCopy(
+  dict: Dictionary,
+  locale: Locale,
+  { minutesLeft, max, deleteHint }: { minutesLeft: number; max: number; deleteHint?: string },
+): AuthorControlsCopy {
+  const d = dict.discussion;
+  return {
+    edit: fmt(d.editShort, { minutes: minutesLeft }),
+    editLabel: d.edit,
+    editHint: fmt(d.formatting, { max: max.toLocaleString(locale) }),
+    editWindow: fmt(d.editWindow, { minutes: minutesLeft }),
+    save: d.save,
+    delete: d.delete,
+    confirmDelete: d.confirmDelete,
+    deleteHint,
+    errors: { saveFailed: d.saveFailed, editExpired: d.editExpired, notAllowed: d.notAllowed },
+  };
 }

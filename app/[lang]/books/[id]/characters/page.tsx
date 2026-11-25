@@ -50,14 +50,14 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
             ))}
           </ul>
         )}
-        <Ahead count={ahead.characters} dict={dict} />
+        <Ahead count={ahead.characters} one={dict.characters.aheadOne} other={dict.characters.aheadOther} />
         <Panel>
           <ComposeForm
             action={createCharacter}
             hidden={{ bookId: book.id }}
             submitLabel={dict.characters.add}
             messages={{
-              invalidForm: dict.common.invalidForm,
+              invalidForm: dict.discussion.saveFailed,
               notAllowed: dict.discussion.notAllowed,
               positionTooFar: dict.discussion.positionTooFar,
               duplicate: dict.characters.duplicate,

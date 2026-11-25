@@ -240,12 +240,18 @@ export async function listQuotes(bookId: string, viewerProgress: number): Promis
 // --- What's ahead ---------------------------------------------------------------
 
 // Only numbers: how much is anchored past the viewer's progress (live
-// notes and replies, characters, quotes).
+// top-level notes, characters, quotes). Replies ahead under a visible note
+// are counted in their thread; under a hidden note they come with it.
 export async function countAhead(bookId: string, viewerProgress: number) {
   const [notesAhead, charactersAhead, quotesAhead] = await Promise.all([
     db.$count(
       notes,
-      and(eq(notes.bookId, bookId), gt(notes.position, viewerProgress), isNull(notes.deletedAt)),
+      and(
+        eq(notes.bookId, bookId),
+        isNull(notes.parentId),
+        gt(notes.position, viewerProgress),
+        isNull(notes.deletedAt),
+      ),
     ),
     db.$count(characters, and(eq(characters.bookId, bookId), gt(characters.position, viewerProgress))),
     db.$count(quotes, and(eq(quotes.bookId, bookId), gt(quotes.position, viewerProgress))),

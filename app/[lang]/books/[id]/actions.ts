@@ -65,26 +65,34 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   return { ok: true, nonce: Date.now() };
 }
 
-const editSchema = z.object({ body: z.string().trim().min(1).max(limits.note) });
+const editSchema = z.object({ text: z.string().trim().min(1).max(limits.note) });
 
-// Bound to the note's id and book on the page: `editNote.bind(null, bookId, noteId)`.
-export async function editNote(bookId: string, noteId: string, formData: FormData) {
+// Bound on the page: `editNote.bind(null, bookId, noteId)`.
+export async function editNote(
+  bookId: string,
+  noteId: string,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
   const parsed = editSchema.safeParse(formValues(formData));
+  if (!parsed.success) return { error: "saveFailed" };
   const reader = await readerFor(idSchema.parse(bookId));
-  if (!parsed.success || !reader) return;
+  if (!reader) return { error: "notAllowed" };
   const [note] = await db
     .select({ memberId: notes.memberId, createdAt: notes.createdAt })
     .from(notes)
     .where(and(eq(notes.id, idSchema.parse(noteId)), eq(notes.bookId, bookId), isNull(notes.deletedAt)));
-  if (!note || note.memberId !== reader.member.id || !canStillEdit(note.createdAt, reader.club)) return;
-  await db.update(notes).set({ body: parsed.data.body, editedAt: new Date() }).where(eq(notes.id, noteId));
+  if (!note || note.memberId !== reader.member.id) return { error: "notAllowed" };
+  if (!canStillEdit(note.createdAt, reader.club)) return { error: "editExpired" };
+  await db.update(notes).set({ body: parsed.data.text, editedAt: new Date() }).where(eq(notes.id, noteId));
   refresh();
+  return { ok: true, nonce: Date.now() };
 }
 
 // Soft delete: the text is overwritten with NULL; replies stay.
-export async function deleteNote(bookId: string, noteId: string) {
+export async function deleteNote(bookId: string, noteId: string): Promise<FormState> {
   const reader = await readerFor(idSchema.parse(bookId));
-  if (!reader) return;
+  if (!reader) return { error: "notAllowed" };
   await db
     .update(notes)
     .set({ body: null, deletedAt: new Date() })
@@ -97,4 +105,5 @@ export async function deleteNote(bookId: string, noteId: string) {
       ),
     );
   refresh();
+  return { ok: true, nonce: Date.now() };
 }

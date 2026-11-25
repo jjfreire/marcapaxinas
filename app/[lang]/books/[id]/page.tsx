@@ -1,16 +1,9 @@
 import { Suspense } from "react";
 
+import { AuthorControls } from "@/components/author-controls";
 import { PageSkeleton, Panel } from "@/components/blocks";
 import { ComposeForm } from "@/components/compose-form";
-import {
-  Ahead,
-  AuthorControls,
-  Byline,
-  PageField,
-  PositionField,
-  positionLabel,
-  TextField,
-} from "@/components/discussion";
+import { Ahead, authorCopy, Byline, PageField, PositionField, positionLabel, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
 import { type BookContext, bookPage } from "@/lib/book-page";
@@ -41,7 +34,6 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
 
     return (
       <>
-        <NoteComposer ctx={ctx} />
         {threads.length === 0 && <p className="text-muted-foreground">{ctx.dict.notes.empty}</p>}
         {[...groups.entries()].map(([position, list]) => (
           <section key={position} className="flex flex-col gap-3">
@@ -53,7 +45,8 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
             ))}
           </section>
         ))}
-        <Ahead count={ahead.notes} dict={ctx.dict} />
+        <Ahead count={ahead.notes} one={ctx.dict.notes.aheadOne} other={ctx.dict.notes.aheadOther} />
+        <NoteComposer ctx={ctx} />
       </>
     );
   });
@@ -61,7 +54,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
 
 function messages(ctx: BookContext) {
   return {
-    invalidForm: ctx.dict.common.invalidForm,
+    invalidForm: ctx.dict.discussion.saveFailed,
     notAllowed: ctx.dict.discussion.notAllowed,
     positionTooFar: ctx.dict.discussion.positionTooFar,
     positionBeforeParent: ctx.dict.discussion.positionBeforeParent,
@@ -69,52 +62,64 @@ function messages(ctx: BookContext) {
 }
 
 function NoteComposer({ ctx }: { ctx: BookContext }) {
+  const { dict, locale, book, progress } = ctx;
   return (
     <Panel>
-      <ComposeForm
-        action={createNote}
-        hidden={{ bookId: ctx.book.id }}
-        submitLabel={ctx.dict.notes.submit}
-        messages={messages(ctx)}
-      >
-        <TextField id="note-body" name="body" label={ctx.dict.notes.new} max={limits.note} dict={ctx.dict} />
-        <PositionField id="note-position" dict={ctx.dict} unit={ctx.book.anchorUnit} min={0} progress={ctx.progress} />
-        {ctx.book.anchorUnit === "chapter" && <PageField id="note-page" dict={ctx.dict} />}
+      <ComposeForm action={createNote} hidden={{ bookId: book.id }} submitLabel={dict.notes.submit} messages={messages(ctx)}>
+        <TextField id="note-body" name="body" label={dict.notes.new} max={limits.note} dict={dict} locale={locale} />
+        <PositionField id="note-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
+        {book.anchorUnit === "chapter" && <PageField id="note-page" dict={dict} />}
       </ComposeForm>
     </Panel>
   );
 }
 
-function NoteBody({ note, ctx, now, deleteHint }: { note: NoteView; ctx: BookContext; now: Date; deleteHint?: string }) {
+function NoteBody({
+  note,
+  ctx,
+  now,
+  isReply,
+}: {
+  note: NoteView;
+  ctx: BookContext;
+  now: Date;
+  isReply?: boolean;
+}) {
+  const { dict, locale, book, club, member } = ctx;
   if (note.body === null) {
-    return <p className="italic text-muted-foreground">{ctx.dict.notes.deleted}</p>;
+    return <p className="italic text-muted-foreground">{dict.notes.deleted}</p>;
   }
-  const mine = note.author.id === ctx.member.id;
+  const minutesLeft = minutesLeftToEdit(note.createdAt, club.editWindowMinutes, now);
   return (
     <>
       <Byline
         author={note.author}
         position={note.position}
+        // A top-level note sits under its position's heading already.
+        showPosition={isReply}
         page={note.page}
         createdAt={note.createdAt}
         editedAt={note.editedAt}
-        unit={ctx.book.anchorUnit}
-        dict={ctx.dict}
-        locale={ctx.locale}
+        unit={book.anchorUnit}
+        dict={dict}
+        locale={locale}
       />
       <RichText text={note.body} />
-      {mine && (
+      {note.author.id === member.id && (
         <AuthorControls
-                // A new key after an edit closes the open edit form.
-                key={note.editedAt?.getTime() ?? 0}
-          dict={ctx.dict}
-          minutesLeft={minutesLeftToEdit(note.createdAt, ctx.club.editWindowMinutes, now)}
-          editAction={editNote.bind(null, ctx.book.id, note.id)}
-          deleteAction={deleteNote.bind(null, ctx.book.id, note.id)}
-          textName="body"
+          // A new key after an edit closes the edit form.
+          key={note.editedAt?.getTime() ?? 0}
+          id={note.id}
           text={note.body}
           max={limits.note}
-          deleteHint={deleteHint}
+          canEdit={minutesLeft > 0}
+          editAction={editNote.bind(null, book.id, note.id)}
+          deleteAction={deleteNote.bind(null, book.id, note.id)}
+          copy={authorCopy(dict, locale, {
+            minutesLeft,
+            max: limits.note,
+            deleteHint: isReply ? undefined : dict.notes.deleteHint,
+          })}
         />
       )}
     </>
@@ -122,15 +127,15 @@ function NoteBody({ note, ctx, now, deleteHint }: { note: NoteView; ctx: BookCon
 }
 
 function ThreadCard({ thread, ctx, now }: { thread: Thread; ctx: BookContext; now: Date }) {
-  const { dict } = ctx;
+  const { dict, locale, book, progress } = ctx;
   return (
     <Panel className="flex flex-col gap-3">
-      <NoteBody note={thread} ctx={ctx} now={now} deleteHint={dict.notes.deleteHint} />
+      <NoteBody note={thread} ctx={ctx} now={now} />
       {(thread.replies.length > 0 || thread.hiddenReplies > 0) && (
         <ul className="flex flex-col gap-4 border-l-2 border-border pl-4">
           {thread.replies.map((reply) => (
             <li key={reply.id} className="flex flex-col gap-2">
-              <NoteBody note={reply} ctx={ctx} now={now} />
+              <NoteBody note={reply} ctx={ctx} now={now} isReply />
             </li>
           ))}
           {thread.hiddenReplies > 0 && (
@@ -143,24 +148,31 @@ function ThreadCard({ thread, ctx, now }: { thread: Thread; ctx: BookContext; no
         </ul>
       )}
       {thread.body !== null && (
-        <details>
-          <summary className="inline-flex h-11 cursor-pointer list-none items-center text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
+        <details className="group">
+          <summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-lg text-sm font-medium text-primary [&::-webkit-details-marker]:hidden">
             {dict.notes.reply}
           </summary>
           <div className="pt-2">
             <ComposeForm
               action={createNote}
-              hidden={{ bookId: ctx.book.id, parentId: thread.id }}
+              hidden={{ bookId: book.id, parentId: thread.id }}
               submitLabel={dict.notes.replySubmit}
               messages={messages(ctx)}
             >
-              <TextField id={`reply-${thread.id}`} name="body" label={dict.notes.reply} max={limits.note} dict={dict} />
+              <TextField
+                id={`reply-${thread.id}`}
+                name="body"
+                label={dict.notes.replyLabel}
+                max={limits.note}
+                dict={dict}
+                locale={locale}
+              />
               <PositionField
                 id={`reply-position-${thread.id}`}
                 dict={dict}
-                unit={ctx.book.anchorUnit}
+                unit={book.anchorUnit}
                 min={thread.position}
-                progress={ctx.progress}
+                progress={progress}
               />
             </ComposeForm>
           </div>

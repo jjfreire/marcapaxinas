@@ -10,7 +10,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** new palette (Radix sage/jade/tomato, WCAG AA, design detector clean).
 - **Done since:** agent roles in `docs/agents/` (+ project subagents `marcapaxinas-*`).
 - **Done since:** M2 built (notes + replies, characters + takes, quotes, book page with tabs, "more ahead" counts); e2e covers it.
-- **Next:** run both reviewers (`docs/agents/`) on M2 and fix what they find; then the maintainer reviews M2 on a phone before M3.
+- **Done since:** both reviewers ran on M2 (round 1). Spoilers: no direct leak; the duplicate-name and merge side channels are fixed (see Decisions). UX: edit/delete now report errors and keep the text, admin actions ask to confirm, per-kind "more ahead" copy, notes counted once, hints read by screen readers, copy fixed in gl/es, composer last on every tab, 44px targets, full-strength focus ring.
+- **Next:** the maintainer reviews M2 on a phone (pending, 2026-11-25). Then M3 (blind ratings, past books). Left for later from the UX review: progress can only be changed on home (the link says so).
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 

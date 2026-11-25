@@ -47,7 +47,7 @@ test("a note past your progress stays hidden; one anchored earlier shows", async
 
   await ana.goto(url());
   await expect(ana.getByText("é o culpable")).toHaveCount(0);
-  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByText("Hay 1 nota más adelante: la verás cuando llegues.").filter({ visible: true })).toBeVisible();
 
   await postNote(xan, "Comeza moi ben, mira https://example.com/mapa.", 2);
   await ana.reload();
@@ -56,7 +56,7 @@ test("a note past your progress stays hidden; one anchored earlier shows", async
     "href",
     "https://example.com/mapa",
   );
-  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByText("Hay 1 nota más adelante: la verás cuando llegues.").filter({ visible: true })).toBeVisible();
   await expect(ana.getByLabel("Nueva nota")).toHaveAttribute("maxlength", "2000");
 });
 
@@ -66,7 +66,7 @@ test("replies are anchored between the note and your progress", async () => {
   await thread.locator("summary", { hasText: "Responder" }).click();
   // The note is at chapter 2: a reply can't go before it.
   await expect(thread.locator('select[name="position"] option').first()).toHaveText("cap. 2");
-  await thread.getByLabel("Responder").fill("A min tamén me enganchou");
+  await thread.getByLabel("Tu respuesta").fill("A min tamén me enganchou");
   await thread.getByRole("button", { name: "Publicar respuesta" }).click();
   await expect(card(ana, "Comeza moi ben").getByText("A min tamén me enganchou").filter({ visible: true })).toBeVisible();
 
@@ -74,7 +74,7 @@ test("replies are anchored between the note and your progress", async () => {
   const xanThread = card(xan, "Comeza moi ben");
   await expect(xanThread.getByText("A min tamén me enganchou").filter({ visible: true })).toBeVisible();
   await xanThread.locator("summary", { hasText: "Responder" }).click();
-  await xanThread.getByLabel("Responder").fill("Agarda ao capítulo 9");
+  await xanThread.getByLabel("Tu respuesta").fill("Agarda ao capítulo 9");
   await xanThread.getByRole("button", { name: "Publicar respuesta" }).click();
   await expect(card(xan, "Comeza moi ben").getByText("Agarda ao capítulo 9").filter({ visible: true })).toBeVisible();
 
@@ -86,16 +86,16 @@ test("replies are anchored between the note and your progress", async () => {
 test("edit within the window; deleting leaves a placeholder and keeps replies", async () => {
   await ana.goto(url());
   const reply = ana.locator("li").filter({ hasText: "A min tamén me enganchou" });
-  await reply.locator("summary", { hasText: "Editar" }).click();
-  await expect(reply.getByText(/Puedes editarlo durante \d+ min más\./).filter({ visible: true })).toBeVisible();
+  await reply.getByRole("button", { name: /^Editar/ }).click();
+  await expect(reply.getByText(/Te quedan \d+ min para editar\./).filter({ visible: true })).toBeVisible();
   await reply.getByLabel("Editar").fill("A min tamén me enganchou moito");
   await reply.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(ana.getByText("A min tamén me enganchou moito").filter({ visible: true })).toBeVisible();
-  await expect(ana.locator("li").filter({ hasText: "moito" }).getByText(/editado/).filter({ visible: true })).toBeVisible();
+  await expect(ana.locator("li").filter({ hasText: "moito" }).getByText(/con cambios/).filter({ visible: true })).toBeVisible();
 
   await xan.goto(url());
   const note = card(xan, "Comeza moi ben");
-  await note.locator("summary", { hasText: "Borrar" }).first().click();
+  await note.getByRole("button", { name: "Borrar" }).first().click();
   await expect(note.getByText("Quedará como «nota eliminada»").filter({ visible: true })).toBeVisible();
   await note.getByRole("button", { name: "Sí, borrar" }).click();
 
@@ -105,10 +105,20 @@ test("edit within the window; deleting leaves a placeholder and keeps replies", 
   await expect(placeholder.getByText("Comeza moi ben")).toHaveCount(0);
   await expect(placeholder.getByText("A min tamén me enganchou moito").filter({ visible: true })).toBeVisible();
 
+  // If the window closes while you're typing, saving says so and keeps your text.
+  await ana.reload();
+  const reply2 = ana.locator("li").filter({ hasText: "A min tamén me enganchou moito" });
+  await reply2.getByRole("button", { name: /^Editar/ }).click();
+  await reply2.getByLabel("Editar").fill("Texto que non se pode gardar");
+  await ensureClub(0);
+  await reply2.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(ana.getByText(/Ya no se puede editar: pasó el tiempo/)).toBeVisible();
+  await expect(reply2.getByLabel("Editar")).toHaveValue("Texto que non se pode gardar");
+
   // Once the window is over, there's no way to edit.
   await ensureClub(0);
   await ana.reload();
-  await expect(ana.locator("summary", { hasText: "Editar" })).toHaveCount(0);
+  await expect(ana.getByRole("button", { name: /^Editar/ })).toHaveCount(0);
   await ensureClub(10);
 });
 
@@ -122,7 +132,7 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
 
   await ana.goto(url("/characters"));
   await expect(ana.getByRole("link", { name: /Pedro/i })).toHaveCount(0);
-  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByText("Hay 1 personaje más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
   await ana.goto(url(`/characters/${pedro}`));
   await expect(ana.getByRole("heading", { name: "Pedro" })).toHaveCount(0);
 
@@ -133,7 +143,7 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
   await ana.getByLabel("Nombre").fill("pedro");
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
   await expect(ana.getByRole("link", { name: /^pedro.*cap\. 3/ })).toBeVisible();
-  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByText("Hay 1 personaje más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
 
   // Against a character she can see, a duplicate is an error, and what she typed stays.
   await ana.getByLabel("Nombre").fill("PEDRO");
@@ -150,8 +160,9 @@ test("admins merge a twin into the one that appears first; it keeps its position
   const later = await characterId(bookId, "Pedro", "Pedro");
   const earlier = await characterId(bookId, "pedro", "pedro");
   await uxia.goto(url(`/characters/${later}`));
+  await uxia.locator("summary", { hasText: "Fusionar" }).click();
   await uxia.getByLabel("Fusionar con").selectOption({ label: "pedro" });
-  await uxia.getByRole("button", { name: "Fusionar" }).click();
+  await uxia.getByRole("button", { name: "Sí, fusionar" }).click();
 
   await expect(uxia).toHaveURL(new RegExp(`/characters/${earlier}$`));
   await uxia.goto(url("/characters"));
@@ -162,14 +173,14 @@ test("admins merge a twin into the one that appears first; it keeps its position
 test("takes follow the same rule", async () => {
   const pedro = await characterId(bookId, "pedro");
   await xan.goto(url(`/characters/${pedro}`));
-  await xan.getByLabel("Qué te parece ahora").fill("Non me fío nada del");
+  await xan.getByLabel("¿Qué te parece ahora?").fill("Non me fío nada del");
   await xan.getByRole("button", { name: "Publicar opinión" }).click();
   await expect(xan.getByText("Non me fío nada del").filter({ visible: true })).toBeVisible();
 
   await ana.goto(url(`/characters/${pedro}`));
   await expect(ana.getByText("Non me fío nada del")).toHaveCount(0);
-  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
-  await ana.getByLabel("Qué te parece ahora").fill("Parece bo tipo");
+  await expect(ana.getByText("Hay 1 opinión más adelante: la verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await ana.getByLabel("¿Qué te parece ahora?").fill("Parece bo tipo");
   await ana.getByRole("button", { name: "Publicar opinión" }).click();
   await expect(ana.getByText("Parece bo tipo").filter({ visible: true })).toBeVisible();
   await expect(ana.getByRole("heading", { name: "Administrar" })).toHaveCount(0);
@@ -179,20 +190,20 @@ test("takes follow the same rule", async () => {
 
   // Takes have no replies: deleting removes them.
   const take = card(ana, "Parece bo tipo");
-  await take.locator("summary", { hasText: "Borrar" }).click();
+  await take.getByRole("button", { name: "Borrar" }).click();
   await take.getByRole("button", { name: "Sí, borrar" }).click();
   await expect(ana.getByText("Parece bo tipo")).toHaveCount(0);
 });
 
 test("quotes follow the same rule", async () => {
   await xan.goto(url("/quotes"));
-  await xan.getByLabel("Guardar una cita").fill("A néboa entraba pola ría coma un animal cansado.");
+  await xan.getByLabel("Cita", { exact: true }).fill("A néboa entraba pola ría coma un animal cansado.");
   await xan.getByLabel("Página en tu edición").fill("120");
-  await xan.getByRole("button", { name: "Guardar cita" }).click();
+  await xan.getByRole("button", { name: "Guardar una cita" }).click();
   await expect(xan.getByText("pág. 120 en su edición").filter({ visible: true })).toBeVisible();
 
   await ana.goto(url("/quotes"));
   await expect(ana.getByText("A néboa entraba")).toHaveCount(0);
-  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
-  await expect(ana.getByLabel("Guardar una cita")).toHaveAttribute("maxlength", "600");
+  await expect(ana.getByText("Hay 1 cita más adelante: la verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByLabel("Cita", { exact: true })).toHaveAttribute("maxlength", "600");
 });

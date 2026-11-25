@@ -1,7 +1,7 @@
 // App-level building blocks on top of the shadcn/ui primitives in
 // components/ui/.
 
-import type { ReactNode } from "react";
+import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -21,7 +21,8 @@ export function Panel({ children, className }: { children: ReactNode; className?
 }
 
 // Label + control + optional hint and error. `id` ties the label to the
-// control, so pass the same id to the control.
+// control, so pass the same id to the control; the hint and the error are
+// tied to it with aria-describedby, so screen readers read them too.
 export function FormField({
   id,
   label,
@@ -35,12 +36,19 @@ export function FormField({
   error?: string;
   children: ReactNode;
 }) {
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        "aria-describedby": describedBy || undefined,
+        "aria-invalid": error ? true : undefined,
+      })
+    : children;
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {children}
-      {hint && <FieldDescription>{hint}</FieldDescription>}
-      {error && <FieldError>{error}</FieldError>}
+      {control}
+      {hint && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   );
 }

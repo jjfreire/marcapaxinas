@@ -1,0 +1,121 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useState } from "react";
+
+import { FormField } from "@/components/blocks";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import type { FormState } from "@/lib/forms";
+
+type Action = (state: FormState, formData: FormData) => Promise<FormState>;
+
+export type AuthorControlsCopy = {
+  edit: string; // "Editar · 7 min" when there is time left
+  editLabel: string;
+  editHint: string;
+  editWindow: string; // "Te quedan 7 min para editar."
+  save: string;
+  delete: string;
+  confirmDelete: string;
+  deleteHint?: string;
+  errors: Record<string, string> & { saveFailed: string };
+};
+
+// Edit (while the window lasts) and delete, for the author. Both report
+// errors (e.g. the window closed while typing) and keep what was typed, and
+// their buttons are disabled while the action runs.
+export function AuthorControls({
+  id,
+  text,
+  max,
+  canEdit,
+  editAction,
+  deleteAction,
+  copy,
+}: {
+  id: string;
+  text: string;
+  max: number;
+  canEdit: boolean;
+  editAction: Action;
+  deleteAction: Action;
+  copy: AuthorControlsCopy;
+}) {
+  const [mode, setMode] = useState<"edit" | "delete" | null>(null);
+  const [editState, edit, editing] = useActionState<FormState, FormData>(editAction, {});
+  const [deleteState, remove, deleting] = useActionState<FormState, FormData>(deleteAction, {});
+  const router = useRouter();
+
+  useEffect(() => {
+    if (editState.ok || deleteState.ok) router.refresh();
+  }, [editState.nonce, deleteState.nonce, editState.ok, deleteState.ok, router]);
+
+  const submit = (dispatch: (data: FormData) => void) => (event: React.FormEvent<HTMLFormElement>) => {
+    // Handled by hand so a failed save doesn't reset what was typed.
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => dispatch(data));
+  };
+  const toggle = (next: "edit" | "delete") => setMode((current) => (current === next ? null : next));
+  const errorText = (state: FormState) =>
+    state.error ? (copy.errors[state.error] ?? copy.errors.saveFailed) : null;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="-ml-3 flex gap-1">
+        {canEdit && (
+          <Button
+            type="button"
+            variant="ghost"
+            aria-expanded={mode === "edit"}
+            onClick={() => toggle("edit")}
+            className="text-muted-foreground"
+          >
+            {copy.edit}
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={mode === "delete"}
+          onClick={() => toggle("delete")}
+          className="text-muted-foreground"
+        >
+          {copy.delete}
+        </Button>
+      </div>
+
+      {mode === "edit" && (
+        <form onSubmit={submit(edit)} className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">{copy.editWindow}</p>
+          <FormField id={`edit-${id}`} label={copy.editLabel} hint={copy.editHint}>
+            <Textarea id={`edit-${id}`} name="text" required maxLength={max} defaultValue={text} />
+          </FormField>
+          {errorText(editState) && (
+            <p role="alert" className="text-sm text-destructive">
+              {errorText(editState)}
+            </p>
+          )}
+          <Button type="submit" disabled={editing} className="self-start">
+            {copy.save}
+          </Button>
+        </form>
+      )}
+
+      {mode === "delete" && (
+        <form onSubmit={submit(remove)} className="flex flex-col gap-3">
+          {copy.deleteHint && <p className="text-sm text-muted-foreground">{copy.deleteHint}</p>}
+          {errorText(deleteState) && (
+            <p role="alert" className="text-sm text-destructive">
+              {errorText(deleteState)}
+            </p>
+          )}
+          <Button type="submit" variant="destructive" disabled={deleting} className="self-start">
+            {copy.confirmDelete}
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}

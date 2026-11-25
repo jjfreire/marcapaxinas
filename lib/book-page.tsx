@@ -57,7 +57,7 @@ function BookHeader({ book, progress, dict, locale }: BookContext) {
             ? dict.bookPage.notStarted
             : fmt(dict.bookPage.youAreAt, { position: positionLabel(dict, book.anchorUnit, progress) })}
         </span>
-        <Link href={`/${locale}`} className={buttonVariants({ variant: "link", className: "h-auto px-0" })}>
+        <Link href={`/${locale}`} className={buttonVariants({ variant: "link", className: "px-0" })}>
           {dict.bookPage.updateProgress}
         </Link>
       </p>
