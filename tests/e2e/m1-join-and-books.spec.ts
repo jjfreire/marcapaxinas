@@ -53,6 +53,9 @@ test("the first member creates the club and is its admin", async ({ page }) => {
   await page.getByLabel("Número de capítulos").fill("20");
   await page.getByLabel("Lo elige").selectOption({ label: "📚 Fabián" });
   await page.getByLabel("Fecha y hora de la quedada (opcional)").fill("2027-01-29T20:00");
+  // The native picker speaks the phone's language; the app writes it out.
+  await expect(page.getByLabel("Fecha y hora de la quedada (opcional)")).toHaveAccessibleDescription("Quedada: viernes, 29 de enero, 20:00");
+  await expect(page.getByText("Quedada: viernes, 29 de enero, 20:00", { exact: true })).toBeVisible();
   await page.getByLabel("Lugar de la quedada (opcional)").fill("Casa de Ana");
   await page.getByRole("button", { name: "Crear libro" }).click();
 

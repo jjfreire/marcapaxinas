@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { currentMonth, listMembers } from "@/lib/data";
 import { canAddBooks } from "@/lib/books";
+import { meetingFormat, monthNames } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 
 import { createBook } from "./actions";
@@ -39,6 +40,9 @@ function NewBook() {
               unit={club.anchorUnit}
               initial={{ month: defaultMonth }}
               members={members.map(({ id, name, avatar }) => ({ id, name, avatar }))}
+              monthNames={monthNames(locale)}
+              meetingFormat={meetingFormat(locale)}
+              currentYear={Number(defaultMonth.slice(0, 4))}
             />
           </Panel>
         </>

@@ -17,6 +17,17 @@ export function formatMonth(locale: Locale, month: string) {
     year: "numeric",
     timeZone: "UTC",
   }).format(Date.UTC(year, m - 1, 1));
+  return capitalise(locale, text);
+}
+
+// The twelve month names, January first, as a list item starts:
+// "Xaneiro", "Febreiro"… (Intl gives them lowercase in gl and es).
+export function monthNames(locale: Locale) {
+  const name = new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" });
+  return Array.from({ length: 12 }, (_, i) => capitalise(locale, name.format(Date.UTC(2000, i, 1))));
+}
+
+function capitalise(locale: Locale, text: string) {
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 }
 
@@ -25,6 +36,10 @@ export function formatMeeting(locale: Locale, wallTime: string) {
   const [date, time] = wallTime.split("T");
   const [y, mo, d] = date.split("-").map(Number);
   const [h, mi] = time.split(":").map(Number);
+  return meetingFormatter(locale).format(Date.UTC(y, mo - 1, d, h, mi));
+}
+
+function meetingFormatter(locale: Locale) {
   return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
@@ -32,5 +47,63 @@ export function formatMeeting(locale: Locale, wallTime: string) {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "UTC",
-  }).format(Date.UTC(y, mo - 1, d, h, mi));
+  });
+}
+
+// What a browser needs to write a meetup as `formatMeeting` does, built
+// on the server: browsers may lack Galician date data (Chrome falls back
+// to the phone's language), Node has every locale.
+export type MeetingFormat = {
+  parts: { type: string; value: string }[];
+  weekdays: string[]; // Sunday first, as getUTCDay()
+  months: string[];
+  dayPeriods: [string, string]; // am, pm
+  hourCycle: string;
+};
+
+export function meetingFormat(locale: Locale): MeetingFormat {
+  const formatter = meetingFormatter(locale);
+  const part = (date: number, type: string) => formatter.formatToParts(date).find((p) => p.type === type)?.value ?? "";
+  return {
+    // Node's format() writes a plain space before "PM" where its parts
+    // have a narrow no-break one; match format().
+    parts: formatter
+      .formatToParts(Date.UTC(2000, 0, 1, 20))
+      .map(({ type, value }) => ({ type, value: value.replaceAll("\u202f", " ") })),
+    // 2000-01-02 was a Sunday.
+    weekdays: Array.from({ length: 7 }, (_, i) => part(Date.UTC(2000, 0, 2 + i, 12), "weekday")),
+    months: Array.from({ length: 12 }, (_, i) => part(Date.UTC(2000, i, 1, 12), "month")),
+    dayPeriods: [part(Date.UTC(2000, 0, 1, 8), "dayPeriod"), part(Date.UTC(2000, 0, 1, 20), "dayPeriod")],
+    hourCycle: formatter.resolvedOptions().hourCycle ?? "h23",
+  };
+}
+
+// Same output as `formatMeeting`, from a `meetingFormat()`; safe in the
+// browser.
+export function formatMeetingWith(format: MeetingFormat, wallTime: string) {
+  const [date, time] = wallTime.split("T");
+  const [y, mo, d] = date.split("-").map(Number);
+  const [h, mi] = time.split(":").map(Number);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const hour = { h11: h % 12, h12: h % 12 || 12, h24: h || 24 }[format.hourCycle] ?? h;
+  return format.parts
+    .map(({ type, value }) => {
+      switch (type) {
+        case "weekday":
+          return format.weekdays[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
+        case "month":
+          return format.months[mo - 1];
+        case "day":
+          return String(d);
+        case "hour":
+          return pad(hour);
+        case "minute":
+          return pad(mi);
+        case "dayPeriod":
+          return format.dayPeriods[h < 12 ? 0 : 1];
+        default:
+          return value;
+      }
+    })
+    .join("");
 }
