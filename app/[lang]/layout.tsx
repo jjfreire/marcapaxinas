@@ -10,7 +10,7 @@ const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const serif = Literata({ variable: "--font-literata", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "marcapáginas",
+  title: "marcapaxinas",
 };
 
 export function generateStaticParams() {

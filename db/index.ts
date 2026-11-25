@@ -9,10 +9,10 @@ import { drizzle } from "drizzle-orm/libsql";
 
 import * as schema from "./schema";
 
-// DATABASE_URL is either a local file (`file:./data/marcapaginas.db`,
+// DATABASE_URL is either a local file (`file:./data/marcapaxinas.db`,
 // for Docker or a home server) or a Turso URL (`libsql://...`, for
 // serverless hosts like Vercel). Same code for both.
-const url = process.env.DATABASE_URL ?? "file:./data/marcapaginas.db";
+const url = process.env.DATABASE_URL ?? "file:./data/marcapaxinas.db";
 
 // libSQL opens the file as soon as the client is created (also while
 // `next build` collects page data), so its folder must exist.

@@ -17,7 +17,7 @@ RUN pnpm install --frozen-lockfile --prod
 
 FROM base AS runner
 ENV NODE_ENV=production
-ENV DATABASE_URL=file:/app/data/marcapaginas.db
+ENV DATABASE_URL=file:/app/data/marcapaxinas.db
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public

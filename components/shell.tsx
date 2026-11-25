@@ -49,7 +49,7 @@ export function Shell({
 export function Bare({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-10">
-      <p className="font-serif text-lg text-muted">marcapáginas</p>
+      <p className="font-serif text-lg text-muted">marcapaxinas</p>
       {children}
     </main>
   );

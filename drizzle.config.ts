@@ -5,7 +5,7 @@ export default defineConfig({
   out: "./db/migrations",
   dialect: "turso",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "file:./data/marcapaginas.db",
+    url: process.env.DATABASE_URL ?? "file:./data/marcapaxinas.db",
     authToken: process.env.DATABASE_AUTH_TOKEN,
   },
 });

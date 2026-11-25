@@ -1,4 +1,6 @@
-# marcapáginas
+# marcapaxinas
+
+*Marcapáxinas* is Galician for bookmark.
 
 A tiny, self-hosted app for a book club of friends: **spoiler-free async discussion while you read**, plus the little rituals for the monthly meetup.
 
@@ -29,8 +31,8 @@ Set `DATABASE_URL` to choose where the database lives:
 | Where | `DATABASE_URL` | Cost |
 |---|---|---|
 | Vercel (Hobby) + [Turso](https://turso.tech) | `libsql://…` + `DATABASE_AUTH_TOKEN` | Free tiers are enough for a club |
-| Raspberry Pi / old PC (+ Cloudflare Tunnel) | `file:/app/data/marcapaginas.db` | Free |
-| Any VPS with Docker | `file:/app/data/marcapaginas.db` | Whatever the VPS costs |
+| Raspberry Pi / old PC (+ Cloudflare Tunnel) | `file:/app/data/marcapaxinas.db` | Free |
+| Any VPS with Docker | `file:/app/data/marcapaxinas.db` | Whatever the VPS costs |
 
 ### Docker
 
@@ -52,7 +54,7 @@ Requires Node 22 and pnpm.
 ```sh
 pnpm install
 cp .env.example .env
-pnpm db:migrate   # creates ./data/marcapaginas.db
+pnpm db:migrate   # creates ./data/marcapaxinas.db
 pnpm dev
 ```
 
