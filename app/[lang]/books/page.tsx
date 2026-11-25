@@ -110,8 +110,10 @@ function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; local
           href={`/${locale}/books?tab=${t.id}`}
           aria-current={t.id === view ? "page" : undefined}
           className={cn(
-            "-mb-[1.5px] inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 text-sm font-bold text-muted-foreground uppercase hover:text-foreground",
-            "aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground",
+            "inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 text-sm font-bold text-muted-foreground uppercase hover:text-foreground",
+            // Only the open tab drops over the base line and hides it, like an
+            // open card; the others stop above it so their edges never cross it.
+            "aria-[current=page]:-mb-[1.5px] aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground",
           )}
         >
           {t.label}

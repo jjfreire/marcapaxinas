@@ -129,7 +129,7 @@ function HomeSection({
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <h2
         id={id}
-        className="sticky top-0 z-[5] border-b border-foreground bg-background pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5 font-serif text-[1.375rem] leading-tight font-bold"
+        className="sticky top-0 z-[5] border-b border-foreground bg-background pt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1.5 font-serif text-lg leading-tight font-bold"
       >
         {count > 0 ? fmt(dict.home.sectionCount, { title, count }) : title}
       </h2>

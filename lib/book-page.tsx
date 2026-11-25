@@ -239,7 +239,7 @@ function Tabs({ book, tab, dict, locale }: { book: Book; tab: Tab; dict: Diction
           key={t.id}
           href={t.href}
           aria-current={t.id === tab ? "page" : undefined}
-          className="-mb-[1.5px] inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
+          className="inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground aria-[current=page]:-mb-[1.5px] aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
         >
           {dict.bookPage.tabs[t.id]}
         </Link>

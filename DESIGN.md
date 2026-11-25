@@ -24,9 +24,14 @@ typography:
     lineHeight: 1.15
   page-title:
     fontFamily: "Literata, Georgia, serif"
-    fontSize: "1.75rem"
+    fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1.15
+  section-title:
+    fontFamily: "Literata, Georgia, serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.25
   body:
     fontFamily: "Literata, Georgia, serif"
     fontSize: "1rem"
@@ -120,6 +125,7 @@ Words for how it should feel: bookish, warm, hand-stamped, calm. Not nostalgic k
 ## Typography
 
 - Literata for book titles, headings, note bodies and buttons. Authors in italic.
+- Three clear steps on a page: the page title (2rem: the month on home, "Libros", a book's title on its page), a book's title on a card (1.5rem), and a section heading (1.125rem, with its rule and count).
 - Labels in Literata bold, uppercase, wide tracking (`tracking-widest`), 12px; positions ("cap. 9"), dates and the meetup line in Literata at 14px. At least 12px, always.
 - Inputs and selects use 16px Literata (iOS zooms into smaller text).
 - Literata everywhere; no second typeface.
@@ -146,7 +152,7 @@ Square-ish: 4px corners on cards and controls, 6px on the top corners of section
 - **Seal**: 30px circle, 1.5px border in its ink colour, bold initial. Overlapping seals (a book's readers) overlap by 6px.
 - **Stamp text**: a position or state shown as stamped (e.g. "CAP. 9"): bold uppercase, 1.5px border in `stamp`, rotated about -3°.
 - **Apúntome**: `button-stamp`, 2px dashed `stamp` border, bold uppercase.
-- **Section tabs** (Notes / Characters / Quotes): card-index tabs. The current one is `card` with an `ink` border and no bottom border, sitting on the 1.5px `ink` line below; the others have a `card-edge` border and `muted` text.
+- **Section tabs** (Notes / Characters / Quotes, and My books / All): card-index tabs. The current one is `card` with an `ink` border and no bottom border, and only it drops 1.5px over the `ink` line below to hide it, like an open card; the others have a `card-edge` border and `muted` text and stop above the line, so their edges never cross it.
 - **Chapter heading in a feed**: uppercase tracked label ("CAP. 5") followed by a 1px `rule` that fills the row.
 - **Note**: byline in `typed` and `muted` (avatar, name, then position, edition page, time on separate spans), body in Literata 16px. Replies are indented with a 2px `stamp` left border.
 - **Ahead marker** ("Aínda non chegaches"): a box with a 2px dashed `stamp` border, rotated -1°, an uppercase tracked heading in `stamp` and the count sentence in body text.

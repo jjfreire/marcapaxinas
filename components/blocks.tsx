@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function Title({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
-      <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{children}</h1>
+      <h1 className="font-serif text-[2rem] leading-tight font-bold">{children}</h1>
       {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
     </div>
   );
