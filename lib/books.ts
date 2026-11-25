@@ -78,7 +78,7 @@ export const bookFields = z.object({
 // when the editor has read that far ("lengthTooShortAhead" otherwise).
 export type BookFormState = FormState & { minLength?: number };
 
-// Who picked it must be a member of the club.
+// Who picked it must be a member of the club (not removed).
 export async function isMember(memberId: string) {
-  return (await db.$count(members, eq(members.id, memberId))) > 0;
+  return (await db.$count(members, and(eq(members.id, memberId), isNull(members.removedAt)))) > 0;
 }

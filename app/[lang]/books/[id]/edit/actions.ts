@@ -28,7 +28,8 @@ export async function editBook(id: string, _prev: BookFormState, formData: FormD
 
   const newLength = book.anchorUnit === "percent" ? 100 : length;
   if (!newLength) return { error: "invalidForm", fields: { length: "required" } };
-  if (pickedBy && !(await isMember(pickedBy))) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
+  // Keeping a picker who has since left the club is fine; choosing one isn't.
+  if (pickedBy && pickedBy !== book.pickedBy && !(await isMember(pickedBy))) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
 
   // Check and update together, so nothing is written past the new end in
   // between.

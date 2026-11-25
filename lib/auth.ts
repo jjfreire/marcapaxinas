@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
@@ -58,7 +58,8 @@ export async function rememberLocale(locale: Locale) {
   (await cookies()).set(LOCALE_COOKIE, locale, { ...cookieOptions, httpOnly: false });
 }
 
-// The member logged in on this device, or null. Reads a cookie, so in a
+// The member logged in on this device, or null. A removed member is
+// refused even if an old session row survived. Reads a cookie, so in a
 // page it must run inside a <Suspense> boundary. Deduplicated per request.
 export const getCurrentMember = cache(async (): Promise<Member | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -67,7 +68,7 @@ export const getCurrentMember = cache(async (): Promise<Member | null> => {
     .select({ member: members })
     .from(sessions)
     .innerJoin(members, eq(sessions.memberId, members.id))
-    .where(eq(sessions.tokenHash, hashToken(token)))
+    .where(and(eq(sessions.tokenHash, hashToken(token)), isNull(members.removedAt)))
     .limit(1);
   return row?.member ?? null;
 });

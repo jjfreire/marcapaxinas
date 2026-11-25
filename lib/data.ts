@@ -1,6 +1,6 @@
 import "server-only";
 
-import { asc } from "drizzle-orm";
+import { asc, eq, isNull, or } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
@@ -14,12 +14,21 @@ export async function getClub(): Promise<Club | null> {
   return row ?? null;
 }
 
+// Members still in the club: removed ones keep their row (and their name
+// on what they wrote) but are never listed or counted.
 export async function countMembers(): Promise<number> {
-  return db.$count(members);
+  return db.$count(members, isNull(members.removedAt));
 }
 
-export async function listMembers() {
-  return db.select().from(members).orderBy(asc(members.name));
+// `keep` is listed even if removed: the member a book already names as
+// its picker, so editing the book doesn't silently drop them.
+export async function listMembers(keep?: string | null) {
+  const active = isNull(members.removedAt);
+  return db
+    .select()
+    .from(members)
+    .where(keep ? or(active, eq(members.id, keep)) : active)
+    .orderBy(asc(members.name));
 }
 
 // "YYYY-MM" for today, in the server's time zone. Reads the clock, so it

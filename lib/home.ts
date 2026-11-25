@@ -49,7 +49,7 @@ export async function getHome(memberId: string, now: string) {
       ? db
           .select({ bookId: progress.bookId, id: members.id, name: members.name, position: progress.position })
           .from(progress)
-          .innerJoin(members, eq(members.id, progress.memberId))
+          .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
           .where(and(inArray(progress.bookId, ids), isNull(progress.leftAt)))
           .orderBy(asc(members.name))
       : [],

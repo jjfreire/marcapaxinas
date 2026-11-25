@@ -40,7 +40,7 @@ async function EditBook({ params }: Pick<Props, "params">) {
       );
     }
     const [members, lost, thisMonth] = await Promise.all([
-      listMembers(),
+      listMembers(book.pickedBy),
       countBookContent(book.id),
       currentMonth(),
     ]);
