@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 700" width="1190" height="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 560" width="1190" height="560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <!-- marcapaxinas, architecture at a glance. Solid: in the repo. Dashed: decided, not built yet.
        Amber numbers: open questions (legend at the bottom; same numbers as in PLAN.md).
+       Each club runs ONE setup: the two cards on the right are alternatives, not parts.
        Brand icons: Simple Icons (CC0), https://simpleicons.org -->
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -17,16 +18,20 @@
     <symbol id="i-cloudflare" viewBox="0 0 24 24"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></symbol>
     <symbol id="i-zod" viewBox="0 0 24 24"><path d="M2.584 3.582a2.247 2.247 0 0 1 2.112-1.479h14.617c.948 0 1.794.595 2.115 1.487l2.44 6.777a2.248 2.248 0 0 1-.624 2.443l-9.61 8.52a2.247 2.247 0 0 1-2.963.018L.776 12.773a2.248 2.248 0 0 1-.64-2.467Zm12.038 4.887-9.11 5.537 5.74 5.007c.456.399 1.139.396 1.593-.006l5.643-5.001H14.4l6.239-3.957c.488-.328.69-.947.491-1.5l-1.24-3.446a1.535 1.535 0 0 0-1.456-1.015H5.545a1.535 1.535 0 0 0-1.431 1.01l-1.228 3.37z"/></symbol>
   </defs>
-  <rect width="1190" height="700" fill="#ffffff"/>
+  <rect width="1190" height="560" fill="#ffffff"/>
     <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A" text-anchor="start">marcapaxinas: architecture at a glance</text>
     <text x="40" y="62" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Solid: in the repo. Dashed: decided, not built yet. Amber numbers: open questions, explained at the bottom.</text>
-    <rect x="40" y="130" width="250" height="250" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+
+    <rect x="40" y="130" width="250" height="230" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
     <use href="#i-pwa" x="64" y="152" width="30" height="30" fill="#5A0FC8"/>
     <text x="64" y="218" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">Members' phones</text>
     <text x="64" y="244" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Browser today; installable PWA</text>
     <text x="64" y="264" font-size="13" font-weight="400" fill="#334155" text-anchor="start">in M4. No app stores.</text>
     <text x="64" y="290" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Only renders what the server</text>
     <text x="64" y="310" font-size="13" font-weight="400" fill="#334155" text-anchor="start">sends, already filtered</text>
+    <path d="M290,255 H416" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>
+    <text x="355" y="246" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">HTTPS</text>
+
     <rect x="420" y="110" width="330" height="330" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
     <use href="#i-nextdotjs" x="440" y="126" width="28" height="28" fill="#000000"/>
     <text x="478" y="140" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">marcapaxinas app</text>
@@ -51,47 +56,38 @@
     <rect x="436" y="396" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
     <text x="448" y="419" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">libSQL client</text>
     <text x="722" y="419" font-size="11" font-weight="400" fill="#475569" text-anchor="end">same code for file and Turso</text>
-    <path d="M290,255 H416" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>
-    <text x="355" y="246" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">HTTPS</text>
-    <rect x="880" y="130" width="270" height="110" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-sqlite" x="896" y="150" width="28" height="28" fill="#003B57"/>
-    <text x="936" y="162" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">SQLite file</text>
-    <text x="936" y="181" font-size="12" font-weight="400" fill="#475569" text-anchor="start">file:./data/marcapaxinas.db</text>
-    <text x="896" y="212" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Dev, Docker, home server.</text>
-    <text x="896" y="228" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Back up the data/ folder.</text>
-    <rect x="880" y="290" width="270" height="110" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
-    <use href="#i-turso" x="896" y="310" width="28" height="28" fill="#1A9C80"/>
-    <text x="936" y="322" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Turso</text>
-    <text x="936" y="341" font-size="12" font-weight="400" fill="#475569" text-anchor="start">libsql://… + auth token, TLS</text>
-    <text x="896" y="372" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Hosted SQLite, for serverless.</text>
-    <text x="896" y="388" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Free plan; Supabase-owned.</text>
-    <path d="M750,414 C815,414 815,185 876,185" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-    <text x="880" y="118" font-size="12" font-weight="600" fill="#475569" text-anchor="start">One of them, set by DATABASE_URL</text>
-    <path d="M750,414 C815,414 815,345 876,345" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" stroke-dasharray="6 5"/>
-    <text x="40" y="498" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">Where a club runs it (one club per deployment)</text>
-    <rect x="40" y="520" width="340" height="90" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
-    <use href="#i-vercel" x="56" y="538" width="24" height="24" fill="#000000"/>
-    <use href="#i-turso" x="88" y="538" width="24" height="24" fill="#1A9C80"/>
-    <text x="124" y="556" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Vercel Hobby + Turso</text>
-    <circle cx="380" cy="520" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
-    <text x="380" y="524" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">1</text>
-    <text x="56" y="586" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Free. Our club. No disk: DB lives in Turso.</text>
-    <rect x="425" y="520" width="340" height="90" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-docker" x="441" y="538" width="24" height="24" fill="#2496ED"/>
-    <use href="#i-raspberrypi" x="473" y="538" width="24" height="24" fill="#A22846"/>
-    <use href="#i-cloudflare" x="505" y="538" width="24" height="24" fill="#F38020"/>
-    <text x="541" y="556" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Home server</text>
-    <text x="441" y="586" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Free. Docker on a Pi / old PC + Cloudflare Tunnel.</text>
-    <rect x="810" y="520" width="340" height="90" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-docker" x="826" y="538" width="24" height="24" fill="#2496ED"/>
-    <text x="862" y="556" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Any VPS</text>
-    <text x="826" y="586" font-size="12" font-weight="400" fill="#475569" text-anchor="start">docker compose up. Migrations run on start.</text>
-    <path d="M340,520 C340,470 480,480 480,444" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" stroke-dasharray="6 5"/>
-    <path d="M595,520 V444" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-    <path d="M980,520 C980,470 690,480 690,444" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-    <text x="604" y="478" font-size="12" font-weight="400" fill="#475569" text-anchor="start">runs the app</text>
-    <line x1="40" y1="636" x2="1150" y2="636" stroke="#E2E8F0" stroke-width="1"/>
-    <circle cx="50" cy="664" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
-    <text x="50" y="668" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">1</text>
-    <text x="70" y="668" font-size="12" font-weight="400" fill="#334155" text-anchor="start">Domain for our club: which one, if any; ideally free (*.vercel.app) or very cheap. To decide before deploying (M4).</text>
+
+    <!-- One setup per club: alternatives -->
+    <path d="M750,275 H816" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+    <text x="783" y="266" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">runs on</text>
+    <text x="830" y="104" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">One setup per club (pick one)</text>
+    <rect x="820" y="112" width="330" height="330" rx="16" fill="#F8FAFC"/>
+
+    <rect x="836" y="128" width="298" height="132" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <use href="#i-docker" x="852" y="144" width="22" height="22" fill="#2496ED"/>
+    <use href="#i-sqlite" x="880" y="144" width="22" height="22" fill="#003B57"/>
+    <text x="912" y="161" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Docker + SQLite file</text>
+    <text x="852" y="188" font-size="12" font-weight="400" fill="#334155" text-anchor="start">Home server (Pi or old PC + Cloudflare Tunnel)</text>
+    <text x="852" y="205" font-size="12" font-weight="400" fill="#334155" text-anchor="start">or any VPS. docker compose up.</text>
+    <text x="852" y="228" font-size="12" font-weight="400" fill="#475569" text-anchor="start">DATABASE_URL=file:./data/marcapaxinas.db</text>
+    <text x="852" y="245" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Free. Back up the data/ folder.</text>
+
+    <rect x="963" y="263" width="44" height="24" rx="12" fill="#ffffff" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="985" y="279" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">or</text>
+
+    <rect x="836" y="292" width="298" height="132" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <use href="#i-vercel" x="852" y="308" width="22" height="22" fill="#000000"/>
+    <use href="#i-turso" x="880" y="308" width="22" height="22" fill="#1A9C80"/>
+    <text x="912" y="325" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Vercel Hobby + Turso</text>
+    <text x="852" y="352" font-size="12" font-weight="400" fill="#334155" text-anchor="start">Serverless, free tiers. Our club, from M4.</text>
+    <text x="852" y="369" font-size="12" font-weight="400" fill="#334155" text-anchor="start">No disk: the data lives in Turso.</text>
+    <text x="852" y="392" font-size="12" font-weight="400" fill="#475569" text-anchor="start">DATABASE_URL=libsql://… + auth token</text>
+    <text x="852" y="409" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Turso: hosted SQLite; Supabase-owned.</text>
+    <circle cx="1134" cy="292" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+    <text x="1134" y="296" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">1</text>
+
+    <line x1="40" y1="490" x2="1150" y2="490" stroke="#E2E8F0" stroke-width="1"/>
+    <circle cx="50" cy="518" r="10" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+    <text x="50" y="522" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">1</text>
+    <text x="70" y="522" font-size="12" font-weight="400" fill="#334155" text-anchor="start">Domain for our club: which one, if any; ideally free (*.vercel.app) or very cheap. To decide before deploying (M4).</text>
 </svg>
