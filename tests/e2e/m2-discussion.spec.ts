@@ -1,0 +1,193 @@
+// M2: spoiler-free discussion. Ana is at chapter 3, Xan and Uxía (admin)
+// at chapter 10 of a 20-chapter book. Everything anchored past Ana's
+// progress must stay out of her pages, and the "more ahead" numbers must
+// say only how many.
+
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+import { characterId, ensureClub, newBook, newMember, setProgress } from "./fixtures";
+
+test.describe.configure({ mode: "serial" });
+
+let bookId: string;
+let ana: Page;
+let xan: Page;
+let uxia: Page;
+
+test.beforeAll(async ({ browser }) => {
+  await ensureClub(10);
+  bookId = await newBook("A praia dos afogados", 20);
+  const a = await newMember(browser, "Ana", { avatar: "🦉" });
+  const x = await newMember(browser, "Xan", { avatar: "🐢" });
+  const u = await newMember(browser, "Uxía", { admin: true, avatar: "🐝" });
+  await setProgress(a.id, bookId, 3);
+  await setProgress(x.id, bookId, 10);
+  await setProgress(u.id, bookId, 10);
+  [ana, xan, uxia] = [a.page, x.page, u.page];
+});
+
+const url = (path = "") => `/es/books/${bookId}${path}`;
+// Assertions that something is shown filter by visibility (an author's
+// own text also sits in the folded edit form). Assertions that something
+// is NOT there stay strict: hidden content must not be in the page at all.
+const card = (page: Page, text: string): Locator =>
+  page.locator('[data-slot="card"]').filter({ hasText: text });
+
+async function postNote(page: Page, text: string, position?: number) {
+  await page.goto(url());
+  await page.getByLabel("Nueva nota").fill(text);
+  if (position !== undefined) await page.locator("#note-position").selectOption(String(position));
+  await page.getByRole("button", { name: "Publicar nota" }).click();
+  await expect(page.getByLabel("Nueva nota")).toHaveValue("");
+}
+
+test("a note past your progress stays hidden; one anchored earlier shows", async () => {
+  await postNote(xan, "**Pedro** é o culpable");
+  await expect(xan.locator("strong", { hasText: "Pedro" })).toBeVisible();
+
+  await ana.goto(url());
+  await expect(ana.getByText("é o culpable")).toHaveCount(0);
+  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+
+  await postNote(xan, "Comeza moi ben, mira https://example.com/mapa.", 2);
+  await ana.reload();
+  await expect(ana.getByText("Comeza moi ben").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByRole("link", { name: "https://example.com/mapa" })).toHaveAttribute(
+    "href",
+    "https://example.com/mapa",
+  );
+  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByLabel("Nueva nota")).toHaveAttribute("maxlength", "2000");
+});
+
+test("replies are anchored between the note and your progress", async () => {
+  await ana.goto(url());
+  const thread = card(ana, "Comeza moi ben");
+  await thread.locator("summary", { hasText: "Responder" }).click();
+  // The note is at chapter 2: a reply can't go before it.
+  await expect(thread.locator('select[name="position"] option').first()).toHaveText("cap. 2");
+  await thread.getByLabel("Responder").fill("A min tamén me enganchou");
+  await thread.getByRole("button", { name: "Publicar respuesta" }).click();
+  await expect(card(ana, "Comeza moi ben").getByText("A min tamén me enganchou").filter({ visible: true })).toBeVisible();
+
+  await xan.goto(url());
+  const xanThread = card(xan, "Comeza moi ben");
+  await expect(xanThread.getByText("A min tamén me enganchou").filter({ visible: true })).toBeVisible();
+  await xanThread.locator("summary", { hasText: "Responder" }).click();
+  await xanThread.getByLabel("Responder").fill("Agarda ao capítulo 9");
+  await xanThread.getByRole("button", { name: "Publicar respuesta" }).click();
+  await expect(card(xan, "Comeza moi ben").getByText("Agarda ao capítulo 9").filter({ visible: true })).toBeVisible();
+
+  await ana.reload();
+  await expect(ana.getByText("Agarda ao capítulo 9")).toHaveCount(0);
+  await expect(card(ana, "Comeza moi ben").getByText("1 respuesta más adelante").filter({ visible: true })).toBeVisible();
+});
+
+test("edit within the window; deleting leaves a placeholder and keeps replies", async () => {
+  await ana.goto(url());
+  const reply = ana.locator("li").filter({ hasText: "A min tamén me enganchou" });
+  await reply.locator("summary", { hasText: "Editar" }).click();
+  await expect(reply.getByText(/Puedes editarlo durante \d+ min más\./).filter({ visible: true })).toBeVisible();
+  await reply.getByLabel("Editar").fill("A min tamén me enganchou moito");
+  await reply.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(ana.getByText("A min tamén me enganchou moito").filter({ visible: true })).toBeVisible();
+  await expect(ana.locator("li").filter({ hasText: "moito" }).getByText(/editado/).filter({ visible: true })).toBeVisible();
+
+  await xan.goto(url());
+  const note = card(xan, "Comeza moi ben");
+  await note.locator("summary", { hasText: "Borrar" }).first().click();
+  await expect(note.getByText("Quedará como «nota eliminada»").filter({ visible: true })).toBeVisible();
+  await note.getByRole("button", { name: "Sí, borrar" }).click();
+
+  await ana.reload();
+  const placeholder = card(ana, "Nota eliminada");
+  await expect(placeholder).toBeVisible();
+  await expect(placeholder.getByText("Comeza moi ben")).toHaveCount(0);
+  await expect(placeholder.getByText("A min tamén me enganchou moito").filter({ visible: true })).toBeVisible();
+
+  // Once the window is over, there's no way to edit.
+  await ensureClub(0);
+  await ana.reload();
+  await expect(ana.locator("summary", { hasText: "Editar" })).toHaveCount(0);
+  await ensureClub(10);
+});
+
+test("characters stay hidden until reached, and a duplicate name doesn't spoil", async () => {
+  await xan.goto(url("/characters"));
+  await xan.getByLabel("Nombre").fill("Pedro");
+  await xan.locator("#character-position").selectOption("8");
+  await xan.getByRole("button", { name: "Añadir personaje" }).click();
+  await expect(xan.getByRole("link", { name: /Pedro/ })).toBeVisible();
+  const pedro = await characterId(bookId, "Pedro");
+
+  await ana.goto(url("/characters"));
+  await expect(ana.getByRole("link", { name: /Pedro/ })).toHaveCount(0);
+  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await ana.goto(url(`/characters/${pedro}`));
+  await expect(ana.getByRole("heading", { name: "Pedro" })).toHaveCount(0);
+
+  // Ana adds the name herself at chapter 3: no "already exists", the
+  // character moves to where she has seen it.
+  await ana.goto(url("/characters"));
+  await ana.getByLabel("Nombre").fill("pedro");
+  await ana.getByRole("button", { name: "Añadir personaje" }).click();
+  await expect(ana.getByRole("link", { name: /Pedro.*cap\. 3/ })).toBeVisible();
+
+  // Now that she can see it, a duplicate is an error, and what she typed stays.
+  await ana.getByLabel("Nombre").fill("PEDRO");
+  await ana.getByRole("button", { name: "Añadir personaje" }).click();
+  await expect(ana.getByText("Ese personaje ya está en este libro.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByLabel("Nombre")).toHaveValue("PEDRO");
+});
+
+test("takes follow the same rule", async () => {
+  const pedro = await characterId(bookId, "Pedro");
+  await xan.goto(url(`/characters/${pedro}`));
+  await xan.getByLabel("Qué te parece ahora").fill("Non me fío nada del");
+  await xan.getByRole("button", { name: "Publicar opinión" }).click();
+  await expect(xan.getByText("Non me fío nada del").filter({ visible: true })).toBeVisible();
+
+  await ana.goto(url(`/characters/${pedro}`));
+  await expect(ana.getByText("Non me fío nada del")).toHaveCount(0);
+  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await ana.getByLabel("Qué te parece ahora").fill("Parece bo tipo");
+  await ana.getByRole("button", { name: "Publicar opinión" }).click();
+  await expect(ana.getByText("Parece bo tipo").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByRole("heading", { name: "Administrar" })).toHaveCount(0);
+
+  await xan.reload();
+  await expect(xan.getByText("Parece bo tipo").filter({ visible: true })).toBeVisible();
+
+  // Takes have no replies: deleting removes them.
+  const take = card(ana, "Parece bo tipo");
+  await take.locator("summary", { hasText: "Borrar" }).click();
+  await take.getByRole("button", { name: "Sí, borrar" }).click();
+  await expect(ana.getByText("Parece bo tipo")).toHaveCount(0);
+});
+
+test("admins merge a duplicate into the original", async () => {
+  await uxia.goto(url("/characters"));
+  await uxia.getByLabel("Nombre").fill("Don Pedro");
+  await uxia.getByRole("button", { name: "Añadir personaje" }).click();
+  await uxia.getByRole("link", { name: /Don Pedro/ }).click();
+  await uxia.getByLabel("Fusionar con").selectOption({ label: "Pedro" });
+  await uxia.getByRole("button", { name: "Fusionar" }).click();
+
+  await expect(uxia).toHaveURL(new RegExp(`/characters/${await characterId(bookId, "Pedro")}$`));
+  await uxia.goto(url("/characters"));
+  await expect(uxia.getByRole("link", { name: /Don Pedro/ })).toHaveCount(0);
+  await expect(uxia.getByRole("link", { name: /Pedro/ })).toHaveCount(1);
+});
+
+test("quotes follow the same rule", async () => {
+  await xan.goto(url("/quotes"));
+  await xan.getByLabel("Guardar una cita").fill("A néboa entraba pola ría coma un animal cansado.");
+  await xan.getByLabel("Página en tu edición").fill("120");
+  await xan.getByRole("button", { name: "Guardar cita" }).click();
+  await expect(xan.getByText("pág. 120 en su edición").filter({ visible: true })).toBeVisible();
+
+  await ana.goto(url("/quotes"));
+  await expect(ana.getByText("A néboa entraba")).toHaveCount(0);
+  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
+  await expect(ana.getByLabel("Guardar una cita")).toHaveAttribute("maxlength", "600");
+});

@@ -49,6 +49,9 @@ function Home() {
       <>
         <BookCard book={book} pickerName={picker?.name} dict={dict} locale={locale} />
         <ProgressForm book={book} mine={mine} dict={dict} />
+        <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>
+          {dict.bookPage.goToDiscussion}
+        </Link>
         <Board book={book} board={board} member={member} dict={dict} />
         {next && (
           <p className="text-sm text-muted-foreground">

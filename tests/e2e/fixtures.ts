@@ -1,0 +1,67 @@
+// Test fixtures written straight into the e2e database (the real one the
+// server uses, not a mock): members with a session cookie, books and
+// progress. Lets a spec start from the state it needs without walking
+// the whole join flow again.
+
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+
+import { createClient } from "@libsql/client";
+import type { Browser, Page } from "@playwright/test";
+
+export const BASE_URL = "http://localhost:3100";
+const db = createClient({ url: "file:./data/e2e.db" });
+
+export async function ensureClub(editWindowMinutes = 10) {
+  await db.execute("INSERT OR IGNORE INTO club (id, name) VALUES (1, 'Club de proba')");
+  await db.execute({ sql: "UPDATE club SET edit_window_minutes = ? WHERE id = 1", args: [editWindowMinutes] });
+}
+
+export async function newMember(
+  browser: Browser,
+  name: string,
+  { admin = false, avatar = "📚" }: { admin?: boolean; avatar?: string } = {},
+): Promise<{ id: string; page: Page }> {
+  await ensureClub();
+  const id = randomUUID();
+  await db.execute({
+    sql: "INSERT INTO members (id, name, avatar, is_admin, locale) VALUES (?, ?, ?, ?, 'es')",
+    args: [id, name, avatar, admin ? 1 : 0],
+  });
+  const token = randomBytes(32).toString("base64url");
+  await db.execute({
+    sql: "INSERT INTO sessions (token_hash, member_id) VALUES (?, ?)",
+    args: [createHash("sha256").update(token).digest("hex"), id],
+  });
+  const context = await browser.newContext({ locale: "es-ES" });
+  await context.addCookies([
+    { name: "mp_session", value: token, url: BASE_URL },
+    { name: "mp_locale", value: "es", url: BASE_URL },
+  ]);
+  return { id, page: await context.newPage() };
+}
+
+export async function newBook(title: string, length = 20): Promise<string> {
+  const id = randomUUID();
+  const now = new Date();
+  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  await db.execute({
+    sql: "INSERT INTO books (id, title, author, month, anchor_unit, length) VALUES (?, ?, 'Autora de proba', ?, 'chapter', ?)",
+    args: [id, title, month, length],
+  });
+  return id;
+}
+
+export async function setProgress(memberId: string, bookId: string, position: number) {
+  await db.execute({
+    sql: "INSERT INTO progress (member_id, book_id, position) VALUES (?, ?, ?) ON CONFLICT (member_id, book_id) DO UPDATE SET position = excluded.position",
+    args: [memberId, bookId, position],
+  });
+}
+
+export async function characterId(bookId: string, name: string): Promise<string> {
+  const r = await db.execute({
+    sql: "SELECT id FROM characters WHERE book_id = ? AND name_key = ?",
+    args: [bookId, name.toLowerCase()],
+  });
+  return String(r.rows[0]?.id);
+}

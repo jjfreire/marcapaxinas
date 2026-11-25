@@ -9,7 +9,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done:** M1 (join by invite, club settings, book of the month, progress), UI on shadcn/ui, rename to marcapaxinas. All checks and e2e tests pass.
 - **Done since:** new palette (Radix sage/jade/tomato, WCAG AA, design detector clean).
 - **Done since:** agent roles in `docs/agents/` (+ project subagents `marcapaxinas-*`).
-- **Next:** M2 (spoiler-free discussion): foundation (schema tweaks, formatting, position picker, book page with tabs), then notes + replies, characters + takes, quotes; both reviewers before closing it. Every M2 question is answered (see Decisions).
+- **Done since:** M2 built (notes + replies, characters + takes, quotes, book page with tabs, "more ahead" counts); e2e covers it.
+- **Next:** run both reviewers (`docs/agents/`) on M2 and fix what they find; then the maintainer reviews M2 on a phone before M3.
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
@@ -34,13 +35,13 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] Mark my progress.
 
 ### M2: Spoiler-free discussion (afternoon 2)
-- [ ] Book page with tabs: Notes / Characters / Quotes.
-- [ ] Notes anchored to a position I pick (≤ my progress; + optional page in my edition), minimal formatting, 2,000 characters; feed of the visible ones, grouped by chapter.
-- [ ] Replies to a note (one level), anchored between the parent's position and the replier's progress.
-- [ ] Edit within the club's edit window (the UI says how long is left); delete anytime. A deleted note shows as "deleted" and keeps its replies, which only their authors can delete.
-- [ ] Characters (anyone adds; duplicates rejected; admins delete or merge) + takes (1,000 characters), with the same rule.
-- [ ] Quotes (600 characters, optional page), with the same rule.
-- [ ] "N hidden notes / replies ahead": you know there's more without seeing it.
+- [x] Book page with tabs: Notes / Characters / Quotes.
+- [x] Notes anchored to a position I pick (≤ my progress; + optional page in my edition), minimal formatting, 2,000 characters; feed of the visible ones, grouped by chapter.
+- [x] Replies to a note (one level), anchored between the parent's position and the replier's progress.
+- [x] Edit within the club's edit window (the UI says how long is left); delete anytime. A deleted note shows as "deleted" and keeps its replies, which only their authors can delete.
+- [x] Characters (anyone adds; duplicates rejected; admins delete or merge) + takes (1,000 characters), with the same rule.
+- [x] Quotes (600 characters, optional page), with the same rule.
+- [x] "N hidden notes / replies ahead": you know there's more without seeing it.
 
 ### M3: The meetup
 - [ ] Blind rating 1–10, revealed when everyone has rated or the admin reveals it.
@@ -71,6 +72,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - When writing, the author picks the position to anchor at, from 0 up to their own progress (default: their progress). A reply can't be anchored before its parent. (2026-11-25)
 - Spoilers stay filtered by progress forever, also after the meetup: you only see what was anchored at or before where you are. (2026-11-25)
 - Anyone can add a character; a name already in that book is rejected. Admins can delete a character or merge it into another (its takes move over). (2026-11-25)
+  - Consequence, so the duplicate check can't spoil: if the existing character is still hidden for whoever adds it, there is no error; the existing one moves to the position they chose (they have just shown the name appears by then). Its takes keep their own positions. (2026-11-25)
 - No emoji reactions or other quick-fire interactions, now or later: the app is for thinking things through and writing, not for reacting. (2026-11-25)
 - Each book has its own page with tabs (Notes / Characters / Quotes); home keeps the book, the meetup and the progress, and links there. (2026-11-25)
 - Visual identity: replace the cream background with a well-composed palette first; Galician roots are set aside for now. (2026-11-25)

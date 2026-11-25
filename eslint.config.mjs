@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party agent tooling (impeccable), installed per machine.
+    ".claude/**",
+    "test-results/**",
   ]),
 ]);
 

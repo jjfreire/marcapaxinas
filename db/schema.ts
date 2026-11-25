@@ -15,9 +15,14 @@ import {
   primaryKey,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const anchorUnits = ["chapter", "page", "percent"] as const;
+
+// Length limits for what members write (decided 2026-11-25). Enforced by
+// Zod in the Server Actions and by CHECKs here.
+export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80 } as const;
 export const locales = ["gl", "es", "en"] as const;
 
 const id = () =>
@@ -167,57 +172,87 @@ export const notes = sqliteTable(
     index("notes_parent").on(t.parentId),
     check(
       "notes_body_iff_not_deleted",
-      sql`(${t.deletedAt} IS NULL) = (${t.body} IS NOT NULL)`,
+      sql.raw(`("deleted_at" IS NULL) = ("body" IS NOT NULL)`),
     ),
+    check("notes_body_length", sql.raw(`length("body") <= ${limits.note}`)),
+    check("notes_position_nonnegative", sql.raw(`"position" >= 0`)),
   ],
 );
 
-export const characters = sqliteTable("characters", {
-  id: id(),
-  bookId: text("book_id")
-    .notNull()
-    .references(() => books.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  // Where the character appears: hidden from members who haven't got there.
-  position: integer("position").notNull(),
-  createdBy: text("created_by").references(() => members.id, {
-    onDelete: "set null",
-  }),
-  createdAt: createdAt(),
-});
+// Anyone can add one; the same name twice in a book is rejected,
+// ignoring case. Admins can delete a character or merge it into another.
+export const characters = sqliteTable(
+  "characters",
+  {
+    id: id(),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // `name` trimmed and lowercased (see lib/discussion.ts): what makes two
+    // characters "the same name". A column instead of an index on
+    // lower(name), which drizzle-kit can't generate for SQLite.
+    nameKey: text("name_key").notNull(),
+    // Where the character appears: hidden from members who haven't got there.
+    position: integer("position").notNull(),
+    createdBy: text("created_by").references(() => members.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("characters_book_name_key").on(t.bookId, t.nameKey),
+    check("characters_name_length", sql.raw(`length("name") <= ${limits.characterName}`)),
+    check("characters_position_nonnegative", sql.raw(`"position" >= 0`)),
+  ],
+);
 
 // A member's opinion of a character at a given point of the book.
 // Several per member, so opinions can evolve as the book goes on.
 // Nobody replies to takes, so deleting one removes it.
-export const characterTakes = sqliteTable("character_takes", {
-  id: id(),
-  characterId: text("character_id")
-    .notNull()
-    .references(() => characters.id, { onDelete: "cascade" }),
-  memberId: text("member_id")
-    .notNull()
-    .references(() => members.id, { onDelete: "cascade" }),
-  position: integer("position").notNull(),
-  body: text("body").notNull(),
-  createdAt: createdAt(),
-  editedAt: timestamp("edited_at"),
-});
+export const characterTakes = sqliteTable(
+  "character_takes",
+  {
+    id: id(),
+    characterId: text("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+    editedAt: timestamp("edited_at"),
+  },
+  (t) => [
+    index("character_takes_character_position").on(t.characterId, t.position),
+    check("character_takes_body_length", sql.raw(`length("body") <= ${limits.take}`)),
+  ],
+);
 
 // Nobody replies to quotes either: deleting one removes it.
-export const quotes = sqliteTable("quotes", {
-  id: id(),
-  bookId: text("book_id")
-    .notNull()
-    .references(() => books.id, { onDelete: "cascade" }),
-  memberId: text("member_id")
-    .notNull()
-    .references(() => members.id, { onDelete: "cascade" }),
-  position: integer("position").notNull(),
-  page: integer("page"),
-  text: text("text").notNull(),
-  createdAt: createdAt(),
-  editedAt: timestamp("edited_at"),
-});
+export const quotes = sqliteTable(
+  "quotes",
+  {
+    id: id(),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    page: integer("page"),
+    text: text("text").notNull(),
+    createdAt: createdAt(),
+    editedAt: timestamp("edited_at"),
+  },
+  (t) => [
+    index("quotes_book_position").on(t.bookId, t.position),
+    check("quotes_text_length", sql.raw(`length("text") <= ${limits.quote}`)),
+  ],
+);
 
 export const ratings = sqliteTable(
   "ratings",

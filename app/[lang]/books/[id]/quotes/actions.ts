@@ -1,0 +1,65 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { refresh } from "next/cache";
+import { z } from "zod";
+
+import { db } from "@/db";
+import { limits, quotes } from "@/db/schema";
+import {
+  canStillEdit,
+  idSchema,
+  pageSchema,
+  positionError,
+  positionSchema,
+  readerFor,
+} from "@/lib/discussion-actions";
+import { type FormState, formValues } from "@/lib/forms";
+
+const createSchema = z.object({
+  bookId: idSchema,
+  text: z.string().min(1).max(limits.quote),
+  page: pageSchema,
+  position: positionSchema,
+});
+
+export async function createQuote(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = createSchema.safeParse(formValues(formData));
+  if (!parsed.success) return { error: "invalidForm" };
+  const { bookId, text, page, position } = parsed.data;
+  const reader = await readerFor(bookId);
+  if (!reader) return { error: "notAllowed" };
+  const error = positionError(position, 0, reader.progress);
+  if (error) return { error };
+  await db.insert(quotes).values({ bookId, memberId: reader.member.id, text, page, position });
+  refresh();
+  return { ok: true, nonce: Date.now() };
+}
+
+async function ownQuote(bookId: string, quoteId: string) {
+  const reader = await readerFor(idSchema.parse(bookId));
+  if (!reader) return null;
+  const [quote] = await db
+    .select({ id: quotes.id, memberId: quotes.memberId, createdAt: quotes.createdAt })
+    .from(quotes)
+    .where(and(eq(quotes.id, idSchema.parse(quoteId)), eq(quotes.bookId, bookId)));
+  return quote && quote.memberId === reader.member.id ? { reader, quote } : null;
+}
+
+const editSchema = z.object({ text: z.string().trim().min(1).max(limits.quote) });
+
+export async function editQuote(bookId: string, quoteId: string, formData: FormData) {
+  const parsed = editSchema.safeParse(formValues(formData));
+  const own = await ownQuote(bookId, quoteId);
+  if (!parsed.success || !own || !canStillEdit(own.quote.createdAt, own.reader.club)) return;
+  await db.update(quotes).set({ text: parsed.data.text, editedAt: new Date() }).where(eq(quotes.id, own.quote.id));
+  refresh();
+}
+
+// Nobody replies to quotes, so deleting removes the row.
+export async function deleteQuote(bookId: string, quoteId: string) {
+  const own = await ownQuote(bookId, quoteId);
+  if (!own) return;
+  await db.delete(quotes).where(eq(quotes.id, own.quote.id));
+  refresh();
+}

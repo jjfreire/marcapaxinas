@@ -1,0 +1,82 @@
+import { Suspense } from "react";
+
+import { PageSkeleton, Panel } from "@/components/blocks";
+import { ComposeForm } from "@/components/compose-form";
+import { Ahead, AuthorControls, Byline, PageField, PositionField, TextField } from "@/components/discussion";
+import { limits } from "@/db/schema";
+import { bookPage } from "@/lib/book-page";
+import { countAhead, listQuotes, minutesLeftToEdit, renderNow } from "@/lib/discussion";
+import { RichText } from "@/lib/rich-text";
+
+import { createQuote, deleteQuote, editQuote } from "./actions";
+
+export default function QuotesPage({ params }: PageProps<"/[lang]/books/[id]/quotes">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <Quotes params={params} />
+    </Suspense>
+  );
+}
+
+async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "params">) {
+  const { id } = await params;
+  return bookPage(id, "quotes", async ({ book, progress, dict, locale, member, club }) => {
+    const [list, ahead, now] = await Promise.all([
+      listQuotes(book.id, progress),
+      countAhead(book.id, progress),
+      renderNow(),
+    ]);
+    return (
+      <>
+        {list.length === 0 && <p className="text-muted-foreground">{dict.quotes.empty}</p>}
+        {list.map((quote) => (
+          <Panel key={quote.id} className="flex flex-col gap-3">
+            <blockquote className="border-l-2 border-primary pl-4 font-serif text-lg leading-relaxed">
+              <RichText text={quote.text} />
+            </blockquote>
+            <Byline
+              author={quote.author}
+              position={quote.position}
+              page={quote.page}
+              createdAt={quote.createdAt}
+              editedAt={quote.editedAt}
+              unit={book.anchorUnit}
+              dict={dict}
+              locale={locale}
+            />
+            {quote.author.id === member.id && (
+              <AuthorControls
+                // A new key after an edit closes the open edit form.
+                key={quote.editedAt?.getTime() ?? 0}
+                dict={dict}
+                minutesLeft={minutesLeftToEdit(quote.createdAt, club.editWindowMinutes, now)}
+                editAction={editQuote.bind(null, book.id, quote.id)}
+                deleteAction={deleteQuote.bind(null, book.id, quote.id)}
+                textName="text"
+                text={quote.text}
+                max={limits.quote}
+              />
+            )}
+          </Panel>
+        ))}
+        <Ahead count={ahead.quotes} dict={dict} />
+        <Panel>
+          <ComposeForm
+            action={createQuote}
+            hidden={{ bookId: book.id }}
+            submitLabel={dict.quotes.submit}
+            messages={{
+              invalidForm: dict.common.invalidForm,
+              notAllowed: dict.discussion.notAllowed,
+              positionTooFar: dict.discussion.positionTooFar,
+            }}
+          >
+            <TextField id="quote-text" name="text" label={dict.quotes.add} max={limits.quote} dict={dict} />
+            <PositionField id="quote-position" dict={dict} unit={book.anchorUnit} min={0} progress={progress} />
+            {book.anchorUnit === "chapter" && <PageField id="quote-page" dict={dict} />}
+          </ComposeForm>
+        </Panel>
+      </>
+    );
+  });
+}

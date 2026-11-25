@@ -4,6 +4,8 @@ import type { z } from "zod";
 // into `dict.common` (or the form's own section), translated by the form.
 export type FormState = {
   ok?: boolean;
+  // Changes on every success, so a form can tell two successes apart.
+  nonce?: number;
   error?: string;
   fields?: Record<string, "required" | "tooLong" | "invalid">;
 };
