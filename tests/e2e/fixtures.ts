@@ -8,7 +8,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@libsql/client";
 import type { Browser, Page } from "@playwright/test";
 
-export const BASE_URL = "http://localhost:3100";
+export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 const db = createClient({ url: "file:./data/e2e.db" });
 // The server writes to the same file; wait for its lock instead of failing.
 const ready = db.execute("PRAGMA busy_timeout = 5000");
