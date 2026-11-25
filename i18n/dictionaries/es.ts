@@ -95,7 +95,7 @@ export const es = {
     delete: "Borrar",
     confirmDelete: "Sí, borrar",
     editWindow: "Te quedan {minutes} min para editar.",
-    editShort: "Editar · {minutes} min",
+    editShort: "Editar ({minutes} min)",
     edited: "con cambios",
     positionTooFar: "Solo puedes elegir hasta donde vas.",
     positionBeforeParent: "Una respuesta no puede ser visible antes que la nota a la que responde.",

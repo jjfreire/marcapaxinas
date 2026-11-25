@@ -1,0 +1,164 @@
+---
+name: marcapaxinas
+description: Spoiler-free book club app, drawn as a library checkout card.
+colors:
+  paper: "#F3EEE3"
+  card: "#FBF8F1"
+  ink: "#1E2B3A"
+  muted: "#5B6470"
+  card-edge: "#C9BFA8"
+  rule: "#A9BCCB"
+  stamp: "#B23A2A"
+  hatch: "#E2D9C6"
+  night-paper: "#14181F"
+  night-card: "#1B2029"
+  night-ink: "#ECE6D8"
+  night-muted: "#A3A9B2"
+  night-rule: "#4A5866"
+  night-stamp: "#E8806E"
+typography:
+  title:
+    fontFamily: "Literata, Georgia, serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.15
+  page-title:
+    fontFamily: "Literata, Georgia, serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.15
+  body:
+    fontFamily: "Literata, Georgia, serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  author:
+    fontFamily: "Literata, Georgia, serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  label:
+    fontFamily: "Courier Prime, ui-monospace, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0.1em"
+  typed:
+    fontFamily: "Courier Prime, ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+rounded:
+  card: "4px"
+  control: "4px"
+  tab: "6px"
+  seal: "9999px"
+spacing:
+  gutter: "16px"
+  card: "16px"
+  stack: "20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.card}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    height: "44px"
+    padding: "0 16px"
+  button-outline:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "44px"
+  button-stamp:
+    backgroundColor: "transparent"
+    textColor: "{colors.stamp}"
+    typography: "{typography.label}"
+    rounded: "{rounded.control}"
+    height: "48px"
+    padding: "0 20px"
+  book-card:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "16px"
+  seal:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label}"
+    rounded: "{rounded.seal}"
+    size: "30px"
+  seal-mine:
+    backgroundColor: "{colors.stamp}"
+    textColor: "{colors.card}"
+    rounded: "{rounded.seal}"
+    size: "30px"
+---
+
+# marcapaxinas design
+
+Picked on 2026-11-25 from three directions and two mixes ("Mestura 1"). The canvas with all of them is the maintainer's private artifact "marcapaxinas: direcciones".
+
+## Overview
+
+Every book is a **library checkout card**: paper ground, ink-blue type, ruled lines, and a red rubber stamp for the things that are yours or need doing. Titles and reading text are a book serif (Literata); everything that would be typed or stamped on a card (labels, dates, positions, meetup details) is Courier Prime. The personality comes from the stamps, not from decoration: a few elements are slightly rotated, as if stamped by hand, and everything else stays straight and calm.
+
+Words for how it should feel: bookish, warm, hand-stamped, calm. Not nostalgic kitsch: no textures, no fake paper grain, no torn edges.
+
+## Colors
+
+- `paper` is the page ground; `card` is the checkout card and any surface you read on (the notes feed sits on `card`).
+- `ink` is all primary text, control borders, the primary button and the bottom-nav rule.
+- `muted` is secondary text: who and when, counts, hints. 5.2:1 on `paper`.
+- `stamp` is the only accent: your own position, the active tab in the bottom nav, "Apúntome", the "not there yet" marker, the rule under a card's title. Never a second accent colour. 5.1:1 on `paper`; `card` text on `stamp` is 5.6:1.
+- `rule` is for ruled lines and separators only (decorative, 1px); never for text or control borders, which use `ink`.
+- `card-edge` draws the edge of a card and the stacked-cards shadow.
+- `hatch` with `card` makes the diagonal hatching for "not read yet".
+- Dark theme ("night library", follows the system): the same roles with the `night-*` tokens. `night-ink` on `night-paper` is 14.3:1, `night-muted` 7.5:1, `night-stamp` 6.6:1; text on a `night-stamp` fill is `night-paper`. Compose it from these roles, don't invert.
+- `destructive` stays a separate token for errors only (the stamp red is not an error colour).
+
+## Typography
+
+- Literata for book titles, headings, note bodies and buttons. Authors in italic.
+- Courier Prime for labels (uppercase, 0.1em tracking, 12px bold), positions ("cap. 9"), dates, the meetup line and anything that reads like it was typed on the card. At least 12px, always.
+- Inputs and selects use 16px Literata (iOS zooms into smaller text).
+- Numbers that line up (positions, counts) use the mono face; no tabular tricks needed.
+
+## Layout
+
+- One column, 16px side gutter, 20px between blocks. Mobile first; on wide screens the column caps at about 40rem and centres.
+- A page title sits on a 2px `ink` rule (the month on home, "Libros", "Club").
+- Bottom navigation with four entries (Home / Books / Club / Me): mono uppercase labels, a 2px `ink` rule on top, the current one in `stamp` with a 3px top bar. Each target at least 56px tall.
+- Lists are ruled lines (1px `rule`), not stacks of cards. Cards are only for books.
+
+## Elevation & Depth
+
+No blur shadows. A book card has a 1px `card-edge` border and a stacked-cards edge under it (two offset 1px lines), as if several cards were in the drawer. Nothing else is raised.
+
+## Shapes
+
+Square-ish: 4px corners on cards and controls, 6px on the top corners of section tabs (like the tabs of a card-index divider). Round only for seals. Dashed borders mean "stamp" or "not yet" (Apúntome, the ahead marker).
+
+## Components
+
+- **Book card**: label row (`label`: card number and who picked it), title, author in italic, then a 2px `stamp` rule. Below: the progress timeline, the meetup line in `typed`, my progress control and the link to the discussion.
+- **Progress timeline**: a 1.5px `ink` line with a tick per chapter (ticks at 45% opacity; for long books, ticks every 5 or 10), "cap. 1" and the last chapter at the ends in `typed`. Each reader is a seal on the line at their position: initial in mono, slightly rotated (between -8° and 6°). Mine is a filled `stamp` seal reading "TI"/"TÚ"/"YOU"; someone who finished is outlined in `stamp`; someone who hasn't started is `muted` at the start. The whole timeline has an `aria-label` that reads every position.
+- **Seal**: 30px circle, 1.5px border in its ink colour, mono initial. Overlapping seals (a book's readers) overlap by 6px.
+- **Stamp text**: a position or state shown as stamped (e.g. "CAP. 9"): mono bold uppercase, 1.5px border in `stamp`, rotated about -3°.
+- **Apúntome**: `button-stamp`, 2px dashed `stamp` border, mono uppercase.
+- **Section tabs** (Notes / Characters / Quotes): card-index tabs. The current one is `card` with an `ink` border and no bottom border, sitting on the 1.5px `ink` line below; the others have a `card-edge` border and `muted` text.
+- **Chapter heading in a feed**: mono uppercase label ("CAP. 5") followed by a 1px `rule` that fills the row.
+- **Note**: byline in `typed` and `muted` (avatar, name, then position, edition page, time on separate spans), body in Literata 16px. Replies are indented with a 2px `stamp` left border.
+- **Ahead marker** ("Aínda non chegaches"): a box with a 2px dashed `stamp` border, rotated -1°, a mono uppercase heading in `stamp` and the count sentence in body text.
+- **Not read yet**: diagonal hatching of `card` and `hatch`.
+- **Controls**: 44px tall minimum, 1.5px `ink` borders, 16px text. Primary is `ink` filled; secondary is outlined in `ink`.
+
+## Do's and Don'ts
+
+- Do keep one accent: if something red isn't yours or isn't a call to action, it shouldn't be red.
+- Do rotate only stamps and seals, and only a few degrees; respect `prefers-reduced-motion` for any stamping animation.
+- Don't use "·" as a separator anywhere: put things on separate lines, in separate spans with spacing, or in parentheses.
+- Don't add paper textures, grain, drop shadows with blur, gradients or emoji decoration (members' avatars are the only emoji).
+- Don't use cards for lists; use ruled lines.
+- Don't use the mono face for reading text: notes, takes and quotes are always Literata.
+- Don't show positions of hidden content in any of these components (the ahead marker says how many, never where).

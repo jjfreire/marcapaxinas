@@ -11,7 +11,7 @@ import type { FormState } from "@/lib/forms";
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
 export type AuthorControlsCopy = {
-  edit: string; // "Editar · 7 min" when there is time left
+  edit: string; // "Editar (7 min)" when there is time left
   editLabel: string;
   editHint: string;
   editWindow: string; // "Te quedan 7 min para editar."

@@ -55,8 +55,8 @@ function Home() {
         <Board book={book} board={board} member={member} dict={dict} />
         {next && (
           <p className="text-sm text-muted-foreground">
-            {dict.home.upcoming}: <span className="text-foreground">{next.title}</span> ·{" "}
-            {formatMonth(locale, next.month)}
+            {dict.home.upcoming}: <span className="text-foreground">{next.title}</span> (
+            {formatMonth(locale, next.month)})
           </p>
         )}
         {member.isAdmin && (
@@ -104,7 +104,7 @@ function ProgressForm({ book, mine, dict }: { book: Book; mine: number; dict: Di
     n === 0
       ? dict.home.notStarted
       : n === book.length
-        ? `${formatPosition(dict, book.anchorUnit, n)} · ${dict.home.finished}`
+        ? `${formatPosition(dict, book.anchorUnit, n)} (${dict.home.finished})`
         : formatPosition(dict, book.anchorUnit, n);
 
   return (

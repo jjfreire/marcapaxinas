@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,10 +23,21 @@ export function DeviceLink({ dict, locale }: { dict: Dictionary["me"]; locale: L
       }
     });
 
+  const input = useRef<HTMLInputElement>(null);
+
+  // navigator.clipboard only exists in secure contexts (HTTPS or localhost),
+  // so a self-hosted club reached over plain HTTP on its LAN falls back to
+  // execCommand, and failing that leaves the link selected to copy by hand.
   const copy = async () => {
     if (!url) return;
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      return;
+    } catch {}
+    input.current?.focus();
+    input.current?.select();
+    if (document.execCommand("copy")) setCopied(true);
   };
 
   return (
@@ -34,7 +45,7 @@ export function DeviceLink({ dict, locale }: { dict: Dictionary["me"]; locale: L
       <p className="text-sm text-muted-foreground">{dict.devicesHelp}</p>
       {url && (
         <div className="flex gap-2">
-          <Input readOnly value={url} aria-label={dict.devices} onFocus={(e) => e.target.select()} />
+          <Input ref={input} readOnly value={url} aria-label={dict.devices} onFocus={(e) => e.target.select()} />
           <Button type="button" variant="outline" onClick={copy}>
             {copied ? dict.copied : dict.copy}
           </Button>

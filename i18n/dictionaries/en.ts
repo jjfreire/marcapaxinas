@@ -94,7 +94,7 @@ export const en: Dictionary = {
     delete: "Delete",
     confirmDelete: "Yes, delete",
     editWindow: "{minutes} min left to edit.",
-    editShort: "Edit · {minutes} min",
+    editShort: "Edit ({minutes} min)",
     edited: "edited",
     positionTooFar: "You can only pick up to where you are.",
     positionBeforeParent: "A reply can't be visible before the note it answers.",

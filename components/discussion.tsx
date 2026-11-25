@@ -128,7 +128,7 @@ export function Byline({
       {page && <span>{fmt(dict.discussion.inTheirEdition, { page })}</span>}
       <span>
         {date}
-        {editedAt && ` · ${dict.discussion.edited}`}
+        {editedAt && ` (${dict.discussion.edited})`}
       </span>
     </p>
   );

@@ -11,13 +11,14 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** agent roles in `docs/agents/` (+ project subagents `marcapaxinas-*`).
 - **Done since:** M2 built (notes + replies, characters + takes, quotes, book page with tabs, "more ahead" counts); e2e covers it.
 - **Done since:** both reviewers ran on M2 (round 1). Spoilers: no direct leak; the duplicate-name and merge side channels are fixed (see Decisions). UX: edit/delete now report errors and keep the text, admin actions ask to confirm, per-kind "more ahead" copy, notes counted once, hints read by screen readers, copy fixed in gl/es, composer last on every tab, 44px targets, full-strength focus ring.
-- **Next:** the maintainer reviews M2 on a phone (pending, 2026-11-25). Then M3 (blind ratings, past books). Left for later from the UX review: progress can only be changed on home (the link says so). Known flake: `characters stay hidden until reached…` in `m2-discussion.spec.ts` failed once in four runs on 2026-11-25; if it fails again, keep the trace in `test-results/` and find the race.
+- **Done since:** the maintainer tried M2 on a phone, which led to M3 being redesigned (several books per month, joining a book, shelves, votes; see Decisions). Visual direction picked ("Mestura 1", `DESIGN.md`); "·" separators removed from the UI. Copy button works over plain HTTP (falls back from `navigator.clipboard`).
+- **Next:** M3, the shelf. Start by applying `DESIGN.md` to the existing screens, then the data changes (book creator, readers, club setting). Left for later from the UX review: progress can only be changed on home (the link says so). Known flake: `characters stay hidden until reached…` in `m2-discussion.spec.ts` failed once in four runs on 2026-11-25; if it fails again, keep the trace in `test-results/` and find the race.
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-25.
 
 ## Principles
 
-- **Small on purpose.** The only settings are the club's (name, how books are anchored, edit window). A feature that needs more settings probably doesn't belong.
+- **Small on purpose.** The only settings are the club's (name, how books are anchored, edit window, who adds books). A feature that needs more settings probably doesn't belong.
 - **One club per deployment.** No multi-tenancy, no club switcher.
 - **No external services required.** No SMTP, no book APIs, no object storage. A database URL is the only config besides the invite code.
 - **Spoiler rule everywhere.** Every note, reply, character and quote has a position in the book (chapter, page or %). It's shown only to members whose progress has reached it, filtered on the server. Never filter in the client.
@@ -44,9 +45,15 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] Quotes (600 characters, optional page), with the same rule.
 - [x] "N hidden notes / replies ahead": you know there's more without seeing it.
 
-### M3: The meetup
-- [ ] Blind rating 1–10, revealed when everyone has rated or the admin reveals it.
-- [ ] Past books with their ratings and quotes (fuel for the December awards).
+### M3: The shelf
+- [ ] Visual direction "Mestura 1" written down in `DESIGN.md` and applied to the existing screens.
+- [ ] Club setting: who adds books (every member / only admins). A book records who added it; its creator and admins edit or delete it.
+- [ ] Several books per month. Members join a book ("Apúntome") and can leave it; the progress board lists its readers.
+- [ ] Home: my unfinished books (any month), then this month's books I haven't joined. Progress shown as a timeline.
+- [ ] Books screen: Read / Reading / Upcoming, by month.
+- [ ] Club screen: every member with their avatar and progress on this month's books.
+- [ ] Notes tab as a chapter index; each chapter's notes on their own page, 20 at a time.
+- [ ] Bottom navigation: Home / Books / Club / Me.
 
 ### M4: Ship it
 - [ ] Member management: admins promote a member to admin or remove one.
@@ -54,9 +61,18 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [ ] Deploy guide for Vercel + Turso and for Docker.
 - [ ] Deploy for our club.
 
+### M5: Votes
+- [ ] An admin opens a vote for a month: suggestion deadline, voting deadline, max suggestions per member. Only in clubs of 3 or more.
+- [ ] Members suggest books; the admin admits or discards each suggestion.
+- [ ] Voting with 3-2-1 stamps, hidden until it closes; the winner becomes that month's book.
+
+### M6: The meetup
+- [ ] Blind rating 1–10, revealed when every reader has rated or the admin reveals it.
+- [ ] Read books show their ratings and quotes (fuel for the December awards).
+
 ### Later, maybe
 - Push notifications (new notes past my progress, meetup reminders).
-- Vote on the next book.
+- Mark notes that are new since my last visit.
 - Year-end awards page.
 - More languages.
 
@@ -76,7 +92,16 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
   - Why not reject every duplicate: the reviewer showed that any check against hidden characters spoils them (the error itself, the "more ahead" count, the stored casing, its hidden takes). So hidden twins can exist until someone can see both and an admin merges them; merging never moves a character earlier, which could reveal a twist. (2026-11-25, after the M2 spoiler review)
 - No emoji reactions or other quick-fire interactions, now or later: the app is for thinking things through and writing, not for reacting. (2026-11-25)
 - Each book has its own page with tabs (Notes / Characters / Quotes); home keeps the book, the meetup and the progress, and links there. (2026-11-25)
-- Visual identity: replace the cream background with a well-composed palette first; Galician roots are set aside for now. (2026-11-25)
+- Visual identity: replace the cream background with a well-composed palette first; Galician roots are set aside for now. (2026-11-25; superseded the same day by the direction below)
+- Visual direction "Mestura 1", picked from three directions and two mixes: the library checkout card (paper, ink, stamp red; Literata with Courier Prime), stamps for positions and actions, and a timeline with one stamp per reader for progress. Details in `DESIGN.md`. (2026-11-25)
+- No "·" as a separator anywhere in the UI: it reads as generated. Use separate lines, spacing or parentheses. (2026-11-25)
+- Books belong to whoever reads them, not to the month: a month can have several books (e.g. two takes on the same topic, debated at one meetup). Members join a book ("Apúntome") and can leave it; leaving keeps their progress and what they wrote. Only readers appear on its progress board and can write in it; reading follows the usual spoiler rule. (2026-11-25)
+- A club setting says who adds books: every member or only admins. The book records who added it; its creator and admins edit it (the length can't drop below the highest position already used) and delete it (everything in it goes, after a warning that says how many notes, quotes and characters will be lost). (2026-11-25)
+- Home shows my unfinished books from any month (so last month's book stays while I finish it), then this month's books I haven't joined. Everything else lives on the Books screen, split into Read / Reading / Upcoming by month. A Club screen lists every member with their progress on this month's books, without their notes. (2026-11-25)
+- The Notes tab is an index of the chapters that have notes, from my position backwards, with a count each; a chapter's notes open on their own page in conversation order, 20 at a time with "show more". Built for long books with many notes (100 chapters, reading the 87th). (2026-11-25)
+- Votes: any admin can open one for a given month, in clubs of at least 3 members (with 2 there's nothing to vote). It sets a suggestion deadline, a voting deadline (independent of the month: voting on March's book can end on 12 January) and a max number of suggestions per member. Members suggest books with the same fields as a book plus an optional reason; the admin admits or discards each one. Voting uses 3-2-1 stamps on different candidates, one stamp fewer than there are candidates and at most three (2 candidates: one stamp; 3: 2 and 1; 4 or more: 3, 2 and 1; 1 candidate: no vote, the admin confirms it). Results stay hidden until it closes; the admin can close either phase early and breaks ties. The winner becomes that month's book. Who adds books (the setting above) still applies outside votes. (2026-11-25)
+- Milestone order: the shelf (M3), then ship it (M4) so the club uses it in January, then votes (M5), then the meetup (M6). (2026-11-25)
+- Repo layout stays as it is: the root holds what each tool expects there; no move to `src/`. (2026-11-25)
 - Member management stays minimal: admins can promote another member to admin and remove a member; rotating the invite means changing `INVITE_CODE`. (2026-11-25)
 - Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)
 - The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)

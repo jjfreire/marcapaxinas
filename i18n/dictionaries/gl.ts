@@ -94,7 +94,7 @@ export const gl: Dictionary = {
     delete: "Borrar",
     confirmDelete: "Si, borrar",
     editWindow: "Quédanche {minutes} min para editar.",
-    editShort: "Editar · {minutes} min",
+    editShort: "Editar ({minutes} min)",
     edited: "con cambios",
     positionTooFar: "Só podes escoller ata onde vas.",
     positionBeforeParent: "Unha resposta non pode ser visible antes que a nota á que responde.",
