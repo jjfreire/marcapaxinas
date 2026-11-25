@@ -121,27 +121,46 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
   const pedro = await characterId(bookId, "Pedro");
 
   await ana.goto(url("/characters"));
-  await expect(ana.getByRole("link", { name: /Pedro/ })).toHaveCount(0);
+  await expect(ana.getByRole("link", { name: /Pedro/i })).toHaveCount(0);
   await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
   await ana.goto(url(`/characters/${pedro}`));
   await expect(ana.getByRole("heading", { name: "Pedro" })).toHaveCount(0);
 
-  // Ana adds the name herself at chapter 3: no "already exists", the
-  // character moves to where she has seen it.
+  // Ana adds the same name at chapter 3. Nothing tells her it already
+  // exists ahead: she gets her own character, spelled as she typed it,
+  // and the count of what's ahead doesn't move.
   await ana.goto(url("/characters"));
   await ana.getByLabel("Nombre").fill("pedro");
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
-  await expect(ana.getByRole("link", { name: /Pedro.*cap\. 3/ })).toBeVisible();
+  await expect(ana.getByRole("link", { name: /^pedro.*cap\. 3/ })).toBeVisible();
+  await expect(ana.getByText("Hay 1 más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
 
-  // Now that she can see it, a duplicate is an error, and what she typed stays.
+  // Against a character she can see, a duplicate is an error, and what she typed stays.
   await ana.getByLabel("Nombre").fill("PEDRO");
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
   await expect(ana.getByText("Ese personaje ya está en este libro.").filter({ visible: true })).toBeVisible();
   await expect(ana.getByLabel("Nombre")).toHaveValue("PEDRO");
+
+  // Xan, who can see both, finds the twins.
+  await xan.reload();
+  await expect(xan.getByRole("link", { name: /Pedro/i })).toHaveCount(2);
+});
+
+test("admins merge a twin into the one that appears first; it keeps its position", async () => {
+  const later = await characterId(bookId, "Pedro", "Pedro");
+  const earlier = await characterId(bookId, "pedro", "pedro");
+  await uxia.goto(url(`/characters/${later}`));
+  await uxia.getByLabel("Fusionar con").selectOption({ label: "pedro" });
+  await uxia.getByRole("button", { name: "Fusionar" }).click();
+
+  await expect(uxia).toHaveURL(new RegExp(`/characters/${earlier}$`));
+  await uxia.goto(url("/characters"));
+  await expect(uxia.getByRole("link", { name: /Pedro/i })).toHaveCount(1);
+  await expect(uxia.getByRole("link", { name: /pedro.*cap\. 3/ })).toBeVisible();
 });
 
 test("takes follow the same rule", async () => {
-  const pedro = await characterId(bookId, "Pedro");
+  const pedro = await characterId(bookId, "pedro");
   await xan.goto(url(`/characters/${pedro}`));
   await xan.getByLabel("Qué te parece ahora").fill("Non me fío nada del");
   await xan.getByRole("button", { name: "Publicar opinión" }).click();
@@ -163,20 +182,6 @@ test("takes follow the same rule", async () => {
   await take.locator("summary", { hasText: "Borrar" }).click();
   await take.getByRole("button", { name: "Sí, borrar" }).click();
   await expect(ana.getByText("Parece bo tipo")).toHaveCount(0);
-});
-
-test("admins merge a duplicate into the original", async () => {
-  await uxia.goto(url("/characters"));
-  await uxia.getByLabel("Nombre").fill("Don Pedro");
-  await uxia.getByRole("button", { name: "Añadir personaje" }).click();
-  await uxia.getByRole("link", { name: /Don Pedro/ }).click();
-  await uxia.getByLabel("Fusionar con").selectOption({ label: "Pedro" });
-  await uxia.getByRole("button", { name: "Fusionar" }).click();
-
-  await expect(uxia).toHaveURL(new RegExp(`/characters/${await characterId(bookId, "Pedro")}$`));
-  await uxia.goto(url("/characters"));
-  await expect(uxia.getByRole("link", { name: /Don Pedro/ })).toHaveCount(0);
-  await expect(uxia.getByRole("link", { name: /Pedro/ })).toHaveCount(1);
 });
 
 test("quotes follow the same rule", async () => {

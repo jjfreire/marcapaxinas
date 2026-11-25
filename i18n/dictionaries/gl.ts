@@ -131,7 +131,7 @@ export const gl: Dictionary = {
     deleteCharacterHint: "Tamén se borrarán as súas opinións.",
     mergeInto: "Fusionar con",
     merge: "Fusionar",
-    mergeHint: "As súas opinións pasan ao outro personaxe e este desaparece.",
+    mergeHint: "As súas opinións pasan ao outro personaxe, que segue aparecendo onde estaba; este desaparece. Fusiona no que aparece antes.",
   },
   quotes: {
     empty: "Aínda non hai citas ata aquí.",

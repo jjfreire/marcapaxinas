@@ -15,7 +15,6 @@ import {
   primaryKey,
   sqliteTable,
   text,
-  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const anchorUnits = ["chapter", "page", "percent"] as const;
@@ -179,8 +178,9 @@ export const notes = sqliteTable(
   ],
 );
 
-// Anyone can add one; the same name twice in a book is rejected,
-// ignoring case. Admins can delete a character or merge it into another.
+// Anyone can add one. A name is rejected only if the adder can already
+// see a character with that name (ignoring case): checking hidden ones
+// would spoil them, so hidden twins can exist until an admin merges them.
 export const characters = sqliteTable(
   "characters",
   {
@@ -190,8 +190,8 @@ export const characters = sqliteTable(
       .references(() => books.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     // `name` trimmed and lowercased (see lib/discussion.ts): what makes two
-    // characters "the same name". A column instead of an index on
-    // lower(name), which drizzle-kit can't generate for SQLite.
+    // characters "the same name". A column, because drizzle-kit can't
+    // generate an index on lower(name) for SQLite.
     nameKey: text("name_key").notNull(),
     // Where the character appears: hidden from members who haven't got there.
     position: integer("position").notNull(),
@@ -201,7 +201,7 @@ export const characters = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [
-    uniqueIndex("characters_book_name_key").on(t.bookId, t.nameKey),
+    index("characters_book_name_key").on(t.bookId, t.nameKey),
     check("characters_name_length", sql.raw(`length("name") <= ${limits.characterName}`)),
     check("characters_position_nonnegative", sql.raw(`"position" >= 0`)),
   ],

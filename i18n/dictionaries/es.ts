@@ -132,7 +132,7 @@ export const es = {
     deleteCharacterHint: "Se borrarán también sus opiniones.",
     mergeInto: "Fusionar con",
     merge: "Fusionar",
-    mergeHint: "Sus opiniones pasan al otro personaje y este desaparece.",
+    mergeHint: "Sus opiniones pasan al otro personaje, que sigue apareciendo donde estaba; este desaparece. Fusiona en el que aparece antes.",
   },
   quotes: {
     empty: "Aún no hay citas hasta aquí.",

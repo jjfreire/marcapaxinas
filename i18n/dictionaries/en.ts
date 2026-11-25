@@ -131,7 +131,7 @@ export const en: Dictionary = {
     deleteCharacterHint: "Their takes will be deleted too.",
     mergeInto: "Merge into",
     merge: "Merge",
-    mergeHint: "Their takes move to the other character and this one disappears.",
+    mergeHint: "Their takes move to the other character, which keeps where it appears; this one disappears. Merge into the one that appears first.",
   },
   quotes: {
     empty: "No quotes up to here yet.",

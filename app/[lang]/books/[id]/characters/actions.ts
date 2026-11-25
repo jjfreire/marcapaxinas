@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, lte } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -34,29 +34,19 @@ export async function createCharacter(_prev: FormState, formData: FormData): Pro
   const error = positionError(position, 0, reader.progress);
   if (error) return { error };
 
+  // A name is a duplicate only against characters this reader can see.
+  // Checking against hidden ones would reveal them, through the error, a
+  // count or the stored casing; two hidden twins get merged by an admin
+  // once someone can see both.
   const key = nameKey(name);
-  const [existing] = await db
-    .select({ id: characters.id, position: characters.position })
-    .from(characters)
-    .where(and(eq(characters.bookId, bookId), eq(characters.nameKey, key)));
-  if (existing) {
-    // Saying "already exists" about a character this reader can't see yet
-    // would reveal it. They have just shown the name appears by
-    // `position`, so the existing character moves there instead; its
-    // takes keep their own positions and stay hidden.
-    if (existing.position <= reader.progress) return { error: "duplicate" };
-    await db.update(characters).set({ position }).where(eq(characters.id, existing.id));
-    refresh();
-    return { ok: true, nonce: Date.now() };
-  }
-  try {
-    await db
-      .insert(characters)
-      .values({ bookId, name: name.trim(), nameKey: key, position, createdBy: reader.member.id });
-  } catch {
-    // Someone added the same name a moment ago (unique index).
-    return { error: "duplicate" };
-  }
+  const visibleTwin = await db.$count(
+    characters,
+    and(eq(characters.bookId, bookId), eq(characters.nameKey, key), lte(characters.position, reader.progress)),
+  );
+  if (visibleTwin) return { error: "duplicate" };
+  await db
+    .insert(characters)
+    .values({ bookId, name: name.trim(), nameKey: key, position, createdBy: reader.member.id });
   refresh();
   return { ok: true, nonce: Date.now() };
 }
@@ -137,32 +127,44 @@ async function adminReader(bookId: string) {
 
 export async function deleteCharacter(formData: FormData) {
   const { lang, bookId, characterId } = adminSchema.parse(Object.fromEntries(formData));
-  if (!(await adminReader(bookId))) return;
-  await db.delete(characters).where(and(eq(characters.id, characterId), eq(characters.bookId, bookId)));
+  const admin = await adminReader(bookId);
+  if (!admin) return;
+  // Only characters the admin has reached, like everything else.
+  await db
+    .delete(characters)
+    .where(
+      and(
+        eq(characters.id, characterId),
+        eq(characters.bookId, bookId),
+        lte(characters.position, admin.progress),
+      ),
+    );
   redirect(`/${lang}/books/${bookId}/characters`);
 }
 
-// Moves the takes to the target and deletes the duplicate. The target is
-// then anchored at the earlier of the two positions, where the name
-// first appeared.
+// Moves the takes to the target and deletes the duplicate. The target
+// keeps its own position: moving it earlier could reveal a twist (a
+// stranger from ch. 1 who turns out to be someone from ch. 9). Both must be
+// characters the admin has reached.
 export async function mergeCharacter(formData: FormData) {
   const { lang, bookId, characterId, targetId } = adminSchema
     .extend({ targetId: idSchema })
     .parse(Object.fromEntries(formData));
-  if (characterId === targetId || !(await adminReader(bookId))) return;
+  const admin = await adminReader(bookId);
+  if (characterId === targetId || !admin) return;
   const rows = await db
-    .select({ id: characters.id, position: characters.position })
+    .select({ id: characters.id })
     .from(characters)
-    .where(and(eq(characters.bookId, bookId), inArray(characters.id, [characterId, targetId])));
-  const source = rows.find((r) => r.id === characterId);
-  const target = rows.find((r) => r.id === targetId);
-  if (!source || !target) return;
+    .where(
+      and(
+        eq(characters.bookId, bookId),
+        inArray(characters.id, [characterId, targetId]),
+        lte(characters.position, admin.progress),
+      ),
+    );
+  if (rows.length !== 2) return;
   await db.transaction(async (tx) => {
     await tx.update(characterTakes).set({ characterId: targetId }).where(eq(characterTakes.characterId, characterId));
-    await tx
-      .update(characters)
-      .set({ position: Math.min(source.position, target.position) })
-      .where(eq(characters.id, targetId));
     await tx.delete(characters).where(eq(characters.id, characterId));
   });
   redirect(`/${lang}/books/${bookId}/characters/${targetId}`);

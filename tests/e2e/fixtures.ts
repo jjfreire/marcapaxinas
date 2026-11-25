@@ -58,10 +58,13 @@ export async function setProgress(memberId: string, bookId: string, position: nu
   });
 }
 
-export async function characterId(bookId: string, name: string): Promise<string> {
+// By name, ignoring case; pass `exact` to tell same-name twins apart.
+export async function characterId(bookId: string, name: string, exact?: string): Promise<string> {
   const r = await db.execute({
-    sql: "SELECT id FROM characters WHERE book_id = ? AND name_key = ?",
-    args: [bookId, name.toLowerCase()],
+    sql: exact
+      ? "SELECT id FROM characters WHERE book_id = ? AND name_key = ? AND name = ?"
+      : "SELECT id FROM characters WHERE book_id = ? AND name_key = ?",
+    args: exact ? [bookId, name.toLowerCase(), exact] : [bookId, name.toLowerCase()],
   });
   return String(r.rows[0]?.id);
 }

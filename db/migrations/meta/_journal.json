@@ -15,6 +15,13 @@
       "when": 1795620398035,
       "tag": "0001_breezy_sabretooth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795622052904,
+      "tag": "0002_exotic_sunset_bain",
+      "breakpoints": true
     }
   ]
 }
