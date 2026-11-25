@@ -20,7 +20,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** from a beta tester's phone review (2026-11-25): one typeface (Literata); the book form's month as two selects in the app's language and a written-out meetup preview under the native picker, plus the iOS date-input overflow fix (unverified on a real iPhone).
 - **Done since:** home sections you can tell apart: bigger sticky headings with counts, a full card for what I read, a quiet one for finished books, a dashed one for books to join.
 - **Done since:** book page navigation: composers behind a button at the end of each list (it scrolls the form into view and focuses it), bordered tappable index rows with "→", and a one-row sticky bar ("←" + tabs, none when there are no tabs). All five points of the beta tester's review are in; both reviews passed for each slice.
-- **Next:** the maintainer tries M3 on a phone; then M4 (ship it: member management, PWA, deploy guide, deploy for our club). Left for later from the UX review: progress can only be changed on home (the link says so).
+- **Next:** M4. Member management and the PWA (one implementer each), the deploy guide and Vercel setup (main session), then deploying our club with the maintainer.
 - **Not deployed anywhere yet.** The first deploy is M4.
 - **Last updated:** 2026-11-26.
 
@@ -117,6 +117,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - Repo layout stays as it is: the root holds what each tool expects there; no move to `src/`. (2026-11-25)
 - Editing a book's length: the minimum (highest position used by live notes, replies, characters, takes, quotes or anyone's progress) is shown as a number only when it is within the editor's own progress; otherwise the error just says the book has been read or discussed past that point. Known limit: a manager can still find the highest used position by trying lengths (never what is there); removing it would mean dropping the floor and orphaning positions. (2026-11-25, after the M3 spoiler review)
 - Member management stays minimal: admins can promote another member to admin and remove a member; rotating the invite means changing `INVITE_CODE`. (2026-11-25)
+- Removing a member keeps everything they wrote, under their name: they lose access (sessions and login links go), and they leave the Club screen, progress boards, timelines and "who picked it" choices. Conversations never break. Admins can make another member admin and turn an admin back into a member, as long as one admin remains. Anyone can leave the club from "Me", after confirming; if the last admin leaves, a random remaining member becomes admin; the only member can't leave. (2026-11-26)
+- Our club deploys to a free `*.vercel.app` address (the maintainer will be walked through setting it up). The PWA icon is a stamp-red bookmark ribbon on paper. (2026-11-26)
 - Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)
 - The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)
 
@@ -124,4 +126,4 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 Ask the maintainer before building the part each one affects; record the answer under Decisions (with the date) and drop it from here. Numbers match the amber markers in `docs/architecture.svg`.
 
-1. **Domain** (M4): which one, if any; ideally free (`*.vercel.app`) or very cheap.
+(None right now.)
