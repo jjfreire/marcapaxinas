@@ -19,31 +19,55 @@ const active = isNull(members.removedAt);
 
 const activeAdmins = (tx: Tx) => tx.$count(members, and(active, eq(members.isAdmin, true)));
 
+// Thrown inside a transaction to roll it back when an invariant breaks.
+class Refused extends Error {}
+
+const refusedToFalse = (err: unknown) => {
+  if (err instanceof Refused) return false;
+  throw err;
+};
+
+// The actor must still be in the club and an admin when the transaction
+// runs: requireAdmin() ran before it, and another admin may have demoted
+// or removed them in between.
+async function actorIsAdmin(tx: Tx, actorId: string) {
+  return (await tx.$count(members, and(eq(members.id, actorId), active, eq(members.isAdmin, true)))) > 0;
+}
+
 // Makes `targetId` an admin or a plain member. Turning an admin back into
 // a member needs another admin left. Returns whether anything changed.
-export async function setAdmin(targetId: string, isAdmin: boolean): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const [target] = await tx
-      .select({ isAdmin: members.isAdmin })
-      .from(members)
-      .where(and(eq(members.id, targetId), active));
-    if (!target || target.isAdmin === isAdmin) return false;
-    if (!isAdmin && (await activeAdmins(tx)) <= 1) return false;
-    await tx.update(members).set({ isAdmin }).where(eq(members.id, targetId));
-    return true;
-  });
+export async function setAdmin(actorId: string, targetId: string, isAdmin: boolean): Promise<boolean> {
+  return db
+    .transaction(async (tx) => {
+      if (!(await actorIsAdmin(tx, actorId))) return false;
+      const [target] = await tx
+        .select({ isAdmin: members.isAdmin })
+        .from(members)
+        .where(and(eq(members.id, targetId), active));
+      if (!target || target.isAdmin === isAdmin) return false;
+      await tx.update(members).set({ isAdmin }).where(eq(members.id, targetId));
+      if ((await activeAdmins(tx)) === 0) throw new Refused();
+      return true;
+    })
+    .catch(refusedToFalse);
 }
 
 // An admin removes someone else from the club. Admins leave from "Me"
-// instead (leaveClub), which handles handing over the admin role.
+// instead (leaveClub), which handles handing over the admin role. Two
+// admins removing each other at once: the second transaction finds its
+// actor already removed and does nothing.
 export async function removeMember(actorId: string, targetId: string): Promise<boolean> {
   if (actorId === targetId) return false;
-  return db.transaction(async (tx) => {
-    const [target] = await tx.select({ id: members.id }).from(members).where(and(eq(members.id, targetId), active));
-    if (!target) return false;
-    await softRemove(tx, targetId);
-    return true;
-  });
+  return db
+    .transaction(async (tx) => {
+      if (!(await actorIsAdmin(tx, actorId))) return false;
+      const [target] = await tx.select({ id: members.id }).from(members).where(and(eq(members.id, targetId), active));
+      if (!target) return false;
+      await softRemove(tx, targetId);
+      if ((await activeAdmins(tx)) === 0) throw new Refused();
+      return true;
+    })
+    .catch(refusedToFalse);
 }
 
 // The member leaves the club. The only member left can't. If they were the

@@ -239,13 +239,15 @@ export const es = {
     copy: "Copiar",
     copied: "Copiado",
     logout: "Cerrar sesión en este dispositivo",
+    leaveTitle: "Salir del club",
     leave: "Dejar el club",
     leaveHelp: "Si dejas el club, lo que has escrito se queda, con tu nombre.",
     leaveWarning:
       "Perderás el acceso desde todos tus dispositivos. Para volver necesitarás el enlace de invitación, y entrarás como alguien nuevo.",
     leaveLastAdmin:
-      "Como eres la única persona que administra el club, otra persona pasará a administrarlo, elegida al azar.",
+      "Eres la única persona que administra el club: si te vas, pasará a serlo otra persona, elegida al azar. Si prefieres elegir tú, haz admin a alguien en Club antes de irte.",
     leaveConfirm: "Sí, dejar el club",
+    leaveCancel: "Cancelar",
     leaveAlone: "Eres la única persona del club, así que no puedes dejarlo.",
   },
   login: {
@@ -261,13 +263,22 @@ export const es = {
     notReading: "No lee ningún libro de este mes.",
     admin: "admin",
     settings: "Ajustes del club",
-    manage: "Gestionar a {name}",
+    manage: "Gestionar",
+    manageFor: "Gestionar a {name}",
     makeAdmin: "Hacer admin",
-    removeAdmin: "Quitar admin",
+    makeAdminFor: "Hacer admin a {name}",
+    removeAdmin: "Quitar el rol de admin",
+    removeAdminFor: "Quitar el rol de admin a {name}",
+    removeOwnAdminWarning:
+      "Dejarás de administrar el club. Solo otra persona admin podrá devolverte el rol.",
+    removeOwnAdminConfirm: "Sí, quitarme el rol de admin",
     remove: "Quitar del club",
+    removeFor: "Quitar del club a {name}",
     removeWarning:
-      "{name} perderá el acceso desde todos sus dispositivos. Lo que ha escrito se queda en el club, con su nombre.",
-    removeConfirm: "Sí, quitar a {name}",
+      "{name} perderá el acceso desde todos sus dispositivos. Lo que ha escrito se queda en el club, con su nombre. Podrá volver con el enlace de invitación, como alguien nuevo.",
+    removeConfirm: "Sí, quitar del club",
+    removeConfirmFor: "Sí, quitar del club a {name}",
+    cancel: "Cancelar",
   },
   shelf: {
     title: "Libros",

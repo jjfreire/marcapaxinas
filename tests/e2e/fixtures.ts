@@ -87,6 +87,15 @@ export async function emptyClub(id?: string) {
   });
 }
 
+// Who is still in the club, and how many of them are admins.
+export async function clubCounts(): Promise<{ members: number; admins: number }> {
+  await ready;
+  const r = await db.execute(
+    "SELECT count(*) AS members, coalesce(sum(is_admin), 0) AS admins FROM members WHERE removed_at IS NULL",
+  );
+  return { members: Number(r.rows[0].members), admins: Number(r.rows[0].admins) };
+}
+
 // A top-level note, written straight into the database.
 export async function newNote(bookId: string, memberId: string, position: number, body: string) {
   await ready;

@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { PageSkeleton, Title } from "@/components/blocks";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
 
 import { changeRole, removeFromClub } from "./actions";
+import { CancelButton } from "./cancel-button";
 
 export default function ClubPage() {
   return (
@@ -84,35 +85,104 @@ function Members() {
   });
 }
 
-// For admins: change someone's role, or remove them after confirming here
-// (no browser dialog). Your own row only offers giving up the admin role,
-// and only while another admin remains; leaving is in "Me". The server
-// re-checks all of it (lib/members.ts).
+// For admins, behind one "Manage" disclosure per member so the screen
+// stays a list: change someone's role, or remove them after confirming
+// here (no browser dialog). Your own row only offers giving up the admin
+// role, confirmed too since only another admin can give it back, and only
+// while another admin remains; leaving is in "Me". Every control names the
+// member for screen readers. The server re-checks all of it
+// (lib/members.ts).
 function AdminControls({ target, self, dict }: { target: Member; self: boolean; dict: Dictionary["clubPage"] }) {
+  const name = { name: target.name };
+  const roleFields = (
+    <>
+      <input type="hidden" name="memberId" value={target.id} />
+      <input type="hidden" name="admin" value={target.isAdmin ? "0" : "1"} />
+    </>
+  );
   return (
-    <div role="group" aria-label={fmt(dict.manage, { name: target.name })} className="mt-2 flex flex-col items-start gap-2">
-      <form action={changeRole}>
-        <input type="hidden" name="memberId" value={target.id} />
-        <input type="hidden" name="admin" value={target.isAdmin ? "0" : "1"} />
-        <Button type="submit" variant="outline">
-          {target.isAdmin ? dict.removeAdmin : dict.makeAdmin}
-        </Button>
-      </form>
-      {!self && (
-        <details className="w-full">
-          <summary className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-            {dict.remove}
-          </summary>
-          <form
-            action={removeFromClub}
-            className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3"
+    <details className="mt-1 w-full">
+      <summary aria-label={fmt(dict.manageFor, name)} className={cn(buttonVariants({ variant: "outline" }), summaryClass)}>
+        {dict.manage}
+      </summary>
+      <div className="mt-3 flex flex-col items-start gap-5">
+        {self ? (
+          <Confirm
+            open={dict.removeAdmin}
+            openLabel={fmt(dict.removeAdminFor, name)}
+            warning={dict.removeOwnAdminWarning}
+            confirm={dict.removeOwnAdminConfirm}
+            cancel={dict.cancel}
+            action={changeRole}
           >
-            <p>{fmt(dict.removeWarning, { name: target.name })}</p>
-            <input type="hidden" name="memberId" value={target.id} />
-            <Button type="submit">{fmt(dict.removeConfirm, { name: target.name })}</Button>
+            {roleFields}
+          </Confirm>
+        ) : (
+          <form action={changeRole}>
+            {roleFields}
+            <Button
+              type="submit"
+              variant="outline"
+              aria-label={fmt(target.isAdmin ? dict.removeAdminFor : dict.makeAdminFor, name)}
+            >
+              {target.isAdmin ? dict.removeAdmin : dict.makeAdmin}
+            </Button>
           </form>
-        </details>
-      )}
-    </div>
+        )}
+        {!self && (
+          <Confirm
+            open={dict.remove}
+            openLabel={fmt(dict.removeFor, name)}
+            warning={fmt(dict.removeWarning, name)}
+            confirm={dict.removeConfirm}
+            confirmLabel={fmt(dict.removeConfirmFor, name)}
+            cancel={dict.cancel}
+            action={removeFromClub}
+          >
+            <input type="hidden" name="memberId" value={target.id} />
+          </Confirm>
+        )}
+      </div>
+    </details>
+  );
+}
+
+const summaryClass = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
+
+// A two-step action: the summary opens a box that says what happens, with
+// the real button (filling the box, so a long label wraps) and "Cancel".
+function Confirm({
+  open,
+  openLabel,
+  warning,
+  confirm,
+  confirmLabel,
+  cancel,
+  action,
+  children,
+}: {
+  open: string;
+  openLabel: string;
+  warning: string;
+  confirm: string;
+  confirmLabel?: string;
+  cancel: string;
+  action: (formData: FormData) => Promise<void>;
+  children: ReactNode;
+}) {
+  return (
+    <details className="w-full">
+      <summary aria-label={openLabel} className={cn(buttonVariants({ variant: "outline" }), summaryClass)}>
+        {open}
+      </summary>
+      <form action={action} className="mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+        <p className="break-words">{warning}</p>
+        {children}
+        <Button type="submit" aria-label={confirmLabel} className="h-auto min-h-11 w-full py-2 whitespace-normal">
+          {confirm}
+        </Button>
+        <CancelButton label={cancel} />
+      </form>
+    </details>
   );
 }

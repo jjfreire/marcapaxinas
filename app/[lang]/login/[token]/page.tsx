@@ -41,6 +41,8 @@ async function Login({ params }: Pick<PageProps<"/[lang]/login/[token]">, "param
         eq(loginLinks.tokenHash, hashToken(token)),
         isNull(loginLinks.usedAt),
         gt(loginLinks.expiresAt, new Date()),
+        // A removed member's links are deleted; this is the backstop.
+        isNull(members.removedAt),
       ),
     )
     .limit(1);

@@ -238,13 +238,15 @@ export const en: Dictionary = {
     copy: "Copy",
     copied: "Copied",
     logout: "Log out on this device",
+    leaveTitle: "Leave the club",
     leave: "Leave the club",
     leaveHelp: "If you leave, what you wrote stays, under your name.",
     leaveWarning:
       "You'll lose access on all your devices. To come back you'll need the invite link, and you'll join as someone new.",
     leaveLastAdmin:
-      "You're the only admin, so someone else in the club, picked at random, will become admin.",
+      "You're the only admin: if you leave, someone else in the club, picked at random, will become admin. If you'd rather choose, make someone admin in Club before you go.",
     leaveConfirm: "Yes, leave the club",
+    leaveCancel: "Cancel",
     leaveAlone: "You're the only member of the club, so you can't leave it.",
   },
   login: {
@@ -260,13 +262,22 @@ export const en: Dictionary = {
     notReading: "Not reading any of this month's books.",
     admin: "admin",
     settings: "Club settings",
-    manage: "Manage {name}",
+    manage: "Manage",
+    manageFor: "Manage {name}",
     makeAdmin: "Make admin",
-    removeAdmin: "Remove as admin",
+    makeAdminFor: "Make admin: {name}",
+    removeAdmin: "Remove admin role",
+    removeAdminFor: "Remove admin role from {name}",
+    removeOwnAdminWarning:
+      "You'll stop running the club. Only another admin can give the role back to you.",
+    removeOwnAdminConfirm: "Yes, remove my admin role",
     remove: "Remove from the club",
+    removeFor: "Remove from the club: {name}",
     removeWarning:
-      "{name} will lose access on all their devices. What they wrote stays in the club, under their name.",
-    removeConfirm: "Yes, remove {name}",
+      "{name} will lose access on all their devices. What they wrote stays in the club, under their name. They can come back through the invite link, as someone new.",
+    removeConfirm: "Yes, remove from the club",
+    removeConfirmFor: "Yes, remove from the club: {name}",
+    cancel: "Cancel",
   },
   shelf: {
     title: "Books",

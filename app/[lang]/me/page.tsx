@@ -8,6 +8,7 @@ import { leaveContext } from "@/lib/members";
 import { memberPage } from "@/lib/page";
 
 import { leave, logout, setLanguage } from "./actions";
+import { CancelButton } from "../club/cancel-button";
 import { DeviceLink } from "./device-link";
 
 export default function MePage() {
@@ -58,8 +59,8 @@ function Me() {
           </Button>
         </form>
 
-        <Panel className="flex flex-col gap-3">
-          <h2 className="font-medium">{dict.me.leave}</h2>
+        <Panel className="mt-4 flex flex-col gap-3">
+          <h2 className="font-medium">{dict.me.leaveTitle}</h2>
           {alone ? (
             <p className="text-sm text-muted-foreground">{dict.me.leaveAlone}</p>
           ) : (
@@ -73,11 +74,14 @@ function Me() {
                 >
                   {dict.me.leave}
                 </summary>
-                <form action={leave} className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+                <form action={leave} className="mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-stamp p-3">
                   <p>{dict.me.leaveWarning}</p>
                   {member.isAdmin && lastAdmin && <p>{dict.me.leaveLastAdmin}</p>}
                   <input type="hidden" name="lang" value={locale} />
-                  <Button type="submit">{dict.me.leaveConfirm}</Button>
+                  <Button type="submit" className="h-auto min-h-11 w-full py-2 whitespace-normal">
+                    {dict.me.leaveConfirm}
+                  </Button>
+                  <CancelButton label={dict.me.leaveCancel} />
                 </form>
               </details>
             </>

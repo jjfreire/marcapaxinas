@@ -15,18 +15,15 @@ const roleSchema = z.object({ memberId: z.uuid(), admin: z.enum(["1", "0"]) });
 const removeSchema = z.object({ memberId: z.uuid() });
 
 export async function changeRole(formData: FormData) {
-  if (!(await requireAdmin())) return;
+  const admin = await requireAdmin();
   const parsed = roleSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
-  await setAdmin(parsed.data.memberId, parsed.data.admin === "1");
+  if (admin && parsed.success) await setAdmin(admin.id, parsed.data.memberId, parsed.data.admin === "1");
   refresh();
 }
 
 export async function removeFromClub(formData: FormData) {
   const admin = await requireAdmin();
-  if (!admin) return;
   const parsed = removeSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
-  await removeMember(admin.id, parsed.data.memberId);
+  if (admin && parsed.success) await removeMember(admin.id, parsed.data.memberId);
   refresh();
 }
