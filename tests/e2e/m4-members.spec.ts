@@ -124,7 +124,7 @@ test("a forged request from a non-admin changes nothing", async () => {
 
 test("removing a member logs them out and hides them, but keeps what they wrote", async () => {
   await carlos.goto("/es");
-  await expect(carlos.getByRole("heading", { name: "Necesitas una invitación" })).toHaveCount(0);
+  await expect(carlos.getByRole("heading", { name: "Así se usa" })).toHaveCount(0);
 
   await ana.goto("/es/club");
   await openManage(ana, "Carlos");
@@ -146,7 +146,7 @@ test("removing a member logs them out and hides them, but keeps what they wrote"
 
   // His old session no longer works.
   await carlos.goto("/es");
-  await expect(carlos.getByRole("heading", { name: "Necesitas una invitación" })).toBeVisible();
+  await expect(carlos.getByRole("heading", { name: "Así se usa" })).toBeVisible();
 
   // Gone from the progress timeline on home and the "who picked it" choices.
   await ana.goto("/es");
@@ -173,7 +173,7 @@ test("a member leaves the club from Me after confirming", async () => {
   await expect(bea.getByText("pasará a serlo otra persona", { exact: false })).toHaveCount(0);
   await confirm.click();
   await expect(bea).toHaveURL(/\/es$/);
-  await expect(bea.getByRole("heading", { name: "Necesitas una invitación" })).toBeVisible();
+  await expect(bea.getByRole("heading", { name: "Así se usa" })).toBeVisible();
 
   await ana.goto("/es/club");
   await expect(row(ana, "Bea")).toHaveCount(0);
@@ -190,7 +190,7 @@ test("when the last admin leaves, someone else becomes admin; the only member ca
     }),
   ).toBeVisible();
   await ana.getByRole("button", { name: "Sí, dejar el club" }).click();
-  await expect(ana.getByRole("heading", { name: "Necesitas una invitación" })).toBeVisible();
+  await expect(ana.getByRole("heading", { name: "Así se usa" })).toBeVisible();
 
   // Dani is the only one left, so the admin role went to him.
   await dani.goto("/es/club");

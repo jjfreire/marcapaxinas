@@ -27,12 +27,14 @@ export function Timeline({
   readers,
   me,
   dict,
+  ariaLabel,
 }: {
   unit: AnchorUnit;
   length: number;
   readers: TimelineReader[];
   me: string;
   dict: Dictionary;
+  ariaLabel?: string;
 }) {
   const step = tickStep(length);
   const ticks: number[] = [];
@@ -44,7 +46,7 @@ export function Timeline({
   const lineY = (lanes - 1) * LANE + SEAL / 2;
 
   return (
-    <div role="img" aria-label={label(dict, unit, length, readers, me)} className="flex flex-col gap-1.5 pt-1">
+    <div role="img" aria-label={ariaLabel ?? label(dict, unit, length, readers, me)} className="flex flex-col gap-1.5 pt-1">
       <div className="relative mx-[15px]" style={{ height: lineY + SEAL / 2 }} aria-hidden>
         <div className="absolute inset-x-0 h-[1.5px] bg-foreground" style={{ top: lineY }} />
         {ticks.map((k) => (

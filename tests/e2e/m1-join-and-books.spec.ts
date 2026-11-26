@@ -17,10 +17,19 @@ async function joinAs(browser: Browser, name: string, avatarIndex = 0): Promise<
   return page;
 }
 
-test("without a session you need an invite; bad invites are rejected", async ({ page }) => {
+test("without a session the public landing explains the invite-only club; bad invites are rejected", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/es$/);
-  await expect(page.getByText("Necesitas una invitación")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Así se usa" })).toBeVisible();
+  await expect(page.getByText("Club privado. Necesitas una invitación para entrar.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Galego" }).click();
+  await expect(page).toHaveURL(/\/gl$/);
+  await expect(page.getByText("Feito por Juanjo para os seus amigos.")).toBeVisible();
+
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
 
   await page.goto("/es/join/wrong-code");
   await expect(page.getByText("Este enlace de invitación no es válido.")).toBeVisible();

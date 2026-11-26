@@ -11,12 +11,16 @@ import { getCurrentMember, type Member } from "@/lib/auth";
 import { getClub, type Club } from "@/lib/data";
 
 type Context = { member: Member; club: Club; dict: Dictionary; locale: Locale };
+type VisitorContext = Pick<Context, "dict" | "locale">;
 
 // Renders `render(ctx)` inside the app shell for a logged-in member, or
 // the "you need an invite" screen otherwise. Call it inside <Suspense>.
 export async function memberPage(
   render: (ctx: Context) => Promise<ReactNode> | ReactNode,
-  { adminOnly = false } = {},
+  {
+    adminOnly = false,
+    visitor,
+  }: { adminOnly?: boolean; visitor?: (ctx: VisitorContext) => ReactNode } = {},
 ) {
   // Read the session before touching the database: the cookie read is what
   // makes the render request-time, so no query runs while prerendering
@@ -28,6 +32,7 @@ export async function memberPage(
   ]);
   const club = member ? await getClub() : null;
   if (!member || !club) {
+    if (visitor) return visitor({ dict, locale });
     return (
       <Bare>
         <Title>{dict.welcome.title}</Title>

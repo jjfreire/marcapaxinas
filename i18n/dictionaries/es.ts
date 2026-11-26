@@ -20,6 +20,24 @@ export const es = {
     club: "Club",
     me: "Mi cuenta",
   },
+  landing: {
+    title: "Así se usa",
+    intro: "Cada persona marca por dónde va. Las notas se abren cuando llegas al punto del libro al que pertenecen.",
+    demoTitle: "Un libro, dos avances",
+    youProgress: "Tú (cap. 12)",
+    friendProgress: "Uxía (cap. 17)",
+    demoItems: ["Nota (cap. 3)", "Personaje (cap. 6)", "Cita (cap. 10)"],
+    waiting: "2 cosas más cuando llegues.",
+    stepsTitle: "Lo básico",
+    steps: [
+      { title: "Marca tu avance", body: "Por capítulo, página o porcentaje." },
+      { title: "Abre lo que ya has leído", body: "Notas, personajes y citas aparecen a medida que avanzas." },
+    ],
+    spoilersTitle: "Sin spoilers",
+    spoilersBody: "Lo que queda por delante no se oculta en pantalla. El servidor no lo envía.",
+    privateBody: "Club privado. Necesitas una invitación para entrar.",
+    byJuanjo: "Hecho por Juanjo para sus amigos.",
+  },
   units: {
     chapter: {
       name: "Por capítulo",

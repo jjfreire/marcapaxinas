@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
+import { PublicLanding } from "@/components/public-landing";
 import { Timeline } from "@/components/timeline";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,6 +102,8 @@ function Home() {
         {addLink}
       </>
     );
+  }, {
+    visitor: ({ dict, locale }) => <PublicLanding dict={dict} locale={locale} />,
   });
 }
 

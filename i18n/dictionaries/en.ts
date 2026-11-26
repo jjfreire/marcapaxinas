@@ -19,6 +19,24 @@ export const en: Dictionary = {
     club: "Club",
     me: "My account",
   },
+  landing: {
+    title: "How it works",
+    intro: "Everyone marks where they are. Notes open when you reach the point in the book they belong to.",
+    demoTitle: "One book, two progress points",
+    youProgress: "You (ch. 12)",
+    friendProgress: "Uxía (ch. 17)",
+    demoItems: ["Note (ch. 3)", "Character (ch. 6)", "Quote (ch. 10)"],
+    waiting: "2 more things when you get there.",
+    stepsTitle: "The basics",
+    steps: [
+      { title: "Mark your progress", body: "By chapter, page or percentage." },
+      { title: "Open what you have read", body: "Notes, characters and quotes appear as you move through the book." },
+    ],
+    spoilersTitle: "No spoilers",
+    spoilersBody: "What lies ahead is not hidden on screen. The server does not send it.",
+    privateBody: "Private club. You need an invitation to join.",
+    byJuanjo: "Made by Juanjo for his friends.",
+  },
   units: {
     chapter: {
       name: "By chapter",

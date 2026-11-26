@@ -19,6 +19,24 @@ export const gl: Dictionary = {
     club: "Club",
     me: "A miña conta",
   },
+  landing: {
+    title: "Así se usa",
+    intro: "Cada persoa marca por onde vai. As notas ábrense cando chegas ao punto do libro ao que pertencen.",
+    demoTitle: "Un libro, dous avances",
+    youProgress: "Ti (cap. 12)",
+    friendProgress: "Uxía (cap. 17)",
+    demoItems: ["Nota (cap. 3)", "Personaxe (cap. 6)", "Cita (cap. 10)"],
+    waiting: "2 cousas máis cando chegues.",
+    stepsTitle: "O básico",
+    steps: [
+      { title: "Marca o teu avance", body: "Por capítulo, páxina ou porcentaxe." },
+      { title: "Abre o que xa liches", body: "Notas, personaxes e citas aparecen segundo avanzas." },
+    ],
+    spoilersTitle: "Sen spoilers",
+    spoilersBody: "O que queda por diante non se agocha na pantalla. O servidor non o envía.",
+    privateBody: "Club privado. Necesitas unha invitación para entrar.",
+    byJuanjo: "Feito por Juanjo para os seus amigos.",
+  },
   units: {
     chapter: {
       name: "Por capítulo",
