@@ -73,6 +73,7 @@ export function BookForm({
   return (
     <form
       className="flex flex-col gap-5"
+      autoComplete="off"
       // Not `action=`: React would reset the fields after an error, losing
       // what was typed. A success redirects anyway.
       onSubmit={(event) => {
@@ -108,6 +109,10 @@ export function BookForm({
               min={1}
               max={10000}
               required
+              // MonthField's month/year selects + a Spanish "Número…" label match
+              // Chromium's credit-card heuristic, which ignores `autocomplete="off"`.
+              // A recognized transient HTML token overrides the field back to unknown.
+              autoComplete="transaction-amount"
               defaultValue={initial.length ?? undefined}
             />
           </FormField>

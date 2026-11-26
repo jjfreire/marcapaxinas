@@ -59,7 +59,9 @@ test("month and year selects in Galician post the right month; the meetup is wri
 
   await admin.getByLabel("Título").fill("Memorias dun neno labrego");
   await admin.getByLabel("Autor/a").fill("Xosé Neira Vilas");
-  await admin.getByLabel("Número de capítulos").fill("12");
+  const length = admin.getByLabel("Número de capítulos");
+  await expect(length).toHaveAttribute("autocomplete", "transaction-amount");
+  await length.fill("12");
   await month.selectOption({ label: "Marzo" });
   await year.selectOption(String(nextYear));
 

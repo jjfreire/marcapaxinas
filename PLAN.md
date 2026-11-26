@@ -26,6 +26,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** public landing page on `/{gl,es,en}` for unauthenticated visitors (checkout-card demo with `Timeline` and `AheadMarker`, two basic steps, server-side spoiler note, explicit language selector), replacing the bare "need an invite" front door; 55 e2e tests pass.
 - **Done since:** CLI recovery script `scripts/login-link.mjs` (`pnpm login-link [<name-or-id>]`) to mint 15-minute one-time login links for any active member (including a locked-out sole admin), disambiguating duplicate names by UUID; 56 e2e tests pass.
 - **Done since:** crowded progress timelines collapse 4+ readers at the same position into one upright base seal plus a `+N` seal (pill-shaped for two digits) without swallowing neighbouring chapters, remove seal rotation, and expand inline on tap to list every reader with their avatar grouped by position; 57 e2e tests pass.
+- **Done since:** prevented Android Chrome from triggering credit-card autofill on the book form's chapter/page count (`autoComplete="off"` on `BookForm` and `autoComplete="transaction-amount"` on `length`, verified on a real Android device); 57 e2e tests pass.
 - **Next:** the club uses it; collect feedback. Then M5 (votes) and M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
 - **Last updated:** 2026-11-26.
 
