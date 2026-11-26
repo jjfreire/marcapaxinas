@@ -91,6 +91,8 @@ export const gl: Dictionary = {
     timelineLabel: "Por onde imos: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (ti)",
+    readersShow: "Ver os {count} lectores",
+    readersHide: "Ocultar lectores",
     finishedTitle: "Rematados",
     seeAllBooks: "Ver todos os libros do club",
     sectionCount: "{title} ({count})",

@@ -91,6 +91,8 @@ export const en: Dictionary = {
     timelineLabel: "Where we are: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (you)",
+    readersShow: "See all {count} readers",
+    readersHide: "Hide readers",
     finishedTitle: "Finished",
     seeAllBooks: "See all the club's books",
     sectionCount: "{title} ({count})",

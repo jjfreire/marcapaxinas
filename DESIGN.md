@@ -148,8 +148,8 @@ Square-ish: 4px corners on cards and controls, 6px on the top corners of section
 ## Components
 
 - **Book card**: label row (`label`: card number and who picked it), title, author in italic, then a 2px `stamp` rule. Below: the progress timeline, the meetup line in `typed`, my progress control and the link to the discussion.
-- **Progress timeline**: a 1.5px `ink` line with a tick per chapter (ticks at 45% opacity; for long books, ticks every 5 or 10), "cap. 1" and the last chapter at the ends in `typed`. Each reader is a seal on the line at their position: initial in bold, slightly rotated (between -8° and 6°). Mine is a filled `stamp` seal reading "TI"/"TÚ"/"YOU"; someone who finished is outlined in `stamp`; someone who hasn't started is `muted` at the start. The whole timeline has an `aria-label` that reads every position.
-- **Seal**: 30px circle, 1.5px border in its ink colour, bold initial. Overlapping seals (a book's readers) overlap by 6px.
+- **Progress timeline**: a 1.5px `ink` line with a tick per chapter (ticks at 45% opacity; for long books, ticks every 5 or 10), "cap. 1" and the last chapter at the ends in `typed`. Each reader is an upright seal on the line at their position: initial in bold. Mine is a filled `stamp` seal reading "TI"/"TÚ"/"YOU"; someone who finished is outlined in `stamp`; someone who hasn't started is `muted` at the start. Up to 3 readers at the same position stack vertically; 4 or more collapse into one base seal plus a `+N` seal (pill-shaped for two digits) above it, while reserving a lane for close neighbouring positions. Tapping the timeline or its toggle opens an inline list of all readers with their avatars grouped by position. The whole timeline has an `aria-label` that reads every position.
+- **Seal**: 30px circle (or 30px-tall pill for two-digit `+N`), 1.5px border in its ink colour, bold initial or count. Overlapping seals (a book's readers) overlap by 6px.
 - **Stamp text**: a position or state shown as stamped (e.g. "CAP. 9"): bold uppercase, 1.5px border in `stamp`, rotated about -3°.
 - **Apúntome**: `button-stamp`, 2px dashed `stamp` border, bold uppercase.
 - **Section tabs** (Notes / Characters / Quotes, and My books / All): card-index tabs. The current one is `card` with an `ink` border and no bottom border, and only it drops 1.5px over the `ink` line below to hide it, like an open card; the others have a `card-edge` border and `muted` text and stop above the line, so their edges never cross it.
@@ -162,7 +162,7 @@ Square-ish: 4px corners on cards and controls, 6px on the top corners of section
 ## Do's and Don'ts
 
 - Do keep one accent: if something red isn't yours or isn't a call to action, it shouldn't be red.
-- Do rotate only stamps and seals, and only a few degrees; respect `prefers-reduced-motion` for any stamping animation.
+- Do rotate only stamp text, and only a few degrees; respect `prefers-reduced-motion` for any stamping animation.
 - Don't use "·" as a separator anywhere: put things on separate lines, in separate spans with spacing, or in parentheses.
 - Don't add paper textures, grain, drop shadows with blur, gradients or emoji decoration (members' avatars are the only emoji).
 - Don't use cards for lists; use ruled lines.

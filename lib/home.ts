@@ -10,7 +10,7 @@ import type { Book } from "@/lib/data";
 // they are), never content: no spoiler rule applies, and nothing a member
 // wrote is read.
 
-export type Reader = { id: string; name: string; position: number };
+export type Reader = { id: string; name: string; avatar?: string | null; position: number };
 export type HomeBook = Book & { pickerName: string | null; readers: Reader[] };
 
 // `now` is the server's wall time ("YYYY-MM-DDTHH:mm", see currentWallTime).
@@ -47,7 +47,13 @@ export async function getHome(memberId: string, now: string) {
   const [rows, people] = await Promise.all([
     ids.length
       ? db
-          .select({ bookId: progress.bookId, id: members.id, name: members.name, position: progress.position })
+          .select({
+            bookId: progress.bookId,
+            id: members.id,
+            name: members.name,
+            avatar: members.avatar,
+            position: progress.position,
+          })
           .from(progress)
           .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
           .where(and(inArray(progress.bookId, ids), isNull(progress.leftAt)))
@@ -59,7 +65,9 @@ export async function getHome(memberId: string, now: string) {
   const withReaders = (book: Book): HomeBook => ({
     ...book,
     pickerName: people.find((p) => p.id === book.pickedBy)?.name ?? null,
-    readers: rows.filter((r) => r.bookId === book.id).map(({ id, name, position }) => ({ id, name, position })),
+    readers: rows
+      .filter((r) => r.bookId === book.id)
+      .map(({ id, name, avatar, position }) => ({ id, name, avatar, position })),
   });
 
   return {

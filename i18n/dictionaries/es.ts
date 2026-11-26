@@ -92,6 +92,8 @@ export const es = {
     timelineLabel: "Por dónde vamos: {list}",
     timelineReader: "{name}, {position}",
     timelineMe: "{name} (tú)",
+    readersShow: "Ver los {count} lectores",
+    readersHide: "Ocultar lectores",
     finishedTitle: "Terminados",
     seeAllBooks: "Ver todos los libros del club",
     sectionCount: "{title} ({count})",

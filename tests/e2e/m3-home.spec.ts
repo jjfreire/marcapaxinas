@@ -79,11 +79,25 @@ test("a crowded chapter stacks three rows of seals, then '+N'; the label still l
   await expect(timeline).toHaveAccessibleName(
     "Por dónde vamos: Antía, cap. 5; Bieito, cap. 5; Celso, cap. 5; Dores, cap. 5; Elvira, cap. 5; Olalla (tú), cap. 5",
   );
-  // Three rows: mine on the line, Antía above it, and the other four in
-  // one "+4" seal on top.
-  await expect(timeline.getByText("+4", { exact: true })).toBeVisible();
+  // Overflow (> 3 readers): mine on the line and one "+5" seal above it
+  // instead of picking one arbitrary other initial.
+  await expect(timeline.getByText("+5", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("A", { exact: true })).toHaveCount(0);
   await expect(timeline.getByText("B", { exact: true })).toHaveCount(0);
   await expect(timeline.getByText("TÚ", { exact: true })).toBeVisible();
+
+  // Tapping the inline readers disclosure reveals everyone by position,
+  // including people who were collapsed into "+4".
+  const bookCard = card(olalla, "Cantares gallegos");
+  const show = bookCard.getByRole("button", { name: "Ver los 6 lectores" });
+  await expect(show).toHaveAttribute("aria-expanded", "false");
+  await show.click();
+  const hide = bookCard.getByRole("button", { name: "Ocultar lectores" });
+  await expect(hide).toHaveAttribute("aria-expanded", "true");
+  await expect(bookCard.getByText("Bieito")).toBeVisible();
+  await expect(bookCard.getByText("Elvira")).toBeVisible();
+  await hide.click();
+  await expect(bookCard.getByText("Bieito")).toHaveCount(0);
 });
 
 test("finishing a book takes it off home", async () => {
@@ -116,4 +130,32 @@ test("a book finished before its meetup stays on home until the meetup", async (
   // The way to the club's whole shelf.
   await olalla.getByRole("link", { name: "Ver todos los libros del club" }).click();
   await expect(olalla.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "page");
+});
+
+test("15 readers (14 on cap. 5, 1 neighbour on cap. 6) show TÚ, '+13' and 'X'", async ({ browser }) => {
+  const crowded = await newBook("Follas novas", 22);
+  const names = [
+    "Alba", "Branca", "Carmela", "Damián", "Erea", "Fuco", "Galla",
+    "Iago", "Lía", "Marcos", "Marta", "Noa", "Sabela",
+  ];
+  const sameSpot = await Promise.all(names.map((n) => newMember(browser, n)));
+  const neighbour = await newMember(browser, "Xela");
+  await setProgress(olallaId, crowded, 5);
+  for (const m of sameSpot) await setProgress(m.id, crowded, 5);
+  // Adjacent chapter (< MIN_GAP = 11% on a 22-chapter book) stays visible as its own seal.
+  await setProgress(neighbour.id, crowded, 6);
+
+  await olalla.goto("/es");
+  const bookCard = card(olalla, "Follas novas");
+  const timeline = bookCard.getByRole("img");
+  await expect(timeline.getByText("TÚ", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("+13", { exact: true })).toBeVisible();
+  await expect(timeline.getByText("X", { exact: true })).toBeVisible();
+
+  await bookCard.getByRole("button", { name: "Ver los 15 lectores" }).click();
+  const readersList = bookCard.getByRole("list");
+  await expect(readersList.getByText("cap. 6")).toBeVisible();
+  await expect(readersList.getByText("Xela")).toBeVisible();
+  await expect(readersList.getByText("Marta")).toBeVisible();
+  await expect(readersList.getByText("cap. 5 (14)")).toBeVisible();
 });

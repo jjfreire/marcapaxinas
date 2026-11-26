@@ -170,7 +170,7 @@ function BookCard({
         <p className="italic">{book.author}</p>
         <div className="mt-1 h-0.5 bg-stamp" aria-hidden />
       </header>
-      <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} />
+      <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
       <MeetingLine book={book} dict={dict} locale={locale} />
       <ProgressForm book={book} mine={book.position} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>

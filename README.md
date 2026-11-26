@@ -14,7 +14,7 @@ Everyone marks how far they've read (by chapter, page or %, as the club prefers)
 
 Planned for the first version:
 
-- The month's books (one, or several to debate together), who's reading each, and how far they've got.
+- The month's books (one, or several to debate together), who's reading each, and how far they've got on a progress timeline with an expandable reader list.
 - Notes and replies anchored to a chapter (or page, or %), hidden from anyone who hasn't got there.
 - Character cards with each member's take, which can change as the book goes on.
 - Saved quotes.
