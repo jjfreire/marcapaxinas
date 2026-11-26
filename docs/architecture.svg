@@ -79,9 +79,10 @@
     <use href="#i-vercel" x="852" y="308" width="22" height="22" fill="#000000"/>
     <use href="#i-turso" x="880" y="308" width="22" height="22" fill="#1A9C80"/>
     <text x="912" y="325" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Vercel Hobby + Turso</text>
-    <text x="852" y="352" font-size="12" font-weight="400" fill="#334155" text-anchor="start">Serverless, free tiers. Our club: marcapaxinas.vercel.app</text>
-    <text x="852" y="369" font-size="12" font-weight="400" fill="#334155" text-anchor="start">No disk: the data lives in Turso.</text>
-    <text x="852" y="392" font-size="12" font-weight="400" fill="#475569" text-anchor="start">DATABASE_URL=libsql://… + auth token</text>
-    <text x="852" y="409" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Turso: hosted SQLite; Supabase-owned.</text>
+    <text x="852" y="348" font-size="11" font-weight="400" fill="#334155" text-anchor="start">Serverless, free tiers. Our club:</text>
+    <text x="852" y="363" font-size="11" font-weight="400" fill="#334155" text-anchor="start">marcapaxinas.vercel.app</text>
+    <text x="852" y="378" font-size="11" font-weight="400" fill="#334155" text-anchor="start">No disk: the data lives in Turso.</text>
+    <text x="852" y="397" font-size="11" font-weight="400" fill="#475569" text-anchor="start">DATABASE_URL=libsql://… + auth token</text>
+    <text x="852" y="414" font-size="11" font-weight="400" fill="#64748B" text-anchor="start">Turso: hosted SQLite; Supabase-owned.</text>
 
 </svg>
