@@ -24,6 +24,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** M4 member management (both reviews passed in two rounds): soft removal (`members.removed_at`) that keeps what they wrote, admin roles with "one admin remains" re-checked inside the transaction, leaving from Me with a random admin handover. Known minor gaps from the review: the forged-removal e2e lacks a positive control for the removal action id; `leaveClub` doesn't re-check the member is still active (harmless).
 - **Done since:** **M4 is done.** Our club runs at `https://marcapaxinas.vercel.app` (Vercel Hobby, function region next to the Turso database in `aws-eu-west-1`; env vars for Production only). The club was created by the maintainer on 2026-11-26. 55 e2e tests pass.
 - **Done since:** public landing page on `/{gl,es,en}` for unauthenticated visitors (checkout-card demo with `Timeline` and `AheadMarker`, two basic steps, server-side spoiler note, explicit language selector), replacing the bare "need an invite" front door; 55 e2e tests pass.
+- **Done since:** CLI recovery script `scripts/login-link.mjs` (`pnpm login-link [<name-or-id>]`) to mint 15-minute one-time login links for any active member (including a locked-out sole admin), disambiguating duplicate names by UUID; 56 e2e tests pass.
 - **Next:** the club uses it; collect feedback. Then M5 (votes) and M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
 - **Last updated:** 2026-11-26.
 
@@ -124,6 +125,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - Our club deploys to a free `*.vercel.app` address (the maintainer will be walked through setting it up). The PWA icon is a stamp-red bookmark ribbon on paper. (2026-11-26)
 - Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)
 - The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)
+- Lost login recovery is CLI-only (no UI for admins to mint links for others): anyone with `DATABASE_URL` (+ `DATABASE_AUTH_TOKEN`) can run `scripts/login-link.mjs` with a member's name or UUID to issue a 15-minute one-time login link; calling it with no arguments or an ambiguous name lists active members with their UUIDs and current reads. (2026-11-26)
 
 ## Open questions
 

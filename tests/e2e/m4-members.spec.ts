@@ -3,6 +3,8 @@
 // is soft: the member loses access and leaves every list, but what they
 // wrote stays under their name.
 
+import { execFileSync } from "node:child_process";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { BASE_URL, clubCounts, emptyClub, ensureClub, newBook, newMember, newNote, setProgress } from "./fixtures";
@@ -233,4 +235,39 @@ test("two admins removing each other at once leave one admin in the club", async
   // without the other's row, the loser's as the invite screen.
   for (const c of confirms) await expect(c).toBeHidden();
   expect(await clubCounts()).toEqual({ members: 1, admins: 1 });
+});
+
+test("CLI login-link recovers an account and disambiguates duplicate names by id", async ({ browser }) => {
+  await emptyClub();
+  const removed = await newMember(browser, "Lucía", { avatar: "🐢" });
+  await emptyClub(removed.id);
+  const luciaA = await newMember(browser, "Lucía", { avatar: "🦊", admin: true });
+  const luciaB = await newMember(browser, "Lucía", { avatar: "🐙" });
+
+  const env = { ...process.env, DATABASE_URL: "file:./data/e2e.db" };
+  let ambiguousStderr = "";
+  let exitStatus = 0;
+  try {
+    execFileSync("node", ["scripts/login-link.mjs", "lucía"], { env, encoding: "utf8", stdio: "pipe" });
+  } catch (err) {
+    const e = err as { status?: number; stderr?: string };
+    exitStatus = e.status ?? 0;
+    ambiguousStderr = e.stderr ?? "";
+  }
+  expect(exitStatus).toBe(1);
+  expect(ambiguousStderr).toContain(luciaA.id);
+  expect(ambiguousStderr).toContain(luciaB.id);
+  expect(ambiguousStderr).not.toContain(removed.id);
+
+  const stdout = execFileSync("node", ["scripts/login-link.mjs", luciaA.id], { env, encoding: "utf8" });
+  const path = stdout.match(/\/(?:gl|es|en)\/login\/\S+/)?.[0];
+  expect(path).toBeTruthy();
+
+  const fresh = await (await browser.newContext({ locale: "es-ES" })).newPage();
+  await fresh.goto(path!);
+  await expect(fresh.getByText("Vas a entrar como Lucía.")).toBeVisible();
+  await fresh.getByRole("button", { name: "Entrar" }).click();
+  await expect(fresh).toHaveURL(/\/es$/);
+  await fresh.goto("/es/me");
+  await expect(fresh.getByRole("heading", { name: "🦊 Lucía" })).toBeVisible();
 });

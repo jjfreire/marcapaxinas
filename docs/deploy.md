@@ -73,3 +73,21 @@ Every push to the repository's main branch deploys again (migrations included). 
 ### A custom domain (optional)
 
 In Vercel, **Settings → Domains**, add yours and follow the DNS instructions. Nothing in the app needs to change.
+
+## Recovering a lost login
+
+If someone loses their browser cookies on their only device (including the sole admin), whoever hosts the instance can issue a 15-minute, one-time login link from the CLI.
+
+- **Docker**:
+
+  ```sh
+  docker compose exec marcapaxinas node scripts/login-link.mjs "Name"
+  ```
+
+- **Vercel + Turso** (from your local clone, using the production database credentials):
+
+  ```sh
+  DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... pnpm login-link "Name"
+  ```
+
+Run the command without arguments to list active members with their UUIDs, avatars, join dates and current books. If two members share a name, the command prints the matching members and asks you to re-run with the exact UUID. Send the printed `https://<your-address>/<locale>/login/...` path to that person.
