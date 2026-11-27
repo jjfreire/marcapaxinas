@@ -12,9 +12,11 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentWallTime } from "@/lib/data";
-import { formatMeeting, formatMonth } from "@/lib/format";
+import { formatDeadline, formatMeeting, formatMonth } from "@/lib/format";
 import type { Book } from "@/lib/data";
+import type { Phase, Vote } from "@/lib/votes";
 import { getHome, type HomeBook } from "@/lib/home";
+import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
 
 export default function HomePage() {
@@ -32,7 +34,12 @@ function Home() {
   return memberPage(async ({ member, club, dict, locale }) => {
     const now = await currentWallTime();
     const month = now.slice(0, 7);
-    const home = await getHome(member.id, now);
+    const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(new Date())]);
+    // A vote running (or waiting for its winner) comes first: it has a
+    // deadline, and nobody should miss it.
+    const voteCards = liveVotes.map(({ vote, phase }) => (
+      <VoteCard key={vote.id} vote={vote} phase={phase} zone={club.timeZone} dict={dict} locale={locale} />
+    ));
     const addLink = canAddBooks(member, club) && (
       <Link
         href={`/${locale}/books/new`}
@@ -46,6 +53,7 @@ function Home() {
       return (
         <>
           <Title>{formatMonth(locale, month)}</Title>
+          {voteCards}
           <p className="text-muted-foreground">{dict.home.noBook}</p>
           {addLink}
         </>
@@ -55,6 +63,7 @@ function Home() {
     return (
       <>
         <Title>{formatMonth(locale, month)}</Title>
+        {voteCards}
         <HomeSection id="home-reading" title={dict.home.readingTitle} count={home.reading.length} dict={dict}>
           {home.reading.length === 0 ? (
             <p className="text-muted-foreground">
@@ -181,6 +190,43 @@ function BookCard({
 // way back to the conversation. No timeline or progress control. Compact
 // and quiet, flat on the paper with no stacked edge: it's done and only
 // waits for the meetup.
+function VoteCard({
+  vote,
+  phase,
+  zone,
+  dict,
+  locale,
+}: {
+  vote: Vote;
+  phase: Phase;
+  zone: string;
+  dict: Dictionary;
+  locale: Locale;
+}) {
+  const v = dict.votes;
+  const line =
+    phase === "call"
+      ? fmt(v.homeCall, { date: formatDeadline(locale, vote.suggestUntil, zone) })
+      : phase === "voting"
+        ? fmt(v.homeVoting, { date: formatDeadline(locale, vote.voteUntil, zone) })
+        : v.homeClosed;
+  return (
+    <article
+      aria-labelledby={`vote-${vote.id}`}
+      className="flex flex-col gap-1.5 rounded-md border-2 border-stamp bg-card px-4 py-3 text-card-foreground"
+    >
+      <Kicker className="text-stamp">{v.kicker}</Kicker>
+      <h2 id={`vote-${vote.id}`} className="font-serif text-xl leading-snug font-bold">
+        {fmt(v.title, { month: formatMonth(locale, vote.month) })}
+      </h2>
+      <p>{line}</p>
+      <Link href={`/${locale}/votes/${vote.id}`} className={cn(buttonVariants(), "mt-1 self-start")}>
+        {v.goToVote}
+      </Link>
+    </article>
+  );
+}
+
 function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
   return (
     <article

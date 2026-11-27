@@ -162,7 +162,7 @@ export function BookForm({
 // Month and year as two selects in the app's language (the native month
 // input speaks the phone's language and overflows on iOS). They post one
 // `month=YYYY-MM`, the shape the actions validate.
-function MonthField({
+export function MonthField({
   initial,
   names,
   currentYear,

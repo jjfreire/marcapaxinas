@@ -1,0 +1,394 @@
+import { cn } from "cn";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { type ReactNode, Suspense } from "react";
+
+import { CancelButton } from "@/app/[lang]/club/cancel-button";
+import { FormField, PageSkeleton, Panel, StampText, Title } from "@/components/blocks";
+import { ComposeForm } from "@/components/compose-form";
+import { RefreshForm } from "@/components/refresh-form";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { limits } from "@/db/schema";
+import { fmt, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/es";
+import type { Member } from "@/lib/auth";
+import type { Club } from "@/lib/data";
+import { formatDeadline, formatMonth, plural } from "@/lib/format";
+import { memberPage } from "@/lib/page";
+import { type Candidate, getVoteRow, getVoteView, type Vote } from "@/lib/votes";
+
+import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
+
+export default function VotePage({ params }: PageProps<"/[lang]/votes/[id]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <VoteScreen params={params} />
+    </Suspense>
+  );
+}
+
+type View = Awaited<ReturnType<typeof getVoteView>>;
+type Ctx = { vote: Vote; view: View; member: Member; club: Club; dict: Dictionary; locale: Locale; now: Date };
+
+// One vote: the call (suggest your book), the voting (your 3-2-1 stamps)
+// or the results. What's hidden before it closes (anonymous authors,
+// everyone else's stamps) is never read for the page: see lib/votes.ts.
+async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "params">) {
+  const { id } = await params;
+  return memberPage(async ({ member, club, dict, locale }) => {
+    const vote = /^[0-9a-f-]{36}$/.test(id) ? await getVoteRow(id) : null;
+    if (!vote) notFound();
+    await connection();
+    const now = new Date();
+    const view = await getVoteView(vote, member.id, now);
+    const ctx: Ctx = { vote, view, member, club, dict, locale, now };
+    const v = dict.votes;
+    const status = {
+      call: fmt(v.call, { date: formatDeadline(locale, vote.suggestUntil, club.timeZone) }),
+      voting: fmt(v.voting, { date: formatDeadline(locale, vote.voteUntil, club.timeZone) }),
+      closed: v.closed,
+      done: v.done,
+      cancelled: v.cancelled,
+    }[view.phase];
+
+    return (
+      <>
+        <Title>{fmt(v.title, { month: formatMonth(locale, vote.month) })}</Title>
+        <p className="font-medium">{status}</p>
+        {view.phase === "call" && <Call {...ctx} />}
+        {view.phase === "voting" && <Voting {...ctx} />}
+        {(view.phase === "closed" || view.phase === "done") && <Results {...ctx} />}
+        {member.isAdmin && (view.phase === "call" || view.phase === "voting" || view.phase === "closed") && (
+          <Manage {...ctx} />
+        )}
+      </>
+    );
+  });
+}
+
+function Call(ctx: Ctx) {
+  const { view } = ctx;
+  const mine = view.candidates.some((c) => c.mine);
+  return (
+    <>
+      <Candidates {...ctx} />
+      {!mine && <SuggestForm {...ctx} />}
+    </>
+  );
+}
+
+function Voting(ctx: Ctx) {
+  const { view, vote, dict } = ctx;
+  const v = dict.votes;
+  const voted = view.myStamps.size > 0;
+  return (
+    <>
+      <Candidates {...ctx} />
+      <Panel className="flex flex-col gap-4">
+        <h2 className="font-serif text-lg font-bold">{v.stampsTitle}</h2>
+        <p className="text-muted-foreground">{view.values.length === 1 ? v.stampsHelpOne : v.stampsHelpOther}</p>
+        {voted && <p className="text-sm">{v.castSaved}</p>}
+        <ComposeForm
+          action={castStamps}
+          hidden={{ voteId: vote.id }}
+          submitLabel={voted ? v.recast : v.cast}
+          messages={{
+            invalidForm: dict.common.invalidForm,
+            forbidden: dict.common.forbidden,
+            stampEvery: v.stampEvery,
+            stampDifferent: v.stampDifferent,
+            votingClosed: v.votingClosed,
+          }}
+        >
+          {view.values.map((points) => (
+            <FormField key={points} id={`p${points}`} label={fmt(v.stamp, { points: plural(v.points, points) })}>
+              <NativeSelect id={`p${points}`} name={`p${points}`} defaultValue={view.myStamps.get(points) ?? ""} required>
+                <NativeSelectOption value="">{v.choose}</NativeSelectOption>
+                {view.candidates.map((c) => (
+                  <NativeSelectOption key={c.id} value={c.id}>
+                    {c.title}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </FormField>
+          ))}
+        </ComposeForm>
+        <p className="text-sm text-muted-foreground">{v.hiddenUntilClose}</p>
+      </Panel>
+    </>
+  );
+}
+
+function Results(ctx: Ctx) {
+  const { view, vote, member, dict, locale } = ctx;
+  const v = dict.votes;
+  const top = view.winners;
+  const note =
+    view.candidates.length === 0
+      ? v.noWinner
+      : view.candidates.length === 1
+        ? v.single
+        : top.length > 1
+          ? v.tie
+          : null;
+  return (
+    <section aria-labelledby="results-title" className="flex flex-col gap-3">
+      <h2 id="results-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
+        {v.resultsTitle}
+      </h2>
+      {view.voters !== null && view.candidates.length > 1 && (
+        <p className="text-sm text-muted-foreground">{plural(v.voters, view.voters)}</p>
+      )}
+      {note && <p>{note}</p>}
+      {view.candidates.length > 0 && (
+        <ol className="border-b border-rule">
+          {view.candidates.map((c) => (
+            <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
+              <CandidateHead c={c} dict={dict}>
+                {view.candidates.length > 1 && (
+                  <span className="shrink-0 font-bold tabular-nums">{plural(v.points, c.points ?? 0)}</span>
+                )}
+              </CandidateHead>
+              {top.length === 1 && top[0] === c.id && view.candidates.length > 1 && (
+                <span className="self-start">
+                  <StampText>{v.winner}</StampText>
+                </span>
+              )}
+              {c.stampedBy.length > 0 && (
+                <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                  {c.stampedBy.map((s) => (
+                    <li key={`${s.name}-${s.points}`} className="inline-flex items-center gap-1">
+                      <span aria-hidden>{s.avatar ?? "🙂"}</span>
+                      <span>
+                        {s.name} ({s.points})
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {view.phase === "closed" && member.isAdmin && top.includes(c.id) && (
+                <ComposeForm
+                  action={confirmWinner}
+                  hidden={{ voteId: vote.id, suggestionId: c.id, lang: locale }}
+                  submitLabel={fmt(v.confirm, { title: c.title, month: formatMonth(locale, vote.month) })}
+                  messages={{
+                    invalidForm: dict.common.invalidForm,
+                    forbidden: dict.common.forbidden,
+                    notWinner: v.notWinner,
+                    missingLength: v.missingLength,
+                  }}
+                >
+                  {null}
+                </ComposeForm>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {view.phase === "closed" && !member.isAdmin && view.candidates.length > 0 && (
+        <p className="text-muted-foreground">{v.waitingConfirm}</p>
+      )}
+      {view.phase === "done" && vote.bookId && (
+        <Link href={`/${locale}/books/${vote.bookId}`} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
+          {dict.bookPage.goToDiscussion}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; children?: ReactNode }) {
+  const v = dict.votes;
+  const by = c.mine ? (c.anonymous ? v.yoursAnonymous : v.yours) : c.by ? fmt(v.by, { name: c.by.name }) : v.byAnonymous;
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-serif text-lg leading-snug font-bold">{c.title}</h3>
+        {children}
+      </div>
+      <p className="-mt-1 italic">{c.author}</p>
+      {c.reason && <p className="text-muted-foreground">{c.reason}</p>}
+      <p className={cn("text-sm", c.mine ? "font-bold text-stamp" : "text-muted-foreground")}>
+        {c.by?.avatar && !c.mine && <span aria-hidden>{c.by.avatar} </span>}
+        {by}
+      </p>
+    </>
+  );
+}
+
+function Candidates(ctx: Ctx) {
+  const { view, dict, member, club, now } = ctx;
+  const v = dict.votes;
+  const windowMs = club.editWindowMinutes * 60_000;
+  return (
+    <section aria-labelledby="candidates-title" className="flex flex-col gap-3">
+      <h2 id="candidates-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
+        {v.candidatesTitle} ({view.candidates.length})
+      </h2>
+      {view.candidates.length === 0 ? (
+        <p className="text-muted-foreground">{v.noCandidates}</p>
+      ) : (
+        <ul className="border-b border-rule">
+          {view.candidates.map((c) => {
+            const canFix = c.mine && now.getTime() - c.createdAt.getTime() < windowMs;
+            const canWithdraw = view.phase === "call" && (c.mine || member.isAdmin);
+            return (
+              <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
+                <CandidateHead c={c} dict={dict} />
+                {(canFix || canWithdraw) && (
+                  <div className="flex flex-wrap items-center gap-x-4">
+                    {canFix && (
+                      <details className="w-full">
+                        <summary
+                          className={cn(
+                            buttonVariants({ variant: "link" }),
+                            "cursor-pointer list-none px-0 text-sm [&::-webkit-details-marker]:hidden",
+                          )}
+                        >
+                          {v.fix}
+                        </summary>
+                        <div className="mt-2 flex flex-col gap-3">
+                          <p className="text-sm text-muted-foreground">
+                            {fmt(v.fixHint, { minutes: club.editWindowMinutes })}
+                          </p>
+                          <ComposeForm
+                            action={fixSuggestion}
+                            hidden={{ suggestionId: c.id }}
+                            submitLabel={dict.common.save}
+                            messages={{
+                              invalidForm: dict.common.invalidForm,
+                              forbidden: dict.common.forbidden,
+                              editExpired: v.editExpired,
+                              callClosed: v.callClosed,
+                            }}
+                          >
+                            <FormField id={`fix-title-${c.id}`} label={dict.book.title}>
+                              <Input id={`fix-title-${c.id}`} name="title" required maxLength={200} defaultValue={c.title} />
+                            </FormField>
+                            <FormField id={`fix-author-${c.id}`} label={dict.book.author}>
+                              <Input id={`fix-author-${c.id}`} name="author" required maxLength={200} defaultValue={c.author} />
+                            </FormField>
+                          </ComposeForm>
+                        </div>
+                      </details>
+                    )}
+                    {canWithdraw && (
+                      <RefreshForm action={withdrawSuggestion}>
+                        <input type="hidden" name="suggestionId" value={c.id} />
+                        <Button
+                          type="submit"
+                          variant="link"
+                          className="px-0 text-sm text-muted-foreground"
+                          aria-label={fmt(v.withdrawFor, { title: c.title })}
+                        >
+                          {c.mine ? v.withdraw : v.withdrawAny}
+                        </Button>
+                      </RefreshForm>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function SuggestForm({ vote, club, dict }: Ctx) {
+  const v = dict.votes;
+  const optional = (label: string) => `${label} (${dict.book.optional})`;
+  return (
+    <Panel className="flex flex-col gap-4">
+      <h2 className="font-serif text-lg font-bold">{v.suggestTitle}</h2>
+      <p className="text-muted-foreground">{v.suggestHelp}</p>
+      <ComposeForm
+        action={suggestBook}
+        hidden={{ voteId: vote.id }}
+        submitLabel={v.submitSuggestion}
+        messages={{
+          invalidForm: dict.common.invalidForm,
+          forbidden: dict.common.forbidden,
+          alreadySuggested: v.alreadySuggested,
+          callClosed: v.callClosed,
+        }}
+      >
+        <FormField id="title" label={dict.book.title}>
+          <Input id="title" name="title" required maxLength={200} autoComplete="off" />
+        </FormField>
+        <FormField id="author" label={dict.book.author}>
+          <Input id="author" name="author" required maxLength={200} autoComplete="off" />
+        </FormField>
+        {club.anchorUnit !== "percent" && (
+          <FormField id="length" label={dict.units[club.anchorUnit].length}>
+            <Input
+              id="length"
+              name="length"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={10000}
+              required
+              autoComplete="transaction-amount"
+            />
+          </FormField>
+        )}
+        <FormField id="reason" label={optional(v.reason)}>
+          <Textarea id="reason" name="reason" maxLength={limits.suggestionReason} rows={3} />
+        </FormField>
+        <div className="flex flex-col gap-1">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input type="checkbox" name="anonymous" className="size-5 accent-stamp" aria-describedby="anonymous-warning" />
+            <span>{v.anonymous}</span>
+          </label>
+          <p id="anonymous-warning" className="text-sm text-muted-foreground">
+            {v.anonymousWarning}
+          </p>
+        </div>
+      </ComposeForm>
+    </Panel>
+  );
+}
+
+// For admins: end the current phase now, or cancel the vote after
+// confirming here (no browser dialog).
+function Manage({ vote, view, dict, locale }: Ctx) {
+  const v = dict.votes;
+  const summary = cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden");
+  return (
+    <details className="mt-2">
+      <summary className={summary}>{v.manage}</summary>
+      <div className="mt-3 flex flex-col items-start gap-4">
+        {(view.phase === "call" || view.phase === "voting") && (
+          <RefreshForm action={closePhase}>
+            <input type="hidden" name="voteId" value={vote.id} />
+            <Button type="submit" variant="outline">
+              {view.phase === "call" ? v.closeCall : v.closeVoting}
+            </Button>
+          </RefreshForm>
+        )}
+        <details className="w-full">
+          <summary className={summary}>{v.cancel}</summary>
+          <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+            <p>{v.cancelWarning}</p>
+            <div className="flex flex-wrap gap-3">
+              <form action={cancelVote}>
+                <input type="hidden" name="voteId" value={vote.id} />
+                <input type="hidden" name="lang" value={locale} />
+                <Button type="submit" variant="destructive">
+                  {v.cancelConfirm}
+                </Button>
+              </form>
+              <CancelButton label={v.keep} />
+            </div>
+          </div>
+        </details>
+      </div>
+    </details>
+  );
+}

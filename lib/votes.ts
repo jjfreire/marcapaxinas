@@ -1,0 +1,154 @@
+import "server-only";
+
+import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+
+import { db } from "@/db";
+import { members, stamps, suggestions, votes } from "@/db/schema";
+
+// M5 votes (PLAN.md, decided 2026-11-25 and 2026-11-27). What stays
+// hidden is decided here, on the server: an anonymous suggestion's author
+// and everyone else's stamps never leave it before the vote closes.
+
+export type Vote = typeof votes.$inferSelect;
+
+// "call": members put forward their book; "voting": 3-2-1 stamps;
+// "closed": results are out, waiting for an admin to confirm the winner;
+// "done": confirmed; "cancelled". With fewer than two candidates there is
+// nothing to vote, so the call goes straight to "closed".
+export type Phase = "call" | "voting" | "closed" | "done" | "cancelled";
+
+export function votePhase(vote: Vote, now: Date, candidates: number): Phase {
+  if (vote.cancelledAt) return "cancelled";
+  if (vote.confirmedAt) return "done";
+  if (now < vote.suggestUntil) return "call";
+  if (now < vote.voteUntil && candidates >= 2) return "voting";
+  return "closed";
+}
+
+// The stamps each member places: one fewer than there are candidates, at
+// most three (2 candidates: [1]; 3: [2, 1]; 4 or more: [3, 2, 1]).
+export function stampValues(candidates: number): number[] {
+  const n = Math.max(0, Math.min(3, candidates - 1));
+  return Array.from({ length: n }, (_, i) => n - i);
+}
+
+export async function getVoteRow(id: string): Promise<Vote | null> {
+  const [vote] = await db.select().from(votes).where(eq(votes.id, id));
+  return vote ?? null;
+}
+
+export async function countSuggestions(voteId: string) {
+  return db.$count(suggestions, eq(suggestions.voteId, voteId));
+}
+
+// A vote still running or waiting for its winner: not cancelled, not
+// confirmed, and either before its voting deadline or with candidates to
+// confirm. At most one per month (openVote checks it).
+export async function listLiveVotes(now: Date) {
+  const rows = await db
+    .select()
+    .from(votes)
+    .where(and(isNull(votes.cancelledAt), isNull(votes.confirmedAt)))
+    .orderBy(asc(votes.month), asc(votes.createdAt));
+  const counts = await countByVote(rows.map((v) => v.id));
+  return rows
+    .map((vote) => ({ vote, candidates: counts.get(vote.id) ?? 0 }))
+    .filter(({ vote, candidates }) => now < vote.voteUntil || candidates > 0)
+    .map(({ vote, candidates }) => ({ vote, candidates, phase: votePhase(vote, now, candidates) }));
+}
+
+async function countByVote(ids: string[]) {
+  const counts = new Map<string, number>();
+  if (ids.length === 0) return counts;
+  const rows = await db.select({ voteId: suggestions.voteId }).from(suggestions).where(inArray(suggestions.voteId, ids));
+  for (const r of rows) counts.set(r.voteId, (counts.get(r.voteId) ?? 0) + 1);
+  return counts;
+}
+
+export async function liveVoteForMonth(month: string, now: Date) {
+  return (await listLiveVotes(now)).find(({ vote }) => vote.month === month) ?? null;
+}
+
+export type Candidate = {
+  id: string;
+  title: string;
+  author: string;
+  length: number | null;
+  reason: string | null;
+  anonymous: boolean;
+  mine: boolean;
+  createdAt: Date;
+  // Null while the author is hidden (anonymous, before the vote closes).
+  by: { id: string; name: string; avatar: string | null } | null;
+  // Only once the vote has closed: the points and who stamped it.
+  points: number | null;
+  stampedBy: { name: string; avatar: string | null; points: number }[];
+};
+
+// Everything the vote's page shows to `viewerId`, already filtered.
+export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
+  const rows = await db
+    .select({
+      id: suggestions.id,
+      memberId: suggestions.memberId,
+      title: suggestions.title,
+      author: suggestions.author,
+      length: suggestions.length,
+      reason: suggestions.reason,
+      anonymous: suggestions.anonymous,
+      createdAt: suggestions.createdAt,
+      name: members.name,
+      avatar: members.avatar,
+    })
+    .from(suggestions)
+    .innerJoin(members, eq(members.id, suggestions.memberId))
+    .where(eq(suggestions.voteId, vote.id))
+    .orderBy(asc(suggestions.createdAt));
+
+  const phase = votePhase(vote, now, rows.length);
+  const revealed = phase === "closed" || phase === "done";
+
+  // Before it closes, only the viewer's own stamps are read at all.
+  const stampRows = await db
+    .select({
+      suggestionId: stamps.suggestionId,
+      memberId: stamps.memberId,
+      points: stamps.points,
+      name: members.name,
+      avatar: members.avatar,
+    })
+    .from(stamps)
+    .innerJoin(members, eq(members.id, stamps.memberId))
+    .where(revealed ? eq(stamps.voteId, vote.id) : and(eq(stamps.voteId, vote.id), eq(stamps.memberId, viewerId)))
+    .orderBy(desc(stamps.points), asc(members.name));
+
+  const candidates: Candidate[] = rows.map((r) => {
+    const mine = r.memberId === viewerId;
+    const stampedBy = revealed ? stampRows.filter((s) => s.suggestionId === r.id) : [];
+    return {
+      id: r.id,
+      title: r.title,
+      author: r.author,
+      length: r.length,
+      reason: r.reason,
+      anonymous: r.anonymous,
+      mine,
+      createdAt: r.createdAt,
+      by: !r.anonymous || revealed || mine ? { id: r.memberId, name: r.name, avatar: r.avatar } : null,
+      points: revealed ? stampedBy.reduce((sum, s) => sum + s.points, 0) : null,
+      stampedBy: stampedBy.map(({ name, avatar, points }) => ({ name, avatar, points })),
+    };
+  });
+
+  if (revealed) candidates.sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || +a.createdAt - +b.createdAt);
+  const top = revealed && candidates.length > 0 ? (candidates[0].points ?? 0) : null;
+  // Who an admin may confirm: the candidates with the most points (a tie
+  // is theirs to break), or the only one.
+  const winners = top === null ? [] : candidates.filter((c) => c.points === top).map((c) => c.id);
+  const myStamps = new Map(
+    stampRows.filter((s) => s.memberId === viewerId).map((s) => [s.points, s.suggestionId] as const),
+  );
+  const voters = revealed ? new Set(stampRows.map((s) => s.memberId)).size : null;
+
+  return { phase, candidates, winners, myStamps, voters, values: stampValues(rows.length) };
+}

@@ -16,7 +16,12 @@ export function BottomNav({ locale, labels }: { locale: Locale; labels: Labels }
     { href: base, label: labels.home, current: pathname === base },
     // A book's pages belong to Books (they're reached from its shelf too).
     { href: `${base}/books`, label: labels.books, current: pathname.startsWith(`${base}/books`) },
-    { href: `${base}/club`, label: labels.club, current: pathname.startsWith(`${base}/club`) },
+    // Votes are opened from Club, so their pages belong to it.
+    {
+      href: `${base}/club`,
+      label: labels.club,
+      current: pathname.startsWith(`${base}/club`) || pathname.startsWith(`${base}/votes`),
+    },
     { href: `${base}/me`, label: labels.me, current: pathname.startsWith(`${base}/me`) },
   ];
   return (

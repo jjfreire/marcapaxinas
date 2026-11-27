@@ -16,12 +16,15 @@ const WALL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 // know Galician dates. Built from Field parts rather than FormField, which
 // would replace the input's aria-describedby.
 export function MeetingAtField({
+  id = "meetingAt",
   label,
   preview,
   format,
   initial,
   error,
 }: {
+  // Also the field's name; vote deadlines use it too.
+  id?: string;
   label: string;
   preview: string; // "Quedada: {date}"
   format: MeetingFormat;
@@ -30,23 +33,23 @@ export function MeetingAtField({
 }) {
   const [value, setValue] = useState(initial ?? "");
   const text = WALL_TIME.test(value) ? fmt(preview, { date: formatMeetingWith(format, value.slice(0, 16)) }) : "";
-  const describedBy = ["meetingAt-preview", error && "meetingAt-error"].filter(Boolean).join(" ");
+  const describedBy = [`${id}-preview`, error && `${id}-error`].filter(Boolean).join(" ");
   return (
     <Field data-invalid={error ? true : undefined}>
-      <FieldLabel htmlFor="meetingAt">{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
-        id="meetingAt"
-        name="meetingAt"
+        id={id}
+        name={id}
         type="datetime-local"
         defaultValue={initial}
         onChange={(event) => setValue(event.currentTarget.value)}
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
       />
-      <p id="meetingAt-preview" aria-live="polite" className="text-sm text-muted-foreground empty:-mt-2">
+      <p id={`${id}-preview`} aria-live="polite" className="text-sm text-muted-foreground empty:-mt-2">
         {text}
       </p>
-      {error && <FieldError id="meetingAt-error">{error}</FieldError>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   );
 }

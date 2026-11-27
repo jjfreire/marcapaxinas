@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { memberPage } from "@/lib/page";
+import { timeZones } from "@/lib/zoned";
 
 import { ClubForm } from "./club-form";
 
@@ -26,7 +27,9 @@ function ClubSettings() {
               anchorUnit: club.anchorUnit,
               editWindowMinutes: club.editWindowMinutes,
               booksAddedBy: club.booksAddedBy,
+              timeZone: club.timeZone,
             }}
+            timeZones={timeZones()}
           />
         </Panel>
       </>

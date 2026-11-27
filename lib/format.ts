@@ -1,5 +1,6 @@
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
+import { instantToWall } from "@/lib/zoned";
 
 export type AnchorUnit = "chapter" | "page" | "percent";
 
@@ -15,6 +16,11 @@ export type PositionCopy = { position: string; notStarted: string; finished: str
 
 export function positionText(copy: PositionCopy, length: number, n: number) {
   return n === 0 ? copy.notStarted : n >= length ? copy.finished : fmt(copy.position, { n });
+}
+
+// { one: "1 punto", other: "{count} puntos" } -> the right one, filled in.
+export function plural(copy: { one: string; other: string }, count: number) {
+  return count === 1 ? copy.one : fmt(copy.other, { count });
 }
 
 // "YYYY-MM" -> "Xaneiro de 2027" (only the first letter capitalised:
@@ -115,4 +121,10 @@ export function formatMeetingWith(format: MeetingFormat, wallTime: string) {
       }
     })
     .join("");
+}
+
+// A deadline (an instant) as the club reads it: "venres, 10 de xaneiro,
+// 22:00" in the club's time zone.
+export function formatDeadline(locale: Locale, date: Date, zone: string) {
+  return formatMeeting(locale, instantToWall(date, zone));
 }

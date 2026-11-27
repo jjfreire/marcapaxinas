@@ -43,6 +43,13 @@
       "when": 1795648555001,
       "tag": "0005_absent_butterfly",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795782964091,
+      "tag": "0006_clammy_thor_girl",
+      "breakpoints": true
     }
   ]
 }

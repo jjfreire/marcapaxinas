@@ -9,6 +9,7 @@ import { locales } from "@/i18n/config";
 import { getCurrentMember, isValidInviteCode, startSession } from "@/lib/auth";
 import { avatars } from "@/lib/avatars";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
+import { isTimeZone } from "@/lib/zoned";
 
 const schema = z.object({
   lang: z.enum(locales),
@@ -16,12 +17,15 @@ const schema = z.object({
   name: z.string().min(1).max(40),
   avatar: z.enum(avatars).optional(),
   clubName: z.string().min(1).max(60).optional(),
+  // The creator's browser zone, for a new club; anything odd is ignored.
+  timeZone: z.string().max(64).optional(),
 });
 
 export async function join(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = schema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { lang, code, name, avatar, clubName } = parsed.data;
+  const timeZone = parsed.data.timeZone && isTimeZone(parsed.data.timeZone) ? parsed.data.timeZone : undefined;
 
   if (!isValidInviteCode(code)) return { error: "invalidInvite" };
   if (await getCurrentMember()) redirect(`/${lang}`);
@@ -32,7 +36,10 @@ export async function join(_prev: FormState, formData: FormData): Promise<FormSt
     if (isFirst) {
       if (!clubName) return null;
       // Upsert: a club row can outlive its members (e.g. a DB reset by hand).
-      await tx.insert(club).values({ name: clubName }).onConflictDoUpdate({ target: club.id, set: { name: clubName } });
+      await tx
+        .insert(club)
+        .values({ name: clubName, timeZone })
+        .onConflictDoUpdate({ target: club.id, set: { name: clubName, ...(timeZone && { timeZone }) } });
     }
     const [member] = await tx
       .insert(members)

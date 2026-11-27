@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
 
 import { FormField } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,14 @@ export function JoinForm({
   isFirst: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(join, {});
+  // A new club takes its creator's time zone (the club setting). Empty
+  // while server-rendering, whose zone may differ; the action then keeps
+  // the default.
+  const timeZone = useSyncExternalStore(
+    noSubscription,
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    () => "",
+  );
   const fieldError = (name: string) => {
     const key = state.fields?.[name];
     return key ? dict.common[key] : undefined;
@@ -36,6 +44,7 @@ export function JoinForm({
     <form action={action} className="flex flex-col gap-5">
       <input type="hidden" name="lang" value={locale} />
       <input type="hidden" name="code" value={code} />
+      {isFirst && <input type="hidden" name="timeZone" value={timeZone} />}
       {isFirst && (
         <FormField id="clubName" label={dict.join.clubName} error={fieldError("clubName")}>
           <Input id="clubName" name="clubName" required maxLength={60} />
@@ -71,3 +80,5 @@ export function JoinForm({
     </form>
   );
 }
+
+const noSubscription = () => () => {};
