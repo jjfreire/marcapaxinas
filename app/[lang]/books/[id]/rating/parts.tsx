@@ -1,0 +1,158 @@
+import { cn } from "cn";
+
+import { CancelButton } from "@/app/[lang]/club/cancel-button";
+import { ComposeForm } from "@/components/compose-form";
+import { RefreshForm } from "@/components/refresh-form";
+import { Thermometer } from "@/components/thermometer";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { fmt } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/es";
+import type { BookContext } from "@/lib/book-page";
+import { formatScore } from "@/lib/format";
+import { ratingSummaries } from "@/lib/ratings";
+
+import { rateBook, revealRatings } from "./actions";
+import type { RatingState } from "./state";
+
+const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// "Valoración", on top of a book's notes (M6, decided 2026-11-27), only
+// for club readings. Blind until every club rater has rated or an admin
+// reveals it: until then everyone sees only how many have rated, and each
+// rater their own score. Then the club's rating as a thermometer, and the
+// later readings' apart.
+export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingState }) {
+  const { book, member, dict, locale } = ctx;
+  const r = dict.ratings;
+  const summary = state.revealed ? (await ratingSummaries([book.id])).get(book.id) : undefined;
+
+  return (
+    <section id="rating" aria-labelledby="rating-title" className="flex flex-col gap-3">
+      <h2 id="rating-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
+        {r.title}
+      </h2>
+      {!state.revealed ? (
+        <>
+          <p>
+            {fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
+          </p>
+          <p className="text-sm text-muted-foreground">{r.blindHint}</p>
+        </>
+      ) : (
+        <>
+          {summary?.club && (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span aria-hidden className="text-xs font-bold tracking-widest uppercase">
+                {r.clubLabel}
+              </span>
+              <Thermometer
+                score={summary.club.average}
+                text={formatScore(locale, summary.club.average)}
+                label={fmt(r.clubScore, { score: formatScore(locale, summary.club.average) })}
+              />
+              <span className="text-sm text-muted-foreground">
+                {fmt(summary.club.count === 1 ? r.clubCountOne : r.clubCountOther, { count: summary.club.count })}
+              </span>
+            </p>
+          )}
+          {summary?.later && (
+            <p className="text-muted-foreground">
+              {fmt(summary.later.count === 1 ? r.laterOne : r.laterOther, {
+                count: summary.later.count,
+                score: formatScore(locale, summary.later.average),
+              })}
+            </p>
+          )}
+        </>
+      )}
+      <Mine state={state} dict={dict} />
+      {state.canRate && <ScoreForm state={state} dict={dict} />}
+      {state.revealed && !state.mine && !state.canRate && state.readingUnfinished && (
+        <p className="text-sm text-muted-foreground">{r.finishToRate}</p>
+      )}
+      {!state.revealed && member.isAdmin && state.clubRatings > 0 && <Reveal bookId={book.id} dict={dict} />}
+    </section>
+  );
+}
+
+// Your own score: changeable until the reveal (blind), fixed after it,
+// changeable any time as a later reading.
+function Mine({ state, dict }: { state: RatingState; dict: Dictionary }) {
+  const r = dict.ratings;
+  if (!state.mine) {
+    return state.canRate === "later" ? <p className="text-sm text-muted-foreground">{r.rateLater}</p> : null;
+  }
+  const template = !state.revealed ? r.yourScore : state.mine.later ? r.yourLaterScore : r.yourClubScore;
+  return <p className="font-medium">{fmt(template, { score: state.mine.score })}</p>;
+}
+
+// Ten native radios drawn as stamps: the one you pick is stamped.
+function ScoreForm({ state, dict }: { state: RatingState; dict: Dictionary }) {
+  const r = dict.ratings;
+  return (
+    // Remounted with a new score, so the checked stamp follows the save.
+    <ComposeForm
+      key={state.mine?.score ?? 0}
+      action={rateBook}
+      hidden={{ bookId: state.bookId }}
+      submitLabel={state.mine ? r.resubmit : r.submit}
+      messages={{
+        invalidForm: r.invalidForm,
+        notAllowed: r.notAllowed,
+        revealed: r.revealed,
+        notSaved: r.notSaved,
+      }}
+    >
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 font-bold">{r.legend}</legend>
+        <div className="grid grid-cols-5 gap-2">
+          {SCORES.map((n) => (
+            <label key={n} className="relative">
+              <input
+                type="radio"
+                name="score"
+                value={n}
+                required
+                defaultChecked={state.mine?.score === n}
+                className="peer absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
+              />
+              <span
+                className={cn(
+                  "pointer-events-none flex h-12 items-center justify-center rounded-sm border-[1.5px] border-foreground bg-card text-lg font-bold tabular-nums",
+                  "peer-checked:border-stamp peer-checked:bg-stamp peer-checked:text-stamp-foreground peer-checked:motion-safe:-rotate-3",
+                  "peer-focus-visible:ring-3 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
+                )}
+              >
+                {n}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </ComposeForm>
+  );
+}
+
+// For admins: reveal it before everyone has rated, after confirming here.
+function Reveal({ bookId, dict }: { bookId: string; dict: Dictionary }) {
+  const r = dict.ratings;
+  return (
+    <details className="mt-1">
+      <summary
+        className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
+      >
+        {r.reveal}
+      </summary>
+      <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+        <p>{r.revealWarning}</p>
+        <div className="flex flex-wrap gap-3">
+          <RefreshForm action={revealRatings}>
+            <input type="hidden" name="bookId" value={bookId} />
+            <Button type="submit">{r.revealConfirm}</Button>
+          </RefreshForm>
+          <CancelButton label={r.keep} />
+        </div>
+      </div>
+    </details>
+  );
+}

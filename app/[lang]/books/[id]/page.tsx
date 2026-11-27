@@ -10,6 +10,8 @@ import { newNotesByPosition } from "@/lib/news";
 import { countReflections } from "@/lib/reflections";
 
 import { NoteComposer } from "./notes/parts";
+import { Rating } from "./rating/parts";
+import { ratingState } from "./rating/state";
 import { Reflections, reflectionsAhead } from "./reflections/parts";
 
 export default function NotesPage({ params }: PageProps<"/[lang]/books/[id]">) {
@@ -26,19 +28,22 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
   const { id } = await params;
   return bookPage(id, "notes", async (ctx) => {
     const { book, progress, dict, locale } = ctx;
-    const [positions, ahead, news, reflections] = await Promise.all([
+    const [positions, ahead, news, reflections, rating] = await Promise.all([
       listNotePositions(book.id, progress),
       countAhead(book.id, progress),
       newNotesByPosition(book.id, ctx.member.id, progress, ctx.since),
       reflectionsAhead(ctx),
+      ratingState(book.id, ctx.member.id, ctx.club.timeZone),
     ]);
     // The reflections block shows (and the notes get their own heading
     // under it) for someone at the end who reads the book, or when there
-    // are reflections to read.
+    // are reflections to read. Under the rating block, too.
     const withReflections = progress >= book.length && (ctx.isReader || (await countReflections(book.id)) > 0);
 
     return (
       <>
+        {/* The club's rating (club readings only). */}
+        {rating && <Rating ctx={ctx} state={rating} />}
         <Reflections ctx={ctx} />
         {/* One marker for everything ahead: the notes past my progress,
             and the final reflections waiting at the end. */}
@@ -53,7 +58,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
               .join(" ")}
           </AheadMarker>
         )}
-        {withReflections && (
+        {(withReflections || rating) && (
           <h2 className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">{dict.notes.index}</h2>
         )}
         {positions.length === 0 ? (
