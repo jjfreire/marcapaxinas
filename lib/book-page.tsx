@@ -16,7 +16,9 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { canManageBook } from "@/lib/books";
 import type { Book, Club } from "@/lib/data";
-import { getBook, getReading } from "@/lib/discussion";
+import { getBook, getReading, renderNow } from "@/lib/discussion";
+import { countNews, getVisits, sinceForPage } from "@/lib/news";
+import { SeenMarker } from "@/components/seen-marker";
 import { memberPage } from "@/lib/page";
 
 // Merged with cn: buttonVariants alone only concatenates, so the size's
@@ -37,7 +39,19 @@ export type BookContext = {
   // Joined and not left: only readers see the forms to write.
   isReader: boolean;
   peeking: boolean;
+  // "New" marks (M5): what others wrote in this tab after `since` is new.
+  // Null: the tab was never opened.
+  since: Date | null;
 };
+
+// Whether something in this tab is new to the viewer: written by someone
+// else after their last visit (or the tab was never opened).
+export function isNewFor(
+  ctx: Pick<BookContext, "member" | "since">,
+  item: { author: { id: string }; createdAt: Date },
+) {
+  return item.author.id !== ctx.member.id && (ctx.since === null || item.createdAt > ctx.since);
+}
 
 // Where the bar's "←" goes: a tab's own page goes back to Books, a
 // chapter's page to the notes index, a character to the characters list.
@@ -54,7 +68,11 @@ export function bookPage(
   return memberPage(async (ctx) => {
     const book = await getBook(bookId);
     if (!book) notFound();
-    const reading = await getReading(ctx.member.id, book.id);
+    const [reading, visits, now] = await Promise.all([
+      getReading(ctx.member.id, book.id),
+      getVisits(ctx.member.id, book.id),
+      renderNow(),
+    ]);
     const full = {
       ...ctx,
       book,
@@ -63,6 +81,10 @@ export function bookPage(
       progress: reading.peeking ? book.length : reading.position,
       isReader: reading.isReader,
       peeking: reading.peeking,
+      since: sinceForPage(
+        visits.find((v) => v.tab === tab),
+        now,
+      ),
     };
     // Someone who doesn't read the book and has seen none of it gets the
     // choice (join, or see everything) instead of empty tabs.
@@ -72,8 +94,19 @@ export function bookPage(
         <BookHeader {...full} />
         {!nothingToShow && (
           <>
-            <BookBar book={book} tab={tab} back={back} dict={ctx.dict} locale={ctx.locale} />
+            <BookBar
+              book={book}
+              tab={tab}
+              back={back}
+              news={await countNews(book.id, ctx.member.id, full.progress, visits)}
+              dict={ctx.dict}
+              locale={ctx.locale}
+            />
             {await render(full)}
+            {/* Only a tab's own page counts as a visit (its index: the
+                chapters, the characters, the quotes): opening one chapter
+                mustn't clear the marks on the others. */}
+            {back === "books" && <SeenMarker bookId={book.id} tab={tab} at={now.getTime()} />}
           </>
         )}
       </>
@@ -89,12 +122,14 @@ function BookBar({
   book,
   tab,
   back,
+  news,
   dict,
   locale,
 }: {
   book: Book;
   tab: Tab;
   back: Back;
+  news: Record<Tab, number>;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -113,7 +148,7 @@ function BookBar({
       >
         <span aria-hidden>←</span>
       </Link>
-      <Tabs book={book} tab={tab} dict={dict} locale={locale} />
+      <Tabs book={book} tab={tab} news={news} dict={dict} locale={locale} />
     </div>
   );
 }
@@ -248,7 +283,19 @@ function YouAreAt({ template, children }: { template: string; children: ReactNod
 
 // Card-index tabs (DESIGN.md): the current one is the open card, sitting on
 // the ink line below.
-function Tabs({ book, tab, dict, locale }: { book: Book; tab: Tab; dict: Dictionary; locale: Locale }) {
+function Tabs({
+  book,
+  tab,
+  news,
+  dict,
+  locale,
+}: {
+  book: Book;
+  tab: Tab;
+  news: Record<Tab, number>;
+  dict: Dictionary;
+  locale: Locale;
+}) {
   const base = `/${locale}/books/${book.id}`;
   const tabs: { id: Tab; href: string }[] = [
     { id: "notes", href: base },
@@ -265,6 +312,14 @@ function Tabs({ book, tab, dict, locale }: { book: Book; tab: Tab; dict: Diction
           className="inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground aria-[current=page]:-mb-[1.5px] aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
         >
           {dict.bookPage.tabs[t.id]}
+          {/* Something new in another tab: a stamp dot, named for screen
+              readers. The open tab shows its marks instead. */}
+          {t.id !== tab && news[t.id] > 0 && (
+            <>
+              <span aria-hidden className="ml-1.5 size-2 rounded-full bg-stamp" />
+              <span className="sr-only"> ({dict.discussion.hasNews})</span>
+            </>
+          )}
         </Link>
       ))}
     </nav>

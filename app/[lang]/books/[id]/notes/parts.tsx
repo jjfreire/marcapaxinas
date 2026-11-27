@@ -7,7 +7,7 @@ import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import type { BookContext } from "@/lib/book-page";
+import { type BookContext, isNewFor } from "@/lib/book-page";
 import { minutesLeftToEdit, type NoteView, type Thread } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
 
@@ -63,6 +63,7 @@ function NoteBody({ note, ctx, now, isReply }: { note: NoteView; ctx: BookContex
         page={note.page}
         createdAt={note.createdAt}
         editedAt={note.editedAt}
+        isNew={isNewFor(ctx, note)}
         unit={book.anchorUnit}
         dict={dict}
         locale={locale}

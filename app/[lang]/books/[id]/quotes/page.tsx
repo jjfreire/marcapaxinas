@@ -5,7 +5,7 @@ import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
-import { bookPage } from "@/lib/book-page";
+import { bookPage, isNewFor } from "@/lib/book-page";
 import { countAhead, listQuotes, minutesLeftToEdit, renderNow } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
 
@@ -21,7 +21,7 @@ export default function QuotesPage({ params }: PageProps<"/[lang]/books/[id]/quo
 
 async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "params">) {
   const { id } = await params;
-  return bookPage(id, "quotes", async ({ book, progress, dict, locale, member, club, isReader }) => {
+  return bookPage(id, "quotes", async ({ book, progress, dict, locale, member, club, isReader, since }) => {
     const [list, ahead, now] = await Promise.all([
       listQuotes(book.id, progress),
       countAhead(book.id, progress),
@@ -41,6 +41,7 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
               page={quote.page}
               createdAt={quote.createdAt}
               editedAt={quote.editedAt}
+              isNew={isNewFor({ member, since }, quote)}
               unit={book.anchorUnit}
               dict={dict}
               locale={locale}

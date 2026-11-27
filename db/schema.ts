@@ -402,3 +402,23 @@ export const stamps = sqliteTable(
     check("stamps_points_range", sql.raw(`"points" BETWEEN 1 AND 3`)),
   ],
 );
+
+// M5 "new" marks (decided 2026-11-27): when a member last opened a book's
+// tab. What others wrote after `since` shows as new. `seenAt` moves on
+// every visit; `prevSeenAt` keeps the visit before, so browsing from the
+// index into a chapter within one sitting (30 minutes) keeps the marks.
+export const tabVisits = sqliteTable(
+  "tab_visits",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    tab: text("tab", { enum: ["notes", "characters", "quotes"] }).notNull(),
+    seenAt: timestamp("seen_at").notNull(),
+    prevSeenAt: timestamp("prev_seen_at"),
+  },
+  (t) => [primaryKey({ columns: [t.memberId, t.bookId, t.tab] })],
+);

@@ -119,3 +119,12 @@ export async function voteDeadlines(voteId: string): Promise<{ suggestUntil: Dat
     voteUntil: new Date(Number(r.rows[0].vote_until) * 1000),
   };
 }
+
+// A quote, written straight into the database.
+export async function newQuote(bookId: string, memberId: string, position: number, text: string) {
+  await ready;
+  await db.execute({
+    sql: "INSERT INTO quotes (id, book_id, member_id, position, text) VALUES (?, ?, ?, ?, ?)",
+    args: [randomUUID(), bookId, memberId, position, text],
+  });
+}

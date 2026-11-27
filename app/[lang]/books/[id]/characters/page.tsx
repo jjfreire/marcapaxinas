@@ -2,12 +2,13 @@ import { Suspense } from "react";
 
 import { FormField, PageSkeleton, Panel } from "@/components/blocks";
 import { ComposeForm, ComposeReveal } from "@/components/compose-form";
-import { Ahead, PositionField, positionLabel } from "@/components/discussion";
+import { Ahead, NewMark, PositionField, positionLabel } from "@/components/discussion";
 import { Input } from "@/components/ui/input";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
 import { bookPage, IndexRow } from "@/lib/book-page";
 import { countAhead, listCharacters } from "@/lib/discussion";
+import { newByCharacter } from "@/lib/news";
 
 import { createCharacter } from "./actions";
 
@@ -21,8 +22,12 @@ export default function CharactersPage({ params }: PageProps<"/[lang]/books/[id]
 
 async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/characters">, "params">) {
   const { id } = await params;
-  return bookPage(id, "characters", async ({ book, progress, dict, locale, isReader }) => {
-    const [list, ahead] = await Promise.all([listCharacters(book.id, progress), countAhead(book.id, progress)]);
+  return bookPage(id, "characters", async ({ book, progress, dict, locale, isReader, member, since }) => {
+    const [list, ahead, news] = await Promise.all([
+      listCharacters(book.id, progress),
+      countAhead(book.id, progress),
+      newByCharacter(book.id, member.id, progress, since),
+    ]);
     return (
       <>
         {list.length === 0 ? (
@@ -33,7 +38,12 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
               <li key={c.id}>
                 <IndexRow
                   href={`/${locale}/books/${book.id}/characters/${c.id}`}
-                  title={<span className="font-serif text-lg leading-snug font-bold">{c.name}</span>}
+                  title={
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-serif text-lg leading-snug font-bold">{c.name}</span>
+                      {news.has(c.id) && <NewMark dict={dict} />}
+                    </span>
+                  }
                   detail={
                     <span className="flex flex-wrap gap-x-3">
                       <span>

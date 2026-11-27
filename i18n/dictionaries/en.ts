@@ -69,6 +69,7 @@ export const en: Dictionary = {
     invalidInvite: "This invite link isn't valid.",
   },
   home: {
+    newsCount: { one: "1 new item", other: "{count} new items" },
     noBook: "No books yet.",
     addFirstBook: "Add the first book",
     addBook: "Add a book",
@@ -151,6 +152,8 @@ export const en: Dictionary = {
     backToCharacters: "Back to characters",
   },
   discussion: {
+    hasNews: "with new items",
+    newMark: "New",
     visibleFrom: "Visible from",
     visibleFromHint:
       "Only people who have read that far will see it. If it gives nothing away about what comes later, you can pick an earlier point.",

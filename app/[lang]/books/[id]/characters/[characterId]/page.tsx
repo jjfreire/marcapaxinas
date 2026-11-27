@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import { bookPage } from "@/lib/book-page";
+import { bookPage, isNewFor } from "@/lib/book-page";
 import {
   countHiddenTakes,
   getCharacter,
@@ -70,6 +70,7 @@ async function Character({ params }: Pick<Props, "params">) {
               position={take.position}
               createdAt={take.createdAt}
               editedAt={take.editedAt}
+              isNew={isNewFor(ctx, take)}
               unit={book.anchorUnit}
               dict={dict}
               locale={locale}

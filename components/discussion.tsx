@@ -111,8 +111,11 @@ export function Byline({
   dict,
   locale,
   showPosition = true,
+  isNew = false,
 }: {
   author: Author;
+  // Written by someone else since the viewer last opened this tab (M5).
+  isNew?: boolean;
   position: number;
   // False under a heading that already says the position.
   showPosition?: boolean;
@@ -139,8 +142,16 @@ export function Byline({
           .filter(Boolean)
           .join(", ")}
       </span>
+      {/* Last, so a screen reader doesn't hear it as part of the name. */}
+      {isNew && <NewMark dict={dict} />}
     </p>
   );
+}
+
+// "Novedad": something others wrote since the viewer's last visit to the
+// tab, in stamp red like everything that's for you.
+export function NewMark({ dict }: { dict: Dictionary }) {
+  return <span className="text-xs font-bold tracking-widest text-stamp uppercase">{dict.discussion.newMark}</span>;
 }
 
 // "There are 3 more notes ahead": only a number, never what they are.

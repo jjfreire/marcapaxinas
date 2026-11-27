@@ -12,10 +12,11 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentWallTime } from "@/lib/data";
-import { formatDeadline, formatMeeting, formatMonth } from "@/lib/format";
+import { formatDeadline, formatMeeting, formatMonth, plural } from "@/lib/format";
 import type { Book } from "@/lib/data";
 import type { Phase, Vote } from "@/lib/votes";
 import { getHome, type HomeBook } from "@/lib/home";
+import { countNewsForBooks } from "@/lib/news";
 import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
 
@@ -35,6 +36,11 @@ function Home() {
     const now = await currentWallTime();
     const month = now.slice(0, 7);
     const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(new Date())]);
+    // What others wrote since my last visit to each book's tabs (M5).
+    const news = await countNewsForBooks(member.id, [
+      ...home.reading.map((b) => ({ id: b.id, progress: b.position })),
+      ...home.finished.map((b) => ({ id: b.id, progress: b.length })),
+    ]);
     // A vote running (or waiting for its winner) comes first: it has a
     // deadline, and nobody should miss it.
     const voteCards = liveVotes.map(({ vote, phase }) => (
@@ -71,14 +77,14 @@ function Home() {
             </p>
           ) : (
             home.reading.map((book) => (
-              <BookCard key={book.id} book={book} me={member.id} dict={dict} locale={locale} />
+              <BookCard key={book.id} book={book} me={member.id} news={news.get(book.id) ?? 0} dict={dict} locale={locale} />
             ))
           )}
         </HomeSection>
         {home.finished.length > 0 && (
           <HomeSection id="home-finished" title={dict.home.finishedTitle} count={home.finished.length} dict={dict}>
             {home.finished.map((book) => (
-              <FinishedCard key={book.id} book={book} dict={dict} locale={locale} />
+              <FinishedCard key={book.id} book={book} news={news.get(book.id) ?? 0} dict={dict} locale={locale} />
             ))}
           </HomeSection>
         )}
@@ -155,11 +161,13 @@ const cardClass =
 function BookCard({
   book,
   me,
+  news,
   dict,
   locale,
 }: {
   book: HomeBook & { position: number };
   me: string;
+  news: number;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -179,6 +187,7 @@ function BookCard({
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
       <MeetingLine book={book} dict={dict} locale={locale} />
       <ProgressForm book={book} mine={book.position} dict={dict} />
+      <NewsLine count={news} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>
         {dict.bookPage.goToDiscussion}
       </Link>
@@ -226,7 +235,14 @@ function VoteCard({
 // way back to the conversation. No timeline or progress control. Compact
 // and quiet, flat on the paper with no stacked edge: it's done and only
 // waits for the meetup.
-function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
+// "3 novedades": what others wrote since my last look, in stamp red
+// because it's for me. Nothing when there's nothing new.
+function NewsLine({ count, dict }: { count: number; dict: Dictionary }) {
+  if (count === 0) return null;
+  return <p className="text-sm font-bold text-stamp">{plural(dict.home.newsCount, count)}</p>;
+}
+
+function FinishedCard({ book, news, dict, locale }: { book: Book; news: number; dict: Dictionary; locale: Locale }) {
   return (
     <article
       aria-labelledby={`done-${book.id}`}
@@ -238,6 +254,7 @@ function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; lo
       </h3>
       <p className="-mt-1 text-sm text-muted-foreground italic">{book.author}</p>
       {book.meetingAt && <MeetingLine book={book} dict={dict} locale={locale} />}
+      <NewsLine count={news} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={cn(buttonVariants({ variant: "outline" }), "mt-1 self-start")}>
         {dict.bookPage.goToDiscussion}
       </Link>

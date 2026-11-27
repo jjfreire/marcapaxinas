@@ -50,6 +50,13 @@
       "when": 1795783662482,
       "tag": "0006_smiling_black_cat",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1795786005754,
+      "tag": "0007_right_fat_cobra",
+      "breakpoints": true
     }
   ]
 }
