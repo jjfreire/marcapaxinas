@@ -141,3 +141,9 @@ export function formatMeetingWith(format: MeetingFormat, wallTime: string) {
 export function formatDeadline(locale: Locale, date: Date, zone: string) {
   return formatMeeting(locale, instantToWall(date, zone));
 }
+
+// A rating, "7,8" or "8" in the reader's language: one decimal, dropped
+// when whole.
+export function formatScore(locale: string, score: number) {
+  return score.toLocaleString(locale, { maximumFractionDigits: 1 });
+}

@@ -467,6 +467,19 @@ export const en: Dictionary = {
     alreadyWritten: "You already left your final reflection on this book.",
     notFinished: "Finish the book to leave your final reflection.",
   },
+  // M6. Each slice fills in its own section.
+  ratings: {
+    clubScore: "Club rating: {score} out of 10",
+    laterOne: "1 later reading: {score} out of 10",
+    laterOther: "{count} later readings: {score} out of 10",
+  },
+  shelves: {
+    club: "The club's",
+    mine: "Mine",
+  },
+  unlock: {
+    title: "You unlocked",
+  },
   notFound: {
     title: "Not here",
     body: "This page doesn't exist, or it's gone.",

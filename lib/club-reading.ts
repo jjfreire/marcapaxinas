@@ -1,0 +1,61 @@
+import "server-only";
+
+import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+
+import { db } from "@/db";
+import { members, progress } from "@/db/schema";
+import { nextMonth } from "@/lib/format";
+import { wallToInstant } from "@/lib/zoned";
+
+// A book is a club reading only if at least 2 members read it at the same
+// time, in its month (decided 2026-11-27): a book with a single reader
+// isn't a club. "In its month" means joined by the end of its month, in
+// the club's time zone. A book whose month ended with fewer isn't on the
+// club's shelf and has no club rating; it stays on its reader's shelf.
+
+export const CLUB_MIN_READERS = 2;
+
+// The first instant after `month` ("YYYY-MM") in `zone`.
+export function monthEndsAt(month: string, zone: string): Date {
+  const next = nextMonth(month);
+  return wallToInstant(`${next}-01T00:00`, zone) ?? new Date(`${next}-01T00:00:00Z`);
+}
+
+type BookRef = { id: string; month: string };
+
+// Who read each book with the club: joined by the end of its month and
+// didn't leave before it ended (removed members included: they read it
+// then). Positions and who reads what are not content.
+export async function clubReadersOf(list: BookRef[], zone: string): Promise<Map<string, string[]>> {
+  const out = new Map(list.map((b) => [b.id, [] as string[]]));
+  if (list.length === 0) return out;
+  const rows = await db
+    .select({ bookId: progress.bookId, memberId: progress.memberId, joinedAt: progress.joinedAt, leftAt: progress.leftAt })
+    .from(progress)
+    .where(inArray(progress.bookId, list.map((b) => b.id)));
+  const ends = new Map(list.map((b) => [b.id, monthEndsAt(b.month, zone).getTime()]));
+  for (const r of rows) {
+    const end = ends.get(r.bookId)!;
+    if (r.joinedAt.getTime() < end && (!r.leftAt || r.leftAt.getTime() >= end)) out.get(r.bookId)!.push(r.memberId);
+  }
+  return out;
+}
+
+// Whether each book counts as read by the club (or, while its month
+// runs, already has enough readers to).
+export async function clubReadings(list: BookRef[], zone: string): Promise<Map<string, boolean>> {
+  const readers = await clubReadersOf(list, zone);
+  return new Map([...readers].map(([id, ids]) => [id, ids.length >= CLUB_MIN_READERS]));
+}
+
+// The club readers who still read the book and are still in the club:
+// whose blind ratings the reveal waits for.
+export async function clubRaters(book: BookRef, zone: string): Promise<string[]> {
+  const end = monthEndsAt(book.month, zone);
+  const rows = await db
+    .select({ id: progress.memberId })
+    .from(progress)
+    .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
+    .where(and(eq(progress.bookId, book.id), lt(progress.joinedAt, end), isNull(progress.leftAt)));
+  return rows.map((r) => r.id);
+}

@@ -467,6 +467,19 @@ export const gl: Dictionary = {
     alreadyWritten: "Xa deixaches a túa reflexión final neste libro.",
     notFinished: "Remata o libro para deixar a túa reflexión final.",
   },
+  // M6. Each slice fills in its own section.
+  ratings: {
+    clubScore: "Nota do club: {score} de 10",
+    laterOne: "1 lectura máis tarde: {score} de 10",
+    laterOther: "{count} lecturas máis tarde: {score} de 10",
+  },
+  shelves: {
+    club: "A do club",
+    mine: "A miña",
+  },
+  unlock: {
+    title: "Desbloqueaches",
+  },
   notFound: {
     title: "Non está aquí",
     body: "Esta páxina non existe ou xa non está.",

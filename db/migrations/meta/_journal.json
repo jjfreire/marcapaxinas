@@ -71,6 +71,13 @@
       "when": 1795792714048,
       "tag": "0009_elite_mantis",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1795802204165,
+      "tag": "0010_far_shadow_king",
+      "breakpoints": true
     }
   ]
 }

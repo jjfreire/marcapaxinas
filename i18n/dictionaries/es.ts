@@ -468,6 +468,19 @@ export const es = {
     alreadyWritten: "Ya dejaste tu reflexión final en este libro.",
     notFinished: "Termina el libro para dejar tu reflexión final.",
   },
+  // M6. Each slice fills in its own section.
+  ratings: {
+    clubScore: "Nota del club: {score} de 10",
+    laterOne: "1 lectura más tarde: {score} de 10",
+    laterOther: "{count} lecturas más tarde: {score} de 10",
+  },
+  shelves: {
+    club: "La del club",
+    mine: "La mía",
+  },
+  unlock: {
+    title: "Has desbloqueado",
+  },
   notFound: {
     title: "No está aquí",
     body: "Esta página no existe o ya no está.",

@@ -161,6 +161,18 @@ export const progress = sqliteTable(
     position: integer("position").notNull().default(0),
     updatedAt: createdAt(),
     leftAt: timestamp("left_at"),
+    // When they first joined (rejoining keeps it): a book is a club
+    // reading if at least 2 joined by the end of its month (2026-11-27).
+    // The app sets it; the SQL default (0, "always") only exists because
+    // SQLite can't add a column with a non-constant default, and
+    // migration 0010 seeds the readers that were there.
+    joinedAt: timestamp("joined_at")
+      .notNull()
+      .default(sql`0`)
+      .$defaultFn(() => new Date()),
+    // When their progress reached the book's end (cleared if it goes
+    // back): where the book stands on their own shelf.
+    finishedAt: timestamp("finished_at"),
   },
   (t) => [primaryKey({ columns: [t.memberId, t.bookId] })],
 );
@@ -303,6 +315,10 @@ export const spoilerPeeks = sqliteTable(
   (t) => [primaryKey({ columns: [t.memberId, t.bookId] })],
 );
 
+// Blind ratings, 1–10 (M6, 2026-11-27). Hidden until the book's
+// `ratingsRevealedAt`: set when every club reader (lib/club-reading.ts)
+// has rated, or by an admin. Ratings given after that are `later` (a late
+// reader's), shown apart: the club's rating is fixed when revealed.
 export const ratings = sqliteTable(
   "ratings",
   {
@@ -313,6 +329,7 @@ export const ratings = sqliteTable(
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
     score: integer("score").notNull(),
+    later: integer("later", { mode: "boolean" }).notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [

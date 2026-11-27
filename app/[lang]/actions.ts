@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
@@ -27,13 +27,22 @@ export async function setProgress(formData: FormData) {
     .from(progress)
     .where(and(eq(progress.memberId, member.id), eq(progress.bookId, bookId)));
 
+  const now = new Date();
+  // Reaching the end stamps when (my shelf orders by it); already there
+  // keeps the first date (if any), and going back clears it.
+  const finishedAt =
+    position < book.length
+      ? null
+      : before && before.position >= book.length
+        ? sql`coalesce(${progress.finishedAt}, ${Math.floor(now.getTime() / 1000)})`
+        : now;
   await db
     .insert(progress)
-    .values({ memberId: member.id, bookId, position })
+    .values({ memberId: member.id, bookId, position, finishedAt: position < book.length ? null : now })
     .onConflictDoUpdate({
       target: [progress.memberId, progress.bookId],
-      // Marking progress also (re)joins the book.
-      set: { position, updatedAt: new Date(), leftAt: null },
+      // Marking progress also (re)joins the book (`joinedAt` stays).
+      set: { position, updatedAt: now, leftAt: null, finishedAt },
     });
   // Moving back: an unread "N new in X" may count things now ahead of
   // the reader, so it goes (the "new" marks on the book still show).
