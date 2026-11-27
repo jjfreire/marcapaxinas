@@ -29,7 +29,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** prevented Android Chrome from triggering credit-card autofill on the book form's chapter/page count (`autoComplete="off"` on `BookForm` and `autoComplete="transaction-amount"` on `length`, verified on a real Android device); 57 e2e tests pass.
 - **Done since:** review of the above (2026-11-27), no bugs found. Follow-ups: `Timeline` is a Server Component again and hands only its strings to the client part (`components/timeline-view.tsx`), per the "Client Components get the slice they need" rule; the reader list is always rendered (hidden when closed) so `aria-controls` points at it; the landing footer is generic instead of a personal credit; `scripts/login-link.mjs` always closes its connection. 57 e2e tests pass.
 - **Done since:** first club feedback (2026-11-27): progress can be changed from the book's page (`components/progress-form.tsx`, shared with home; `RefreshForm` calls `router.refresh()` like the other book-page forms), so a book marked finished by mistake goes back. Notifications moved to M5; the e-book reader idea was turned down. 58 e2e tests pass.
-- **Next:** the club uses it; collect feedback. Then M5 (votes) and M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
+- **Done since:** M5 votes merged (both reviews passed in two rounds): a club time zone setting, an admin opens a vote from Club (deadlines with a time, 7 and 14 days ahead at 22:00 by default), one suggestion each that can hide its author until it closes, 3-2-1 stamps hidden until it closes, results with who stamped what, and an admin confirms the winner as the month's book. Writes that depend on the phase re-check it inside a write transaction (libsql transactions are `BEGIN IMMEDIATE`). 62 e2e tests pass.
+- **Next:** the rest of M5: "new since my last visit" marks, then push notifications (questions for the maintainer first). Then M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
 - **Last updated:** 2026-11-27.
 
 ## Principles
@@ -78,10 +79,10 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] Deploy for our club.
 
 ### M5: Votes and notifications
-- [ ] Club time zone setting (deadlines with a time close at the club's hour).
-- [ ] An admin opens a vote for a month: suggestion deadline and voting deadline (day and time). Only in clubs of 3 or more. A card on home while it runs, and its own page.
-- [ ] Members suggest one book each, which is a candidate straight away (optionally without their name until it closes).
-- [ ] Voting with 3-2-1 stamps, hidden until it closes; then points and who stamped what; the winner becomes that month's book.
+- [x] Club time zone setting (deadlines with a time close at the club's hour).
+- [x] An admin opens a vote for a month: suggestion deadline and voting deadline (day and time). Only in clubs of 3 or more. A card on home while it runs, and its own page.
+- [x] Members suggest one book each, which is a candidate straight away (optionally without their name until it closes).
+- [x] Voting with 3-2-1 stamps, hidden until it closes; then points and who stamped what; the winner becomes that month's book.
 - [ ] Mark notes that are new since my last visit.
 - [ ] Push notifications (new notes past my progress, meetup reminders).
 
