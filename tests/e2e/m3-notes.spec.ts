@@ -69,7 +69,8 @@ test("the index goes from your position backwards, with counts", async () => {
     /^cap\. 87\s*1 nota\s*→$/,
     /^cap\. 50\s*25 notas\s*→$/,
     /^cap\. 40\s*1 nota\s*→$/,
-    /^cap\. 3\s*2 notas, 1 respuesta\s*→$/,
+    // Caio's, and Bea never opened the tab: new to her (M5).
+    /^cap\. 3\s*Novedad\s*2 notas, 1 respuesta\s*→$/,
   ]);
   // The ahead marker sits on top, above your position.
   const marker = bea.getByText("Hay 1 nota más adelante: la verás cuando llegues.");
@@ -85,7 +86,8 @@ test("the index goes from your position backwards, with counts", async () => {
 
 test("a member who is behind sees only what they reached", async () => {
   await caio.goto(url());
-  await expect(rows(caio)).toHaveText([/^cap\. 3\s*2 notas\s*→$/]);
+  // Bea's note there is new to Caio, who never opened the tab (M5).
+  await expect(rows(caio)).toHaveText([/^cap\. 3\s*Novedad\s*2 notas\s*→$/]);
   await expect(caio.getByText("Hay 28 notas más adelante: las verás cuando llegues.")).toBeVisible();
   for (const hidden of ["cap. 40", "cap. 50", "cap. 87", "cap. 90", "Paciencia", "irmán", "quen foi"]) {
     // Not the progress control's options ("cap. 40" is a position to pick,

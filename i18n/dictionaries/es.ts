@@ -70,6 +70,7 @@ export const es = {
     invalidInvite: "Este enlace de invitación no es válido.",
   },
   home: {
+    newsCount: { one: "1 novedad", other: "{count} novedades" },
     noBook: "Todavía no hay ningún libro.",
     addFirstBook: "Añade el primer libro",
     addBook: "Añadir libro",
@@ -152,6 +153,8 @@ export const es = {
     backToCharacters: "Volver a los personajes",
   },
   discussion: {
+    hasNews: "con novedades",
+    newMark: "Novedad",
     visibleFrom: "Visible desde",
     visibleFromHint:
       "Solo lo verá quien haya llegado a ese punto. Si no desvela nada de lo que viene después, puedes elegir uno anterior.",

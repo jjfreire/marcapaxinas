@@ -69,6 +69,7 @@ export const gl: Dictionary = {
     invalidInvite: "Esta ligazón de invitación non é válida.",
   },
   home: {
+    newsCount: { one: "1 novidade", other: "{count} novidades" },
     noBook: "Aínda non hai ningún libro.",
     addFirstBook: "Engade o primeiro libro",
     addBook: "Engadir libro",
@@ -151,6 +152,8 @@ export const gl: Dictionary = {
     backToCharacters: "Volver aos personaxes",
   },
   discussion: {
+    hasNews: "con novidades",
+    newMark: "Novidade",
     visibleFrom: "Visible desde",
     visibleFromHint:
       "Só o verá quen chegase a ese punto. Se non adianta nada do que vén despois, podes escoller un anterior.",
