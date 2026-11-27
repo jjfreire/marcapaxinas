@@ -218,7 +218,7 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
           className={lineClass}
           buttonClassName={cn(headerLink, "cursor-pointer")}
         >
-          <ProgressForm book={book} mine={progress} dict={dict} />
+          <ProgressForm book={book} mine={progress} dict={dict} locale={locale} />
         </ProgressToggle>
       ) : (
         <p className={lineClass}>{line}</p>

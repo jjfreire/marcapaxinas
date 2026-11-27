@@ -2,10 +2,11 @@
 // the book's page (so a book marked finished by mistake can go back).
 
 import { setProgress } from "@/app/[lang]/actions";
-import { RefreshForm } from "@/components/refresh-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { UnlockForm } from "@/components/unlock-notice";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Book } from "@/lib/data";
 import { formatPosition } from "@/lib/format";
@@ -14,10 +15,12 @@ export function ProgressForm({
   book,
   mine,
   dict,
+  locale,
 }: {
   book: Pick<Book, "id" | "anchorUnit" | "length">;
   mine: number;
   dict: Dictionary;
+  locale: Locale;
 }) {
   const id = `position-${book.id}`;
   const positions = Array.from({ length: book.length + 1 }, (_, n) => n);
@@ -29,8 +32,11 @@ export function ProgressForm({
         : formatPosition(dict, book.anchorUnit, n);
 
   return (
-    <RefreshForm action={setProgress} className="flex flex-col gap-2">
+    // Moving forward may unlock what others wrote: the form shows the
+    // notice setProgress returns (components/unlock-notice.tsx).
+    <UnlockForm action={setProgress} className="flex flex-col gap-2">
       <input type="hidden" name="bookId" value={book.id} />
+      <input type="hidden" name="lang" value={locale} />
       <label htmlFor={id} className="font-medium">
         {dict.home.myProgress}
       </label>
@@ -57,6 +63,6 @@ export function ProgressForm({
         )}
         <Button type="submit">{dict.common.save}</Button>
       </div>
-    </RefreshForm>
+    </UnlockForm>
   );
 }
