@@ -67,7 +67,7 @@ function Me() {
 
         <Panel className="flex flex-col gap-3">
           <h2 className="font-medium">{dict.notify.typesTitle}</h2>
-          <NotificationTypes copy={dict.notify} saved={dict.common.saved} initial={prefs} />
+          <NotificationTypes copy={dict.notify} saved={dict.common.saved} failed={dict.notify.typesFailed} initial={prefs} />
         </Panel>
 
         {/* Last, in red, each saying what it does before it's done:

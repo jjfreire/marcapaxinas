@@ -14,7 +14,7 @@ import { countMembers, getClub } from "@/lib/data";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 import { countSuggestions, getVoteRow, getVoteView, liveVoteForMonth, stampValues, votePhase } from "@/lib/votes";
 import { wallToInstant } from "@/lib/zoned";
-import { everyoneBut, notify } from "@/lib/notify";
+import { everyoneBut, notify, quietly } from "@/lib/notify";
 import { runDue } from "@/lib/notify-due";
 
 // Every action re-reads the session (and the admin role where it
@@ -56,11 +56,13 @@ export async function openVote(_prev: FormState, formData: FormData): Promise<Fo
     return vote.id;
   });
   if (!created) return { error: "alreadyOpen" };
-  await notify(await everyoneBut(admin.id), {
-    kind: "voteOpened",
-    params: { month, until: suggestUntil.toISOString(), zone: club.timeZone },
-    href: `/votes/${created}`,
-  });
+  await quietly(async () =>
+    notify(await everyoneBut(admin.id), {
+      kind: "voteOpened",
+      params: { month, until: suggestUntil.toISOString(), zone: club.timeZone },
+      href: `/votes/${created}`,
+    }),
+  );
   revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/votes/${created}`);
 }
@@ -217,7 +219,7 @@ export async function closePhase(formData: FormData) {
     await db.update(votes).set({ voteUntil: now }).where(and(eq(votes.id, vote.id), isNull(votes.confirmedAt)));
   }
   // Voting started, or results out: tell the club now.
-  await runDue(new Date(), { force: true });
+  await quietly(() => runDue(new Date(), { force: true }));
   refresh();
 }
 
@@ -277,11 +279,13 @@ export async function confirmWinner(_prev: FormState, formData: FormData): Promi
     return book.id;
   });
   if (!bookId) return { error: "notWinner" };
-  await notify(await everyoneBut(admin.id), {
-    kind: "winnerConfirmed",
-    params: { title: winner.title, month: vote.month },
-    href: `/books/${bookId}`,
-  });
+  await quietly(async () =>
+    notify(await everyoneBut(admin.id), {
+      kind: "winnerConfirmed",
+      params: { title: winner.title, month: vote.month },
+      href: `/books/${bookId}`,
+    }),
+  );
   revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books/${bookId}`);
 }

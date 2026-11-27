@@ -53,8 +53,28 @@ async function audience(ids: string[], category: Category) {
 }
 
 // Stores `notice` for each member who wants it and pushes it after the
-// response (or right away, outside a request).
-export async function notify(memberIds: string[], notice: Notice) {
+// response (or right away, outside a request). Returns who got it. Never
+// throws: what the member did (a note, a vote) is already saved, and a
+// failed notification mustn't make it look like it wasn't.
+export async function notify(memberIds: string[], notice: Notice): Promise<string[]> {
+  try {
+    return await store(memberIds, notice);
+  } catch (error) {
+    console.error("notify failed", notice.kind, error);
+    return [];
+  }
+}
+
+// For a notification whose recipients need a query first.
+export async function quietly(task: () => Promise<unknown>) {
+  try {
+    await task();
+  } catch (error) {
+    console.error("notification failed", error);
+  }
+}
+
+async function store(memberIds: string[], notice: Notice) {
   const ids = await audience([...new Set(memberIds)], categoryOf[notice.kind]);
   const out: Outgoing[] = [];
   const now = new Date();
@@ -96,7 +116,7 @@ export async function notify(memberIds: string[], notice: Notice) {
     if (inserted.length > 0) out.push({ memberId, ...notice, collapseKey: notice.collapseKey ?? null, count: 1 });
   }
   later(() => sendPush(out));
-  return out.length;
+  return out.map((o) => o.memberId);
 }
 
 // after() needs a request; the daily timer (Docker) has none.
@@ -143,12 +163,14 @@ export async function notifyBookNews(
   position: number,
   except: string[] = [],
 ) {
-  const to = await readersAt(book.id, position, [authorId, ...except]);
-  await notify(to, {
-    kind: "bookNews",
-    params: { title: book.title },
-    href: `/books/${book.id}`,
-    collapseKey: `news:${book.id}`,
+  await quietly(async () => {
+    const to = await readersAt(book.id, position, [authorId, ...except]);
+    await notify(to, {
+      kind: "bookNews",
+      params: { title: book.title },
+      href: `/books/${book.id}`,
+      collapseKey: `news:${book.id}`,
+    });
   });
 }
 

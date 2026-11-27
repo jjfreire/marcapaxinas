@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { markAllRead } from "@/app/[lang]/notifications/actions";
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverClose, PopoverPopup, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 
 export type BellItem = { id: string; text: string; href: string; date: string; unread: boolean };
 
@@ -16,11 +16,13 @@ export type BellItem = { id: string; text: string; href: string; date: string; u
 export function Bell({
   items,
   unread,
+  renderedAt,
   labels,
 }: {
   items: BellItem[];
   unread: boolean;
-  labels: { bell: string; bellUnread: string; title: string; empty: string };
+  renderedAt: number;
+  labels: { bell: string; bellUnread: string; title: string; empty: string; close: string; unread: string };
 }) {
   const [hasUnread, setHasUnread] = useState(unread);
   const [open, setOpen] = useState(false);
@@ -31,7 +33,7 @@ export function Bell({
         setOpen(next);
         if (next && hasUnread) {
           setHasUnread(false);
-          void markAllRead();
+          void markAllRead(renderedAt);
         }
       }}
     >
@@ -47,7 +49,7 @@ export function Bell({
       <PopoverPopup
         align="end"
         sideOffset={8}
-        className="w-[min(24rem,calc(100vw-2rem))] rounded-md border-[1.5px] border-foreground bg-card shadow-none before:hidden data-starting-style:-translate-y-1 motion-reduce:transition-none"
+        className="w-[min(24rem,calc(100vw-2rem))] rounded-md border-[1.5px] border-foreground bg-card shadow-none transition-[scale,opacity,translate] before:hidden data-starting-style:-translate-y-1 motion-reduce:transition-none"
       >
         <PopoverTitle className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">{labels.title}</PopoverTitle>
         {items.length === 0 ? (
@@ -61,13 +63,20 @@ export function Bell({
                   onClick={() => setOpen(false)}
                   className="flex min-h-11 flex-col justify-center gap-0.5 py-2.5 hover:bg-muted active:bg-muted"
                 >
-                  <span className={item.unread ? "font-bold" : undefined}>{item.text}</span>
+                  <span className={item.unread ? "font-bold" : undefined}>
+                    {item.text}
+                    {item.unread && <span className="sr-only"> ({labels.unread})</span>}
+                  </span>
                   <span className="text-sm text-muted-foreground">{item.date}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
+        {/* A way out for screen readers on a phone, where there's no Esc. */}
+        <PopoverClose className="mt-2 inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline decoration-rule underline-offset-4 hover:text-foreground">
+          {labels.close}
+        </PopoverClose>
       </PopoverPopup>
     </Popover>
   );

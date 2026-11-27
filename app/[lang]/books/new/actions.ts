@@ -9,7 +9,7 @@ import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canAddBooks, isMember } from "@/lib/books";
 import { currentMonth, getClub } from "@/lib/data";
 import { fieldErrors, formValues } from "@/lib/forms";
-import { everyoneBut, notify } from "@/lib/notify";
+import { everyoneBut, notify, quietly } from "@/lib/notify";
 import { nextMonth } from "@/lib/format";
 
 export async function createBook(_prev: BookFormState, formData: FormData): Promise<BookFormState> {
@@ -36,11 +36,13 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   // Everyone hears of a book for this month or the next, to join it.
   const thisMonth = await currentMonth();
   if (book.month >= thisMonth && book.month <= nextMonth(thisMonth)) {
-    await notify(await everyoneBut(member.id), {
-      kind: "bookAdded",
-      params: { title: book.title, month: book.month },
-      href: `/books/${created.id}`,
-    });
+    await quietly(async () =>
+      notify(await everyoneBut(member.id), {
+        kind: "bookAdded",
+        params: { title: book.title, month: book.month },
+        href: `/books/${created.id}`,
+      }),
+    );
   }
   // Drop every cached page under this language (home, Books, the
   // book page): the client may hold a prefetched copy.

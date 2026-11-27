@@ -68,13 +68,22 @@ async function BellSlot({
   timeZone: string;
 }) {
   await connection();
-  const items = await listInbox(member.id, dict, locale, new Date());
+  const now = new Date();
+  const items = await listInbox(member.id, dict, locale, now);
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone });
   return (
     <Bell
       items={items.map(({ at, ...item }) => ({ ...item, date: day.format(at) }))}
       unread={items.some((i) => i.unread)}
-      labels={{ bell: dict.notify.bell, bellUnread: dict.notify.bellUnread, title: dict.notify.panelTitle, empty: dict.notify.empty }}
+      renderedAt={now.getTime()}
+      labels={{
+        bell: dict.notify.bell,
+        bellUnread: dict.notify.bellUnread,
+        title: dict.notify.panelTitle,
+        empty: dict.notify.empty,
+        close: dict.notify.close,
+        unread: dict.notify.unread,
+      }}
     />
   );
 }

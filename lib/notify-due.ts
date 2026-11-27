@@ -43,27 +43,48 @@ export async function runDue(now = new Date(), { force = false } = {}) {
   if (Number(wall.slice(11, 13)) >= REMINDER_HOUR) await dailyReminders(now, row.timeZone, wall.slice(0, 10));
 }
 
-// Inserting the key claims the event: only the first run sends it.
+// Inserting the key claims the event: only the first run sends it. If
+// sending fails, the claim is dropped so a later run tries again (the
+// rows already stored keep their place; a collapse or a repeat is the
+// worst case).
 async function claim(key: string) {
   const claimed = await db.insert(notificationEvents).values({ key }).onConflictDoNothing().returning();
   return claimed.length > 0;
 }
 
+async function unclaim(key: string) {
+  await db.delete(notificationEvents).where(eq(notificationEvents.key, key));
+}
+
+async function once(key: string, send: () => Promise<string[]>) {
+  if (!(await claim(key))) return;
+  try {
+    await send();
+  } catch (error) {
+    await unclaim(key);
+    throw error;
+  }
+}
+
 async function phaseEvents(now: Date, zone: string) {
   for (const { vote, phase, candidates } of await listLiveVotes(now)) {
-    if (phase === "voting" && (await claim(`votingStarted:${vote.id}`))) {
-      await notify(await everyoneBut(null), {
-        kind: "votingStarted",
-        params: { month: vote.month, until: vote.voteUntil.toISOString(), zone },
-        href: `/votes/${vote.id}`,
-      });
+    if (phase === "voting") {
+      await once(`votingStarted:${vote.id}`, async () =>
+        notify(await everyoneBut(null), {
+          kind: "votingStarted",
+          params: { month: vote.month, until: vote.voteUntil.toISOString(), zone },
+          href: `/votes/${vote.id}`,
+        }),
+      );
     }
-    if (phase === "closed" && candidates >= 2 && (await claim(`voteResults:${vote.id}`))) {
-      await notify(await everyoneBut(null), {
-        kind: "voteResults",
-        params: { month: vote.month },
-        href: `/votes/${vote.id}`,
-      });
+    if (phase === "closed" && candidates >= 2) {
+      await once(`voteResults:${vote.id}`, async () =>
+        notify(await everyoneBut(null), {
+          kind: "voteResults",
+          params: { month: vote.month },
+          href: `/votes/${vote.id}`,
+        }),
+      );
     }
   }
 }
@@ -135,27 +156,40 @@ async function dailyReminders(now: Date, zone: string, today: string) {
     });
   }
 
-  // A week with nothing written in this month's book (added over a week
-  // ago): to its readers.
+  // A week with nothing new in this month's book (added over a week ago),
+  // for each reader by what they can see: something written past their
+  // progress doesn't count, or its absence from this notice would hint
+  // at it.
   const since = new Date(now.getTime() - 7 * DAY);
   for (const book of await db
     .select()
     .from(books)
     .where(and(eq(books.month, month), lt(books.createdAt, since)))) {
-    const recent = await db.get<{ n: number }>(sql`
-      SELECT
-        (SELECT count(*) FROM ${notes} WHERE ${notes.bookId} = ${book.id} AND ${notes.createdAt} > ${since}) +
-        (SELECT count(*) FROM ${characters} WHERE ${characters.bookId} = ${book.id} AND ${characters.createdAt} > ${since}) +
-        (SELECT count(*) FROM ${characterTakes} JOIN ${characters} ON ${characters.id} = ${characterTakes.characterId}
-          WHERE ${characters.bookId} = ${book.id} AND ${characterTakes.createdAt} > ${since}) +
-        (SELECT count(*) FROM ${quotes} WHERE ${quotes.bookId} = ${book.id} AND ${quotes.createdAt} > ${since}) AS n`);
-    if (Number(recent?.n ?? 0) > 0) continue;
-    await notify(await readersOf(book.id, []), {
-      kind: "clubQuiet",
-      params: { title: book.title },
-      href: `/books/${book.id}`,
-      dedupeKey: `clubQuiet:${book.id}:${week}`,
-    });
+    const readers = await db
+      .select({ id: progress.memberId, position: progress.position })
+      .from(progress)
+      .where(and(eq(progress.bookId, book.id), isNull(progress.leftAt)));
+    for (const reader of readers) {
+      const upTo = reader.position;
+      const recent = await db.get<{ n: number }>(sql`
+        SELECT
+          (SELECT count(*) FROM ${notes} WHERE ${notes.bookId} = ${book.id} AND ${notes.deletedAt} IS NULL
+            AND ${notes.position} <= ${upTo} AND ${notes.createdAt} > ${since}) +
+          (SELECT count(*) FROM ${characters} WHERE ${characters.bookId} = ${book.id}
+            AND ${characters.position} <= ${upTo} AND ${characters.createdAt} > ${since}) +
+          (SELECT count(*) FROM ${characterTakes} JOIN ${characters} ON ${characters.id} = ${characterTakes.characterId}
+            WHERE ${characters.bookId} = ${book.id} AND ${characters.position} <= ${upTo}
+            AND ${characterTakes.position} <= ${upTo} AND ${characterTakes.createdAt} > ${since}) +
+          (SELECT count(*) FROM ${quotes} WHERE ${quotes.bookId} = ${book.id}
+            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${since}) AS n`);
+      if (Number(recent?.n ?? 0) > 0) continue;
+      await notify([reader.id], {
+        kind: "clubQuiet",
+        params: { title: book.title },
+        href: `/books/${book.id}`,
+        dedupeKey: `clubQuiet:${book.id}:${week}`,
+      });
+    }
   }
 
   // Kept 30 days.

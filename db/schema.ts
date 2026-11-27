@@ -479,12 +479,17 @@ export const notifications = sqliteTable(
 );
 
 // A device that turned push on: where its browser's push service takes
-// our messages, and the keys to encrypt them for it.
+// our messages, and the keys to encrypt them for it. Tied to the session
+// it was turned on in: logging out (or being removed) on that device
+// stops its pushes.
 export const pushSubscriptions = sqliteTable("push_subscriptions", {
   endpoint: text("endpoint").primaryKey(),
   memberId: text("member_id")
     .notNull()
     .references(() => members.id, { onDelete: "cascade" }),
+  sessionHash: text("session_hash")
+    .notNull()
+    .references(() => sessions.tokenHash, { onDelete: "cascade" }),
   p256dh: text("p256dh").notNull(),
   auth: text("auth").notNull(),
   createdAt: createdAt(),

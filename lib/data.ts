@@ -6,11 +6,22 @@ import { connection } from "next/server";
 import { db } from "@/db";
 import { books, club, members } from "@/db/schema";
 
-export type Club = typeof club.$inferSelect;
+// Everything but the push keys, which only lib/push.ts reads: the club
+// row goes into every page's context.
+const clubFields = {
+  id: club.id,
+  name: club.name,
+  anchorUnit: club.anchorUnit,
+  editWindowMinutes: club.editWindowMinutes,
+  booksAddedBy: club.booksAddedBy,
+  timeZone: club.timeZone,
+  createdAt: club.createdAt,
+};
+export type Club = { [K in keyof typeof clubFields]: (typeof club.$inferSelect)[K] };
 export type Book = typeof books.$inferSelect;
 
 export async function getClub(): Promise<Club | null> {
-  const [row] = await db.select().from(club).limit(1);
+  const [row] = await db.select(clubFields).from(club).limit(1);
   return row ?? null;
 }
 

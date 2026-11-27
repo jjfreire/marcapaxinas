@@ -77,6 +77,8 @@ export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
       }
       setEndpoint(null);
       setState("off");
+    } catch {
+      setState("error");
     } finally {
       setBusy(false);
     }
@@ -85,9 +87,13 @@ export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
   async function sendTest() {
     if (!endpoint) return;
     setBusy(true);
-    const ok = await sendTestPush({ endpoint, lang: locale });
-    setTest(ok ? "sent" : "failed");
-    setBusy(false);
+    try {
+      setTest((await sendTestPush({ endpoint, lang: locale })) ? "sent" : "failed");
+    } catch {
+      setTest("failed");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const message = {
@@ -103,7 +109,7 @@ export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{copy.settingsHelp}</p>
-      <p role="status" className={state === "on" ? "font-medium" : undefined}>
+      <p role={state === "error" ? "alert" : "status"} className={state === "on" ? "font-medium" : undefined}>
         {message}
       </p>
       {(state === "off" || state === "error") && (
@@ -121,11 +127,10 @@ export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
           </Button>
         </div>
       )}
-      {test && (
-        <p role="status" className="text-sm">
-          {test === "sent" ? copy.testSent : copy.testFailed}
-        </p>
-      )}
+      {/* Always there, so screen readers announce what fills it. */}
+      <p role={test === "failed" ? "alert" : "status"} className="text-sm empty:hidden">
+        {test === "sent" ? copy.testSent : test === "failed" ? copy.testFailed : ""}
+      </p>
     </div>
   );
 }
@@ -160,7 +165,17 @@ function urlBase64ToBytes(base64: string) {
 type Prefs = Record<"news" | "replies" | "votes" | "books" | "meetups" | "reminders", boolean>;
 
 // Which kinds of notification I get, in the bell and on every device.
-export function NotificationTypes({ copy, saved, initial }: { copy: Copy; saved: string; initial: Prefs }) {
+export function NotificationTypes({
+  copy,
+  saved,
+  failed,
+  initial,
+}: {
+  copy: Copy;
+  saved: string;
+  failed: string;
+  initial: Prefs;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(savePrefs, {});
   const keys = Object.keys(copy.types) as (keyof Prefs)[];
   return (
@@ -168,7 +183,12 @@ export function NotificationTypes({ copy, saved, initial }: { copy: Copy; saved:
       <p className="mb-2 text-sm text-muted-foreground">{copy.typesHelp}</p>
       {keys.map((key) => (
         <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input type="checkbox" name={key} defaultChecked={initial[key]} className="size-5 accent-stamp" />
+          <input
+            type="checkbox"
+            name={key}
+            defaultChecked={initial[key]}
+            className="size-5 accent-stamp focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          />
           <span>{copy.types[key]}</span>
         </label>
       ))}
@@ -176,11 +196,9 @@ export function NotificationTypes({ copy, saved, initial }: { copy: Copy; saved:
         <Button type="submit" variant="outline" disabled={pending}>
           {copy.typesSave}
         </Button>
-        {state.ok && (
-          <p role="status" className="text-sm text-muted-foreground">
-            {saved}
-          </p>
-        )}
+        <p role={state.error ? "alert" : "status"} className={state.error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
+          {state.ok ? saved : state.error ? failed : ""}
+        </p>
       </div>
     </form>
   );

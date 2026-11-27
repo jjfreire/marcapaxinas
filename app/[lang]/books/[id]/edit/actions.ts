@@ -12,7 +12,7 @@ import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canManageBook, isMember, minBookLength } from "@/lib/books";
 import { getBook, getProgress } from "@/lib/discussion";
 import { fieldErrors, formValues } from "@/lib/forms";
-import { notify, readersOf } from "@/lib/notify";
+import { notify, quietly, readersOf } from "@/lib/notify";
 
 const bookId = z.uuid();
 
@@ -61,11 +61,13 @@ export async function editBook(id: string, _prev: BookFormState, formData: FormD
   }
   // Its readers hear when the meetup's date or place changes.
   if ((meetingAt ?? null) !== book.meetingAt || (meetingPlace ?? null) !== book.meetingPlace) {
-    await notify(await readersOf(book.id, [member.id]), {
-      kind: "meetupChanged",
-      params: { title: fields.title, at: meetingAt ?? null, place: meetingAt ? (meetingPlace ?? null) : null },
-      href: `/books/${book.id}`,
-    });
+    await quietly(async () =>
+      notify(await readersOf(book.id, [member.id]), {
+        kind: "meetupChanged",
+        params: { title: fields.title, at: meetingAt ?? null, place: meetingAt ? (meetingPlace ?? null) : null },
+        href: `/books/${book.id}`,
+      }),
+    );
   }
   // Drop every cached page under this language (home, Books, the
   // book page): the client may hold a prefetched copy.

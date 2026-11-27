@@ -132,9 +132,11 @@ export async function newQuote(bookId: string, memberId: string, position: numbe
 // A device subscribed to push, pointing at a fake push service.
 export async function newPushSubscription(memberId: string, endpoint: string, p256dh: string, auth: string) {
   await ready;
+  // Tied to one of the member's sessions, as the app does.
+  const session = await db.execute({ sql: "SELECT token_hash FROM sessions WHERE member_id = ? LIMIT 1", args: [memberId] });
   await db.execute({
-    sql: "INSERT INTO push_subscriptions (endpoint, member_id, p256dh, auth) VALUES (?, ?, ?, ?)",
-    args: [endpoint, memberId, p256dh, auth],
+    sql: "INSERT INTO push_subscriptions (endpoint, member_id, session_hash, p256dh, auth) VALUES (?, ?, ?, ?, ?)",
+    args: [endpoint, memberId, session.rows[0].token_hash, p256dh, auth],
   });
 }
 

@@ -54,6 +54,12 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
+// This device's session, as stored (its hash), or null.
+export async function currentSessionHash(): Promise<string | null> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? hashToken(token) : null;
+}
+
 export async function rememberLocale(locale: Locale) {
   (await cookies()).set(LOCALE_COOKIE, locale, { ...cookieOptions, httpOnly: false });
 }

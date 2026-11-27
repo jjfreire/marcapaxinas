@@ -16,7 +16,7 @@ import {
   writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
-import { notify, notifyBookNews, readersAt } from "@/lib/notify";
+import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 
 const createSchema = z.object({
   bookId: idSchema,
@@ -67,18 +67,21 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   });
   // The note's author hears of a reply they can see (they've reached its
   // position); the other readers who have, of "something new".
-  const replyTo =
-    parentAuthor && parentAuthor !== reader.member.id
-      ? (await readersAt(bookId, position, [])).filter((id) => id === parentAuthor)
-      : [];
-  if (replyTo.length > 0) {
-    await notify(replyTo, {
-      kind: "reply",
-      params: { name: reader.member.name, title: reader.book.title },
-      href: `/books/${bookId}/notes/${min}`,
+  // (Whoever has replies turned off still hears of it as news.)
+  let replied: string[] = [];
+  if (parentAuthor && parentAuthor !== reader.member.id) {
+    const author = parentAuthor;
+    await quietly(async () => {
+      const canSee = (await readersAt(bookId, position, [])).includes(author);
+      if (!canSee) return;
+      replied = await notify([author], {
+        kind: "reply",
+        params: { name: reader.member.name, title: reader.book.title },
+        href: `/books/${bookId}/notes/${min}`,
+      });
     });
   }
-  await notifyBookNews(reader.book, reader.member.id, position, replyTo);
+  await notifyBookNews(reader.book, reader.member.id, position, replied);
   refresh();
   return { ok: true, nonce: Date.now() };
 }

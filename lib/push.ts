@@ -36,6 +36,23 @@ function subjectOf(origin: string | null) {
   return origin?.startsWith("https://") ? origin : "mailto:push@marcapaxinas.invalid";
 }
 
+// Only the browsers' push services: an endpoint is a URL the server will
+// call, so anything else (an internal address) is refused. The e2e
+// suite's fake service is allowed by PUSH_TEST_HOSTS, set only there.
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /(^|\.)push\.apple\.com$/, /^updates\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
+
+export function isPushEndpoint(endpoint: string) {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:") return false;
+  const testHosts = (process.env.PUSH_TEST_HOSTS ?? "").split(",").filter(Boolean);
+  return PUSH_HOSTS.some((h) => h.test(url.hostname)) || testHosts.includes(url.hostname);
+}
+
 export type Outgoing = {
   memberId: string;
   kind: Kind;
@@ -81,6 +98,7 @@ export async function deliver(
   keys: { publicKey: string; privateKey: string; subject: string },
   collapseKey: string | null,
 ): Promise<boolean> {
+  if (!isPushEndpoint(sub.endpoint)) return false;
   try {
     await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, {
       vapidDetails: keys,

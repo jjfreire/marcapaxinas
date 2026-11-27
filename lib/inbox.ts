@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lte } from "drizzle-orm";
 
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
@@ -28,9 +28,11 @@ export async function listInbox(memberId: string, dict: Dictionary, locale: Loca
   }));
 }
 
-export async function markInboxRead(memberId: string, now: Date) {
+// Up to `upTo`, when the bell was rendered: what arrived since wasn't
+// shown, so it stays unread.
+export async function markInboxRead(memberId: string, now: Date, upTo: Date) {
   await db
     .update(notifications)
     .set({ readAt: now })
-    .where(and(eq(notifications.memberId, memberId), isNull(notifications.readAt)));
+    .where(and(eq(notifications.memberId, memberId), isNull(notifications.readAt), lte(notifications.updatedAt, upTo)));
 }
