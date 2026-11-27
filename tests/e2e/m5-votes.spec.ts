@@ -188,7 +188,9 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
 
   // Done: off home, and the vote page says so.
   await ana.goto("/es");
-  await expect(ana.locator("section").filter({ hasText: "Votación para" }).first()).toBeHidden();
+  // This vote's block (other specs may leave votes of their own).
+  const voteId = voteUrl.split("/").pop();
+  await expect(ana.locator(`section[aria-labelledby="vote-${voteId}"]`)).toBeHidden();
   await ana.goto(voteUrl);
   await expect(ana.getByText("Votación terminada")).toBeVisible();
 });

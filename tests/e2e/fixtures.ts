@@ -169,3 +169,8 @@ export async function resetDailyReminders() {
   await ready;
   await db.execute("DELETE FROM notification_events WHERE key LIKE 'daily:%'");
 }
+
+export async function cancelVote(voteId: string) {
+  await ready;
+  await db.execute({ sql: "UPDATE votes SET cancelled_at = unixepoch() WHERE id = ?", args: [voteId] });
+}

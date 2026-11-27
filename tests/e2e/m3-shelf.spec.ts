@@ -52,8 +52,13 @@ test("the Books screen splits books by month", async () => {
   await expect(section("Leídos")).toContainText("Os Eoas");
   await expect(section("En curso")).not.toContainText("Fariña");
 
-  // A book's pages belong to Books in the bottom navigation.
+  // A book's pages belong to Books in the bottom navigation. Wait for the
+  // book page itself: "Libros" is marked on the shelf we came from too, so
+  // checking it alone passes before the navigation ends, and the next test
+  // would then grab the shelf's nav just as Next hides it.
   await iria.getByRole("link", { name: /Made in Galiza/ }).click();
+  await expect(iria).toHaveURL(new RegExp(`/es/books/${current}$`));
+  await expect(iria.getByRole("heading", { level: 1, name: "Made in Galiza" })).toBeVisible();
   await expect(iria.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Libros" })).toHaveAttribute(
     "aria-current",
     "page",

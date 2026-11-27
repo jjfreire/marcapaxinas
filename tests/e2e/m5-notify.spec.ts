@@ -16,6 +16,7 @@ import {
   newMember,
   newPushSubscription,
   newVotingVote,
+  cancelVote,
   resetDailyReminders,
   setClubTimeZone,
   setMeeting,
@@ -173,7 +174,7 @@ test("the clock: a vote moving to voting and a meetup today, sent once", async (
     new Date(),
   );
   await setMeeting(bookId, `${today}T23:30`, "A Alameda");
-  await newVotingVote("2031-05", [rosaId, titoId]);
+  const voteId = await newVotingVote("2031-05", [rosaId, titoId]);
   await resetDailyReminders();
 
   for (let i = 0; i < 2; i++) {
@@ -183,6 +184,8 @@ test("the clock: a vote moving to voting and a meetup today, sent once", async (
   const panel = await openBell(uxia);
   await expect(panel.getByText(/^Ya se puede votar el libro de mayo de 2031, hasta el /)).toHaveCount(1);
   await expect(panel.getByText("Hoy es la quedada de «O lapis do carpinteiro», a las 23:30 (A Alameda)")).toHaveCount(1);
+  // Out of the way of later specs, which expect no running vote of theirs.
+  await cancelVote(voteId);
 });
 
 test("Me shows this device's state and the test button only once it's on", async () => {
