@@ -213,3 +213,9 @@ export async function newReflection(bookId: string, memberId: string, body: stri
     args: [randomUUID(), bookId, memberId, body],
   });
 }
+
+// The author deletes a note: its text goes, the row stays.
+export async function deleteNote(id: string) {
+  await ready;
+  await db.execute({ sql: "UPDATE notes SET body = NULL, deleted_at = unixepoch() WHERE id = ?", args: [id] });
+}

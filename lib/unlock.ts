@@ -116,7 +116,7 @@ export function unlockTab({ counts }: Unlocked): UnlockTab {
 
 export type UnlockNotice = { text: string; href: string; link: string; close: string };
 
-// "Has desbloqueado 4 notas y 1 cita en los cap. 3–5", with a link to the
+// "Has desbloqueado 4 notas y 1 cita en los caps. 3–5", with a link to the
 // tab that holds the most. Written on the server, in the member's language.
 export function unlockNotice(
   dict: Dictionary,

@@ -7,14 +7,15 @@ import { z } from "zod";
 import { db } from "@/db";
 import { books, notifications, progress, spoilerPeeks } from "@/db/schema";
 import { dictionaries } from "@/i18n/all";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
 import { countUnlocked, unlockNotice, type UnlockNotice } from "@/lib/unlock";
 
 const schema = z.object({
   bookId: z.uuid(),
   position: z.coerce.number().int().min(0),
-  lang: z.enum(locales),
+  // Only for the notice's language: a form without it still saves.
+  lang: z.enum(locales).catch(defaultLocale),
 });
 
 // Returns the unlock notice (PLAN.md, 2026-11-27) when moving forward made

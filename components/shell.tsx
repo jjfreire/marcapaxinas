@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Bell } from "@/components/bell";
 import { BottomNav } from "@/components/bottom-nav";
 import { DueTick } from "@/components/due-tick";
+import { UnlockNoticeHost } from "@/components/unlock-notice";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
@@ -46,7 +47,13 @@ export function Shell({
           </Link>
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-28">{children}</main>
+      {/* While the unlock notice shows, room for it too: nothing the member
+          just used ends up under it. */}
+      <main className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-28 has-[[data-unlock]]:pb-48">
+        {children}
+        {/* Last in <main>: the next tab stops after the page's content. */}
+        <UnlockNoticeHost />
+      </main>
       <DueTick />
       <BottomNav
         locale={locale}

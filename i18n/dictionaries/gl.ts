@@ -488,7 +488,7 @@ export const gl: Dictionary = {
       reflections: { one: "1 reflexión final", other: "{count} reflexións finais" },
     },
     where: {
-      chapter: { one: "no cap. {n}", range: "nos cap. {from}–{to}" },
+      chapter: { one: "no cap. {n}", range: "nos caps. {from}–{to}" },
       page: { one: "na páx. {n}", range: "nas páxs. {from}–{to}" },
       percent: { one: "no {n} %", range: "entre o {from} % e o {to} %" },
     },

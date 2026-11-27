@@ -479,7 +479,7 @@ export const es = {
     mine: "La mía",
   },
   unlock: {
-    // "Has desbloqueado 4 notas y 1 cita en los cap. 3–5": {items} is a
+    // "Has desbloqueado 4 notas y 1 cita en los caps. 3–5": {items} is a
     // list ("4 notas y 1 cita", joined by Intl.ListFormat), {where} one of
     // `where` for the book's unit.
     sentence: "Has desbloqueado {items} {where}.",
@@ -492,7 +492,7 @@ export const es = {
       reflections: { one: "1 reflexión final", other: "{count} reflexiones finales" },
     },
     where: {
-      chapter: { one: "en el cap. {n}", range: "en los cap. {from}–{to}" },
+      chapter: { one: "en el cap. {n}", range: "en los caps. {from}–{to}" },
       page: { one: "en la pág. {n}", range: "en las págs. {from}–{to}" },
       percent: { one: "en el {n} %", range: "entre el {from} % y el {to} %" },
     },
