@@ -166,7 +166,7 @@ test("removing a member logs them out and hides them, but keeps what they wrote"
 
 test("a member leaves the club from Me after confirming", async () => {
   await bea.goto("/es/me");
-  await expect(bea.getByRole("heading", { name: "Salir del club" })).toBeVisible();
+  await expect(bea.getByRole("heading", { name: "Salir del club", exact: true })).toBeVisible();
   const confirm = bea.getByRole("button", { name: "Sí, dejar el club" });
   await expect(confirm).toBeHidden();
   await bea.locator("summary", { hasText: "Dejar el club" }).click();
@@ -270,4 +270,19 @@ test("CLI login-link recovers an account and disambiguates duplicate names by id
   await expect(fresh).toHaveURL(/\/es$/);
   await fresh.goto("/es/me");
   await expect(fresh.getByRole("heading", { name: "🦊 Lucía" })).toBeVisible();
+});
+
+test("logging out is last on Me, says what happens, and asks first", async ({ browser }) => {
+  const { page } = await newMember(browser, "Xiana");
+  await page.goto("/es/me");
+  await expect(page.getByRole("heading", { name: "Cerrar sesión o salir del club" })).toBeVisible();
+  await expect(page.getByText(/Se cerrará la sesión solo en este dispositivo/)).toBeVisible();
+  const confirm = page.getByRole("button", { name: "Sí, cerrar sesión" });
+  await expect(confirm).toBeHidden();
+  await page.locator("summary", { hasText: "Cerrar sesión" }).click();
+  await page.getByRole("button", { name: "Cancelar" }).first().click();
+  await expect(confirm).toBeHidden();
+  await page.locator("summary", { hasText: "Cerrar sesión" }).click();
+  await confirm.click();
+  await expect(page.getByRole("heading", { name: "Así se usa" })).toBeVisible();
 });

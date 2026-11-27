@@ -120,7 +120,7 @@ test("switching language changes the UI and is remembered on the device", async 
   await xan.goto("/es/me");
   await xan.getByRole("button", { name: "Galego" }).click();
   await expect(xan).toHaveURL(/\/gl\/me$/);
-  await expect(xan.getByText("Entrar desde outro dispositivo")).toBeVisible();
+  await expect(xan.getByText("Entrar desde outro dispositivo", { exact: true })).toBeVisible();
 
   await xan.goto("/");
   await expect(xan).toHaveURL(/\/gl$/);

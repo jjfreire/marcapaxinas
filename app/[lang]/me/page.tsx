@@ -11,6 +11,12 @@ import { leave, logout, setLanguage } from "./actions";
 import { CancelButton } from "../club/cancel-button";
 import { DeviceLink } from "./device-link";
 
+const dangerSummary = cn(
+  buttonVariants({ variant: "destructive" }),
+  "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
+);
+const confirmBox = "mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-destructive p-3";
+
 export default function MePage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
@@ -52,41 +58,51 @@ function Me() {
           <DeviceLink dict={dict.me} locale={locale} />
         </Panel>
 
-        <form action={logout}>
-          <input type="hidden" name="lang" value={locale} />
-          <Button type="submit" variant="link" className="px-0 text-muted-foreground">
-            {dict.me.logout}
-          </Button>
-        </form>
-
-        <Panel className="mt-4 flex flex-col gap-3">
-          <h2 className="font-medium">{dict.me.leaveTitle}</h2>
-          {alone ? (
-            <p className="text-sm text-muted-foreground">{dict.me.leaveAlone}</p>
-          ) : (
-            <>
-              <p className="text-sm text-muted-foreground">{dict.me.leaveHelp}</p>
-              {/* Two steps, no browser dialog: the button only opens the
-                  confirmation, which says what happens. */}
-              <details className="w-full">
-                <summary
-                  className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
-                >
-                  {dict.me.leave}
-                </summary>
-                <form action={leave} className="mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-stamp p-3">
-                  <p>{dict.me.leaveWarning}</p>
-                  {member.isAdmin && lastAdmin && <p>{dict.me.leaveLastAdmin}</p>}
-                  <input type="hidden" name="lang" value={locale} />
-                  <Button type="submit" className="h-auto min-h-11 w-full py-2 whitespace-normal">
-                    {dict.me.leaveConfirm}
-                  </Button>
-                  <CancelButton label={dict.me.leaveCancel} />
-                </form>
-              </details>
-            </>
-          )}
-        </Panel>
+        {/* Last, in red, each saying what it does before it's done:
+            logging out locks this device out until a one-time link, and
+            leaving can't be undone. Two steps, no browser dialog. */}
+        <section aria-labelledby="exit-title" className="mt-6 flex flex-col gap-6">
+          <h2 id="exit-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
+            {dict.me.exitTitle}
+          </h2>
+          <div className="flex flex-col gap-2">
+            <h3 className="font-medium">{dict.me.logout}</h3>
+            <p className="text-sm text-muted-foreground">{dict.me.logoutHelp}</p>
+            <details className="w-full">
+              <summary className={dangerSummary}>{dict.me.logoutOpen}</summary>
+              <form action={logout} className={confirmBox}>
+                <input type="hidden" name="lang" value={locale} />
+                <Button type="submit" variant="destructive" className="h-auto min-h-11 w-full py-2 whitespace-normal">
+                  {dict.me.logoutConfirm}
+                </Button>
+                <CancelButton label={dict.me.leaveCancel} />
+              </form>
+            </details>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="font-medium">{dict.me.leaveTitle}</h3>
+            {alone ? (
+              <p className="text-sm text-muted-foreground">{dict.me.leaveAlone}</p>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {dict.me.leaveHelp} {dict.me.leaveWarning}
+                </p>
+                <details className="w-full">
+                  <summary className={dangerSummary}>{dict.me.leave}</summary>
+                  <form action={leave} className={confirmBox}>
+                    {member.isAdmin && lastAdmin && <p>{dict.me.leaveLastAdmin}</p>}
+                    <input type="hidden" name="lang" value={locale} />
+                    <Button type="submit" variant="destructive" className="h-auto min-h-11 w-full py-2 whitespace-normal">
+                      {dict.me.leaveConfirm}
+                    </Button>
+                    <CancelButton label={dict.me.leaveCancel} />
+                  </form>
+                </details>
+              </>
+            )}
+          </div>
+        </section>
       </>
     );
   });

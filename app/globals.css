@@ -24,7 +24,7 @@
   --muted-foreground: #5b6470; /* 5.2:1 on paper */
   --accent: #ebe4d6;
   --accent-foreground: #1e2b3a;
-  --destructive: #a12622; /* errors only; not the stamp */
+  --destructive: #a12622; /* errors and actions that can't be undone (log out, leave, cancel a vote); not the stamp */
   --border: #c9bfa8; /* card edge */
   --input: #1e2b3a; /* control borders are ink */
   --ring: #b23a2a;

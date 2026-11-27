@@ -264,6 +264,11 @@ export const es = {
     copy: "Copiar",
     copied: "Copiado",
     logout: "Cerrar sesión en este dispositivo",
+    exitTitle: "Cerrar sesión o salir del club",
+    logoutHelp:
+      "Se cerrará la sesión solo en este dispositivo. Para volver a entrar necesitarás un enlace de un solo uso: genéralo arriba, en «Entrar desde otro dispositivo», desde otro móvil u ordenador donde tengas la sesión abierta. Si no tienes ninguno, pídeselo a quien mantiene la app del club.",
+    logoutOpen: "Cerrar sesión",
+    logoutConfirm: "Sí, cerrar sesión",
     leaveTitle: "Salir del club",
     leave: "Dejar el club",
     leaveHelp: "Si dejas el club, lo que has escrito se queda, con tu nombre.",

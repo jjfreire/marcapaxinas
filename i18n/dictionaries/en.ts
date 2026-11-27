@@ -263,6 +263,11 @@ export const en: Dictionary = {
     copy: "Copy",
     copied: "Copied",
     logout: "Log out on this device",
+    exitTitle: "Log out or leave the club",
+    logoutHelp:
+      "You'll be logged out on this device only. To get back in you'll need a one-time link: create it above, under “Log in on another device”, on another phone or computer where you're still logged in. If you don't have one, ask whoever looks after the club's app.",
+    logoutOpen: "Log out",
+    logoutConfirm: "Yes, log out",
     leaveTitle: "Leave the club",
     leave: "Leave the club",
     leaveHelp: "If you leave, what you wrote stays, under your name.",

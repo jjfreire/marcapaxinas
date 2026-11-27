@@ -263,6 +263,11 @@ export const gl: Dictionary = {
     copy: "Copiar",
     copied: "Copiado",
     logout: "Pechar sesión neste dispositivo",
+    exitTitle: "Pechar sesión ou saír do club",
+    logoutHelp:
+      "Pecharase a sesión só neste dispositivo. Para volver entrar necesitarás unha ligazón dun só uso: xérala arriba, en «Entrar desde outro dispositivo», desde outro móbil ou ordenador onde teñas a sesión aberta. Se non tes ningún, pídella a quen mantén a app do club.",
+    logoutOpen: "Pechar sesión",
+    logoutConfirm: "Si, pechar sesión",
     leaveTitle: "Saír do club",
     leave: "Deixar o club",
     leaveHelp: "Se deixas o club, o que escribiches queda, co teu nome.",
