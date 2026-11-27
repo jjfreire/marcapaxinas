@@ -36,7 +36,7 @@ export const es = {
     spoilersTitle: "Sin spoilers",
     spoilersBody: "Lo que queda por delante no se oculta en pantalla. El servidor no lo envía.",
     privateBody: "Club privado. Necesitas una invitación para entrar.",
-    byJuanjo: "Hecho por Juanjo para sus amigos.",
+    madeFor: "Software libre para clubes de lectura entre amigos.",
   },
   units: {
     chapter: {

@@ -87,7 +87,7 @@ test("a crowded chapter stacks three rows of seals, then '+N'; the label still l
   await expect(timeline.getByText("TÚ", { exact: true })).toBeVisible();
 
   // Tapping the inline readers disclosure reveals everyone by position,
-  // including people who were collapsed into "+4".
+  // including people who were collapsed into "+5".
   const bookCard = card(olalla, "Cantares gallegos");
   const show = bookCard.getByRole("button", { name: "Ver los 6 lectores" });
   await expect(show).toHaveAttribute("aria-expanded", "false");
@@ -97,7 +97,7 @@ test("a crowded chapter stacks three rows of seals, then '+N'; the label still l
   await expect(bookCard.getByText("Bieito")).toBeVisible();
   await expect(bookCard.getByText("Elvira")).toBeVisible();
   await hide.click();
-  await expect(bookCard.getByText("Bieito")).toHaveCount(0);
+  await expect(bookCard.getByText("Bieito")).toBeHidden();
 });
 
 test("finishing a book takes it off home", async () => {

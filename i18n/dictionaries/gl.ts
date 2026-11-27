@@ -35,7 +35,7 @@ export const gl: Dictionary = {
     spoilersTitle: "Sen spoilers",
     spoilersBody: "O que queda por diante non se agocha na pantalla. O servidor non o envía.",
     privateBody: "Club privado. Necesitas unha invitación para entrar.",
-    byJuanjo: "Feito por Juanjo para os seus amigos.",
+    madeFor: "Software libre para clubs de lectura entre amigos.",
   },
   units: {
     chapter: {

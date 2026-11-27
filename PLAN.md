@@ -27,8 +27,9 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** CLI recovery script `scripts/login-link.mjs` (`pnpm login-link [<name-or-id>]`) to mint 15-minute one-time login links for any active member (including a locked-out sole admin), disambiguating duplicate names by UUID; 56 e2e tests pass.
 - **Done since:** crowded progress timelines collapse 4+ readers at the same position into one upright base seal plus a `+N` seal (pill-shaped for two digits) without swallowing neighbouring chapters, remove seal rotation, and expand inline on tap to list every reader with their avatar grouped by position; 57 e2e tests pass.
 - **Done since:** prevented Android Chrome from triggering credit-card autofill on the book form's chapter/page count (`autoComplete="off"` on `BookForm` and `autoComplete="transaction-amount"` on `length`, verified on a real Android device); 57 e2e tests pass.
+- **Done since:** review of the above (2026-11-27), no bugs found. Follow-ups: `Timeline` is a Server Component again and hands only its strings to the client part (`components/timeline-view.tsx`), per the "Client Components get the slice they need" rule; the reader list is always rendered (hidden when closed) so `aria-controls` points at it; the landing footer is generic instead of a personal credit; `scripts/login-link.mjs` always closes its connection. 57 e2e tests pass.
 - **Next:** the club uses it; collect feedback. Then M5 (votes) and M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
-- **Last updated:** 2026-11-26.
+- **Last updated:** 2026-11-27.
 
 ## Principles
 
@@ -128,6 +129,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)
 - The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)
 - Lost login recovery is CLI-only (no UI for admins to mint links for others): anyone with `DATABASE_URL` (+ `DATABASE_AUTH_TOKEN`) can run `scripts/login-link.mjs` with a member's name or UUID to issue a 15-minute one-time login link; calling it with no arguments or an ambiguous name lists active members with their UUIDs and current reads. (2026-11-26)
+- The public landing carries no personal credit: every instance shows it, so its footer says the app is free software for book clubs among friends. (2026-11-27)
 - Crowded progress timelines: up to 3 readers at a position show individual upright seals; 4 or more collapse to one base seal (`TI`/`TÚ`/`YOU` if present, else the first reader) with a straight `+N` seal above it (pill-shaped at 10+), reserving a lane for close neighbouring chapters instead of folding them in. Tapping the timeline or its toggle opens an inline list of all readers with their avatars grouped by position. (2026-11-26)
 
 ## Open questions

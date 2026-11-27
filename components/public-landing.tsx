@@ -76,7 +76,7 @@ export function PublicLanding({ dict, locale }: { dict: Dictionary; locale: Loca
 
       <footer className="border-t border-rule pt-4 text-sm text-muted-foreground">
         <p>{copy.privateBody}</p>
-        <p className="mt-2">{copy.byJuanjo}</p>
+        <p className="mt-2">{copy.madeFor}</p>
       </footer>
     </main>
   );

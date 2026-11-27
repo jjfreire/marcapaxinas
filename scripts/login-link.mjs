@@ -28,7 +28,9 @@ if (url.startsWith("file:")) {
 
 const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
 
-try {
+// Returns the exit code instead of calling process.exit(), so the
+// `finally` below always closes the connection.
+async function run() {
   if (url.startsWith("file:")) await client.execute("PRAGMA busy_timeout = 5000");
 
   const { rows: members } = await client.execute(
@@ -37,7 +39,7 @@ try {
 
   if (members.length === 0) {
     console.log("No active members.");
-    process.exit(0);
+    return 0;
   }
 
   const { rows: readingRows } = await client.execute(
@@ -56,7 +58,7 @@ try {
 
   if (!arg || arg === "--list" || arg === "-l") {
     for (const m of members) console.log(formatMember(m, readingsByMember));
-    process.exit(0);
+    return 0;
   }
 
   const needle = arg.toLocaleLowerCase();
@@ -66,13 +68,13 @@ try {
 
   if (matches.length === 0) {
     console.error(`No active member matching "${arg}". Run without arguments to list active members.`);
-    process.exit(1);
+    return 1;
   }
 
   if (matches.length > 1) {
     console.error(`Multiple active members match "${arg}". Re-run with the member's id:`);
     for (const m of matches) console.error(`  ${formatMember(m, readingsByMember)}`);
-    process.exit(1);
+    return 1;
   }
 
   const target = matches[0];
@@ -89,6 +91,11 @@ try {
   const label = target.avatar ? `${target.avatar} ${target.name}` : target.name;
   console.log(`Login link for ${label} (${target.id}), valid for ${LINK_MINUTES} minutes (one use):`);
   console.log(`/${locale}/login/${token}`);
+  return 0;
+}
+
+try {
+  process.exitCode = await run();
 } finally {
   client.close();
 }

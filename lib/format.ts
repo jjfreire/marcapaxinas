@@ -8,6 +8,15 @@ export function formatPosition(dict: Dictionary, unit: AnchorUnit, n: number) {
   return fmt(dict.units[unit].short, { n });
 }
 
+// A reader's progress: "Sin empezar", "cap. 7" or "Terminado". `position`
+// is the unit's pattern ("cap. {n}"), so a Client Component can take just
+// these three strings.
+export type PositionCopy = { position: string; notStarted: string; finished: string };
+
+export function positionText(copy: PositionCopy, length: number, n: number) {
+  return n === 0 ? copy.notStarted : n >= length ? copy.finished : fmt(copy.position, { n });
+}
+
 // "YYYY-MM" -> "Xaneiro de 2027" (only the first letter capitalised:
 // CSS `capitalize` would give "Xaneiro De 2027").
 export function formatMonth(locale: Locale, month: string) {

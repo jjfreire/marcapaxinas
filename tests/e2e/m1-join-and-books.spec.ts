@@ -25,7 +25,7 @@ test("without a session the public landing explains the invite-only club; bad in
 
   await page.getByRole("link", { name: "Galego" }).click();
   await expect(page).toHaveURL(/\/gl$/);
-  await expect(page.getByText("Feito por Juanjo para os seus amigos.")).toBeVisible();
+  await expect(page.getByText("Software libre para clubs de lectura entre amigos.")).toBeVisible();
 
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en$/);

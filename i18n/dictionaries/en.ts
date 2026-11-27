@@ -35,7 +35,7 @@ export const en: Dictionary = {
     spoilersTitle: "No spoilers",
     spoilersBody: "What lies ahead is not hidden on screen. The server does not send it.",
     privateBody: "Private club. You need an invitation to join.",
-    byJuanjo: "Made by Juanjo for his friends.",
+    madeFor: "Free, open-source software for book clubs among friends.",
   },
   units: {
     chapter: {
