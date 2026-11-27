@@ -186,10 +186,8 @@ function BookCard({
   );
 }
 
-// A finished book while its meetup is still ahead: when and where, and the
-// way back to the conversation. No timeline or progress control. Compact
-// and quiet, flat on the paper with no stacked edge: it's done and only
-// waits for the meetup.
+// A vote running or waiting for its winner: flat on the paper under an
+// ink rule (cards are only for books), its state in stamp red.
 function VoteCard({
   vote,
   phase,
@@ -204,29 +202,30 @@ function VoteCard({
   locale: Locale;
 }) {
   const v = dict.votes;
-  const line =
+  const [state, line] =
     phase === "call"
-      ? fmt(v.homeCall, { date: formatDeadline(locale, vote.suggestUntil, zone) })
+      ? [v.kickerCall, fmt(v.homeCall, { date: formatDeadline(locale, vote.suggestUntil, zone) })]
       : phase === "voting"
-        ? fmt(v.homeVoting, { date: formatDeadline(locale, vote.voteUntil, zone) })
-        : v.homeClosed;
+        ? [v.kickerVoting, fmt(v.homeVoting, { date: formatDeadline(locale, vote.voteUntil, zone) })]
+        : [v.kickerClosed, v.homeClosed];
   return (
-    <article
-      aria-labelledby={`vote-${vote.id}`}
-      className="flex flex-col gap-1.5 rounded-md border-2 border-stamp bg-card px-4 py-3 text-card-foreground"
-    >
-      <Kicker className="text-stamp">{v.kicker}</Kicker>
-      <h2 id={`vote-${vote.id}`} className="font-serif text-xl leading-snug font-bold">
+    <section aria-labelledby={`vote-${vote.id}`} className="flex flex-col gap-1.5 border-t-2 border-foreground pt-2">
+      <Kicker className="text-stamp">{state}</Kicker>
+      <h2 id={`vote-${vote.id}`} className="font-serif text-lg leading-snug font-bold">
         {fmt(v.title, { month: formatMonth(locale, vote.month) })}
       </h2>
       <p>{line}</p>
-      <Link href={`/${locale}/votes/${vote.id}`} className={cn(buttonVariants(), "mt-1 self-start")}>
+      <Link href={`/${locale}/votes/${vote.id}`} className={cn(buttonVariants({ variant: "outline" }), "mt-1 self-start")}>
         {v.goToVote}
       </Link>
-    </article>
+    </section>
   );
 }
 
+// A finished book while its meetup is still ahead: when and where, and the
+// way back to the conversation. No timeline or progress control. Compact
+// and quiet, flat on the paper with no stacked edge: it's done and only
+// waits for the meetup.
 function FinishedCard({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
   return (
     <article

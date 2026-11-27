@@ -26,6 +26,13 @@ test.beforeAll(async ({ browser }) => {
   dani = (await newMember(browser, "Dani", { avatar: "🐙" })).page;
 });
 
+// How each candidate reads in the stamp selects: title (author).
+const authors: Record<string, string> = {
+  "Longa noite de pedra": "Longa noite de pedra (Celso Emilio Ferreiro)",
+  "Os Eoas (edición completa)": "Os Eoas (edición completa) (Eduardo Pondal)",
+  "Made in Galiza": "Made in Galiza (Alguén)",
+};
+
 const candidate = (page: Page, title: string) =>
   page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
 
@@ -66,7 +73,7 @@ test("only an admin opens a vote, from Club, with deadlines at 22:00 club time",
 
 test("home shows the vote; everyone suggests one book, optionally without their name", async () => {
   await breixo.goto("/es");
-  const card = breixo.locator("article").filter({ hasText: "Votación" });
+  const card = breixo.locator("section").filter({ hasText: "Propuestas abiertas" });
   await expect(card.getByText(/^Propón tu libro hasta el /)).toBeVisible();
   await card.getByRole("link", { name: "Ir a la votación" }).click();
   await expect(breixo).toHaveURL(new RegExp(`${voteUrl}$`));
@@ -127,11 +134,11 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
 
   await dani.goto(voteUrl);
   await expect(dani.getByLabel("Sello de 3 puntos")).toHaveCount(0);
-  await dani.getByLabel("Sello de 2 puntos").selectOption({ label: "Os Eoas (edición completa)" });
-  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Os Eoas (edición completa)" });
+  await dani.getByLabel("Sello de 2 puntos").selectOption({ label: "Os Eoas (edición completa) (Eduardo Pondal)" });
+  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Os Eoas (edición completa) (Eduardo Pondal)" });
   await dani.getByRole("button", { name: "Votar" }).click();
   await expect(dani.getByText("Cada sello va en un libro distinto.")).toBeVisible();
-  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Longa noite de pedra" });
+  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Longa noite de pedra (Celso Emilio Ferreiro)" });
   await dani.getByRole("button", { name: "Votar" }).click();
   await expect(dani.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
 
@@ -141,8 +148,8 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
     [ana, "Os Eoas (edición completa)", "Longa noite de pedra"],
   ] as const) {
     await page.goto(voteUrl);
-    await page.getByLabel("Sello de 2 puntos").selectOption({ label: two });
-    await page.getByLabel("Sello de 1 punto").selectOption({ label: one });
+    await page.getByLabel("Sello de 2 puntos").selectOption({ label: authors[two] });
+    await page.getByLabel("Sello de 1 punto").selectOption({ label: authors[one] });
     await page.getByRole("button", { name: "Votar" }).click();
     await expect(page.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
   }
@@ -165,10 +172,10 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
   // Dani 2 + Carme 2 + Ana 2 = 6; Longa: Breixo 2 + Dani 1 + Ana 1 = 4.
   await expect(eoas).toContainText("6 puntos");
   await expect(eoas).toContainText("Gana");
-  await expect(eoas).toContainText("Dani (2)");
+  await expect(eoas).toContainText("Dani (2 puntos)");
   await expect(candidate(breixo, "Longa noite de pedra")).toContainText("4 puntos");
   await carme.goto(voteUrl);
-  await expect(candidate(carme, "Longa noite de pedra")).toContainText("Lo propone Breixo");
+  await expect(candidate(carme, "Longa noite de pedra")).toContainText("Propuesta de Breixo");
   await expect(carme.getByText("Votaron 4 personas.")).toBeVisible();
   await expect(carme.getByText("Falta que quien administra el club lo confirme.")).toBeVisible();
   await expect(carme.getByRole("button", { name: /^Añadir/ })).toHaveCount(0);
@@ -181,7 +188,7 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
 
   // Done: off home, and the vote page says so.
   await ana.goto("/es");
-  await expect(ana.locator("article").filter({ hasText: "Votación para" })).toBeHidden();
+  await expect(ana.locator("section").filter({ hasText: "Votación para" }).first()).toBeHidden();
   await ana.goto(voteUrl);
   await expect(ana.getByText("Votación terminada")).toBeVisible();
 });

@@ -43,14 +43,19 @@ export async function openVote(_prev: FormState, formData: FormData): Promise<Fo
   const voteUntil = wallToInstant(parsed.data.voteUntil, club.timeZone);
   if (!suggestUntil || suggestUntil <= now) return { error: "invalidForm", fields: { suggestUntil: "invalid" } };
   if (!voteUntil || voteUntil <= suggestUntil) return { error: "invalidForm", fields: { voteUntil: "invalid" } };
-  if (await liveVoteForMonth(month, now)) return { error: "alreadyOpen" };
-
-  const [vote] = await db
-    .insert(votes)
-    .values({ month, suggestUntil, voteUntil, createdBy: admin.id })
-    .returning({ id: votes.id });
+  // libsql transactions take the write lock up front, so two admins
+  // opening a vote for the same month at once can't both pass the check.
+  const created = await db.transaction(async (tx) => {
+    if (await liveVoteForMonth(month, now, tx)) return null;
+    const [vote] = await tx
+      .insert(votes)
+      .values({ month, suggestUntil, voteUntil, createdBy: admin.id })
+      .returning({ id: votes.id });
+    return vote.id;
+  });
+  if (!created) return { error: "alreadyOpen" };
   revalidatePath(`/${lang}`, "layout");
-  redirect(`/${lang}/votes/${vote.id}`);
+  redirect(`/${lang}/votes/${created}`);
 }
 
 const suggestionSchema = z.object({
@@ -76,7 +81,16 @@ export async function suggestBook(_prev: FormState, formData: FormData): Promise
   if (!vote || votePhase(vote, new Date(), 0) !== "call") return { error: "callClosed" };
   const inserted = await db
     .insert(suggestions)
-    .values({ voteId: id, memberId: member.id, title, author, length, reason, anonymous: anonymous === "on" })
+    .values({
+      voteId: id,
+      memberId: member.id,
+      title,
+      author,
+      anchorUnit: club.anchorUnit,
+      length,
+      reason,
+      anonymous: anonymous === "on",
+    })
     .onConflictDoNothing()
     .returning({ id: suggestions.id });
   if (inserted.length === 0) return { error: "alreadySuggested" };
@@ -142,25 +156,36 @@ export async function castStamps(_prev: FormState, formData: FormData): Promise<
   if (!member) return { error: "forbidden" };
   const parsed = stampSchema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
-  const vote = await getVoteRow(parsed.data.voteId);
-  if (!vote) return { error: "forbidden" };
+  const id = parsed.data.voteId;
 
-  const rows = await db.select({ id: suggestions.id }).from(suggestions).where(eq(suggestions.voteId, vote.id));
-  if (votePhase(vote, new Date(), rows.length) !== "voting") return { error: "votingClosed" };
-  const values = stampValues(rows.length);
-  const picked = values.map((points) => ({ points, suggestionId: parsed.data[`p${points}` as "p1" | "p2" | "p3"] }));
-  const ids = new Set(rows.map((r) => r.id));
-  if (picked.some((p) => !p.suggestionId || !ids.has(p.suggestionId))) return { error: "stampEvery" };
-  if (new Set(picked.map((p) => p.suggestionId)).size !== picked.length) return { error: "stampDifferent" };
-
-  await db.transaction(async (tx) => {
-    await tx.delete(stamps).where(and(eq(stamps.voteId, vote.id), eq(stamps.memberId, member.id)));
-    await tx.insert(stamps).values(
-      picked.map((p) => ({ voteId: vote.id, memberId: member.id, suggestionId: p.suggestionId!, points: p.points })),
-    );
-  });
-  refresh();
-  return { ok: true, nonce: Date.now() };
+  // All inside one write transaction, phase included: a stamp can't land
+  // after the deadline (or an admin closing it) has revealed the results.
+  let result: FormState;
+  try {
+    result = await db.transaction(async (tx) => {
+      const [vote] = await tx.select().from(votes).where(eq(votes.id, id));
+      if (!vote) return { error: "forbidden" };
+      const rows = await tx.select({ id: suggestions.id }).from(suggestions).where(eq(suggestions.voteId, id));
+      if (votePhase(vote, new Date(), rows.length) !== "voting") return { error: "votingClosed" };
+      const picked = stampValues(rows.length).map((points) => ({
+        points,
+        suggestionId: parsed.data[`p${points}` as "p1" | "p2" | "p3"],
+      }));
+      const ids = new Set(rows.map((r) => r.id));
+      if (picked.some((p) => !p.suggestionId || !ids.has(p.suggestionId))) return { error: "stampEvery" };
+      if (new Set(picked.map((p) => p.suggestionId)).size !== picked.length) return { error: "stampDifferent" };
+      await tx.delete(stamps).where(and(eq(stamps.voteId, id), eq(stamps.memberId, member.id)));
+      await tx
+        .insert(stamps)
+        .values(picked.map((p) => ({ voteId: id, memberId: member.id, suggestionId: p.suggestionId!, points: p.points })));
+      return { ok: true, nonce: Date.now() };
+    });
+  } catch {
+    // Two submits racing each other: the other one's stamps stand.
+    return { error: "invalidForm" };
+  }
+  if (result.ok) refresh();
+  return result;
 }
 
 // An admin ends the current phase now: the call (voting starts), or the
@@ -208,7 +233,9 @@ export async function confirmWinner(_prev: FormState, formData: FormData): Promi
   const view = await getVoteView(vote, admin.id, new Date());
   if (view.phase !== "closed" || !view.winners.includes(parsed.data.suggestionId)) return { error: "notWinner" };
   const [winner] = await db.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
-  const length = club.anchorUnit === "percent" ? 100 : winner.length;
+  // The unit the club had when it was suggested, even if it changed since:
+  // each book keeps its own.
+  const length = winner.anchorUnit === "percent" ? 100 : winner.length;
   if (!length) return { error: "missingLength" };
 
   const bookId = await db.transaction(async (tx) => {
@@ -227,7 +254,7 @@ export async function confirmWinner(_prev: FormState, formData: FormData): Promi
         month: vote.month,
         pickedBy: winner.memberId,
         createdBy: admin.id,
-        anchorUnit: club.anchorUnit,
+        anchorUnit: winner.anchorUnit,
         length,
       })
       .returning({ id: books.id });

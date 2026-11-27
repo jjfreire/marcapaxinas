@@ -29,7 +29,9 @@ function ClubSettings() {
               booksAddedBy: club.booksAddedBy,
               timeZone: club.timeZone,
             }}
-            timeZones={timeZones()}
+            // The stored zone even if the runtime lists it under another
+            // name (an alias), so saving never changes it silently.
+            timeZones={timeZones().includes(club.timeZone) ? timeZones() : [club.timeZone, ...timeZones()]}
           />
         </Panel>
       </>

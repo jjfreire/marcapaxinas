@@ -110,7 +110,7 @@ function Voting(ctx: Ctx) {
                 <NativeSelectOption value="">{v.choose}</NativeSelectOption>
                 {view.candidates.map((c) => (
                   <NativeSelectOption key={c.id} value={c.id}>
-                    {c.title}
+                    {c.title} ({c.author})
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -162,9 +162,9 @@ function Results(ctx: Ctx) {
                 <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
                   {c.stampedBy.map((s) => (
                     <li key={`${s.name}-${s.points}`} className="inline-flex items-center gap-1">
-                      <span aria-hidden>{s.avatar ?? "🙂"}</span>
+                      {s.avatar && <span aria-hidden>{s.avatar}</span>}
                       <span>
-                        {s.name} ({s.points})
+                        {s.name} ({plural(v.points, s.points)})
                       </span>
                     </li>
                   ))}
@@ -283,7 +283,7 @@ function Candidates(ctx: Ctx) {
                           type="submit"
                           variant="link"
                           className="px-0 text-sm text-muted-foreground"
-                          aria-label={fmt(v.withdrawFor, { title: c.title })}
+                          aria-label={fmt(c.mine ? v.withdrawMineFor : v.withdrawFor, { title: c.title })}
                         >
                           {c.mine ? v.withdraw : v.withdrawAny}
                         </Button>

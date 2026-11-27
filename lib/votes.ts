@@ -10,6 +10,7 @@ import { members, stamps, suggestions, votes } from "@/db/schema";
 // and everyone else's stamps never leave it before the vote closes.
 
 export type Vote = typeof votes.$inferSelect;
+type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // "call": members put forward their book; "voting": 3-2-1 stamps;
 // "closed": results are out, waiting for an admin to confirm the winner;
@@ -44,29 +45,29 @@ export async function countSuggestions(voteId: string) {
 // A vote still running or waiting for its winner: not cancelled, not
 // confirmed, and either before its voting deadline or with candidates to
 // confirm. At most one per month (openVote checks it).
-export async function listLiveVotes(now: Date) {
-  const rows = await db
+export async function listLiveVotes(now: Date, tx: Db = db) {
+  const rows = await tx
     .select()
     .from(votes)
     .where(and(isNull(votes.cancelledAt), isNull(votes.confirmedAt)))
     .orderBy(asc(votes.month), asc(votes.createdAt));
-  const counts = await countByVote(rows.map((v) => v.id));
+  const counts = await countByVote(rows.map((v) => v.id), tx);
   return rows
     .map((vote) => ({ vote, candidates: counts.get(vote.id) ?? 0 }))
     .filter(({ vote, candidates }) => now < vote.voteUntil || candidates > 0)
     .map(({ vote, candidates }) => ({ vote, candidates, phase: votePhase(vote, now, candidates) }));
 }
 
-async function countByVote(ids: string[]) {
+async function countByVote(ids: string[], tx: Db) {
   const counts = new Map<string, number>();
   if (ids.length === 0) return counts;
-  const rows = await db.select({ voteId: suggestions.voteId }).from(suggestions).where(inArray(suggestions.voteId, ids));
+  const rows = await tx.select({ voteId: suggestions.voteId }).from(suggestions).where(inArray(suggestions.voteId, ids));
   for (const r of rows) counts.set(r.voteId, (counts.get(r.voteId) ?? 0) + 1);
   return counts;
 }
 
-export async function liveVoteForMonth(month: string, now: Date) {
-  return (await listLiveVotes(now)).find(({ vote }) => vote.month === month) ?? null;
+export async function liveVoteForMonth(month: string, now: Date, tx: Db = db) {
+  return (await listLiveVotes(now, tx)).find(({ vote }) => vote.month === month) ?? null;
 }
 
 export type Candidate = {

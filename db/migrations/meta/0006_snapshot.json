@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "fe2645d5-b55a-4011-93f0-2160efd020fa",
+  "id": "59a790d6-ba00-4dc2-9834-1a2056aa348c",
   "prevId": "1625ffa2-5935-4ec4-bc0e-48462e2baf55",
   "tables": {
     "books": {
@@ -1210,6 +1210,13 @@
         },
         "author": {
           "name": "author",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "anchor_unit": {
+          "name": "anchor_unit",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

@@ -18,6 +18,7 @@ CREATE TABLE `suggestions` (
 	`member_id` text NOT NULL,
 	`title` text NOT NULL,
 	`author` text NOT NULL,
+	`anchor_unit` text NOT NULL,
 	`length` integer,
 	`reason` text,
 	`anonymous` integer DEFAULT false NOT NULL,

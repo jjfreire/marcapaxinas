@@ -362,7 +362,10 @@ export const suggestions = sqliteTable(
       .references(() => members.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     author: text("author").notNull(),
-    // In the club's unit when suggested; null when the club anchors by %.
+    // The club's unit when it was suggested, which the book keeps if it
+    // wins (the club setting may change mid-vote), and the length in it;
+    // null when anchoring by %.
+    anchorUnit: text("anchor_unit", { enum: anchorUnits }).notNull(),
     length: integer("length"),
     reason: text("reason"),
     anonymous: integer("anonymous", { mode: "boolean" }).notNull().default(false),
