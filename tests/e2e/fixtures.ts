@@ -174,3 +174,27 @@ export async function cancelVote(voteId: string) {
   await ready;
   await db.execute({ sql: "UPDATE votes SET cancelled_at = unixepoch() WHERE id = ?", args: [voteId] });
 }
+
+// When a reader joined a book: `now` for a late reader of a past book
+// (the fixtures' readers count as joined in its month).
+export async function setJoinedAt(memberId: string, bookId: string, at: Date) {
+  await ready;
+  await db.execute({
+    sql: "UPDATE progress SET joined_at = ? WHERE member_id = ? AND book_id = ?",
+    args: [Math.floor(at.getTime() / 1000), memberId, bookId],
+  });
+}
+
+// A blind club rating, written straight into the database.
+export async function newRating(memberId: string, bookId: string, score: number) {
+  await ready;
+  await db.execute({
+    sql: "INSERT INTO ratings (member_id, book_id, score) VALUES (?, ?, ?)",
+    args: [memberId, bookId, score],
+  });
+}
+
+export async function revealRatings(bookId: string) {
+  await ready;
+  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
+}
