@@ -130,6 +130,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - The repo goes public later, once the features have been tried and the club actually uses it. (2026-11-25)
 - Lost login recovery is CLI-only (no UI for admins to mint links for others): anyone with `DATABASE_URL` (+ `DATABASE_AUTH_TOKEN`) can run `scripts/login-link.mjs` with a member's name or UUID to issue a 15-minute one-time login link; calling it with no arguments or an ambiguous name lists active members with their UUIDs and current reads. (2026-11-26)
 - The public landing carries no personal credit: every instance shows it, so its footer says the app is free software for book clubs among friends. (2026-11-27)
+- Clubs of up to about 30 members. (2026-11-27)
 - Crowded progress timelines: up to 3 readers at a position show individual upright seals; 4 or more collapse to one base seal (`TI`/`TÚ`/`YOU` if present, else the first reader) with a straight `+N` seal above it (pill-shaped at 10+), reserving a lane for close neighbouring chapters instead of folding them in. Tapping the timeline or its toggle opens an inline list of all readers with their avatars grouped by position. (2026-11-26)
 
 ## Open questions
