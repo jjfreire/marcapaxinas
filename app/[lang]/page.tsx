@@ -17,6 +17,7 @@ import type { Book } from "@/lib/data";
 import type { Phase, Vote } from "@/lib/votes";
 import { getHome, type HomeBook } from "@/lib/home";
 import { countNewsForBooks } from "@/lib/news";
+import { reflectedBooks } from "@/lib/reflections";
 import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
 
@@ -37,9 +38,15 @@ function Home() {
     const month = now.slice(0, 7);
     const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(new Date())]);
     // What others wrote since my last visit to each book's tabs (M5).
-    const news = await countNewsForBooks(member.id, [
-      ...home.reading.map((b) => ({ id: b.id, progress: b.position })),
-      ...home.finished.map((b) => ({ id: b.id, progress: b.length })),
+    const [news, reflected] = await Promise.all([
+      countNewsForBooks(member.id, [
+        ...home.reading.map((b) => ({ id: b.id, progress: b.position })),
+        ...home.finished.map((b) => ({ id: b.id, progress: b.length })),
+      ]),
+      reflectedBooks(
+        member.id,
+        home.finished.map((b) => b.id),
+      ),
     ]);
     // A vote running (or waiting for its winner) comes first: it has a
     // deadline, and nobody should miss it.
@@ -84,7 +91,14 @@ function Home() {
         {home.finished.length > 0 && (
           <HomeSection id="home-finished" title={dict.home.finishedTitle} count={home.finished.length} dict={dict}>
             {home.finished.map((book) => (
-              <FinishedCard key={book.id} book={book} news={news.get(book.id) ?? 0} dict={dict} locale={locale} />
+              <FinishedCard
+                key={book.id}
+                book={book}
+                news={news.get(book.id) ?? 0}
+                reflected={reflected.has(book.id)}
+                dict={dict}
+                locale={locale}
+              />
             ))}
           </HomeSection>
         )}
@@ -242,7 +256,19 @@ function NewsLine({ count, dict }: { count: number; dict: Dictionary }) {
   return <p className="text-sm font-bold text-stamp">{plural(dict.home.newsCount, count)}</p>;
 }
 
-function FinishedCard({ book, news, dict, locale }: { book: Book; news: number; dict: Dictionary; locale: Locale }) {
+function FinishedCard({
+  book,
+  news,
+  reflected,
+  dict,
+  locale,
+}: {
+  book: Book;
+  news: number;
+  reflected: boolean;
+  dict: Dictionary;
+  locale: Locale;
+}) {
   return (
     <article
       aria-labelledby={`done-${book.id}`}
@@ -255,9 +281,17 @@ function FinishedCard({ book, news, dict, locale }: { book: Book; news: number; 
       <p className="-mt-1 text-sm text-muted-foreground italic">{book.author}</p>
       {book.meetingAt && <MeetingLine book={book} dict={dict} locale={locale} />}
       <NewsLine count={news} dict={dict} />
-      <Link href={`/${locale}/books/${book.id}`} className={cn(buttonVariants({ variant: "outline" }), "mt-1 self-start")}>
-        {dict.bookPage.goToDiscussion}
-      </Link>
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ variant: "outline" })}>
+          {dict.bookPage.goToDiscussion}
+        </Link>
+        {/* Finished: the time for a final reflection, until there's one. */}
+        {!reflected && (
+          <Link href={`/${locale}/books/${book.id}#reflection-write`} className={cn(buttonVariants({ variant: "link" }), "px-0")}>
+            {dict.reflections.write}
+          </Link>
+        )}
+      </div>
     </article>
   );
 }

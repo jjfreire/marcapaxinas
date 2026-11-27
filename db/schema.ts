@@ -24,7 +24,7 @@ export const bookAdders = ["everyone", "admins"] as const;
 
 // Length limits for what members write (decided 2026-11-25). Enforced by
 // Zod in the Server Actions and by CHECKs here.
-export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80, suggestionReason: 500 } as const;
+export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80, suggestionReason: 500, reflection: 3000 } as const;
 export const locales = ["gl", "es", "en"] as const;
 
 const id = () =>
@@ -516,3 +516,27 @@ export const notificationEvents = sqliteTable("notification_events", {
   key: text("key").primaryKey(),
   createdAt: createdAt(),
 });
+
+// A final reflection on a book (decided 2026-11-27): one per member, once
+// they've finished it, editable or deletable any time (ideas ripen after
+// the meetup). It's about the whole book, so only members who finished it
+// (or chose to see it all) read them: the spoiler rule at the book's end.
+export const reflections = sqliteTable(
+  "reflections",
+  {
+    id: id(),
+    bookId: text("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+    editedAt: timestamp("edited_at"),
+  },
+  (t) => [
+    uniqueIndex("reflections_book_member").on(t.bookId, t.memberId),
+    check("reflections_body_length", sql.raw(`length("body") <= ${limits.reflection}`)),
+  ],
+);

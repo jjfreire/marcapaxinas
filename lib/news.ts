@@ -4,7 +4,7 @@ import { and, eq, gt, inArray, isNull, lte, ne, or, type SQL } from "drizzle-orm
 import { alias } from "drizzle-orm/sqlite-core";
 
 import { db } from "@/db";
-import { characters, characterTakes, notes, quotes, tabVisits } from "@/db/schema";
+import { books, characters, characterTakes, notes, quotes, reflections, tabVisits } from "@/db/schema";
 
 // M5 "new" marks (PLAN.md, 2026-11-27): what others wrote in a book's tab
 // since the member last opened it. Counts follow the spoiler rule like
@@ -115,6 +115,24 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
   return counts;
 }
 
+// Final reflections others left after `since`: only for a viewer at the
+// book's end (they're about the whole book).
+export async function countNewReflections(bookId: string, me: string, progress: number, since: Date | null) {
+  const rows = await db
+    .select({ id: reflections.id })
+    .from(reflections)
+    .innerJoin(books, eq(books.id, reflections.bookId))
+    .where(
+      and(
+        eq(reflections.bookId, bookId),
+        ne(reflections.memberId, me),
+        lte(books.length, progress),
+        after(reflections.createdAt, since),
+      ),
+    );
+  return rows.length;
+}
+
 export async function countNewQuotes(bookId: string, me: string, progress: number, since: Date | null) {
   return db.$count(
     quotes,
@@ -127,13 +145,15 @@ export async function countNewQuotes(bookId: string, me: string, progress: numbe
 // book's tabs and the count on its home card.
 export async function countNews(bookId: string, me: string, progress: number, visits: Visit[]) {
   const since = (tab: NewsTab) => visits.find((v) => v.tab === tab)?.seenAt ?? null;
-  const [byPosition, byCharacter, quoteCount] = await Promise.all([
+  const [byPosition, byCharacter, quoteCount, reflectionCount] = await Promise.all([
     newNotesByPosition(bookId, me, progress, since("notes")),
     newByCharacter(bookId, me, progress, since("characters")),
     countNewQuotes(bookId, me, progress, since("quotes")),
+    // Final reflections sit on the notes tab.
+    countNewReflections(bookId, me, progress, since("notes")),
   ]);
   const sum = (m: Map<unknown, number>) => [...m.values()].reduce((a, b) => a + b, 0);
-  return { notes: sum(byPosition), characters: sum(byCharacter), quotes: quoteCount };
+  return { notes: sum(byPosition) + reflectionCount, characters: sum(byCharacter), quotes: quoteCount };
 }
 
 // The same for the home cards: one total per book, for the books the

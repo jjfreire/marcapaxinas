@@ -1,13 +1,16 @@
 import { Suspense } from "react";
 
 import { PageSkeleton, StampText } from "@/components/blocks";
-import { Ahead, NewMark, positionLabel } from "@/components/discussion";
+import { AheadMarker, NewMark, positionLabel } from "@/components/discussion";
 import { fmt } from "@/i18n/config";
+import { plural } from "@/lib/format";
 import { bookPage, IndexRow } from "@/lib/book-page";
 import { countAhead, listNotePositions } from "@/lib/discussion";
 import { newNotesByPosition } from "@/lib/news";
+import { countReflections } from "@/lib/reflections";
 
 import { NoteComposer } from "./notes/parts";
+import { Reflections, reflectionsAhead } from "./reflections/parts";
 
 export default function NotesPage({ params }: PageProps<"/[lang]/books/[id]">) {
   return (
@@ -23,20 +26,36 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
   const { id } = await params;
   return bookPage(id, "notes", async (ctx) => {
     const { book, progress, dict, locale } = ctx;
-    const [positions, ahead, news] = await Promise.all([
+    const [positions, ahead, news, reflections] = await Promise.all([
       listNotePositions(book.id, progress),
       countAhead(book.id, progress),
       newNotesByPosition(book.id, ctx.member.id, progress, ctx.since),
+      reflectionsAhead(ctx),
     ]);
+    // The reflections block shows (and the notes get their own heading
+    // under it) for someone at the end who reads the book, or when there
+    // are reflections to read.
+    const withReflections = progress >= book.length && (ctx.isReader || (await countReflections(book.id)) > 0);
 
     return (
       <>
-        <Ahead
-          count={ahead.notes}
-          one={dict.notes.aheadOne}
-          other={dict.notes.aheadOther}
-          heading={dict.notes.aheadHeading}
-        />
+        <Reflections ctx={ctx} />
+        {/* One marker for everything ahead: the notes past my progress,
+            and the final reflections waiting at the end. */}
+        {(ahead.notes > 0 || reflections > 0) && (
+          <AheadMarker heading={dict.notes.aheadHeading}>
+            {[
+              ahead.notes > 0 && plural({ one: dict.notes.aheadOne, other: dict.notes.aheadOther }, ahead.notes),
+              reflections > 0 &&
+                plural({ one: dict.reflections.aheadOne, other: dict.reflections.aheadOther }, reflections),
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </AheadMarker>
+        )}
+        {withReflections && (
+          <h2 className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">{dict.notes.index}</h2>
+        )}
         {positions.length === 0 ? (
           <p className="text-muted-foreground">{dict.notes.empty}</p>
         ) : (
