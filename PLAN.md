@@ -31,7 +31,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - **Done since:** first club feedback (2026-11-27): progress can be changed from the book's page (`components/progress-form.tsx`, shared with home; `RefreshForm` calls `router.refresh()` like the other book-page forms), so a book marked finished by mistake goes back. Notifications moved to M5; the e-book reader idea was turned down. 58 e2e tests pass.
 - **Done since:** M5 votes merged (both reviews passed in two rounds): a club time zone setting, an admin opens a vote from Club (deadlines with a time, 7 and 14 days ahead at 22:00 by default), one suggestion each that can hide its author until it closes, 3-2-1 stamps hidden until it closes, results with who stamped what, and an admin confirms the winner as the month's book. Writes that depend on the phase re-check it inside a write transaction (libsql transactions are `BEGIN IMMEDIATE`). 62 e2e tests pass.
 - **Done since:** M5 "new" marks merged (both reviews passed in two rounds): what others wrote since my last visit to a book's tab (its index page) is marked "Novedad", tabs with news get a dot, and home cards say "N novedades", all up to my progress (`lib/news.ts`, `tab_visits`; the visit is recorded from the client after the page shows, never while rendering). The first deploy seeds visits for existing readers. 63 e2e tests pass. The Club-screen e2e test (`m3-shelf.spec.ts`, "the Club screen shows where everyone is this month") has failed intermittently a few times (the bottom-nav "Club" link reported not visible); still to investigate.
-- **Next:** M5 push notifications (decided 2026-11-27, see Decisions). Then M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
+- **Done since:** M5 notifications merged (both reviews passed in two rounds): the bell in the header (what was sent to me, 30 days, read on opening) and Web Push per device from Me (state, test, per-kind switches), with `web-push` and VAPID keys generated into the club row. Book news (one per book, counting up), replies, votes (opened, voting started, results), winner, new books, meetup changes, and morning reminders from `lib/notify-due.ts` (after a page shows via `tick()`, `/api/cron` daily on Vercel, a 10-minute timer on Docker). Pushes go only to the browsers' push services; a subscription dies with its session. The e2e suite decrypts real pushes from a fake push service (`tests/e2e/push-service.*`, `PUSH_TEST_HOSTS`). 68 e2e tests pass. **M5 is done.** Still to try on real phones: an Android and an installed iPhone, with the test button.
+- **Next:** the club tries M5 on their phones (push needs the https deploy). Then M6 (the meetup: blind ratings). Still to check on a real iPhone: the date input no longer overflows the book form.
 - **Last updated:** 2026-11-27.
 
 ## Principles
@@ -85,8 +86,8 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] Members suggest one book each, which is a candidate straight away (optionally without their name until it closes).
 - [x] Voting with 3-2-1 stamps, hidden until it closes; then points and who stamped what; the winner becomes that month's book.
 - [x] "New" marks: what was written in a book's tab since my last visit there, and "N new" on its home card.
-- [ ] A bell in the header with the notifications sent (also without push).
-- [ ] Push notifications: turn them on per device in Me (with its state and a test button), choose the types; book news, replies to my notes, votes, new books, meetup changes, reminders (daily job).
+- [x] A bell in the header with the notifications sent (also without push).
+- [x] Push notifications: turn them on per device in Me (with its state and a test button), choose the types; book news, replies to my notes, votes, new books, meetup changes, reminders (daily job).
 
 ### M6: The meetup
 - [ ] Blind rating 1–10, revealed when every reader has rated or the admin reveals it.
