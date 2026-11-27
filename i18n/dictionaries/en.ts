@@ -478,7 +478,22 @@ export const en: Dictionary = {
     mine: "Mine",
   },
   unlock: {
-    title: "You unlocked",
+    sentence: "You unlocked {items} {where}.",
+    items: {
+      notes: { one: "1 note", other: "{count} notes" },
+      replies: { one: "1 reply", other: "{count} replies" },
+      characters: { one: "1 character", other: "{count} characters" },
+      takes: { one: "1 take", other: "{count} takes" },
+      quotes: { one: "1 quote", other: "{count} quotes" },
+      reflections: { one: "1 final reflection", other: "{count} final reflections" },
+    },
+    where: {
+      chapter: { one: "in ch. {n}", range: "in ch. {from}–{to}" },
+      page: { one: "on p. {n}", range: "on pp. {from}–{to}" },
+      percent: { one: "at {n}%", range: "between {from}% and {to}%" },
+    },
+    link: { notes: "See notes", characters: "See characters", quotes: "See quotes" },
+    close: "Close notice",
   },
   notFound: {
     title: "Not here",

@@ -479,7 +479,25 @@ export const es = {
     mine: "La mía",
   },
   unlock: {
-    title: "Has desbloqueado",
+    // "Has desbloqueado 4 notas y 1 cita en los cap. 3–5": {items} is a
+    // list ("4 notas y 1 cita", joined by Intl.ListFormat), {where} one of
+    // `where` for the book's unit.
+    sentence: "Has desbloqueado {items} {where}.",
+    items: {
+      notes: { one: "1 nota", other: "{count} notas" },
+      replies: { one: "1 respuesta", other: "{count} respuestas" },
+      characters: { one: "1 personaje", other: "{count} personajes" },
+      takes: { one: "1 opinión", other: "{count} opiniones" },
+      quotes: { one: "1 cita", other: "{count} citas" },
+      reflections: { one: "1 reflexión final", other: "{count} reflexiones finales" },
+    },
+    where: {
+      chapter: { one: "en el cap. {n}", range: "en los cap. {from}–{to}" },
+      page: { one: "en la pág. {n}", range: "en las págs. {from}–{to}" },
+      percent: { one: "en el {n} %", range: "entre el {from} % y el {to} %" },
+    },
+    link: { notes: "Ver notas", characters: "Ver personajes", quotes: "Ver citas" },
+    close: "Cerrar aviso",
   },
   notFound: {
     title: "No está aquí",
