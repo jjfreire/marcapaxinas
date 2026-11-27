@@ -99,10 +99,12 @@ export async function clubCounts(): Promise<{ members: number; admins: number }>
 // A top-level note, written straight into the database.
 export async function newNote(bookId: string, memberId: string, position: number, body: string) {
   await ready;
+  const id = randomUUID();
   await db.execute({
     sql: "INSERT INTO notes (id, book_id, member_id, position, body) VALUES (?, ?, ?, ?, ?)",
-    args: [randomUUID(), bookId, memberId, position, body],
+    args: [id, bookId, memberId, position, body],
   });
+  return id;
 }
 
 export async function setClubTimeZone(zone: string) {
@@ -173,4 +175,41 @@ export async function resetDailyReminders() {
 export async function cancelVote(voteId: string) {
   await ready;
   await db.execute({ sql: "UPDATE votes SET cancelled_at = unixepoch() WHERE id = ?", args: [voteId] });
+}
+
+// A reply to a note, written straight into the database.
+export async function newReply(bookId: string, memberId: string, parentId: string, position: number, body: string) {
+  await ready;
+  await db.execute({
+    sql: "INSERT INTO notes (id, book_id, member_id, parent_id, position, body) VALUES (?, ?, ?, ?, ?, ?)",
+    args: [randomUUID(), bookId, memberId, parentId, position, body],
+  });
+}
+
+// A character, written straight into the database; returns its id.
+export async function newCharacter(bookId: string, memberId: string, name: string, position: number) {
+  await ready;
+  const id = randomUUID();
+  await db.execute({
+    sql: "INSERT INTO characters (id, book_id, name, name_key, position, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+    args: [id, bookId, name, name.trim().toLowerCase(), position, memberId],
+  });
+  return id;
+}
+
+export async function newTake(characterId: string, memberId: string, position: number, body: string) {
+  await ready;
+  await db.execute({
+    sql: "INSERT INTO character_takes (id, character_id, member_id, position, body) VALUES (?, ?, ?, ?, ?)",
+    args: [randomUUID(), characterId, memberId, position, body],
+  });
+}
+
+// A final reflection, written straight into the database.
+export async function newReflection(bookId: string, memberId: string, body: string) {
+  await ready;
+  await db.execute({
+    sql: "INSERT INTO reflections (id, book_id, member_id, body) VALUES (?, ?, ?, ?)",
+    args: [randomUUID(), bookId, memberId, body],
+  });
 }
