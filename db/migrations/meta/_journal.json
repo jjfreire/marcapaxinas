@@ -64,6 +64,13 @@
       "when": 1795789054938,
       "tag": "0008_quick_namorita",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795792714048,
+      "tag": "0009_elite_mantis",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { characters, characterTakes, members, notes, progress, quotes } from "@/db/schema";
+import { characters, characterTakes, members, notes, progress, quotes, reflections } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import type { Member } from "@/lib/auth";
 import type { Book, Club } from "@/lib/data";
@@ -50,12 +50,13 @@ export async function minBookLength(bookId: string, tx: Db = db): Promise<number
 // notes and replies that still have text, characters (their takes go
 // with them) and quotes. Numbers, like the "more ahead" counts.
 export async function countBookContent(bookId: string) {
-  const [noteCount, characterCount, quoteCount] = await Promise.all([
+  const [noteCount, characterCount, quoteCount, reflectionCount] = await Promise.all([
     db.$count(notes, and(eq(notes.bookId, bookId), isNull(notes.deletedAt))),
     db.$count(characters, eq(characters.bookId, bookId)),
     db.$count(quotes, eq(quotes.bookId, bookId)),
+    db.$count(reflections, eq(reflections.bookId, bookId)),
   ]);
-  return { notes: noteCount, characters: characterCount, quotes: quoteCount };
+  return { notes: noteCount, characters: characterCount, quotes: quoteCount, reflections: reflectionCount };
 }
 
 // The fields of the book form, shared by adding and editing a book.

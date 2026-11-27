@@ -8,6 +8,7 @@ import { countAhead, listNotePositions } from "@/lib/discussion";
 import { newNotesByPosition } from "@/lib/news";
 
 import { NoteComposer } from "./notes/parts";
+import { Reflections } from "./reflections/parts";
 
 export default function NotesPage({ params }: PageProps<"/[lang]/books/[id]">) {
   return (
@@ -31,6 +32,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
 
     return (
       <>
+        <Reflections ctx={ctx} />
         <Ahead
           count={ahead.notes}
           one={dict.notes.aheadOne}

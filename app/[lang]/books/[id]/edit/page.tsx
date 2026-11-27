@@ -45,7 +45,7 @@ async function EditBook({ params }: Pick<Props, "params">) {
       currentMonth(),
     ]);
     // Only what there is: no "0 quotes" lines.
-    const kinds = (["notes", "quotes", "characters"] as const).filter((kind) => lost[kind] > 0);
+    const kinds = (["notes", "quotes", "characters", "reflections"] as const).filter((kind) => lost[kind] > 0);
     return (
       <>
         <Link
@@ -125,7 +125,7 @@ async function EditBook({ params }: Pick<Props, "params">) {
   });
 }
 
-function lostLine(dict: Dictionary, kind: "notes" | "quotes" | "characters", count: number) {
+function lostLine(dict: Dictionary, kind: "notes" | "quotes" | "characters" | "reflections", count: number) {
   const copy = dict.book.lost[kind];
   return count === 1 ? copy.one : fmt(copy.other, { count });
 }
