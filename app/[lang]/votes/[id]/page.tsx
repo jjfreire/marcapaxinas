@@ -17,7 +17,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import type { Club } from "@/lib/data";
-import { formatDeadline, formatMonth, plural } from "@/lib/format";
+import { formatDeadline, formatMonthInText, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { type Candidate, getVoteRow, getVoteView, type Vote } from "@/lib/votes";
 
@@ -57,7 +57,7 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
 
     return (
       <>
-        <Title>{fmt(v.title, { month: formatMonth(locale, vote.month) })}</Title>
+        <Title>{fmt(v.title, { month: formatMonthInText(locale, vote.month) })}</Title>
         <p className="font-medium">{status}</p>
         {view.phase === "call" && <Call {...ctx} />}
         {view.phase === "voting" && <Voting {...ctx} />}
@@ -175,7 +175,7 @@ function Results(ctx: Ctx) {
                 <ComposeForm
                   action={confirmWinner}
                   hidden={{ voteId: vote.id, suggestionId: c.id, lang: locale }}
-                  submitLabel={fmt(v.confirm, { title: c.title, month: formatMonth(locale, vote.month) })}
+                  submitLabel={fmt(v.confirm, { title: c.title, month: formatMonthInText(locale, vote.month) })}
                   messages={{
                     invalidForm: dict.common.invalidForm,
                     forbidden: dict.common.forbidden,

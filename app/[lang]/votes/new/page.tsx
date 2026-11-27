@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { countMembers, currentMonth } from "@/lib/data";
-import { meetingFormat, monthNames } from "@/lib/format";
+import { meetingFormat, monthNames, nextMonth } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { wallDaysAhead } from "@/lib/zoned";
 
@@ -34,8 +34,7 @@ function NewVote() {
       await connection();
       const now = new Date();
       // The winner is usually read next month.
-      const [y, m] = month.split("-").map(Number);
-      const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+      const next = nextMonth(month);
       return (
         <>
           <Title>{dict.votes.newTitle}</Title>
@@ -51,7 +50,7 @@ function NewVote() {
               }}
               monthNames={monthNames(locale)}
               meetingFormat={meetingFormat(locale)}
-              currentYear={y}
+              currentYear={Number(month.slice(0, 4))}
               zone={club.timeZone}
             />
           </Panel>

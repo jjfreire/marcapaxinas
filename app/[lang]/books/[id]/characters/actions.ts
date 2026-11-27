@@ -18,6 +18,7 @@ import {
   writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
+import { notifyBookNews } from "@/lib/notify";
 
 const createSchema = z.object({
   bookId: idSchema,
@@ -48,6 +49,7 @@ export async function createCharacter(_prev: FormState, formData: FormData): Pro
   await db
     .insert(characters)
     .values({ bookId, name: name.trim(), nameKey: key, position, createdBy: reader.member.id });
+  await notifyBookNews(reader.book, reader.member.id, position);
   refresh();
   return { ok: true, nonce: Date.now() };
 }
@@ -81,6 +83,7 @@ export async function createTake(_prev: FormState, formData: FormData): Promise<
   if (error) return { error };
 
   await db.insert(characterTakes).values({ characterId, memberId: reader.member.id, position, body });
+  await notifyBookNews(reader.book, reader.member.id, position);
   refresh();
   return { ok: true, nonce: Date.now() };
 }

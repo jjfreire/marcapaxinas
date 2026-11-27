@@ -91,3 +91,12 @@ If someone loses their browser cookies on their only device (including the sole 
   ```
 
 Run the command without arguments to list active members with their UUIDs, avatars, join dates and current books. If two members share a name, the command prints the matching members and asks you to re-run with the exact UUID. Send the printed `https://<your-address>/<locale>/login/...` path to that person.
+
+## Notifications
+
+Notifications need nothing set up. Every member sees them in the bell at the top right; whoever wants them on their phone turns them on in **Me → Notifications on this device** (with a button that sends a test). They travel through each browser's own push service (Google, Apple, Mozilla), encrypted with keys the app generates the first time and keeps in the database.
+
+- **iPhone**: only with the app installed (Safari, Share → Add to Home Screen, iOS 16.4 or later), turned on from inside the installed app.
+- **Reminders** (the meetup is today, a vote closes tomorrow, a week without news) go out in the morning, from about 10:00 in the club's time zone (Club → settings). On **Vercel**, `vercel.json` runs `/api/cron` once a day (09:00 UTC); on **Docker**, the server checks every 10 minutes by itself. Opening the app also sends anything due.
+- Push needs the app served over **HTTPS** (Vercel, or a Cloudflare Tunnel at home). Over plain HTTP on a local network the bell still works; phones won't get pushes.
+

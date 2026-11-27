@@ -16,6 +16,7 @@ import {
   writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
+import { notifyBookNews } from "@/lib/notify";
 
 const createSchema = z.object({
   bookId: idSchema,
@@ -33,6 +34,7 @@ export async function createQuote(_prev: FormState, formData: FormData): Promise
   const error = positionError(position, 0, reader.progress);
   if (error) return { error };
   await db.insert(quotes).values({ bookId, memberId: reader.member.id, text, page, position });
+  await notifyBookNews(reader.book, reader.member.id, position);
   refresh();
   return { ok: true, nonce: Date.now() };
 }

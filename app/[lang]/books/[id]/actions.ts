@@ -16,6 +16,7 @@ import {
   writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
+import { notify, notifyBookNews, readersAt } from "@/lib/notify";
 
 const createSchema = z.object({
   bookId: idSchema,
@@ -35,10 +36,11 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   if (!reader) return { error: "notAllowed" };
 
   let min = 0;
+  let parentAuthor: string | null = null;
   if (parentId) {
     // Replies go one level deep, under a live note the author can see.
     const [parent] = await db
-      .select({ position: notes.position })
+      .select({ position: notes.position, memberId: notes.memberId })
       .from(notes)
       .where(
         and(
@@ -50,6 +52,7 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
       );
     if (!parent || parent.position > reader.progress) return { error: "notAllowed" };
     min = parent.position;
+    parentAuthor = parent.memberId;
   }
   const error = positionError(position, min, reader.progress);
   if (error) return { error };
@@ -62,6 +65,20 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
     page: reader.book.anchorUnit === "chapter" ? page : undefined,
     body,
   });
+  // The note's author hears of a reply they can see (they've reached its
+  // position); the other readers who have, of "something new".
+  const replyTo =
+    parentAuthor && parentAuthor !== reader.member.id
+      ? (await readersAt(bookId, position, [])).filter((id) => id === parentAuthor)
+      : [];
+  if (replyTo.length > 0) {
+    await notify(replyTo, {
+      kind: "reply",
+      params: { name: reader.member.name, title: reader.book.title },
+      href: `/books/${bookId}/notes/${min}`,
+    });
+  }
+  await notifyBookNews(reader.book, reader.member.id, position, replyTo);
   refresh();
   return { ok: true, nonce: Date.now() };
 }

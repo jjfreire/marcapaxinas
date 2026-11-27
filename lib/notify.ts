@@ -1,0 +1,166 @@
+import "server-only";
+
+import { and, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
+import { after } from "next/server";
+
+import { db } from "@/db";
+import { members, notificationPrefs, notifications, progress } from "@/db/schema";
+import type { Kind, Params } from "@/lib/notify-text";
+import { type Outgoing, sendPush } from "@/lib/push";
+
+// M5 notifications (PLAN.md, 2026-11-27). Each one is stored for the bell
+// and pushed to the member's devices, if the member wants that kind. What
+// a notification says follows the spoiler rule (the callers below pick
+// who may hear about what) and never includes anything anyone wrote.
+
+export type Category = "news" | "replies" | "votes" | "books" | "meetups" | "reminders";
+
+export const categoryOf: Record<Kind, Category> = {
+  bookNews: "news",
+  reply: "replies",
+  voteOpened: "votes",
+  votingStarted: "votes",
+  voteResults: "votes",
+  winnerConfirmed: "books",
+  bookAdded: "books",
+  meetupChanged: "meetups",
+  meetupToday: "meetups",
+  suggestTomorrow: "reminders",
+  voteTomorrow: "reminders",
+  progressStale: "reminders",
+  clubQuiet: "reminders",
+};
+
+export type Notice = {
+  kind: Kind;
+  params: Params;
+  href: string; // without the language: "/books/…"
+  // Book news: while unread, one row per book that counts up.
+  collapseKey?: string;
+  // Reminders: at most once (the member's id is added to it).
+  dedupeKey?: string;
+};
+
+// Members still in the club who want this kind, among `ids`.
+async function audience(ids: string[], category: Category) {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select({ id: members.id, wants: sql<number | null>`${notificationPrefs[category]}` })
+    .from(members)
+    .leftJoin(notificationPrefs, eq(notificationPrefs.memberId, members.id))
+    .where(and(inArray(members.id, ids), isNull(members.removedAt)));
+  return rows.filter((r) => r.wants === null || Number(r.wants) === 1).map((r) => r.id);
+}
+
+// Stores `notice` for each member who wants it and pushes it after the
+// response (or right away, outside a request).
+export async function notify(memberIds: string[], notice: Notice) {
+  const ids = await audience([...new Set(memberIds)], categoryOf[notice.kind]);
+  const out: Outgoing[] = [];
+  const now = new Date();
+  for (const memberId of ids) {
+    const params = JSON.stringify(notice.params);
+    if (notice.collapseKey) {
+      const [open] = await db
+        .select({ id: notifications.id, count: notifications.count })
+        .from(notifications)
+        .where(
+          and(
+            eq(notifications.memberId, memberId),
+            eq(notifications.collapseKey, notice.collapseKey),
+            isNull(notifications.readAt),
+          ),
+        );
+      if (open) {
+        await db
+          .update(notifications)
+          .set({ count: open.count + 1, params, updatedAt: now })
+          .where(eq(notifications.id, open.id));
+        out.push({ memberId, ...notice, collapseKey: notice.collapseKey, count: open.count + 1 });
+        continue;
+      }
+    }
+    const inserted = await db
+      .insert(notifications)
+      .values({
+        memberId,
+        kind: notice.kind,
+        params,
+        href: notice.href,
+        collapseKey: notice.collapseKey,
+        dedupeKey: notice.dedupeKey && `${notice.dedupeKey}:${memberId}`,
+        updatedAt: now,
+      })
+      .onConflictDoNothing()
+      .returning({ id: notifications.id });
+    if (inserted.length > 0) out.push({ memberId, ...notice, collapseKey: notice.collapseKey ?? null, count: 1 });
+  }
+  later(() => sendPush(out));
+  return out.length;
+}
+
+// after() needs a request; the daily timer (Docker) has none.
+function later(task: () => Promise<void>) {
+  try {
+    after(task);
+  } catch {
+    void task().catch(() => {});
+  }
+}
+
+// Readers of a book (joined, not left) who have reached `position`, but
+// not `except`: who may hear that something was written there.
+export async function readersAt(bookId: string, position: number, except: string[]) {
+  const rows = await db
+    .select({ id: progress.memberId })
+    .from(progress)
+    .where(and(eq(progress.bookId, bookId), isNull(progress.leftAt), gte(progress.position, position)));
+  return rows.map((r) => r.id).filter((id) => !except.includes(id));
+}
+
+export async function readersOf(bookId: string, except: string[]) {
+  const rows = await db
+    .select({ id: progress.memberId })
+    .from(progress)
+    .where(and(eq(progress.bookId, bookId), isNull(progress.leftAt)));
+  return rows.map((r) => r.id).filter((id) => !except.includes(id));
+}
+
+export async function everyoneBut(except: string | null) {
+  const rows = await db
+    .select({ id: members.id })
+    .from(members)
+    .where(except ? and(isNull(members.removedAt), ne(members.id, except)) : isNull(members.removedAt));
+  return rows.map((r) => r.id);
+}
+
+// Something was written at `position` of a book (a note or reply, a
+// character, a take, a quote): its readers who have reached it hear
+// "N new in X", one notification per book.
+export async function notifyBookNews(
+  book: { id: string; title: string },
+  authorId: string,
+  position: number,
+  except: string[] = [],
+) {
+  const to = await readersAt(book.id, position, [authorId, ...except]);
+  await notify(to, {
+    kind: "bookNews",
+    params: { title: book.title },
+    href: `/books/${book.id}`,
+    collapseKey: `news:${book.id}`,
+  });
+}
+
+// What a member wants to hear about (no row: everything).
+export async function getPrefs(memberId: string) {
+  const [row] = await db.select().from(notificationPrefs).where(eq(notificationPrefs.memberId, memberId));
+  return {
+    news: row?.news ?? true,
+    replies: row?.replies ?? true,
+    votes: row?.votes ?? true,
+    books: row?.books ?? true,
+    meetups: row?.meetups ?? true,
+    reminders: row?.reminders ?? true,
+  };
+}

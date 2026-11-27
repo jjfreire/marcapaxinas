@@ -18,8 +18,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and files with an extension: the manifest
+  // Skip Next.js internals, API routes (the daily cron) and files with an
+  // extension: the service worker (/sw.js), the manifest
   // (/manifest.webmanifest) and icons (/icon.svg, /apple-icon.png,
   // /favicon.ico, /icons/*.png) are served as they are.
-  matcher: ["/((?!_next/|.*\\..*).*)"],
+  matcher: ["/((?!_next/|api/|.*\\..*).*)"],
 };

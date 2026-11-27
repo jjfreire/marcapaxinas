@@ -42,7 +42,7 @@ export async function memberPage(
   }
   const ctx = { member, club, dict, locale };
   return (
-    <Shell member={member} dict={dict} locale={locale} clubName={club.name}>
+    <Shell member={member} dict={dict} locale={locale} clubName={club.name} timeZone={club.timeZone}>
       {adminOnly && !member.isAdmin ? (
         <Panel>
           <p>{dict.common.forbidden}</p>

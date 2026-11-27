@@ -1,0 +1,187 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/es";
+import type { FormState } from "@/lib/forms";
+
+import { deletePushSubscription, pushPublicKey, savePrefs, savePushSubscription, sendTestPush } from "./push-actions";
+
+type State = "checking" | "on" | "off" | "denied" | "install" | "unsupported" | "error";
+type Copy = Dictionary["notify"];
+
+// This device's push notifications (M5): what state it's in and what to
+// do about it, on/off, and a test that sends a real notification here
+// (the only way to know the whole chain works).
+export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
+  const [state, setState] = useState<State>("checking");
+  const [endpoint, setEndpoint] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [test, setTest] = useState<"sent" | "failed" | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const next = await currentState();
+      if (cancelled) return;
+      setState(next.state);
+      setEndpoint(next.endpoint);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function enable() {
+    setBusy(true);
+    setTest(null);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setState(permission === "denied" ? "denied" : "off");
+        return;
+      }
+      const key = await pushPublicKey();
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: key ? urlBase64ToBytes(key) : undefined,
+      });
+      const json = subscription.toJSON();
+      const saved = await savePushSubscription({
+        endpoint: subscription.endpoint,
+        p256dh: json.keys?.p256dh,
+        auth: json.keys?.auth,
+      });
+      setEndpoint(saved ? subscription.endpoint : null);
+      setState(saved ? "on" : "error");
+    } catch {
+      setState("error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function disable() {
+    setBusy(true);
+    setTest(null);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) {
+        await deletePushSubscription(subscription.endpoint);
+        await subscription.unsubscribe();
+      }
+      setEndpoint(null);
+      setState("off");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendTest() {
+    if (!endpoint) return;
+    setBusy(true);
+    const ok = await sendTestPush({ endpoint, lang: locale });
+    setTest(ok ? "sent" : "failed");
+    setBusy(false);
+  }
+
+  const message = {
+    checking: "",
+    on: copy.stateOn,
+    off: copy.stateOff,
+    denied: copy.stateDenied,
+    install: copy.stateInstall,
+    unsupported: copy.stateUnsupported,
+    error: copy.stateError,
+  }[state];
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">{copy.settingsHelp}</p>
+      <p role="status" className={state === "on" ? "font-medium" : undefined}>
+        {message}
+      </p>
+      {(state === "off" || state === "error") && (
+        <Button type="button" onClick={enable} disabled={busy} className="self-start">
+          {copy.enable}
+        </Button>
+      )}
+      {state === "on" && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" onClick={sendTest} disabled={busy}>
+            {copy.sendTest}
+          </Button>
+          <Button type="button" variant="ghost" onClick={disable} disabled={busy} className="text-muted-foreground">
+            {copy.disable}
+          </Button>
+        </div>
+      )}
+      {test && (
+        <p role="status" className="text-sm">
+          {test === "sent" ? copy.testSent : copy.testFailed}
+        </p>
+      )}
+    </div>
+  );
+}
+
+async function currentState(): Promise<{ state: State; endpoint: string | null }> {
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  // iPhone: Web Push exists only in the installed app.
+  if (ios && !standalone) return { state: "install", endpoint: null };
+  if (!supported) return { state: "unsupported", endpoint: null };
+  if (Notification.permission === "denied") return { state: "denied", endpoint: null };
+  const registration = await navigator.serviceWorker.getRegistration("/sw.js");
+  const subscription = await registration?.pushManager.getSubscription();
+  if (subscription && Notification.permission === "granted") {
+    // Make sure the server has it (it may have been forgotten).
+    const json = subscription.toJSON();
+    await savePushSubscription({ endpoint: subscription.endpoint, p256dh: json.keys?.p256dh, auth: json.keys?.auth });
+    return { state: "on", endpoint: subscription.endpoint };
+  }
+  return { state: "off", endpoint: null };
+}
+
+function urlBase64ToBytes(base64: string) {
+  const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(padded);
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+type Prefs = Record<"news" | "replies" | "votes" | "books" | "meetups" | "reminders", boolean>;
+
+// Which kinds of notification I get, in the bell and on every device.
+export function NotificationTypes({ copy, saved, initial }: { copy: Copy; saved: string; initial: Prefs }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(savePrefs, {});
+  const keys = Object.keys(copy.types) as (keyof Prefs)[];
+  return (
+    <form action={action} className="flex flex-col gap-1">
+      <p className="mb-2 text-sm text-muted-foreground">{copy.typesHelp}</p>
+      {keys.map((key) => (
+        <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" name={key} defaultChecked={initial[key]} className="size-5 accent-stamp" />
+          <span>{copy.types[key]}</span>
+        </label>
+      ))}
+      <div className="mt-2 flex items-center gap-3">
+        <Button type="submit" variant="outline" disabled={pending}>
+          {copy.typesSave}
+        </Button>
+        {state.ok && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {saved}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}
