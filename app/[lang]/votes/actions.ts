@@ -134,12 +134,17 @@ export async function withdrawSuggestion(formData: FormData) {
   if (!member) return;
   const parsed = z.object({ suggestionId: z.uuid() }).safeParse(formValues(formData));
   if (!parsed.success) return;
-  const [row] = await db.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
-  if (!row || (row.memberId !== member.id && !member.isAdmin)) return;
-  const vote = await getVoteRow(row.voteId);
-  if (!vote || votePhase(vote, new Date(), 0) !== "call") return;
-  await db.delete(suggestions).where(eq(suggestions.id, row.id));
-  refresh();
+  // Phase checked in the same write transaction as the delete: at the
+  // deadline, a withdrawal can't remove a candidate someone just stamped.
+  const done = await db.transaction(async (tx) => {
+    const [row] = await tx.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
+    if (!row || (row.memberId !== member.id && !member.isAdmin)) return false;
+    const [vote] = await tx.select().from(votes).where(eq(votes.id, row.voteId));
+    if (!vote || votePhase(vote, new Date(), 0) !== "call") return false;
+    await tx.delete(suggestions).where(eq(suggestions.id, row.id));
+    return true;
+  });
+  if (done) refresh();
 }
 
 const stampSchema = z.object({
@@ -181,8 +186,9 @@ export async function castStamps(_prev: FormState, formData: FormData): Promise<
       return { ok: true, nonce: Date.now() };
     });
   } catch {
-    // Two submits racing each other: the other one's stamps stand.
-    return { error: "invalidForm" };
+    // Two submits racing each other (the other one's stamps stand), or
+    // the database failing: nothing was saved.
+    return { error: "notSaved" };
   }
   if (result.ok) refresh();
   return result;

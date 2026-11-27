@@ -374,6 +374,7 @@ export const en: Dictionary = {
     stampEvery: "Place every stamp.",
     stampDifferent: "Each stamp goes on a different book.",
     votingClosed: "Voting is closed.",
+    notSaved: "Your vote couldn't be saved. Try again.",
     resultsTitle: "Results",
     voters: { one: "1 person voted.", other: "{count} people voted." },
     winner: "Winner",

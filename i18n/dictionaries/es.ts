@@ -375,6 +375,7 @@ export const es = {
     stampEvery: "Pon todos los sellos.",
     stampDifferent: "Cada sello va en un libro distinto.",
     votingClosed: "La votación ya ha terminado.",
+    notSaved: "No se pudo guardar el voto. Inténtalo de nuevo.",
     resultsTitle: "Resultados",
     voters: { one: "Votó 1 persona.", other: "Votaron {count} personas." },
     winner: "Gana",

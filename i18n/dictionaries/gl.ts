@@ -374,6 +374,7 @@ export const gl: Dictionary = {
     stampEvery: "Pon todos os selos.",
     stampDifferent: "Cada selo vai nun libro distinto.",
     votingClosed: "A votación xa rematou.",
+    notSaved: "Non se puido gardar o voto. Inténtao de novo.",
     resultsTitle: "Resultados",
     voters: { one: "Votou 1 persoa.", other: "Votaron {count} persoas." },
     winner: "Gaña",

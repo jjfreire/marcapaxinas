@@ -102,6 +102,7 @@ function Voting(ctx: Ctx) {
             stampEvery: v.stampEvery,
             stampDifferent: v.stampDifferent,
             votingClosed: v.votingClosed,
+            notSaved: v.notSaved,
           }}
         >
           {view.values.map((points) => (
