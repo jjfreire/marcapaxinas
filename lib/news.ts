@@ -39,6 +39,9 @@ export async function recordVisit(memberId: string, bookId: string, tab: NewsTab
     .select()
     .from(tabVisits)
     .where(and(eq(tabVisits.memberId, memberId), eq(tabVisits.bookId, bookId), eq(tabVisits.tab, tab)));
+  // Never backwards: Next shows a page it kept hidden again with its old
+  // render time.
+  if (visit && now <= visit.seenAt) return;
   const newSitting = !visit || now.getTime() - visit.seenAt.getTime() > SITTING_MS;
   await db
     .insert(tabVisits)
