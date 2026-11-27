@@ -17,7 +17,7 @@ import {
   stamps,
   suggestions,
 } from "@/db/schema";
-import { everyoneBut, notify, readersOf } from "@/lib/notify";
+import { everyoneBut, notify, notifyOrThrow, readersOf } from "@/lib/notify";
 import { listLiveVotes } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
 
@@ -70,7 +70,7 @@ async function phaseEvents(now: Date, zone: string) {
   for (const { vote, phase, candidates } of await listLiveVotes(now)) {
     if (phase === "voting") {
       await once(`votingStarted:${vote.id}`, async () =>
-        notify(await everyoneBut(null), {
+        notifyOrThrow(await everyoneBut(null), {
           kind: "votingStarted",
           params: { month: vote.month, until: vote.voteUntil.toISOString(), zone },
           href: `/votes/${vote.id}`,
@@ -79,7 +79,7 @@ async function phaseEvents(now: Date, zone: string) {
     }
     if (phase === "closed" && candidates >= 2) {
       await once(`voteResults:${vote.id}`, async () =>
-        notify(await everyoneBut(null), {
+        notifyOrThrow(await everyoneBut(null), {
           kind: "voteResults",
           params: { month: vote.month },
           href: `/votes/${vote.id}`,

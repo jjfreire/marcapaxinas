@@ -74,7 +74,7 @@ export function Bell({
           </ul>
         )}
         {/* A way out for screen readers on a phone, where there's no Esc. */}
-        <PopoverClose className="mt-2 inline-flex min-h-11 items-center self-start text-sm text-muted-foreground underline decoration-rule underline-offset-4 hover:text-foreground">
+        <PopoverClose className="mt-2 inline-flex min-h-11 items-center self-start rounded-sm text-sm text-muted-foreground underline decoration-rule underline-offset-4 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
           {labels.close}
         </PopoverClose>
       </PopoverPopup>

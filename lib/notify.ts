@@ -74,6 +74,12 @@ export async function quietly(task: () => Promise<unknown>) {
   }
 }
 
+// The same, but failing loudly: for the clock's once-only events, which
+// must be retried if they couldn't be stored.
+export async function notifyOrThrow(memberIds: string[], notice: Notice): Promise<string[]> {
+  return store(memberIds, notice);
+}
+
 async function store(memberIds: string[], notice: Notice) {
   const ids = await audience([...new Set(memberIds)], categoryOf[notice.kind]);
   const out: Outgoing[] = [];

@@ -109,8 +109,13 @@ export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{copy.settingsHelp}</p>
-      <p role={state === "error" ? "alert" : "status"} className={state === "on" ? "font-medium" : undefined}>
-        {message}
+      {/* Two regions always there (a role that changes isn't announced
+          everywhere): what's normal, and what went wrong. */}
+      <p role="status" className={state === "on" ? "font-medium empty:hidden" : "empty:hidden"}>
+        {state === "error" ? "" : message}
+      </p>
+      <p role="alert" className="empty:hidden">
+        {state === "error" ? message : ""}
       </p>
       {(state === "off" || state === "error") && (
         <Button type="button" onClick={enable} disabled={busy} className="self-start">
@@ -128,8 +133,11 @@ export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
         </div>
       )}
       {/* Always there, so screen readers announce what fills it. */}
-      <p role={test === "failed" ? "alert" : "status"} className="text-sm empty:hidden">
-        {test === "sent" ? copy.testSent : test === "failed" ? copy.testFailed : ""}
+      <p role="status" className="text-sm empty:hidden">
+        {test === "sent" ? copy.testSent : ""}
+      </p>
+      <p role="alert" className="text-sm empty:hidden">
+        {test === "failed" ? copy.testFailed : ""}
       </p>
     </div>
   );
@@ -196,8 +204,11 @@ export function NotificationTypes({
         <Button type="submit" variant="outline" disabled={pending}>
           {copy.typesSave}
         </Button>
-        <p role={state.error ? "alert" : "status"} className={state.error ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>
-          {state.ok ? saved : state.error ? failed : ""}
+        <p role="status" className="text-sm text-muted-foreground empty:hidden">
+          {state.ok ? saved : ""}
+        </p>
+        <p role="alert" className="text-sm text-destructive empty:hidden">
+          {state.error ? failed : ""}
         </p>
       </div>
     </form>

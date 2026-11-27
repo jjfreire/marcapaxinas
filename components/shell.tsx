@@ -75,7 +75,8 @@ async function BellSlot({
     <Bell
       items={items.map(({ at, ...item }) => ({ ...item, date: day.format(at) }))}
       unread={items.some((i) => i.unread)}
-      renderedAt={now.getTime()}
+      // The newest one shown: what arrives after it stays unread.
+      renderedAt={items[0]?.at ?? now.getTime()}
       labels={{
         bell: dict.notify.bell,
         bellUnread: dict.notify.bellUnread,

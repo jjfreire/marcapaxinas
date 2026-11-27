@@ -37,10 +37,11 @@ export async function savePushSubscription(input: unknown): Promise<boolean> {
   const parsed = subscriptionSchema.safeParse(input);
   if (!parsed.success) return false;
   const { endpoint, p256dh, auth } = parsed.data;
+  // Only this browser knows its endpoint, so whoever sends it holds the
+  // device: if it was someone else's (a shared phone whose previous
+  // session lingers), it becomes this member's.
   const [existing] = await db.select().from(pushSubscriptions).where(eq(pushSubscriptions.endpoint, endpoint));
-  // Someone else's device stays theirs.
-  if (existing && existing.memberId !== member.id) return false;
-  if (!existing) {
+  if (!existing || existing.memberId !== member.id) {
     // At most MAX_DEVICES per member: the oldest goes.
     const mine = await db
       .select({ endpoint: pushSubscriptions.endpoint })
@@ -54,10 +55,10 @@ export async function savePushSubscription(input: unknown): Promise<boolean> {
   await db
     .insert(pushSubscriptions)
     .values({ endpoint, p256dh, auth, memberId: member.id, sessionHash })
-    .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: { p256dh, auth, sessionHash } });
+    .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: { p256dh, auth, sessionHash, memberId: member.id } });
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host && (h.get("x-forwarded-proto") ?? "http") === "https") {
+  if (host && /^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) && (h.get("x-forwarded-proto") ?? "http") === "https") {
     await db.update(club).set({ pushSubject: `https://${host}` });
   }
   return true;
@@ -118,10 +119,14 @@ export async function savePrefs(_prev: FormState, formData: FormData): Promise<F
     meetups: on("meetups"),
     reminders: on("reminders"),
   };
-  await db
-    .insert(notificationPrefs)
-    .values({ memberId: member.id, ...values })
-    .onConflictDoUpdate({ target: notificationPrefs.memberId, set: values });
+  try {
+    await db
+      .insert(notificationPrefs)
+      .values({ memberId: member.id, ...values })
+      .onConflictDoUpdate({ target: notificationPrefs.memberId, set: values });
+  } catch {
+    return { error: "failed" };
+  }
   refresh();
   return { ok: true, nonce: Date.now() };
 }
