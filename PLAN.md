@@ -98,7 +98,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [ ] Read books show their ratings (as a thermometer) and quotes (fuel for the December awards).
 - [ ] Two shelves on Books: the club's (books it read, one shelf per year by month, with each read book as a drawn spine; tapping one pulls it out to show its card: month, who picked it, the club's rating, quotes, the way to the conversation) and mine (books I finished, by when I finished them: `progress.finished_at`, per member).
 - [ ] Reading a club book late: a spine I haven't read invites me to read it now, with how much is waiting for me (counts only).
-- [ ] When moving my progress forward unlocks something, a short notice says what and where ("You unlocked 4 notes and 1 quote in ch. 3–5"), with a link to it.
+- [x] When moving my progress forward unlocks something, a short notice says what and where ("You unlocked 4 notes and 1 quote in ch. 3–5"), with a link to it.
 
 ### Later, maybe
 - Year-end awards page.
