@@ -115,7 +115,7 @@ Words for how it should feel: bookish, warm, hand-stamped, calm. Not nostalgic k
 - `paper` is the page ground; `card` is the checkout card and any surface you read on (the notes feed sits on `card`).
 - `ink` is all primary text, control borders, the primary button and the bottom-nav rule.
 - `muted` is secondary text: who and when, counts, hints. 5.2:1 on `paper`.
-- `stamp` is the only accent: your own position, the active tab in the bottom nav, "Apúntome", the "not there yet" marker, the rule under a card's title. Never a second accent colour. 5.1:1 on `paper`; `card` text on `stamp` is 5.6:1.
+- `stamp` is the only accent: your own position, the active tab in the bottom nav, "Apúntome", the "not there yet" marker, the rule under a card's title, the state kicker of a vote. Never a second accent colour. 5.1:1 on `paper`; `card` text on `stamp` is 5.6:1.
 - `rule` is for ruled lines and separators only (decorative, 1px); never for text or control borders, which use `ink`.
 - `card-edge` draws the edge of a card and the stacked-cards shadow.
 - `hatch` with `card` makes the diagonal hatching for "not read yet".
@@ -147,6 +147,7 @@ Square-ish: 4px corners on cards and controls, 6px on the top corners of section
 
 ## Components
 
+- **Vote block** (home): flat on the paper, not a card (cards are only for books). A 2px `ink` rule on top, the state kicker in `stamp` (suggestions open / voting open / results), the title at section size in serif, one line with the deadline, and an outline link to the vote.
 - **Book card**: label row (`label`: card number and who picked it), title, author in italic, then a 2px `stamp` rule. Below: the progress timeline, the meetup line in `typed`, my progress control and the link to the discussion.
 - **Progress timeline**: a 1.5px `ink` line with a tick per chapter (ticks at 45% opacity; for long books, ticks every 5 or 10), "cap. 1" and the last chapter at the ends in `typed`. Each reader is an upright seal on the line at their position: initial in bold. Mine is a filled `stamp` seal reading "TI"/"TÚ"/"YOU"; someone who finished is outlined in `stamp`; someone who hasn't started is `muted` at the start. Up to 3 readers at the same position stack vertically; 4 or more collapse into one base seal plus a `+N` seal (pill-shaped for two digits) above it, while reserving a lane for close neighbouring positions. Tapping the timeline or its toggle opens an inline list of all readers with their avatars grouped by position. The whole timeline has an `aria-label` that reads every position.
 - **Seal**: 30px circle (or 30px-tall pill for two-digit `+N`), 1.5px border in its ink colour, bold initial or count. Overlapping seals (a book's readers) overlap by 6px.

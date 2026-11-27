@@ -1,0 +1,194 @@
+// M5: votes. An admin opens a vote for a month; everyone puts forward one
+// book (optionally without their name, revealed when it closes), then
+// stamps 3-2-1; once it closes everyone sees the points and who stamped
+// what, and an admin confirms the winner, which becomes the month's book.
+
+import { expect, type Page, test } from "@playwright/test";
+
+import { emptyClub, ensureClub, newMember, setClubTimeZone, voteDeadlines } from "./fixtures";
+
+test.describe.configure({ mode: "serial" });
+
+let ana: Page; // admin
+let breixo: Page;
+let carme: Page;
+let dani: Page;
+let voteUrl: string;
+
+test.beforeAll(async ({ browser }) => {
+  await ensureClub(10);
+  await emptyClub();
+  // Far from the server's UTC, so a deadline read in the wrong zone shows.
+  await setClubTimeZone("Asia/Tokyo");
+  ana = (await newMember(browser, "Ana", { admin: true, avatar: "🦊" })).page;
+  breixo = (await newMember(browser, "Breixo", { avatar: "🐺" })).page;
+  carme = (await newMember(browser, "Carme", { avatar: "🐝" })).page;
+  dani = (await newMember(browser, "Dani", { avatar: "🐙" })).page;
+});
+
+// How each candidate reads in the stamp selects: title (author).
+const authors: Record<string, string> = {
+  "Longa noite de pedra": "Longa noite de pedra (Celso Emilio Ferreiro)",
+  "Os Eoas (edición completa)": "Os Eoas (edición completa) (Eduardo Pondal)",
+  "Made in Galiza": "Made in Galiza (Alguén)",
+};
+
+const candidate = (page: Page, title: string) =>
+  page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+
+test("only an admin opens a vote, from Club, with deadlines at 22:00 club time", async () => {
+  await breixo.goto("/es/club");
+  await expect(breixo.getByRole("link", { name: "Abrir una votación" })).toHaveCount(0);
+  await breixo.goto("/es/votes/new");
+  await expect(breixo.getByText("Solo quien administra el club puede hacer esto.")).toBeVisible();
+
+  await ana.goto("/es/club");
+  await ana.getByRole("link", { name: "Abrir una votación" }).click();
+  await expect(ana.getByRole("heading", { name: "Nueva votación" })).toBeVisible();
+  await expect(ana.getByText("Hora del club (Asia/Tokyo).")).toBeVisible();
+  await expect(ana.getByLabel("Propuestas hasta")).toHaveValue(/T22:00$/);
+  await expect(ana.getByLabel("Votación hasta")).toHaveValue(/T22:00$/);
+  await ana.getByRole("button", { name: "Abrir la votación" }).click();
+  await expect(ana).toHaveURL(/\/es\/votes\/[0-9a-f-]{36}$/);
+  voteUrl = new URL(ana.url()).pathname;
+  await expect(ana.getByText(/^Propuestas hasta el .*, 22:00$/)).toBeVisible();
+  // Votes belong to Club in the bottom navigation.
+  await expect(ana.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Club" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  // Stored as the instant 22:00 is in Tokyo, whatever the server's zone.
+  const { suggestUntil, voteUntil } = await voteDeadlines(voteUrl.split("/").pop()!);
+  const tokyo = (d: Date) => d.toLocaleTimeString("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit" });
+  expect(tokyo(suggestUntil)).toBe("22:00");
+  expect(tokyo(voteUntil)).toBe("22:00");
+  expect(voteUntil.getTime() - suggestUntil.getTime()).toBe(7 * 24 * 3600 * 1000);
+
+  // A second vote for the same month is refused.
+  await ana.goto("/es/votes/new");
+  await ana.getByRole("button", { name: "Abrir la votación" }).click();
+  await expect(ana.getByText("Ya hay una votación en curso para ese mes.")).toBeVisible();
+});
+
+test("home shows the vote; everyone suggests one book, optionally without their name", async () => {
+  await breixo.goto("/es");
+  const card = breixo.locator("section").filter({ hasText: "Propuestas abiertas" });
+  await expect(card.getByText(/^Propón tu libro hasta el /)).toBeVisible();
+  await card.getByRole("link", { name: "Ir a la votación" }).click();
+  await expect(breixo).toHaveURL(new RegExp(`${voteUrl}$`));
+
+  await breixo.getByLabel("Título").fill("Longa noite de pedra");
+  await breixo.getByLabel("Autor/a").fill("Celso Emilio Ferreiro");
+  await breixo.getByLabel("Número de capítulos").fill("12");
+  await breixo.getByLabel("Por qué lo propones (opcional)").fill("Poesía para variar");
+  await expect(breixo.getByText("Ojo: tu nombre se verá igualmente cuando se cierre la votación.")).toBeVisible();
+  await breixo.getByLabel("No mostrar mi nombre").check();
+  await breixo.getByRole("button", { name: "Proponer" }).click();
+  await expect(candidate(breixo, "Longa noite de pedra")).toContainText("Tu propuesta (anónima hasta el cierre)");
+  // One each: the form is gone.
+  await expect(breixo.getByRole("button", { name: "Proponer" })).toHaveCount(0);
+
+  await carme.goto(voteUrl);
+  await carme.getByLabel("Título").fill("Os Eoas");
+  await carme.getByLabel("Autor/a").fill("Eduardo Pondal");
+  await carme.getByLabel("Número de capítulos").fill("30");
+  await carme.getByRole("button", { name: "Proponer" }).click();
+  await expect(candidate(carme, "Os Eoas")).toContainText("Tu propuesta");
+  // Breixo's stays anonymous, and his name isn't even in the page.
+  await expect(candidate(carme, "Longa noite de pedra")).toContainText("Propuesta anónima");
+  expect(await carme.locator("main").innerHTML()).not.toContain("Breixo");
+
+  // Within the edit window, Carme fixes a typo in hers.
+  await candidate(carme, "Os Eoas").getByText("Corregir título o autor").click();
+  await candidate(carme, "Os Eoas").getByLabel("Título").fill("Os Eoas (edición completa)");
+  await candidate(carme, "Os Eoas").getByRole("button", { name: "Guardar" }).click();
+  await expect(carme.getByRole("heading", { name: "Os Eoas (edición completa)" })).toBeVisible();
+
+  for (const [page, title] of [
+    [dani, "Unha broma"],
+    [ana, "Made in Galiza"],
+  ] as const) {
+    await page.goto(voteUrl);
+    await page.getByLabel("Título").fill(title);
+    await page.getByLabel("Autor/a").fill("Alguén");
+    await page.getByLabel("Número de capítulos").fill("10");
+    await page.getByRole("button", { name: "Proponer" }).click();
+    await expect(candidate(page, title)).toBeVisible();
+  }
+
+  // An admin withdraws a joke.
+  await ana.reload();
+  await candidate(ana, "Unha broma").getByRole("button", { name: "Retirar «Unha broma»" }).click();
+  await expect(ana.getByRole("heading", { name: "Unha broma" })).toBeHidden();
+  // Not anyone else's to withdraw.
+  await breixo.reload();
+  await expect(candidate(breixo, "Os Eoas (edición completa)").getByRole("button", { name: /Retirar/ })).toHaveCount(0);
+});
+
+test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden until it closes", async () => {
+  await ana.goto(voteUrl);
+  await ana.getByText("Administrar la votación").click();
+  await ana.getByRole("button", { name: "Cerrar las propuestas ahora" }).click();
+  await expect(ana.getByText(/^Votación hasta el .*, 22:00$/)).toBeVisible();
+
+  await dani.goto(voteUrl);
+  await expect(dani.getByLabel("Sello de 3 puntos")).toHaveCount(0);
+  await dani.getByLabel("Sello de 2 puntos").selectOption({ label: "Os Eoas (edición completa) (Eduardo Pondal)" });
+  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Os Eoas (edición completa) (Eduardo Pondal)" });
+  await dani.getByRole("button", { name: "Votar" }).click();
+  await expect(dani.getByText("Cada sello va en un libro distinto.")).toBeVisible();
+  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Longa noite de pedra (Celso Emilio Ferreiro)" });
+  await dani.getByRole("button", { name: "Votar" }).click();
+  await expect(dani.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
+
+  for (const [page, two, one] of [
+    [breixo, "Longa noite de pedra", "Made in Galiza"],
+    [carme, "Os Eoas (edición completa)", "Made in Galiza"],
+    [ana, "Os Eoas (edición completa)", "Longa noite de pedra"],
+  ] as const) {
+    await page.goto(voteUrl);
+    await page.getByLabel("Sello de 2 puntos").selectOption({ label: authors[two] });
+    await page.getByLabel("Sello de 1 punto").selectOption({ label: authors[one] });
+    await page.getByRole("button", { name: "Votar" }).click();
+    await expect(page.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
+  }
+
+  // Before it closes nobody sees points or anyone else's stamps.
+  await breixo.reload();
+  await expect(breixo.getByRole("heading", { name: "Resultados" })).toHaveCount(0);
+  const html = await breixo.locator("main").innerHTML();
+  expect(html).not.toContain("Dani");
+});
+
+test("once it closes: points, who stamped what, the anonymous name; an admin confirms the winner", async () => {
+  await ana.goto(voteUrl);
+  await ana.getByText("Administrar la votación").click();
+  await ana.getByRole("button", { name: "Cerrar la votación ahora" }).click();
+  await expect(ana.getByRole("heading", { name: "Resultados" })).toBeVisible();
+
+  await breixo.goto(voteUrl);
+  const eoas = candidate(breixo, "Os Eoas (edición completa)");
+  // Dani 2 + Carme 2 + Ana 2 = 6; Longa: Breixo 2 + Dani 1 + Ana 1 = 4.
+  await expect(eoas).toContainText("6 puntos");
+  await expect(eoas).toContainText("Gana");
+  await expect(eoas).toContainText("Dani (2 puntos)");
+  await expect(candidate(breixo, "Longa noite de pedra")).toContainText("4 puntos");
+  await carme.goto(voteUrl);
+  await expect(candidate(carme, "Longa noite de pedra")).toContainText("Propuesta de Breixo");
+  await expect(carme.getByText("Votaron 4 personas.")).toBeVisible();
+  await expect(carme.getByText("Falta que quien administra el club lo confirme.")).toBeVisible();
+  await expect(carme.getByRole("button", { name: /^Añadir/ })).toHaveCount(0);
+
+  await ana.reload();
+  await expect(ana.getByRole("button", { name: /^Añadir «Longa/ })).toHaveCount(0);
+  await ana.getByRole("button", { name: /^Añadir «Os Eoas \(edición completa\)» a / }).click();
+  await expect(ana).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);
+  await expect(ana.getByRole("heading", { level: 1, name: "Os Eoas (edición completa)" })).toBeVisible();
+
+  // Done: off home, and the vote page says so.
+  await ana.goto("/es");
+  await expect(ana.locator("section").filter({ hasText: "Votación para" }).first()).toBeHidden();
+  await ana.goto(voteUrl);
+  await expect(ana.getByText("Votación terminada")).toBeVisible();
+});

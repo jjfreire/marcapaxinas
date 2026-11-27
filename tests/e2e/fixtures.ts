@@ -104,3 +104,18 @@ export async function newNote(bookId: string, memberId: string, position: number
     args: [randomUUID(), bookId, memberId, position, body],
   });
 }
+
+export async function setClubTimeZone(zone: string) {
+  await ready;
+  await db.execute({ sql: "UPDATE club SET time_zone = ? WHERE id = 1", args: [zone] });
+}
+
+// A vote's deadlines as stored (instants).
+export async function voteDeadlines(voteId: string): Promise<{ suggestUntil: Date; voteUntil: Date }> {
+  await ready;
+  const r = await db.execute({ sql: "SELECT suggest_until, vote_until FROM votes WHERE id = ?", args: [voteId] });
+  return {
+    suggestUntil: new Date(Number(r.rows[0].suggest_until) * 1000),
+    voteUntil: new Date(Number(r.rows[0].vote_until) * 1000),
+  };
+}

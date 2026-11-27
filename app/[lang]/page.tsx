@@ -12,9 +12,11 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentWallTime } from "@/lib/data";
-import { formatMeeting, formatMonth } from "@/lib/format";
+import { formatDeadline, formatMeeting, formatMonth } from "@/lib/format";
 import type { Book } from "@/lib/data";
+import type { Phase, Vote } from "@/lib/votes";
 import { getHome, type HomeBook } from "@/lib/home";
+import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
 
 export default function HomePage() {
@@ -32,7 +34,12 @@ function Home() {
   return memberPage(async ({ member, club, dict, locale }) => {
     const now = await currentWallTime();
     const month = now.slice(0, 7);
-    const home = await getHome(member.id, now);
+    const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(new Date())]);
+    // A vote running (or waiting for its winner) comes first: it has a
+    // deadline, and nobody should miss it.
+    const voteCards = liveVotes.map(({ vote, phase }) => (
+      <VoteCard key={vote.id} vote={vote} phase={phase} zone={club.timeZone} dict={dict} locale={locale} />
+    ));
     const addLink = canAddBooks(member, club) && (
       <Link
         href={`/${locale}/books/new`}
@@ -46,6 +53,7 @@ function Home() {
       return (
         <>
           <Title>{formatMonth(locale, month)}</Title>
+          {voteCards}
           <p className="text-muted-foreground">{dict.home.noBook}</p>
           {addLink}
         </>
@@ -55,6 +63,7 @@ function Home() {
     return (
       <>
         <Title>{formatMonth(locale, month)}</Title>
+        {voteCards}
         <HomeSection id="home-reading" title={dict.home.readingTitle} count={home.reading.length} dict={dict}>
           {home.reading.length === 0 ? (
             <p className="text-muted-foreground">
@@ -174,6 +183,42 @@ function BookCard({
         {dict.bookPage.goToDiscussion}
       </Link>
     </article>
+  );
+}
+
+// A vote running or waiting for its winner: flat on the paper under an
+// ink rule (cards are only for books), its state in stamp red.
+function VoteCard({
+  vote,
+  phase,
+  zone,
+  dict,
+  locale,
+}: {
+  vote: Vote;
+  phase: Phase;
+  zone: string;
+  dict: Dictionary;
+  locale: Locale;
+}) {
+  const v = dict.votes;
+  const [state, line] =
+    phase === "call"
+      ? [v.kickerCall, fmt(v.homeCall, { date: formatDeadline(locale, vote.suggestUntil, zone) })]
+      : phase === "voting"
+        ? [v.kickerVoting, fmt(v.homeVoting, { date: formatDeadline(locale, vote.voteUntil, zone) })]
+        : [v.kickerClosed, v.homeClosed];
+  return (
+    <section aria-labelledby={`vote-${vote.id}`} className="flex flex-col gap-1.5 border-t-2 border-foreground pt-2">
+      <Kicker className="text-stamp">{state}</Kicker>
+      <h2 id={`vote-${vote.id}`} className="font-serif text-lg leading-snug font-bold">
+        {fmt(v.title, { month: formatMonth(locale, vote.month) })}
+      </h2>
+      <p>{line}</p>
+      <Link href={`/${locale}/votes/${vote.id}`} className={cn(buttonVariants({ variant: "outline" }), "mt-1 self-start")}>
+        {v.goToVote}
+      </Link>
+    </section>
   );
 }
 

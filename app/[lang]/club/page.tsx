@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
-import { currentMonth } from "@/lib/data";
+import { countMembers, currentMonth } from "@/lib/data";
 import { formatMonth, formatPosition } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
@@ -28,7 +28,7 @@ export default function ClubPage() {
 function Members() {
   return memberPage(async ({ member, dict, locale }) => {
     const month = await currentMonth();
-    const board = await getClubBoard(month);
+    const [board, memberCount] = await Promise.all([getClubBoard(month), countMembers()]);
     const admins = board.filter(({ member: m }) => m.isAdmin).length;
     return (
       <>
@@ -75,6 +75,14 @@ function Members() {
             </li>
           ))}
         </ul>
+        {member.isAdmin &&
+          (memberCount >= 3 ? (
+            <Link href={`/${locale}/votes/new`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
+              {dict.votes.open}
+            </Link>
+          ) : (
+            <p className="text-sm text-muted-foreground">{dict.votes.tooFewMembers}</p>
+          ))}
         {member.isAdmin && (
           <Link href={`/${locale}/club/settings`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
             {dict.clubPage.settings}

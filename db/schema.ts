@@ -15,6 +15,7 @@ import {
   primaryKey,
   sqliteTable,
   text,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const anchorUnits = ["chapter", "page", "percent"] as const;
@@ -23,7 +24,7 @@ export const bookAdders = ["everyone", "admins"] as const;
 
 // Length limits for what members write (decided 2026-11-25). Enforced by
 // Zod in the Server Actions and by CHECKs here.
-export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80 } as const;
+export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80, suggestionReason: 500 } as const;
 export const locales = ["gl", "es", "en"] as const;
 
 const id = () =>
@@ -54,6 +55,10 @@ export const club = sqliteTable(
     // Who adds books: every member, or only admins. A book's creator and
     // admins can always edit or delete it.
     booksAddedBy: text("books_added_by", { enum: bookAdders }).notNull().default("everyone"),
+    // IANA name ("Europe/Madrid"). Deadlines with a time (votes) close at
+    // the club's hour: the server may run on UTC (decided 2026-11-27). A
+    // new club takes its creator's browser zone.
+    timeZone: text("time_zone").notNull().default("Europe/Madrid"),
     createdAt: createdAt(),
   },
   (t) => [check("club_single_row", sql`${t.id} = 1`)],
@@ -308,5 +313,92 @@ export const ratings = sqliteTable(
   (t) => [
     primaryKey({ columns: [t.memberId, t.bookId] }),
     check("ratings_score_range", sql`${t.score} BETWEEN 1 AND 10`),
+  ],
+);
+
+// M5 votes (decided 2026-11-25, details 2026-11-27). An admin opens one
+// for a month; members put forward one book each until `suggestUntil`
+// (the call), then stamp 3-2-1 until `voteUntil`. Deadlines are instants:
+// the form's day and time are read in the club's time zone. Closing a
+// phase early moves its deadline to now. Stamps stay hidden until the
+// vote closes; then an admin confirms the winner, which creates the
+// month's book (`bookId`).
+export const votes = sqliteTable(
+  "votes",
+  {
+    id: id(),
+    // "YYYY-MM": the month the winner will be read.
+    month: text("month").notNull(),
+    suggestUntil: timestamp("suggest_until").notNull(),
+    voteUntil: timestamp("vote_until").notNull(),
+    createdBy: text("created_by").references(() => members.id, { onDelete: "set null" }),
+    cancelledAt: timestamp("cancelled_at"),
+    // The book the confirmed winner became. If that book is deleted later,
+    // the vote stays done (`confirmedAt`).
+    bookId: text("book_id").references(() => books.id, { onDelete: "set null" }),
+    confirmedAt: timestamp("confirmed_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("votes_month").on(t.month),
+    check("votes_deadlines_in_order", sql.raw(`"vote_until" >= "suggest_until"`)),
+  ],
+);
+
+// One per member and vote, a candidate straight away. Its author fixes
+// the title and author within the club's edit window and may withdraw it
+// while the call is open; admins may withdraw any during the call.
+// Withdrawing deletes the row. `anonymous` hides the name until the vote
+// closes (the form says it is revealed then).
+export const suggestions = sqliteTable(
+  "suggestions",
+  {
+    id: id(),
+    voteId: text("vote_id")
+      .notNull()
+      .references(() => votes.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    author: text("author").notNull(),
+    // The club's unit when it was suggested, which the book keeps if it
+    // wins (the club setting may change mid-vote), and the length in it;
+    // null when anchoring by %.
+    anchorUnit: text("anchor_unit", { enum: anchorUnits }).notNull(),
+    length: integer("length"),
+    reason: text("reason"),
+    anonymous: integer("anonymous", { mode: "boolean" }).notNull().default(false),
+    createdAt: createdAt(),
+    editedAt: timestamp("edited_at"),
+  },
+  (t) => [
+    uniqueIndex("suggestions_vote_member").on(t.voteId, t.memberId),
+    check("suggestions_reason_length", sql.raw(`length("reason") <= ${limits.suggestionReason}`)),
+    check("suggestions_length_positive", sql.raw(`"length" IS NULL OR "length" >= 1`)),
+  ],
+);
+
+// A member's stamps on a vote: each value (3, 2, 1, or fewer with few
+// candidates) once, each on a different candidate.
+export const stamps = sqliteTable(
+  "stamps",
+  {
+    voteId: text("vote_id")
+      .notNull()
+      .references(() => votes.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    suggestionId: text("suggestion_id")
+      .notNull()
+      .references(() => suggestions.id, { onDelete: "cascade" }),
+    points: integer("points").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.voteId, t.memberId, t.points] }),
+    uniqueIndex("stamps_vote_member_suggestion").on(t.voteId, t.memberId, t.suggestionId),
+    check("stamps_points_range", sql.raw(`"points" BETWEEN 1 AND 3`)),
   ],
 );

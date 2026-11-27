@@ -19,6 +19,7 @@ const bookAdders: Club["booksAddedBy"][] = ["everyone", "admins"];
 export function ClubForm({
   dict,
   initial,
+  timeZones,
 }: {
   dict: Pick<Dictionary, "club" | "common" | "units">;
   initial: {
@@ -26,7 +27,9 @@ export function ClubForm({
     anchorUnit: AnchorUnit;
     editWindowMinutes: number;
     booksAddedBy: Club["booksAddedBy"];
+    timeZone: string;
   };
+  timeZones: string[];
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveClub, {});
   const fieldError = (name: string) => {
@@ -79,6 +82,15 @@ export function ClubForm({
           {bookAdders.map((who) => (
             <NativeSelectOption key={who} value={who}>
               {dict.club.bookAdders[who]}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField id="timeZone" label={dict.club.timeZone} hint={dict.club.timeZoneHelp} error={fieldError("timeZone")}>
+        <NativeSelect id="timeZone" name="timeZone" defaultValue={initial.timeZone}>
+          {timeZones.map((zone) => (
+            <NativeSelectOption key={zone} value={zone}>
+              {zone.replaceAll("_", " ")}
             </NativeSelectOption>
           ))}
         </NativeSelect>
