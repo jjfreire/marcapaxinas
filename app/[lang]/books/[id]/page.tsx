@@ -7,6 +7,7 @@ import { plural } from "@/lib/format";
 import { bookPage, IndexRow } from "@/lib/book-page";
 import { countAhead, listNotePositions } from "@/lib/discussion";
 import { newNotesByPosition } from "@/lib/news";
+import { countReflections } from "@/lib/reflections";
 
 import { NoteComposer } from "./notes/parts";
 import { Reflections, reflectionsAhead } from "./reflections/parts";
@@ -31,7 +32,10 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
       newNotesByPosition(book.id, ctx.member.id, progress, ctx.since),
       reflectionsAhead(ctx),
     ]);
-    const finished = progress >= book.length;
+    // The reflections block shows (and the notes get their own heading
+    // under it) for someone at the end who reads the book, or when there
+    // are reflections to read.
+    const withReflections = progress >= book.length && (ctx.isReader || (await countReflections(book.id)) > 0);
 
     return (
       <>
@@ -49,7 +53,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
               .join(" ")}
           </AheadMarker>
         )}
-        {finished && (
+        {withReflections && (
           <h2 className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">{dict.notes.index}</h2>
         )}
         {positions.length === 0 ? (

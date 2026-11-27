@@ -30,9 +30,12 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test("a finished reader is invited to leave a final reflection, once", async () => {
+  await ana.setViewportSize({ width: 390, height: 640 });
   await ana.goto("/es");
   await card(ana, "Retornos de Rosalía").getByRole("link", { name: "Deja tu reflexión final" }).click();
   await expect(ana).toHaveURL(new RegExp(`/es/books/${bookId}#reflection-write$`));
+  // On a phone, it lands on the composer, not the top of the page.
+  await expect(ana.getByRole("button", { name: "Deja tu reflexión final" })).toBeInViewport();
   await expect(ana.getByRole("heading", { name: "Reflexiones finales", exact: true })).toBeVisible();
   await ana.getByRole("button", { name: "Deja tu reflexión final" }).click();
   await ana.getByLabel("Tu reflexión final").fill("O final pecha o círculo do primeiro capítulo");
