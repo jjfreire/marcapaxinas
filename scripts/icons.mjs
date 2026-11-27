@@ -26,7 +26,7 @@ async function render(size) {
 
 // The same drawing as an RGBA PNG. Chrome's screenshots of an opaque image
 // are RGB, and ICO decoders (Next's included) only take RGBA PNGs.
-async function renderRgba(size) {
+async function renderRgba(size, source = src) {
   const pixels = await page.evaluate(
     async ({ src, size }) => {
       const img = new Image(size, size);
@@ -36,7 +36,7 @@ async function renderRgba(size) {
       ctx.drawImage(img, 0, 0, size, size);
       return Array.from(ctx.getImageData(0, 0, size, size).data);
     },
-    { src, size },
+    { src: source, size },
   );
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let y = 0; y < size; y++) {
@@ -98,6 +98,13 @@ entries.forEach(({ size, png }, i) => {
   offset += png.length;
 });
 await writeFile(out("app/favicon.ico"), Buffer.concat([header, ...entries.map((e) => e.png)]));
+
+// The notification badge (Android's status bar): only the shape counts,
+// drawn in white on transparent, the ribbon centred with some air. The
+// full-colour icon there would show as a white square.
+const badgeSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M184 54H328V458L256 398L184 458Z" fill="#fff"/></svg>`;
+const badgeSrc = `data:image/svg+xml;base64,${Buffer.from(badgeSvg).toString("base64")}`;
+await writeFile(out("public/icons/badge-96.png"), await renderRgba(96, badgeSrc));
 
 await browser.close();
 console.log("Icons written.");

@@ -17,7 +17,8 @@ self.addEventListener("push", (event) => {
       tag: data.tag,
       renotify: Boolean(data.tag),
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      // White on transparent: Android draws only its shape in the status bar.
+      badge: "/icons/badge-96.png",
       data: { url: data.url || "/" },
     }),
   );
