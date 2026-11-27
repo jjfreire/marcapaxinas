@@ -59,6 +59,11 @@ export const club = sqliteTable(
     // the club's hour: the server may run on UTC (decided 2026-11-27). A
     // new club takes its creator's browser zone.
     timeZone: text("time_zone").notNull().default("Europe/Madrid"),
+    // Web Push (M5): the VAPID key pair, generated on first use, and the
+    // app's origin, used as the keys' contact ("subject"). No config.
+    vapidPublicKey: text("vapid_public_key"),
+    vapidPrivateKey: text("vapid_private_key"),
+    pushSubject: text("push_subject"),
     createdAt: createdAt(),
   },
   (t) => [check("club_single_row", sql`${t.id} = 1`)],
@@ -422,3 +427,92 @@ export const tabVisits = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.memberId, t.bookId, t.tab] })],
 );
+
+// M5 notifications (decided 2026-11-27). Every notification a member is
+// sent lands here (the bell), and goes out by push to their devices too.
+// It stores a kind and its parameters, not text, so it reads in the
+// viewer's language; nothing anyone wrote is ever in it (book titles and
+// names yes). Book news collapses: while unread, one row per book counts
+// up (`collapseKey`). Reminders carry a `dedupeKey`, so the daily job can
+// run any number of times. Kept 30 days.
+export const notificationKinds = [
+  "bookNews",
+  "reply",
+  "voteOpened",
+  "votingStarted",
+  "voteResults",
+  "winnerConfirmed",
+  "bookAdded",
+  "meetupChanged",
+  "meetupToday",
+  "suggestTomorrow",
+  "voteTomorrow",
+  "progressStale",
+  "clubQuiet",
+] as const;
+
+export const notifications = sqliteTable(
+  "notifications",
+  {
+    id: id(),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: notificationKinds }).notNull(),
+    // JSON: titles, names, months, dates; never content.
+    params: text("params").notNull().default("{}"),
+    // Where it leads, without the language prefix ("/books/…").
+    href: text("href").notNull(),
+    collapseKey: text("collapse_key"),
+    dedupeKey: text("dedupe_key"),
+    count: integer("count").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .default(sql`(unixepoch())`),
+    readAt: timestamp("read_at"),
+  },
+  (t) => [
+    index("notifications_member_updated").on(t.memberId, t.updatedAt),
+    uniqueIndex("notifications_dedupe").on(t.dedupeKey),
+  ],
+);
+
+// A device that turned push on: where its browser's push service takes
+// our messages, and the keys to encrypt them for it. Tied to the session
+// it was turned on in: logging out (or being removed) on that device
+// stops its pushes.
+export const pushSubscriptions = sqliteTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  memberId: text("member_id")
+    .notNull()
+    .references(() => members.id, { onDelete: "cascade" }),
+  sessionHash: text("session_hash")
+    .notNull()
+    .references(() => sessions.tokenHash, { onDelete: "cascade" }),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  createdAt: createdAt(),
+});
+
+// What a member wants to be told about, for the bell and push alike. No
+// row: everything on.
+export const notificationPrefs = sqliteTable("notification_prefs", {
+  memberId: text("member_id")
+    .primaryKey()
+    .references(() => members.id, { onDelete: "cascade" }),
+  news: integer("news", { mode: "boolean" }).notNull().default(true),
+  replies: integer("replies", { mode: "boolean" }).notNull().default(true),
+  votes: integer("votes", { mode: "boolean" }).notNull().default(true),
+  books: integer("books", { mode: "boolean" }).notNull().default(true),
+  meetups: integer("meetups", { mode: "boolean" }).notNull().default(true),
+  reminders: integer("reminders", { mode: "boolean" }).notNull().default(true),
+});
+
+// Events that notify the whole club once (voting started, results out, a
+// day's reminders done): claimed by inserting the key, so only one run of
+// the notifier sends them.
+export const notificationEvents = sqliteTable("notification_events", {
+  key: text("key").primaryKey(),
+  createdAt: createdAt(),
+});

@@ -128,3 +128,44 @@ export async function newQuote(bookId: string, memberId: string, position: numbe
     args: [randomUUID(), bookId, memberId, position, text],
   });
 }
+
+// A device subscribed to push, pointing at a fake push service.
+export async function newPushSubscription(memberId: string, endpoint: string, p256dh: string, auth: string) {
+  await ready;
+  // Tied to one of the member's sessions, as the app does.
+  const session = await db.execute({ sql: "SELECT token_hash FROM sessions WHERE member_id = ? LIMIT 1", args: [memberId] });
+  await db.execute({
+    sql: "INSERT INTO push_subscriptions (endpoint, member_id, session_hash, p256dh, auth) VALUES (?, ?, ?, ?, ?)",
+    args: [endpoint, memberId, session.rows[0].token_hash, p256dh, auth],
+  });
+}
+
+// A vote whose call ended `hoursAgo` hours ago, voting still open, with
+// a suggestion from each of `by`.
+export async function newVotingVote(month: string, by: string[], hoursAgo = 1): Promise<string> {
+  await ready;
+  const id = randomUUID();
+  const now = Math.floor(Date.now() / 1000);
+  await db.execute({
+    sql: "INSERT INTO votes (id, month, suggest_until, vote_until) VALUES (?, ?, ?, ?)",
+    args: [id, month, now - hoursAgo * 3600, now + 3 * 24 * 3600],
+  });
+  for (const [i, memberId] of by.entries()) {
+    await db.execute({
+      sql: "INSERT INTO suggestions (id, vote_id, member_id, title, author, anchor_unit, length) VALUES (?, ?, ?, ?, 'Alguén', 'chapter', 10)",
+      args: [randomUUID(), id, memberId, `Candidato ${i + 1}`],
+    });
+  }
+  return id;
+}
+
+export async function setMeeting(bookId: string, at: string | null, place: string | null = null) {
+  await ready;
+  await db.execute({ sql: "UPDATE books SET meeting_at = ?, meeting_place = ? WHERE id = ?", args: [at, place, bookId] });
+}
+
+// Lets the morning reminders run again today (they run once a day).
+export async function resetDailyReminders() {
+  await ready;
+  await db.execute("DELETE FROM notification_events WHERE key LIKE 'daily:%'");
+}

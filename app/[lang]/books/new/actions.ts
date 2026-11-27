@@ -7,8 +7,10 @@ import { db } from "@/db";
 import { books, progress } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canAddBooks, isMember } from "@/lib/books";
-import { getClub } from "@/lib/data";
+import { currentMonth, getClub } from "@/lib/data";
 import { fieldErrors, formValues } from "@/lib/forms";
+import { everyoneBut, notify, quietly } from "@/lib/notify";
+import { nextMonth } from "@/lib/format";
 
 export async function createBook(_prev: BookFormState, formData: FormData): Promise<BookFormState> {
   const member = await getCurrentMember();
@@ -31,6 +33,17 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   // Whoever adds a book almost always reads it, so they join it; they can
   // leave it from the book page (decided 2026-11-25).
   await db.insert(progress).values({ memberId: member.id, bookId: created.id });
+  // Everyone hears of a book for this month or the next, to join it.
+  const thisMonth = await currentMonth();
+  if (book.month >= thisMonth && book.month <= nextMonth(thisMonth)) {
+    await quietly(async () =>
+      notify(await everyoneBut(member.id), {
+        kind: "bookAdded",
+        params: { title: book.title, month: book.month },
+        href: `/books/${created.id}`,
+      }),
+    );
+  }
   // Drop every cached page under this language (home, Books, the
   // book page): the client may hold a prefetched copy.
   revalidatePath(`/${lang}`, "layout");

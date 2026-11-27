@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
+import { Bell } from "@/components/bell";
 import { BottomNav } from "@/components/bottom-nav";
+import { DueTick } from "@/components/due-tick";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
+import { listInbox } from "@/lib/inbox";
 
 // Header + page body + bottom navigation for a logged-in member.
 export function Shell({
@@ -12,12 +16,14 @@ export function Shell({
   dict,
   locale,
   clubName,
+  timeZone,
   children,
 }: {
   member: Member;
   dict: Dictionary;
   locale: Locale;
   clubName: string;
+  timeZone: string;
   children: ReactNode;
 }) {
   return (
@@ -29,20 +35,57 @@ export function Shell({
           </span>
           <span className="truncate font-serif text-xl font-bold leading-tight">{clubName}</span>
         </Link>
-        <Link
-          href={`/${locale}/me`}
-          aria-label={dict.nav.me}
-          className="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-foreground text-xl"
-        >
-          {member.avatar ?? "🙂"}
-        </Link>
+        <div className="flex shrink-0 items-center gap-1">
+          <BellSlot member={member} dict={dict} locale={locale} timeZone={timeZone} />
+          <Link
+            href={`/${locale}/me`}
+            aria-label={dict.nav.me}
+            className="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-foreground text-xl"
+          >
+            {member.avatar ?? "🙂"}
+          </Link>
+        </div>
       </header>
       <main className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-28">{children}</main>
+      <DueTick />
       <BottomNav
         locale={locale}
         labels={{ home: dict.nav.home, books: dict.nav.books, club: dict.nav.club, me: dict.nav.meShort, main: dict.nav.main }}
       />
     </div>
+  );
+}
+
+async function BellSlot({
+  member,
+  dict,
+  locale,
+  timeZone,
+}: {
+  member: Member;
+  dict: Dictionary;
+  locale: Locale;
+  timeZone: string;
+}) {
+  await connection();
+  const now = new Date();
+  const items = await listInbox(member.id, dict, locale, now);
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone });
+  return (
+    <Bell
+      items={items.map(({ at, ...item }) => ({ ...item, date: day.format(at) }))}
+      unread={items.some((i) => i.unread)}
+      // The newest one shown: what arrives after it stays unread.
+      renderedAt={items[0]?.at ?? now.getTime()}
+      labels={{
+        bell: dict.notify.bell,
+        bellUnread: dict.notify.bellUnread,
+        title: dict.notify.panelTitle,
+        empty: dict.notify.empty,
+        close: dict.notify.close,
+        unread: dict.notify.unread,
+      }}
+    />
   );
 }
 

@@ -16,6 +16,7 @@ import {
   writerFor,
 } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
+import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 
 const createSchema = z.object({
   bookId: idSchema,
@@ -35,10 +36,11 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   if (!reader) return { error: "notAllowed" };
 
   let min = 0;
+  let parentAuthor: string | null = null;
   if (parentId) {
     // Replies go one level deep, under a live note the author can see.
     const [parent] = await db
-      .select({ position: notes.position })
+      .select({ position: notes.position, memberId: notes.memberId })
       .from(notes)
       .where(
         and(
@@ -50,6 +52,7 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
       );
     if (!parent || parent.position > reader.progress) return { error: "notAllowed" };
     min = parent.position;
+    parentAuthor = parent.memberId;
   }
   const error = positionError(position, min, reader.progress);
   if (error) return { error };
@@ -62,6 +65,23 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
     page: reader.book.anchorUnit === "chapter" ? page : undefined,
     body,
   });
+  // The note's author hears of a reply they can see (they've reached its
+  // position); the other readers who have, of "something new".
+  // (Whoever has replies turned off still hears of it as news.)
+  let replied: string[] = [];
+  if (parentAuthor && parentAuthor !== reader.member.id) {
+    const author = parentAuthor;
+    await quietly(async () => {
+      const canSee = (await readersAt(bookId, position, [])).includes(author);
+      if (!canSee) return;
+      replied = await notify([author], {
+        kind: "reply",
+        params: { name: reader.member.name, title: reader.book.title },
+        href: `/books/${bookId}/notes/${min}`,
+      });
+    });
+  }
+  await notifyBookNews(reader.book, reader.member.id, position, replied);
   refresh();
   return { ok: true, nonce: Date.now() };
 }

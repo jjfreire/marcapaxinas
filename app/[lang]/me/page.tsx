@@ -5,11 +5,13 @@ import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { localeNames, locales } from "@/i18n/config";
 import { leaveContext } from "@/lib/members";
+import { getPrefs } from "@/lib/notify";
 import { memberPage } from "@/lib/page";
 
 import { leave, logout, setLanguage } from "./actions";
 import { CancelButton } from "../club/cancel-button";
 import { DeviceLink } from "./device-link";
+import { NotificationTypes, PushDevice } from "./push-settings";
 
 const dangerSummary = cn(
   buttonVariants({ variant: "destructive" }),
@@ -27,7 +29,7 @@ export default function MePage() {
 
 function Me() {
   return memberPage(async ({ member, dict, locale }) => {
-    const { alone, lastAdmin } = await leaveContext(member.id);
+    const [{ alone, lastAdmin }, prefs] = await Promise.all([leaveContext(member.id), getPrefs(member.id)]);
     return (
       <>
         <Title>
@@ -56,6 +58,16 @@ function Me() {
         <Panel className="flex flex-col gap-3">
           <h2 className="font-medium">{dict.me.devices}</h2>
           <DeviceLink dict={dict.me} locale={locale} />
+        </Panel>
+
+        <Panel className="flex flex-col gap-3">
+          <h2 className="font-medium">{dict.notify.settingsTitle}</h2>
+          <PushDevice copy={dict.notify} locale={locale} />
+        </Panel>
+
+        <Panel className="flex flex-col gap-3">
+          <h2 className="font-medium">{dict.notify.typesTitle}</h2>
+          <NotificationTypes copy={dict.notify} saved={dict.common.saved} failed={dict.notify.typesFailed} initial={prefs} />
         </Panel>
 
         {/* Last, in red, each saying what it does before it's done:

@@ -23,6 +23,12 @@ export function plural(copy: { one: string; other: string }, count: number) {
   return count === 1 ? copy.one : fmt(copy.other, { count });
 }
 
+// "2026-12" -> "2027-01".
+export function nextMonth(month: string) {
+  const [y, m] = month.split("-").map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+}
+
 // "YYYY-MM" -> "Xaneiro de 2027" (only the first letter capitalised:
 // CSS `capitalize` would give "Xaneiro De 2027").
 export function formatMonth(locale: Locale, month: string) {
@@ -33,6 +39,13 @@ export function formatMonth(locale: Locale, month: string) {
     timeZone: "UTC",
   }).format(Date.UTC(year, m - 1, 1));
   return capitalise(locale, text);
+}
+
+// The same inside a sentence: "votación para marzo de 2027" (Intl's own
+// case: lowercase in gl and es, "March 2027" in en).
+export function formatMonthInText(locale: Locale, month: string) {
+  const [year, m] = month.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.UTC(year, m - 1, 1));
 }
 
 // The twelve month names, January first, as a list item starts:

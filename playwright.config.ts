@@ -22,6 +22,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}/es`,
     timeout: 240_000,
     reuseExistingServer: false,
-    env: { DATABASE_URL: "file:./data/e2e.db", INVITE_CODE: "test-invite" },
+    // The push test runs a fake push service on https://localhost with a
+    // self-signed certificate (tests/e2e/push-service.crt): only this
+    // test server accepts it.
+    env: { DATABASE_URL: "file:./data/e2e.db", INVITE_CODE: "test-invite", NODE_TLS_REJECT_UNAUTHORIZED: "0", PUSH_TEST_HOSTS: "localhost" },
   },
 });

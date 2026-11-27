@@ -1,12 +1,9 @@
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 
+import { dictionaries } from "./all";
 import { isLocale, type Locale } from "./config";
-import { en } from "./dictionaries/en";
-import { es, type Dictionary } from "./dictionaries/es";
-import { gl } from "./dictionaries/gl";
-
-const dictionaries: Record<Locale, Dictionary> = { gl, es, en };
+import type { Dictionary } from "./dictionaries/es";
 
 // The locale of the current route (`/gl/...`, `/es/...`, `/en/...`).
 // Server Components only: Server Actions receive it as a form field.
