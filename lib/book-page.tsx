@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { StampText } from "@/components/blocks";
 import { ProgressForm } from "@/components/progress-form";
+import { ProgressToggle } from "@/components/progress-toggle";
 import { ReadingButton } from "@/components/reading-button";
 import { buttonVariants } from "@/components/ui/button";
 import { positionLabel } from "@/components/discussion";
@@ -138,57 +139,71 @@ export function IndexRow({ href, title, detail }: { href: string; title: ReactNo
 }
 
 function BookHeader({ book, progress, isReader, peeking, member, dict, locale }: BookContext) {
+  const lineClass = "mt-1 flex flex-wrap items-center gap-x-3 text-sm";
+  const line = (
+    <>
+      {/* Always rendered, so screen readers announce it when it fills
+          in after confirming (the panel that had the focus is gone). */}
+      <span role="status" className={peeking ? "font-bold" : "sr-only"}>
+        {peeking ? dict.bookPage.peeking : ""}
+      </span>
+      {!peeking && (isReader || progress > 0) && (
+        <span>
+          {progress === 0 ? (
+            dict.bookPage.notStarted
+          ) : (
+            <YouAreAt template={dict.bookPage.youAreAt}>
+              {/* Same stamp as home and Books: finished, or the position. */}
+              <StampText>
+                {progress >= book.length ? dict.home.finished : positionLabel(dict, book.anchorUnit, progress)}
+              </StampText>
+            </YouAreAt>
+          )}
+        </span>
+      )}
+    </>
+  );
+  const editLink = canManageBook(member, book) && (
+    <Link href={`/${locale}/books/${book.id}/edit`} className={headerLink}>
+      {dict.book.editLink}
+    </Link>
+  );
   return (
     <header className="flex flex-col gap-1">
       <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{book.title}</h1>
       <p className="italic">{book.author}</p>
-      <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
-        {/* Always rendered, so screen readers announce it when it fills
-            in after confirming (the panel that had the focus is gone). */}
-        <span role="status" className={peeking ? "font-bold" : "sr-only"}>
-          {peeking ? dict.bookPage.peeking : ""}
-        </span>
-        {!peeking && (isReader || progress > 0) && (
-          <span>
-            {progress === 0 ? (
-              dict.bookPage.notStarted
-            ) : (
-              <YouAreAt template={dict.bookPage.youAreAt}>
-                {/* Same stamp as home and Books: finished, or the position. */}
-                <StampText>
-                  {progress >= book.length ? dict.home.finished : positionLabel(dict, book.anchorUnit, progress)}
-                </StampText>
-              </YouAreAt>
-            )}
-          </span>
-        )}
-        {canManageBook(member, book) && (
-          <Link href={`/${locale}/books/${book.id}/edit`} className={headerLink}>
-            {dict.book.editLink}
-          </Link>
-        )}
-      </p>
-      {/* Here too, not only on home: a finished book leaves home, and a
-          book marked finished by mistake has to be able to go back. */}
-      {isReader && (
-        <details className="self-start">
-          <summary className={cn(headerLink, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-            {dict.bookPage.updateProgress}
-          </summary>
-          <div className="mt-1 mb-2">
-            <ProgressForm book={book} mine={progress} dict={dict} />
-          </div>
-        </details>
+      {/* Two rows by topic: my progress (and, here too, the way to change
+          it: a finished book leaves home, and one marked finished by
+          mistake has to be able to go back), then what I can do with the
+          book. */}
+      {isReader ? (
+        <ProgressToggle
+          line={line}
+          label={dict.bookPage.updateProgress}
+          className={lineClass}
+          buttonClassName={cn(headerLink, "cursor-pointer")}
+        >
+          <ProgressForm book={book} mine={progress} dict={dict} />
+        </ProgressToggle>
+      ) : (
+        <p className={lineClass}>{line}</p>
       )}
       {isReader ? (
-        <ReadingButton bookId={book.id} mode="leave" label={dict.bookPage.leave} />
+        <div className="flex flex-wrap items-center gap-x-4">
+          {editLink}
+          <ReadingButton bookId={book.id} mode="leave" label={dict.bookPage.leave} />
+        </div>
       ) : peeking ? (
         <div className="flex flex-wrap items-center gap-x-4">
+          {editLink}
           <ReadingButton bookId={book.id} mode="unpeek" label={dict.bookPage.unpeek} />
           <ReadingButton bookId={book.id} mode="join" label={dict.bookPage.join} />
         </div>
       ) : (
-        <NotReading bookId={book.id} dict={dict} />
+        <>
+          {editLink && <div>{editLink}</div>}
+          <NotReading bookId={book.id} dict={dict} />
+        </>
       )}
     </header>
   );

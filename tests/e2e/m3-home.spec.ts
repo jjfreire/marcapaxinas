@@ -118,12 +118,14 @@ test("a book marked finished by mistake goes back from its page, and onto home a
   // its own page is where progress changes.
   await olalla.getByRole("link", { name: /A esmorga/ }).click();
   await expect(olalla.getByRole("heading", { level: 1, name: "A esmorga" })).toBeVisible();
-  // Scoped to the disclosure: Next keeps home (with its own progress
+  const change = olalla.getByRole("button", { name: "Cambiar", exact: true });
+  await expect(change).toHaveAttribute("aria-expanded", "false");
+  await change.click();
+  await expect(change).toHaveAttribute("aria-expanded", "true");
+  // Only the visible one: Next keeps home (with its own progress
   // controls) mounted but hidden.
-  const change = olalla.locator("details").filter({ hasText: "Cambiar" });
-  await change.getByText("Cambiar", { exact: true }).click();
-  await change.getByLabel("Llevo leído hasta…").selectOption("9");
-  await change.getByRole("button", { name: "Guardar" }).click();
+  await olalla.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("9");
+  await olalla.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
   await expect(olalla.getByText("Vas por: cap. 9")).toBeVisible();
 
   await olalla.getByRole("link", { name: "Inicio" }).click();
