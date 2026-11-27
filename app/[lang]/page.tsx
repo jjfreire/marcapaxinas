@@ -287,7 +287,7 @@ function FinishedCard({
         </Link>
         {/* Finished: the time for a final reflection, until there's one. */}
         {!reflected && (
-          <Link href={`/${locale}/books/${book.id}#reflections`} className={cn(buttonVariants({ variant: "link" }), "px-0")}>
+          <Link href={`/${locale}/books/${book.id}#reflection-write`} className={cn(buttonVariants({ variant: "link" }), "px-0")}>
             {dict.reflections.write}
           </Link>
         )}

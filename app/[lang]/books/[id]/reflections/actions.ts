@@ -33,12 +33,14 @@ export async function createReflection(_prev: FormState, formData: FormData): Pr
 }
 
 async function own(bookId: string, reflectionId: string) {
-  const reader = await readerFor(idSchema.parse(bookId));
+  const ids = z.object({ bookId: idSchema, reflectionId: idSchema }).safeParse({ bookId, reflectionId });
+  if (!ids.success) return null;
+  const reader = await readerFor(ids.data.bookId);
   if (!reader) return null;
   const [row] = await db
     .select({ id: reflections.id, memberId: reflections.memberId })
     .from(reflections)
-    .where(and(eq(reflections.id, idSchema.parse(reflectionId)), eq(reflections.bookId, bookId)));
+    .where(and(eq(reflections.id, ids.data.reflectionId), eq(reflections.bookId, ids.data.bookId)));
   return row && row.memberId === reader.member.id ? row : null;
 }
 

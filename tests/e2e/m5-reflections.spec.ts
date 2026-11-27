@@ -32,12 +32,13 @@ test.beforeAll(async ({ browser }) => {
 test("a finished reader is invited to leave a final reflection, once", async () => {
   await ana.goto("/es");
   await card(ana, "Retornos de Rosalía").getByRole("link", { name: "Deja tu reflexión final" }).click();
-  await expect(ana).toHaveURL(new RegExp(`/es/books/${bookId}#reflections$`));
-  await expect(ana.getByRole("heading", { name: "Reflexiones finales (0)" })).toBeVisible();
+  await expect(ana).toHaveURL(new RegExp(`/es/books/${bookId}#reflection-write$`));
+  await expect(ana.getByRole("heading", { name: "Reflexiones finales", exact: true })).toBeVisible();
   await ana.getByRole("button", { name: "Deja tu reflexión final" }).click();
   await ana.getByLabel("Tu reflexión final").fill("O final pecha o círculo do primeiro capítulo");
   await ana.getByRole("button", { name: "Publicar reflexión" }).click();
-  await expect(ana.getByRole("heading", { name: "Reflexiones finales (1)" })).toBeVisible();
+  // The focus goes to the section once the composer is gone.
+  await expect(ana.getByRole("heading", { name: "Reflexiones finales (1)" })).toBeFocused();
   await expect(ana.getByText("O final pecha o círculo do primeiro capítulo").filter({ visible: true })).toBeVisible();
   // Only one: the composer is gone, and so is the invite on home.
   await expect(ana.getByRole("button", { name: "Deja tu reflexión final" })).toHaveCount(0);
