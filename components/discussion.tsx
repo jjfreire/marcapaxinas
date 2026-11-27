@@ -132,7 +132,6 @@ export function Byline({
       <span className="font-bold text-foreground">
         {author.avatar} {author.name}
       </span>
-      {isNew && <NewMark dict={dict} />}
       {/* Commas, not "·": DESIGN.md. */}
       <span>
         {[
@@ -143,6 +142,8 @@ export function Byline({
           .filter(Boolean)
           .join(", ")}
       </span>
+      {/* Last, so a screen reader doesn't hear it as part of the name. */}
+      {isNew && <NewMark dict={dict} />}
     </p>
   );
 }

@@ -103,7 +103,10 @@ export function bookPage(
               locale={ctx.locale}
             />
             {await render(full)}
-            <SeenMarker bookId={book.id} tab={tab} />
+            {/* Only a tab's own page counts as a visit (its index: the
+                chapters, the characters, the quotes): opening one chapter
+                mustn't clear the marks on the others. */}
+            {back === "books" && <SeenMarker bookId={book.id} tab={tab} at={now.getTime()} />}
           </>
         )}
       </>

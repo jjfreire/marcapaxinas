@@ -3,16 +3,19 @@
 import { z } from "zod";
 
 import { getCurrentMember } from "@/lib/auth";
+import { getBook } from "@/lib/discussion";
 import { newsTabs, recordVisit } from "@/lib/news";
 
-const schema = z.object({ bookId: z.uuid(), tab: z.enum(newsTabs) });
+const schema = z.object({ bookId: z.uuid(), tab: z.enum(newsTabs), at: z.number().int().positive() });
 
 // "New" marks: the member opened this tab of the book now. No refresh: the
 // page keeps showing what was new when it rendered.
-export async function markSeen(bookId: string, tab: string) {
+export async function markSeen(bookId: string, tab: string, at: number) {
   const member = await getCurrentMember();
   if (!member) return;
-  const parsed = schema.safeParse({ bookId, tab });
-  if (!parsed.success) return;
-  await recordVisit(member.id, parsed.data.bookId, parsed.data.tab, new Date());
+  const parsed = schema.safeParse({ bookId, tab, at });
+  if (!parsed.success || !(await getBook(parsed.data.bookId))) return;
+  // When the page was rendered, never in the future.
+  const seenAt = new Date(Math.min(parsed.data.at, Date.now()));
+  await recordVisit(member.id, parsed.data.bookId, parsed.data.tab, seenAt);
 }
