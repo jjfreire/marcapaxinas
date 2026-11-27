@@ -134,7 +134,7 @@ export const es = {
     tabs: { notes: "Notas", characters: "Personajes", quotes: "Citas" },
     youAreAt: "Vas por: {position}",
     notStarted: "Aún no has empezado",
-    updateProgress: "Cambiar en la portada",
+    updateProgress: "Cambiar",
     goToDiscussion: "Ir a la conversación",
     join: "Me apunto",
     leave: "Dejar de leerlo",

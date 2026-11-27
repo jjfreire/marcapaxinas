@@ -88,7 +88,9 @@ test("a member who is behind sees only what they reached", async () => {
   await expect(rows(caio)).toHaveText([/^cap\. 3\s*2 notas\s*→$/]);
   await expect(caio.getByText("Hay 28 notas más adelante: las verás cuando llegues.")).toBeVisible();
   for (const hidden of ["cap. 40", "cap. 50", "cap. 87", "cap. 90", "Paciencia", "irmán", "quen foi"]) {
-    await expect(caio.getByText(hidden)).toHaveCount(0);
+    // Not the progress control's options ("cap. 40" is a position to pick,
+    // not content).
+    await expect(caio.getByText(hidden).and(caio.locator(":not(option)"))).toHaveCount(0);
   }
 
   // On the note at chapter 3, the reply at 10 is counted, never shown.
@@ -104,7 +106,9 @@ test("a page past your progress is the same with or without notes", async () => 
     const response = await caio.goto(url(`/notes/${position}`));
     expect(response?.status()).toBe(200);
     const html = await caio.locator("main").innerHTML();
-    return html.replaceAll(`cap. ${position}`, "cap. N");
+    // Without the progress control: its options are positions to pick,
+    // and which one is selected is the viewer's own progress.
+    return html.replace(/<select[^]*?<\/select>/, "").replaceAll(`cap. ${position}`, "cap. N");
   };
   // 40 has a note, 41 has nothing; 60 holds a deleted note.
   const withNotes = await normalized(40);

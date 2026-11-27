@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { StampText } from "@/components/blocks";
+import { ProgressForm } from "@/components/progress-form";
 import { ReadingButton } from "@/components/reading-button";
 import { buttonVariants } from "@/components/ui/button";
 import { positionLabel } from "@/components/discussion";
@@ -161,17 +162,24 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
             )}
           </span>
         )}
-        {isReader && (
-          <Link href={`/${locale}`} className={headerLink}>
-            {dict.bookPage.updateProgress}
-          </Link>
-        )}
         {canManageBook(member, book) && (
           <Link href={`/${locale}/books/${book.id}/edit`} className={headerLink}>
             {dict.book.editLink}
           </Link>
         )}
       </p>
+      {/* Here too, not only on home: a finished book leaves home, and a
+          book marked finished by mistake has to be able to go back. */}
+      {isReader && (
+        <details className="self-start">
+          <summary className={cn(headerLink, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+            {dict.bookPage.updateProgress}
+          </summary>
+          <div className="mt-1 mb-2">
+            <ProgressForm book={book} mine={progress} dict={dict} />
+          </div>
+        </details>
+      )}
       {isReader ? (
         <ReadingButton bookId={book.id} mode="leave" label={dict.bookPage.leave} />
       ) : peeking ? (

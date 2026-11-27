@@ -133,7 +133,7 @@ export const en: Dictionary = {
     tabs: { notes: "Notes", characters: "Characters", quotes: "Quotes" },
     youAreAt: "You're at: {position}",
     notStarted: "You haven't started yet",
-    updateProgress: "Change on home",
+    updateProgress: "Change",
     goToDiscussion: "Go to the discussion",
     join: "I'm reading it",
     leave: "Stop reading it",

@@ -133,7 +133,7 @@ export const gl: Dictionary = {
     tabs: { notes: "Notas", characters: "Personaxes", quotes: "Citas" },
     youAreAt: "Vas por: {position}",
     notStarted: "Aínda non comezaches",
-    updateProgress: "Cambiar na portada",
+    updateProgress: "Cambiar",
     goToDiscussion: "Ir á conversa",
     join: "Apúntome",
     leave: "Deixar de lelo",

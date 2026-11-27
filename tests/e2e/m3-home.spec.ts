@@ -113,6 +113,28 @@ test("finishing a book takes it off home", async () => {
   await expect(olalla.getByRole("listitem").filter({ hasText: "A esmorga" })).toContainText("Terminado");
 });
 
+test("a book marked finished by mistake goes back from its page, and onto home again", async () => {
+  // Last month's book, finished, no meetup: home no longer shows it, so
+  // its own page is where progress changes.
+  await olalla.getByRole("link", { name: /A esmorga/ }).click();
+  await expect(olalla.getByRole("heading", { level: 1, name: "A esmorga" })).toBeVisible();
+  // Scoped to the disclosure: Next keeps home (with its own progress
+  // controls) mounted but hidden.
+  const change = olalla.locator("details").filter({ hasText: "Cambiar" });
+  await change.getByText("Cambiar", { exact: true }).click();
+  await change.getByLabel("Llevo leído hasta…").selectOption("9");
+  await change.getByRole("button", { name: "Guardar" }).click();
+  await expect(olalla.getByText("Vas por: cap. 9")).toBeVisible();
+
+  await olalla.getByRole("link", { name: "Inicio" }).click();
+  await expect(card(olalla, "A esmorga").getByLabel("Llevo leído hasta…")).toHaveValue("9");
+
+  // And finished again, as the next tests expect.
+  await card(olalla, "A esmorga").getByLabel("Llevo leído hasta…").selectOption("10");
+  await card(olalla, "A esmorga").getByRole("button", { name: "Guardar" }).click();
+  await expect(olalla.getByRole("heading", { name: "A esmorga" })).toBeHidden();
+});
+
 test("a book finished before its meetup stays on home until the meetup", async () => {
   // This month's book has no meetup: it stays until the month is over.
   await olalla.goto("/es");

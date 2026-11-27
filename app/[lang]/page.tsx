@@ -4,21 +4,18 @@ import { type ReactNode, Suspense } from "react";
 
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
+import { ProgressForm } from "@/components/progress-form";
 import { PublicLanding } from "@/components/public-landing";
 import { Timeline } from "@/components/timeline";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentWallTime } from "@/lib/data";
-import { formatMeeting, formatMonth, formatPosition } from "@/lib/format";
+import { formatMeeting, formatMonth } from "@/lib/format";
 import type { Book } from "@/lib/data";
 import { getHome, type HomeBook } from "@/lib/home";
 import { memberPage } from "@/lib/page";
-
-import { setProgress } from "./actions";
 
 export default function HomePage() {
   return (
@@ -213,48 +210,6 @@ function MeetingLine({ book, dict, locale }: { book: Book; dict: Dictionary; loc
   );
 }
 
-function ProgressForm({ book, mine, dict }: { book: HomeBook; mine: number; dict: Dictionary }) {
-  const id = `position-${book.id}`;
-  const positions = Array.from({ length: book.length + 1 }, (_, n) => n);
-  const label = (n: number) =>
-    n === 0
-      ? dict.home.notStarted
-      : n === book.length
-        ? `${formatPosition(dict, book.anchorUnit, n)} (${dict.home.finished})`
-        : formatPosition(dict, book.anchorUnit, n);
-
-  return (
-    <form action={setProgress} className="flex flex-col gap-2">
-      <input type="hidden" name="bookId" value={book.id} />
-      <label htmlFor={id} className="font-medium">
-        {dict.home.myProgress}
-      </label>
-      <div className="flex gap-2">
-        {book.anchorUnit === "chapter" && book.length <= 300 ? (
-          <NativeSelect id={id} name="position" defaultValue={mine} key={mine}>
-            {positions.map((n) => (
-              <NativeSelectOption key={n} value={n}>
-                {label(n)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        ) : (
-          <Input
-            id={id}
-            name="position"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={book.length}
-            defaultValue={mine}
-            key={mine}
-          />
-        )}
-        <Button type="submit">{dict.common.save}</Button>
-      </div>
-    </form>
-  );
-}
 
 // A book of this month I don't read: who reads it, and "Me apunto". A
 // dashed card-edge border instead of the stacked edge: not in my drawer
