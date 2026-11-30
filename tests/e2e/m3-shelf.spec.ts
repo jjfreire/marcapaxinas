@@ -44,7 +44,7 @@ test("the Books screen splits books by month", async () => {
   // toBeHidden, not toHaveCount(0): Next keeps the page just left (home,
   // which names Fariña as the next book) hidden in the DOM.
   await expect(iria.getByText("Fariña")).toBeHidden();
-  await iria.getByRole("link", { name: "La del club", exact: true }).click();
+  await iria.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true }).click();
   const section = (name: string) => iria.locator("section").filter({ has: iria.getByRole("heading", { name }) });
   await expect(section("En curso")).toContainText("Made in Galiza");
   await expect(section("Próximos")).toContainText("Nadie lo lee aún");

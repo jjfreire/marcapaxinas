@@ -500,9 +500,11 @@ export const es = {
     invalidForm: "Elige una nota del 1 al 10.",
   },
   shelves: {
-    club: "La del club",
-    mine: "La mía",
+    club: "Club",
+    mine: "Míos",
     tabsLabel: "Qué estantería ver",
+    addBook: "Añadir un libro",
+    upcomingEmpty: "Aún no hay libros para los próximos meses.",
     readingNow: "Leyendo",
     clubRead: "Leídos en el club",
     mineRead: "Terminados",

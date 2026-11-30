@@ -499,9 +499,11 @@ export const en: Dictionary = {
     invalidForm: "Pick a score from 1 to 10.",
   },
   shelves: {
-    club: "The club's",
+    club: "Club",
     mine: "Mine",
     tabsLabel: "Which shelf",
+    addBook: "Add a book",
+    upcomingEmpty: "No books for the coming months yet.",
     readingNow: "Reading",
     clubRead: "Read by the club",
     mineRead: "Finished",

@@ -78,12 +78,12 @@ test.beforeAll(async ({ browser }) => {
 test("Books has the club's shelf and mine", async () => {
   await rosalia.goto("/es/books");
   // Rosalía reads books: hers first.
-  await expect(rosalia.getByRole("link", { name: "La mía" })).toHaveAttribute("aria-current", "page");
-  await rosalia.getByRole("link", { name: "La del club" }).click();
-  await expect(rosalia.getByRole("link", { name: "La del club" })).toHaveAttribute("aria-current", "page");
+  await expect(rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Míos", exact: true })).toHaveAttribute("aria-current", "page");
+  await rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true }).click();
+  await expect(rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true })).toHaveAttribute("aria-current", "page");
   // The URL from before M6 still opens the club's.
   await rosalia.goto("/es/books?tab=all");
-  await expect(rosalia.getByRole("link", { name: "La del club" })).toHaveAttribute("aria-current", "page");
+  await expect(rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("the club's shelf holds the books the club read, by month", async () => {
@@ -96,8 +96,8 @@ test("the club's shelf holds the books the club read, by month", async () => {
 });
 
 test("my shelf holds what I finished, by when I finished it", async () => {
-  await rosalia.getByRole("link", { name: "La mía" }).click();
-  await expect(rosalia.getByRole("link", { name: "La mía" }).filter({ visible: true })).toHaveAttribute("aria-current", "page");
+  await rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Míos", exact: true }).click();
+  await expect(rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Míos", exact: true }).filter({ visible: true })).toHaveAttribute("aria-current", "page");
   // Only the visible one: Next keeps the club's tab mounted but hidden.
   const mine = shelf(rosalia, thisYear).filter({ visible: true });
   await expect(spine(mine, "Soidade")).toBeVisible();
@@ -116,7 +116,7 @@ test("my shelf holds what I finished, by when I finished it", async () => {
 });
 
 test("pulling a spine out shows its card", async () => {
-  await rosalia.getByRole("link", { name: "La del club" }).click();
+  await rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true }).click();
   const book = spine(rosalia, "Arraianos");
   await expect(book).toHaveAttribute("aria-expanded", "false");
   await book.click();
@@ -175,7 +175,7 @@ test("a card's quotes follow the spoiler rule for a member behind", async () => 
 test("a book I haven't read invites me to read it now, with counts only", async () => {
   // Pondal reads nothing: Books opens on the club's.
   await pondal.goto("/es/books");
-  await expect(pondal.getByRole("link", { name: "La del club" })).toHaveAttribute("aria-current", "page");
+  await expect(pondal.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true })).toHaveAttribute("aria-current", "page");
   const book = spine(pondal, "Arraianos");
   await expect(book).toHaveAccessibleName(/no lo has leído/);
   await book.click();

@@ -109,7 +109,7 @@ test("finishing a book takes it off home", async () => {
 
   // Still on the Books screen, on my shelf (M6: as a spine).
   await olalla.getByRole("link", { name: "Libros", exact: true }).click();
-  await expect(olalla.getByRole("link", { name: "La mía" })).toHaveAttribute("aria-current", "page");
+  await expect(olalla.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Míos", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(olalla.getByRole("button", { name: /^A esmorga,/ })).toBeVisible();
 });
 
@@ -154,7 +154,7 @@ test("a book finished before its meetup stays on home until the meetup", async (
   await expect(olalla.getByRole("heading", { level: 2, name: "Mis lecturas (1)" })).toBeVisible();
   // The way to the club's whole shelf.
   await olalla.getByRole("link", { name: "Ver todos los libros del club" }).click();
-  await expect(olalla.getByRole("link", { name: "La del club" })).toHaveAttribute("aria-current", "page");
+  await expect(olalla.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Club", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("15 readers (14 on cap. 5, 1 neighbour on cap. 6) show TÚ, '+13' and 'X'", async ({ browser }) => {

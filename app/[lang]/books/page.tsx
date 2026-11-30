@@ -75,7 +75,10 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
       ];
       shelves = myShelf(rows, mine, club.timeZone);
     }
-    lists = lists.filter((l) => l.books.length > 0);
+    // Adding a book is about what's coming: its row closes the club's
+    // "Upcoming" list, which shows even when empty (decided 2026-11-30).
+    const canAdd = view === "club" && canAddBooks(member, club);
+    lists = lists.filter((l) => l.books.length > 0 || (canAdd && l.id === "upcoming"));
     const onShelf = shelves.flatMap((s) => s.books);
     const cards = await shelfCards(onShelf, mine);
 
@@ -107,6 +110,18 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
                 </li>
               ))}
             </ul>
+            {canAdd && section.id === "upcoming" && (
+              <>
+                {section.books.length === 0 && <p className="py-3 text-muted-foreground">{dict.shelves.upcomingEmpty}</p>}
+                <Link
+                  href={`/${locale}/books/new`}
+                  className="mt-3 flex min-h-11 items-center gap-2 rounded-md border-2 border-dashed border-muted-foreground/50 px-4 py-2 font-bold hover:bg-card"
+                >
+                  <span aria-hidden>+</span>
+                  {dict.shelves.addBook}
+                </Link>
+              </>
+            )}
           </ShelfSection>
         ))}
         {(view === "club" || lists.length > 0 || shelves.length > 0) && (
@@ -127,11 +142,6 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
               />
             )}
           </ShelfSection>
-        )}
-        {canAddBooks(member, club) && (
-          <Link href={`/${locale}/books/new`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
-            {dict.home.addBook}
-          </Link>
         )}
       </>
     );

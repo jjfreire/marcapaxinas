@@ -499,9 +499,11 @@ export const gl: Dictionary = {
     invalidForm: "Escolle unha nota do 1 ao 10.",
   },
   shelves: {
-    club: "O do club",
-    mine: "O meu",
+    club: "Club",
+    mine: "Meus",
     tabsLabel: "Que andel ver",
+    addBook: "Engadir un libro",
+    upcomingEmpty: "Aínda non hai libros para os próximos meses.",
     readingNow: "Lendo",
     clubRead: "Lidos no club",
     mineRead: "Rematados",

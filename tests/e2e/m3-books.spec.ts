@@ -61,22 +61,22 @@ test("with 'only admins', members can't add books", async () => {
   // What she typed is still there.
   await expect(ana.getByLabel("Título")).toHaveValue("Sempre en Galiza");
 
-  await ana.goto("/es/books");
+  await ana.goto("/es/books?tab=club");
   await expect(ana.getByRole("heading", { name: "Libros" })).toBeVisible();
-  await expect(ana.getByRole("link", { name: "Añadir libro" })).toHaveCount(0);
+  await expect(ana.getByRole("link", { name: "Añadir un libro" })).toHaveCount(0);
   await ana.goto("/es/books/new");
   await expect(ana.getByText("Solo quien administra el club puede hacer esto.")).toBeVisible();
   await expect(ana.getByLabel("Título")).toHaveCount(0);
 
   // Admins still can.
-  await admin.goto("/es/books");
-  await expect(admin.getByRole("link", { name: "Añadir libro" })).toBeVisible();
+  await admin.goto("/es/books?tab=club");
+  await expect(admin.getByRole("link", { name: "Añadir un libro" })).toBeVisible();
 });
 
 test("with 'every member', a member adds a book and edits only her own", async () => {
   await setBooksAddedBy("Cualquier miembro");
-  await ana.goto("/es/books");
-  await ana.getByRole("link", { name: "Añadir libro" }).click();
+  await ana.goto("/es/books?tab=club");
+  await ana.getByRole("link", { name: "Añadir un libro" }).click();
   await ana.getByLabel("Título").fill("Sempre en Galiza");
   await ana.getByLabel("Autor/a").fill("Castelao");
   await ana.getByLabel("Número de capítulos").fill("10");
