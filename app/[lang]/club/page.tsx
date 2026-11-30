@@ -9,6 +9,8 @@ import { Timeline } from "@/components/timeline";
 import { buttonVariants } from "@/components/ui/button";
 import { VoteCard } from "@/components/vote-card";
 import { fmt, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries/es";
+import type { Member } from "@/lib/auth";
 import { canAddBooks } from "@/lib/books";
 import { currentMonth } from "@/lib/data";
 import { formatMonth, formatMonthInText, plural } from "@/lib/format";
@@ -50,7 +52,7 @@ function Club() {
     return (
       <>
         <div className="flex flex-col gap-2">
-          <Title aside={`${c.thisMonth}: ${formatMonth(locale, month)}`}>{c.title}</Title>
+          <Title>{c.title}</Title>
           {board.since && (
             <p className="text-muted-foreground">
               {fmt(plural(c.members, people.length), {
@@ -64,7 +66,7 @@ function Club() {
           <VoteCard key={vote.id} vote={vote} phase={phase} zone={club.timeZone} dict={dict} locale={locale} />
         ))}
 
-        <Section id="club-month" title={c.thisMonth}>
+        <Section id="club-month" title={fmt(c.thisMonthHeading, { month: formatMonthInText(locale, month) })}>
           {board.books.length === 0 ? (
             <div className="flex flex-col items-start pt-3">
               <p className="text-muted-foreground">{c.noBooks}</p>
@@ -109,15 +111,25 @@ function Club() {
         </Section>
 
         <Section id="club-members" title={c.membersTitle}>
-          <ul>
-            {listed.map((m) => (
-              <li key={m.id} className="flex min-h-14 items-center gap-3 border-b border-rule py-2">
-                <MemberSeal member={m} />
-                <span className="min-w-0 font-semibold break-words">{m.name}</span>
-                <RoleMarks member={m} me={member.id} dict={c} />
-              </li>
-            ))}
-          </ul>
+          {/* A long list would push past votes and the admin rows far down:
+              past 10 members, the first 8 show and the rest wait behind
+              "Ver los N miembros". */}
+          {listed.length > 10 ? (
+            <>
+              <MemberList members={listed.slice(0, 8)} me={member.id} dict={c} />
+              <details className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 border-b border-rule py-2 font-semibold [&::-webkit-details-marker]:hidden">
+                  {fmt(c.showAllMembers, { count: listed.length })}
+                  <span aria-hidden className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none">
+                    →
+                  </span>
+                </summary>
+                <MemberList members={listed.slice(8)} me={member.id} dict={c} />
+              </details>
+            </>
+          ) : (
+            <MemberList members={listed} me={member.id} dict={c} />
+          )}
         </Section>
 
         {past.length > 0 && (
@@ -131,7 +143,7 @@ function Club() {
                       {v.winner ? (
                         <span className="italic">{v.winner}</span>
                       ) : (
-                        !v.confirmed && <span className="text-muted-foreground">{c.noWinner}</span>
+                        <span className="text-muted-foreground">{c.noWinner}</span>
                       )}
                     </span>
                   </RowLink>
@@ -157,17 +169,19 @@ function Club() {
         {member.isAdmin && (
           <Section id="club-admin" title={c.administer}>
             <ul>
-              <li>
-                {live.length > 0 ? (
-                  <RowLink href={`/${locale}/votes/${live[0].vote.id}`}>{c.goToLiveVote}</RowLink>
-                ) : people.length >= 3 ? (
-                  <RowLink href={`/${locale}/votes/new`}>{dict.votes.open}</RowLink>
-                ) : (
-                  <p className="flex min-h-11 items-center border-b border-rule py-2 text-muted-foreground">
-                    {dict.votes.tooFewMembers}
-                  </p>
-                )}
-              </li>
+              {/* A running vote already has its block (and link) above, and
+                  a second one can't be opened. */}
+              {live.length === 0 && (
+                <li>
+                  {people.length >= 3 ? (
+                    <RowLink href={`/${locale}/votes/new`}>{dict.votes.open}</RowLink>
+                  ) : (
+                    <p className="flex min-h-11 items-center border-b border-rule py-2 text-muted-foreground">
+                      {dict.votes.tooFewMembers}
+                    </p>
+                  )}
+                </li>
+              )}
               <li>
                 <RowLink href={`/${locale}/club/members`}>{c.manageMembers}</RowLink>
               </li>
@@ -180,6 +194,20 @@ function Club() {
       </>
     );
   });
+}
+
+function MemberList({ members, me, dict }: { members: Member[]; me: string; dict: Dictionary["clubPage"] }) {
+  return (
+    <ul>
+      {members.map((m) => (
+        <li key={m.id} className="flex min-h-14 items-center gap-3 border-b border-rule py-2">
+          <MemberSeal member={m} />
+          <span className="min-w-0 font-semibold break-words">{m.name}</span>
+          <RoleMarks member={m} me={me} dict={dict} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 // A ruled 44px row that leads somewhere, with an arrow at the end.
@@ -206,8 +234,11 @@ async function inviteUrl(locale: Locale) {
   const path = `/${locale}/join/${encodeURIComponent(code)}`;
   const h = await headers();
   const host = h.get("x-forwarded-host")?.split(",")[0].trim() ?? h.get("host");
-  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() ?? "http";
-  if (!host || !/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) || !/^https?$/.test(proto)) return path;
+  if (!host || !/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return path;
+  // Without the header, assume TLS (a proxy in front) except on this machine.
+  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() ?? (local ? "http" : "https");
+  if (!/^https?$/.test(proto)) return path;
   return `${proto}://${host}${path}`;
 }
 

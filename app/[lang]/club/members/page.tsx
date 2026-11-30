@@ -71,7 +71,8 @@ function AdminControls({ target, self, dict }: { target: Member; self: boolean; 
     </>
   );
   return (
-    <div className="flex flex-col items-start gap-3">
+    // Side by side; an open confirmation takes the whole row.
+    <div className="flex flex-row flex-wrap items-start gap-3">
       {self ? (
         <Confirm
           open={dict.removeAdmin}
@@ -136,7 +137,7 @@ function Confirm({
   children: ReactNode;
 }) {
   return (
-    <details className="w-full">
+    <details className="open:w-full">
       <summary aria-label={openLabel} className={cn(buttonVariants({ variant: "outline" }), summaryClass)}>
         {open}
       </summary>

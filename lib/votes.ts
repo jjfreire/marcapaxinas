@@ -59,9 +59,10 @@ export async function listLiveVotes(now: Date, tx: Db = db) {
 }
 
 // Votes that are over, newest month first, for the Club screen: the ones
-// whose winner was confirmed (with the book it became, if it still
-// exists) and the ones that ended with nobody suggesting a book. Cancelled
-// ones are left out: they never chose anything.
+// whose winner was confirmed (with the book it became) and the ones that
+// ended with nobody suggesting a book. Cancelled ones are left out (they
+// never chose anything), and so are confirmed ones whose book was deleted
+// since: there's no winner left to name.
 export async function listPastVotes(now: Date) {
   const rows = await db
     .select({ vote: votes, title: books.title })
@@ -72,8 +73,8 @@ export async function listPastVotes(now: Date) {
   const open = rows.filter(({ vote }) => !vote.confirmedAt);
   const counts = await countByVote(open.map(({ vote }) => vote.id), db);
   return rows
-    .filter(({ vote }) => vote.confirmedAt || (now >= vote.voteUntil && !counts.get(vote.id)))
-    .map(({ vote, title }) => ({ id: vote.id, month: vote.month, winner: vote.confirmedAt ? title : null, confirmed: !!vote.confirmedAt }));
+    .filter(({ vote, title }) => (vote.confirmedAt ? title !== null : now >= vote.voteUntil && !counts.get(vote.id)))
+    .map(({ vote, title }) => ({ id: vote.id, month: vote.month, winner: vote.confirmedAt ? title : null }));
 }
 
 async function countByVote(ids: string[], tx: Db) {
