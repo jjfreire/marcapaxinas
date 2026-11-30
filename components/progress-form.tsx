@@ -16,11 +16,13 @@ export function ProgressForm({
   mine,
   dict,
   locale,
+  memberId,
 }: {
   book: Pick<Book, "id" | "anchorUnit" | "length">;
   mine: number;
   dict: Dictionary;
   locale: Locale;
+  memberId: string;
 }) {
   const id = `position-${book.id}`;
   const positions = Array.from({ length: book.length + 1 }, (_, n) => n);
@@ -34,7 +36,7 @@ export function ProgressForm({
   return (
     // Moving forward may unlock what others wrote: the form shows the
     // notice setProgress returns (components/unlock-notice.tsx).
-    <UnlockForm action={setProgress} className="flex flex-col gap-2">
+    <UnlockForm action={setProgress} memberId={memberId} className="flex flex-col gap-2">
       <input type="hidden" name="bookId" value={book.id} />
       <input type="hidden" name="lang" value={locale} />
       <label htmlFor={id} className="font-medium">

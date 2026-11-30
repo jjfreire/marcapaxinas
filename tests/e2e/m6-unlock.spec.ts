@@ -81,6 +81,9 @@ test("moving forward from home says what it unlocked, and where, with a link to 
   expect(box!.y + box!.height).toBeLessThanOrEqual(nav!.y);
   const saved = await save.boundingBox();
   expect(saved!.y + saved!.height).toBeLessThanOrEqual(box!.y);
+  // Nor the rest of its book card, the way to the conversation included.
+  const talk = await card(bea).getByRole("link", { name: "Ir a la conversación" }).boundingBox();
+  expect(talk!.y + talk!.height).toBeLessThanOrEqual(box!.y);
 
   await noticeCard(bea).getByRole("link", { name: "Ver notas" }).click();
   await expect(bea).toHaveURL(new RegExp(`/es/books/${bookId}$`));
@@ -168,10 +171,20 @@ test("someone who had seen it all with spoilers gets no notice", async () => {
   // and chooses to see all of it. The stale home form then saves.
   await dani.goto("/es");
   const other = await dani.context().newPage();
-  await other.goto(`/es/books/${bookId}`);
-  await other.getByRole("button", { name: "Dejar de leerlo" }).click();
-  await other.getByText("Ver todo, con spoilers").click();
-  await other.getByRole("button", { name: "Sí, enséñamelo todo" }).click();
+  // Leave, until a fresh render shows Dani as a non-reader. A click before
+  // the page hydrates is a plain form post, which a navigation right after
+  // would cancel: so each try loads the page, leaves if still reading, and
+  // waits for the result on that same page (leaving twice is harmless).
+  const notReading = other.getByRole("heading", { name: "No estás leyendo este libro" });
+  await expect(async () => {
+    await other.goto(`/es/books/${bookId}`);
+    await expect(other.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    const leave = other.getByRole("button", { name: "Dejar de leerlo" });
+    if (await leave.isVisible()) await leave.click();
+    await expect(notReading).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
+  await other.getByText("Ver todo, con spoilers").filter({ visible: true }).click();
+  await other.getByRole("button", { name: "Sí, enséñamelo todo" }).filter({ visible: true }).click();
   await expect(other.getByText("Estás viendo todo el libro, con spoilers.")).toBeVisible();
 
   await card(dani).getByLabel("Llevo leído hasta…").selectOption("9");

@@ -16,6 +16,9 @@ import type { UnlockNotice as Notice } from "@/lib/unlock";
 
 type Shown = {
   notice: Notice;
+  // Who saved: a module outlives a logout in the same tab, so the notice
+  // only shows to that member.
+  memberId: string;
   key: number;
   pathname: string;
   // The form that saved, to keep it clear of the card.
@@ -44,10 +47,12 @@ const SHOW_MS = 8000;
 // are children, so they stay server-rendered.
 export function UnlockForm({
   action,
+  memberId,
   className,
   children,
 }: {
   action: (formData: FormData) => Promise<Notice | null>;
+  memberId: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -69,7 +74,7 @@ export function UnlockForm({
           // A new save replaces (or clears) the previous notice.
           set(
             notice && ref.current
-              ? { notice, key: Date.now(), pathname: window.location.pathname, form: ref.current, keyboard: keyboard.current }
+              ? { notice, memberId, key: Date.now(), pathname: window.location.pathname, form: ref.current, keyboard: keyboard.current }
               : null,
           );
           router.refresh();
@@ -84,24 +89,27 @@ export function UnlockForm({
 // In the app shell, at the end of <main>. The sentence's live region is
 // always there (screen readers announce it when it fills in) and holds
 // only the sentence: the link and the close button stay out of it.
-export function UnlockNoticeHost() {
+export function UnlockNoticeHost({ memberId }: { memberId: string }) {
   const current = useSyncExternalStore(
     subscribe,
     () => shown,
     () => null,
   );
   const pathname = usePathname();
-  const visible = current && current.pathname === pathname ? current : null;
+  const visible = current && current.pathname === pathname && current.memberId === memberId ? current : null;
   const textId = useId();
 
-  // Leaving the page (the link, or anywhere else) takes it away.
+  // Leaving the page (the link, or anywhere else) takes it away, and so
+  // does the host going (another member's shell, a logout).
   useEffect(() => {
-    if (current && current.pathname !== pathname) set(null);
-  }, [current, pathname]);
+    if (current && (current.pathname !== pathname || current.memberId !== memberId)) set(null);
+  }, [current, pathname, memberId]);
+  useEffect(() => () => set(null), []);
 
   return (
     // `data-unlock` makes <main> reserve room for the card (Shell).
-    <div data-unlock={visible ? "" : undefined}>
+    // `contents`: no box of its own, so no empty gap at the end of <main>.
+    <div data-unlock={visible ? "" : undefined} className="contents">
       <p id={textId} role="status" className="sr-only">
         {visible?.notice.text}
       </p>
@@ -125,13 +133,17 @@ function Card({ shown: { notice, form, keyboard }, textId }: { shown: Shown; tex
     return () => clearTimeout(timer);
   }, [sticky, hovered, focused]);
 
-  // Never over the form that saved (and what it changed next to it):
-  // scroll it up above the card, into the room <main> now reserves.
+  // Never over the form that saved, nor the rest of its book card (the
+  // way to the conversation): scroll them up above the card, into the
+  // room <main> now reserves, but never the form itself off the top.
   useLayoutEffect(() => {
     const card = ref.current;
     if (!card || !form.isConnected) return;
-    const overlap = form.getBoundingClientRect().bottom + 8 - card.getBoundingClientRect().top;
-    if (overlap > 0) window.scrollBy({ top: overlap, behavior: "instant" });
+    const around = form.closest("article") ?? form;
+    const overlap = around.getBoundingClientRect().bottom + 8 - card.getBoundingClientRect().top;
+    const room = form.getBoundingClientRect().top - 16;
+    const by = Math.min(overlap, room);
+    if (by > 0) window.scrollBy({ top: by, behavior: "instant" });
   }, [form]);
 
   return (

@@ -52,7 +52,7 @@ export function Shell({
       <main className="flex flex-1 flex-col gap-5 px-4 pt-2 pb-28 has-[[data-unlock]]:pb-48">
         {children}
         {/* Last in <main>: the next tab stops after the page's content. */}
-        <UnlockNoticeHost />
+        <UnlockNoticeHost memberId={member.id} />
       </main>
       <DueTick />
       <BottomNav
