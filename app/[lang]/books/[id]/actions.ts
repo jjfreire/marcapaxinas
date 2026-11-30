@@ -1,11 +1,12 @@
 "use server";
 
 import { and, eq, isNull } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, notes } from "@/db/schema";
+import { locales } from "@/i18n/config";
 import {
   canStillEdit,
   idSchema,
@@ -19,6 +20,7 @@ import { type FormState, formValues } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 
 const createSchema = z.object({
+  lang: z.enum(locales),
   bookId: idSchema,
   parentId: idSchema.optional(),
   position: positionSchema,
@@ -30,7 +32,7 @@ const createSchema = z.object({
 export async function createNote(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
-  const { bookId, parentId, position, page, body } = parsed.data;
+  const { lang, bookId, parentId, position, page, body } = parsed.data;
 
   const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
@@ -57,14 +59,17 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   const error = positionError(position, min, reader.progress);
   if (error) return { error };
 
-  await db.insert(notes).values({
-    bookId,
-    memberId: reader.member.id,
-    parentId,
-    position,
-    page: reader.book.anchorUnit === "chapter" ? page : undefined,
-    body,
-  });
+  const [created] = await db
+    .insert(notes)
+    .values({
+      bookId,
+      memberId: reader.member.id,
+      parentId,
+      position,
+      page: reader.book.anchorUnit === "chapter" ? page : undefined,
+      body,
+    })
+    .returning({ id: notes.id });
   // The note's author hears of a reply they can see (they've reached its
   // position); the other readers who have, of "something new".
   // (Whoever has replies turned off still hears of it as news.)
@@ -77,13 +82,23 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
       replied = await notify([author], {
         kind: "reply",
         params: { name: reader.member.name, title: reader.book.title },
-        href: `/books/${bookId}/notes/${min}`,
+        // Straight to the thread, also past the first page of notes:
+        // only ids, never what was written.
+        href: `/books/${bookId}/notes/${min}?note=${parentId}`,
       });
     });
   }
   await notifyBookNews(reader.book, reader.member.id, position, replied);
-  refresh();
-  return { ok: true, nonce: Date.now() };
+  if (parentId) {
+    // A reply stays where it was written: the form folds, the page refreshes.
+    refresh();
+    return { ok: true, nonce: Date.now() };
+  }
+  // A new note opens its position's page with it focused, wherever it was
+  // anchored ("Ir a su capítulo", 2026-11-30). The whole layout is marked
+  // stale so the client doesn't show a prefetched copy without it.
+  revalidatePath(`/${lang}`, "layout");
+  return { ok: true, nonce: Date.now(), href: `/${lang}/books/${bookId}/notes/${position}?note=${created.id}` };
 }
 
 const editSchema = z.object({ text: z.string().trim().min(1).max(limits.note) });

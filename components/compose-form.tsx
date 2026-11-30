@@ -40,16 +40,31 @@ export function ComposeForm({
   const router = useRouter();
   const close = useContext(CloseReveal);
 
+  // The success this form already acted on. Next keeps a page you left
+  // mounted but hidden (React Activity) and runs its effects again when it
+  // shows, so without this, going back to the list after adding a
+  // character would open the character again.
+  const handled = useRef<number | undefined>(undefined);
+
   useEffect(() => {
-    if (!state.ok) return;
+    if (!state.ok || handled.current === state.nonce) return;
+    handled.current = state.nonce;
     formRef.current?.reset();
     // Inside a ComposeReveal, the form folds away again after posting.
     close?.();
+    // Showing what was written somewhere else (`href`): the action returns
+    // where instead of calling redirect(), because a redirect to the same
+    // page (a new note at the chapter you're on) wouldn't reset or fold
+    // this form, and it would skip the steps above.
+    if (state.href) {
+      router.push(state.href);
+      return;
+    }
     // The action calls refresh() too, but on some routes (characters)
     // the client didn't apply the refreshed tree; refreshing from here
     // always works.
     router.refresh();
-  }, [state.nonce, state.ok, router, close]);
+  }, [state.nonce, state.ok, state.href, router, close]);
 
   return (
     <form

@@ -16,6 +16,7 @@ import {
   newRating,
   revealRatings,
   setJoinedAt,
+  setClubTimeZone,
   setLeft,
   setProgress,
 } from "./fixtures";
@@ -62,6 +63,9 @@ const scoreOf = (page: Page, list: string, name: string) =>
 
 test.beforeAll(async ({ browser }) => {
   await ensureClub();
+  // newBook's months are the test machine's; an earlier spec leaves the
+  // club in Tokyo, where on a month's last evening it's already next month.
+  await setClubTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
   blindBook = await newBook("Follas de outono", 10);
   earlyBook = await newBook("Mar de fondo", 10);
   pastBook = await newBook("A casa do faro", 10, { monthOffset: -1 });

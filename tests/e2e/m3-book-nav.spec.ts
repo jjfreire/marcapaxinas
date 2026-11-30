@@ -58,10 +58,12 @@ test("the composer opens on tap, in view, and folds away after posting", async (
 
   await lua.getByLabel("Nueva nota").fill("Que noite tan longa");
   await lua.getByRole("button", { name: "Publicar nota" }).click();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(toggle).toBeFocused();
+  // Posting a note opens its chapter's page with the note focused
+  // (navigation.spec.ts), and the composer there is folded.
+  await expect(lua).toHaveURL(new RegExp(`/notes/6\\?note=`));
+  await expect(lua.locator("article").filter({ hasText: "Que noite tan longa" })).toBeFocused();
+  await expect(lua.getByRole("button", { name: "Escribir una nota" })).toHaveAttribute("aria-expanded", "false");
   await expect(lua.getByLabel("Nueva nota")).toBeHidden();
-  await expect(lua.getByRole("navigation", { name: "Notas por punto del libro" })).toContainText("cap. 6");
 });
 
 test("on a small phone too, the opened field is above the bottom nav", async () => {
@@ -83,13 +85,12 @@ test("each index row is one tall link to its position", async () => {
   await expect(lua).toHaveURL(new RegExp(`/notes/4$`));
 });
 
-test("the bar is one row that stays on top, and goes back from a chapter", async () => {
+test("the bar is one row that stays on top, and the crumb goes up from a chapter", async () => {
   await lua.goto(url("/notes/4"));
-  const back = lua.getByRole("link", { name: "Volver a las notas" });
+  const back = lua.getByRole("navigation", { name: "Dónde estás" }).getByRole("link", { name: "Notas" });
   expect((await box(bar(lua))).height).toBeLessThanOrEqual(48);
-  expect((await box(back)).width).toBeGreaterThanOrEqual(44);
+  expect((await box(back)).height).toBeGreaterThanOrEqual(44);
   await lua.locator("article").last().scrollIntoViewIfNeeded();
-  expect((await box(back)).y).toBeLessThan(10);
   await expect(lua.getByRole("navigation", { name: "Secciones del libro" })).toBeInViewport();
 
   // "Show more" lands the first new note just below the bar.
@@ -137,22 +138,23 @@ test("at 320px the bar fits in Galician, and Shift+Tab never hides under it", as
   await lua.setViewportSize({ width: 390, height: 844 });
 });
 
-test("from a character back to the list, and from a tab back to Books", async () => {
+test("from a character up to the list, and from a tab back to Books", async () => {
   await lua.goto(url("/characters"));
   await lua.getByRole("button", { name: "Añadir personaje" }).click();
   await lua.getByLabel("Nombre").fill("Milhomes");
   await lua.getByRole("button", { name: "Guardar personaje" }).click();
-  const row = lua.getByRole("link", { name: /Milhomes/ });
-  await expect(row).toContainText("0 opiniones");
-  await row.click();
+  // Adding a character opens its page.
   await expect(lua.getByRole("heading", { name: "Milhomes" })).toBeVisible();
 
   await lua.getByRole("button", { name: "Escribir una opinión" }).click();
   await expect(lua.getByLabel("¿Qué te parece ahora?")).toBeFocused();
 
-  await lua.getByRole("link", { name: "Volver a los personajes" }).click();
+  await lua.getByRole("navigation", { name: "Dónde estás" }).getByRole("link", { name: "Personajes" }).click();
   await expect(lua).toHaveURL(new RegExp(`/books/${bookId}/characters$`));
-  await lua.getByRole("link", { name: "Volver a los libros" }).click();
+  const row = lua.getByRole("link", { name: /Milhomes/ });
+  await expect(row).toContainText("0 opiniones");
+  // Only the shown one: Next keeps the character's page mounted but hidden.
+  await lua.getByRole("link", { name: "Volver a los libros" }).filter({ visible: true }).click();
   await expect(lua).toHaveURL(/\/es\/books$/);
 });
 

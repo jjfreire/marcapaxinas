@@ -65,7 +65,7 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
           <Panel>
             <ComposeForm
               action={createCharacter}
-              hidden={{ bookId: book.id }}
+              hidden={{ bookId: book.id, lang: locale }}
               submitLabel={dict.characters.submit}
               messages={{
                 invalidForm: dict.discussion.saveFailed,
