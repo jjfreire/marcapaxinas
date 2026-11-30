@@ -12,6 +12,8 @@ Everyone marks how far they've read (by chapter, page or %, as the club prefers)
 
 ![The spoiler rule](docs/spoilers.svg)
 
+![When a book is the club's: readers, ratings, late readers](docs/club-reading.svg)
+
 Planned for the first version:
 
 - The month's books (one, or several to debate together), who's reading each, and how far they've got on a progress timeline with an expandable reader list.

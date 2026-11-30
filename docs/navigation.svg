@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 960" width="1190" height="960" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <!-- marcapaxinas, the navigation map. Same style as architecture.svg and spoilers.svg: white background,
+       slate palette, amber for the "←" (up) targets. Left: the tree of pages under the four bottom-nav sections.
+       Right: where actions and notifications land. Bottom: the rules (PLAN.md, Decisions, 2026-11-30). -->
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+  <rect width="1190" height="960" fill="#ffffff"/>
+  <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A">marcapaxinas: navigation</text>
+  <text x="40" y="62" font-size="12" fill="#64748B">Four sections in the bottom nav, a fixed tree under each. The in-app ← goes up to the same parent every time; the browser's and the phone's back stay history.</text>
+
+  <!-- Column headings -->
+  <g font-size="11" font-weight="700" fill="#64748B" letter-spacing="1">
+    <text x="40" y="104">SECTION (BOTTOM NAV)</text>
+    <text x="250" y="104">LEVEL 2</text>
+    <text x="530" y="104">LEVEL 3</text>
+  </g>
+
+  <!-- Tree connectors (parent → children) -->
+  <g fill="none" stroke="#94A3B8" stroke-width="1.5">
+    <!-- Books → Book, New book -->
+    <path d="M210,240 H250"/>
+    <path d="M230,240 V364 H250"/>
+    <!-- Book → a position's notes, a character, edit -->
+    <path d="M490,240 H530"/>
+    <path d="M510,240 V378 H530"/>
+    <path d="M510,378 V480 H530"/>
+    <!-- Club → members, settings, a vote, new vote -->
+    <path d="M210,540 H250"/>
+    <path d="M230,540 V594 H250"/>
+    <path d="M230,594 V656 H250"/>
+    <path d="M230,656 V710 H250"/>
+  </g>
+
+  <!-- Section: Home -->
+  <g>
+    <rect x="40" y="120" width="170" height="52" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+    <text x="54" y="142" font-size="13" font-weight="700" fill="#0F172A">Home</text>
+    <text x="54" y="160" font-size="11" fill="#64748B">/[lang]</text>
+    <text x="250" y="142" font-size="12" fill="#475569">Its cards open this month's books, the running vote and New book.</text>
+    <text x="250" y="160" font-size="12" fill="#475569">The club's name in the header comes back here.</text>
+  </g>
+
+  <!-- Section: Books -->
+  <g>
+    <rect x="40" y="196" width="170" height="112" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+    <text x="54" y="218" font-size="13" font-weight="700" fill="#0F172A">Books</text>
+    <text x="54" y="236" font-size="11" fill="#64748B">/books?tab=club|mine</text>
+    <!-- shelves as two card-index tabs -->
+    <rect x="54" y="246" width="60" height="22" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="114" y="246" width="60" height="22" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <text x="84" y="261" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Club</text>
+    <text x="144" y="261" font-size="11" fill="#475569" text-anchor="middle">Mine</text>
+    <text x="54" y="284" font-size="11" fill="#475569">reopens on the last shelf</text>
+    <text x="54" y="298" font-size="11" fill="#475569">you chose (mp_shelf cookie)</text>
+  </g>
+
+  <!-- Level 2: a book, with its three tabs -->
+  <g>
+    <rect x="250" y="196" width="240" height="124" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="264" y="218" font-size="13" font-weight="700" fill="#0F172A">A book</text>
+    <text x="476" y="218" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Books</text>
+    <text x="264" y="236" font-size="11" fill="#64748B">/books/[id]</text>
+    <rect x="264" y="246" width="62" height="24" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+    <rect x="326" y="246" width="86" height="24" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <rect x="412" y="246" width="64" height="24" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <text x="295" y="262" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">Notes</text>
+    <text x="369" y="262" font-size="11" fill="#475569" text-anchor="middle">Characters</text>
+    <text x="444" y="262" font-size="11" fill="#475569" text-anchor="middle">Quotes</text>
+    <text x="264" y="286" font-size="11" fill="#64748B">/books/[id] · /characters · /quotes</text>
+    <rect x="264" y="294" width="150" height="18" rx="9" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+    <text x="339" y="307" font-size="10.5" fill="#475569" text-anchor="middle">+ composer, inline</text>
+  </g>
+
+  <!-- Level 2: new book -->
+  <g>
+    <rect x="250" y="340" width="240" height="48" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="264" y="361" font-size="13" font-weight="700" fill="#0F172A">New book</text>
+    <text x="476" y="361" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Books (Club)</text>
+    <text x="264" y="378" font-size="11" fill="#64748B">/books/new</text>
+  </g>
+
+  <!-- Level 3: a position's notes (stacked: its siblings are the other chapters) -->
+  <g>
+    <rect x="538" y="204" width="250" height="96" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="534" y="200" width="250" height="96" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="530" y="196" width="250" height="96" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="544" y="218" font-size="13" font-weight="700" fill="#0F172A">A chapter's notes</text>
+    <text x="766" y="218" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Books</text>
+    <text x="544" y="236" font-size="11" fill="#64748B">/books/[id]/notes/[position]</text>
+    <text x="544" y="256" font-size="11" font-weight="700" fill="#334155" letter-spacing="1"><tspan text-decoration="underline">NOTES</tspan> › CH. 5</text>
+    <line x1="644" y1="252" x2="766" y2="252" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="544" y="276" font-size="11" fill="#475569">← Previous: ch. 4</text>
+    <text x="766" y="276" font-size="11" fill="#475569" text-anchor="end">Next: ch. 6 →</text>
+    <line x1="544" y1="283" x2="766" y2="283" stroke="#E2E8F0" stroke-width="1"/>
+  </g>
+  <text x="544" y="318" font-size="11" fill="#64748B">sideways: chapters with notes you've reached</text>
+
+  <!-- Level 3: a character -->
+  <g>
+    <rect x="538" y="344" width="250" height="84" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="534" y="340" width="250" height="84" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="530" y="336" width="250" height="84" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="544" y="358" font-size="13" font-weight="700" fill="#0F172A">A character</text>
+    <text x="766" y="358" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Books</text>
+    <text x="544" y="376" font-size="11" fill="#64748B">/books/[id]/characters/[characterId]</text>
+    <text x="544" y="396" font-size="11" font-weight="700" fill="#334155" letter-spacing="1"><tspan text-decoration="underline">CHARACTERS</tspan> ›</text>
+    <line x1="654" y1="392" x2="766" y2="392" stroke="#CBD5E1" stroke-width="1"/>
+    <text x="544" y="412" font-size="11" fill="#475569">← Previous</text>
+    <text x="766" y="412" font-size="11" fill="#475569" text-anchor="end">Next →</text>
+  </g>
+  <text x="544" y="446" font-size="11" fill="#64748B">sideways: by name, only those you've reached</text>
+
+  <!-- Level 3: edit a book (no crumb; up goes to the book) -->
+  <g>
+    <rect x="530" y="458" width="250" height="44" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="544" y="478" font-size="13" font-weight="700" fill="#0F172A">Edit the book</text>
+    <text x="766" y="478" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← the book</text>
+    <text x="544" y="494" font-size="11" fill="#64748B">/books/[id]/edit</text>
+  </g>
+
+  <!-- Section: Club -->
+  <g>
+    <rect x="40" y="520" width="170" height="52" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+    <text x="54" y="542" font-size="13" font-weight="700" fill="#0F172A">Club</text>
+    <text x="54" y="560" font-size="11" fill="#64748B">/club</text>
+  </g>
+  <g>
+    <rect x="250" y="520" width="240" height="40" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="264" y="545" font-size="13" font-weight="700" fill="#0F172A">Manage members</text>
+    <text x="476" y="545" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Club</text>
+    <rect x="250" y="574" width="240" height="40" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="264" y="599" font-size="13" font-weight="700" fill="#0F172A">Settings</text>
+    <text x="476" y="599" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Club</text>
+    <rect x="250" y="636" width="240" height="40" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="264" y="661" font-size="13" font-weight="700" fill="#0F172A">A vote</text>
+    <text x="476" y="661" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Club</text>
+    <rect x="250" y="690" width="240" height="40" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="264" y="715" font-size="13" font-weight="700" fill="#0F172A">New vote</text>
+    <text x="476" y="715" font-size="12" font-weight="700" fill="#B45309" text-anchor="end">← Club</text>
+  </g>
+  <!-- paths beside the boxes, in the level-3 column -->
+  <g font-size="11" fill="#64748B">
+    <text x="530" y="545">/club/members</text>
+    <text x="530" y="599">/club/settings</text>
+  </g>
+  <!-- votes: a bracket and why they count as Club -->
+  <path d="M500,636 h8 v94 h-8" fill="none" stroke="#64748B" stroke-width="1.5"/>
+  <text x="530" y="660" font-size="11" fill="#64748B">/votes/[id] · /votes/new</text>
+  <text x="530" y="680" font-size="12" fill="#334155">Votes live outside /club but hang from it:</text>
+  <text x="530" y="696" font-size="12" fill="#334155">the bottom nav lights Club on them, and</text>
+  <text x="530" y="712" font-size="12" fill="#334155">their ← goes to Club.</text>
+
+  <!-- Section: Me -->
+  <g>
+    <rect x="40" y="756" width="170" height="52" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+    <text x="54" y="778" font-size="13" font-weight="700" fill="#0F172A">Me</text>
+    <text x="54" y="796" font-size="11" fill="#64748B">/me</text>
+    <text x="250" y="778" font-size="12" fill="#475569">Also the avatar in the header.</text>
+    <text x="250" y="796" font-size="12" fill="#475569">The bell beside it opens notifications.</text>
+  </g>
+
+  <!-- Side note: public pages, outside the sections -->
+  <g>
+    <rect x="530" y="748" width="250" height="68" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="544" y="768" font-size="12" font-weight="600" fill="#334155">Outside the sections</text>
+    <text x="544" y="786" font-size="11" fill="#475569">Join (/join/[code]) and a login link</text>
+    <text x="544" y="802" font-size="11" fill="#475569">(/login/[token]): no bottom nav, no ←.</text>
+  </g>
+
+  <!-- Side panel: where things land -->
+  <g>
+    <rect x="810" y="88" width="340" height="728" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="830" y="116" font-size="15" font-weight="700" fill="#0F172A">Where things land</text>
+    <text x="830" y="134" font-size="11" fill="#64748B">Each one opens what it made or what it's about.</text>
+
+    <text x="830" y="162" font-size="12" font-weight="700" fill="#0F172A">After an action</text>
+    <line x1="830" y1="170" x2="1130" y2="170" stroke="#CBD5E1" stroke-width="1"/>
+    <g font-size="12">
+      <g fill="#334155">
+        <text x="830" y="190">Post a note</text>
+        <text x="830" y="208">Reply, take, quote</text>
+        <text x="830" y="226">Add a character</text>
+        <text x="830" y="244">Merge characters</text>
+        <text x="830" y="262">Delete a character</text>
+        <text x="830" y="286">New book</text>
+        <text x="830" y="304">Save the book's edit</text>
+        <text x="830" y="322">Delete the book</text>
+        <text x="830" y="340">Read it now (shelf)</text>
+        <text x="830" y="364">Open a vote</text>
+        <text x="830" y="382">Confirm the winner</text>
+        <text x="830" y="400">Cancel a vote</text>
+        <text x="830" y="424">Unlock notice's link</text>
+        <text x="830" y="442">Change language</text>
+        <text x="830" y="460">Log out, leave</text>
+        <text x="830" y="478">Join, login link</text>
+      </g>
+      <g fill="#64748B">
+        <text x="968" y="190">→</text><text x="968" y="208">→</text><text x="968" y="226">→</text><text x="968" y="244">→</text>
+        <text x="968" y="262">→</text><text x="968" y="286">→</text><text x="968" y="304">→</text><text x="968" y="322">→</text>
+        <text x="968" y="340">→</text><text x="968" y="364">→</text><text x="968" y="382">→</text><text x="968" y="400">→</text>
+        <text x="968" y="424">→</text><text x="968" y="442">→</text><text x="968" y="460">→</text><text x="968" y="478">→</text>
+      </g>
+      <g fill="#0F172A" font-weight="600">
+        <text x="986" y="190">its chapter, focused</text>
+        <text x="986" y="208" font-weight="400" fill="#475569">stays where it is</text>
+        <text x="986" y="226">its page</text>
+        <text x="986" y="244">the one kept</text>
+        <text x="986" y="262">Characters</text>
+        <text x="986" y="286">its page</text>
+        <text x="986" y="304">the book</text>
+        <text x="986" y="322">Books</text>
+        <text x="986" y="340">the book</text>
+        <text x="986" y="364">the vote</text>
+        <text x="986" y="382">the new book</text>
+        <text x="986" y="400">Club</text>
+        <text x="986" y="424">the tab with most</text>
+        <text x="986" y="442">Me</text>
+        <text x="986" y="460">Home</text>
+        <text x="986" y="478">Home</text>
+      </g>
+    </g>
+
+    <text x="830" y="516" font-size="12" font-weight="700" fill="#0F172A">From a notification (bell or push)</text>
+    <line x1="830" y1="524" x2="1130" y2="524" stroke="#CBD5E1" stroke-width="1"/>
+    <g font-size="12">
+      <text x="830" y="546" font-weight="600" fill="#0F172A">→ the thread</text>
+      <text x="830" y="562" fill="#475569">on its chapter's page (?note=), focused</text>
+      <text x="830" y="578" fill="#334155">a reply to your note</text>
+
+      <text x="830" y="606" font-weight="600" fill="#0F172A">→ the book</text>
+      <text x="830" y="622" fill="#475569">its page, with the meetup under the author</text>
+      <text x="830" y="638" fill="#334155">news in a book, book added, winner confirmed,</text>
+      <text x="830" y="654" fill="#334155">ratings revealed, meetup changed, meetup today,</text>
+      <text x="830" y="670" fill="#334155">"how far are you?", a quiet week</text>
+
+      <text x="830" y="698" font-weight="600" fill="#0F172A">→ the vote</text>
+      <text x="830" y="714" fill="#475569">its page, under Club</text>
+      <text x="830" y="730" fill="#334155">vote opened, voting started, results in,</text>
+      <text x="830" y="746" fill="#334155">suggestions or voting close tomorrow</text>
+    </g>
+    <text x="830" y="778" font-size="11" fill="#64748B">The notification says what happened, never what</text>
+    <text x="830" y="794" font-size="11" fill="#64748B">anyone wrote; the page applies the spoiler rule.</text>
+  </g>
+
+  <!-- The rules, as a legend -->
+  <text x="40" y="852" font-size="13" font-weight="700" fill="#0F172A">The rules</text>
+  <g font-size="12">
+    <!-- 1. Up -->
+    <text x="40" y="878" font-weight="700" fill="#B45309">← Up, not history</text>
+    <text x="40" y="896" fill="#334155">Amber on each box: its fixed parent.</text>
+    <text x="40" y="912" fill="#334155">The ← by a book's title: always Books.</text>
+    <text x="40" y="928" fill="#334155">Browser and phone back: history.</text>
+    <!-- 2. Crumb -->
+    <text x="320" y="878" font-weight="700" fill="#334155" font-size="11" letter-spacing="1"><tspan text-decoration="underline">NOTES</tspan> › CH. 5</text>
+    <text x="320" y="896" fill="#334155">One level of crumb on level 3, under</text>
+    <text x="320" y="912" fill="#334155">the tabs: the tab's name links up to</text>
+    <text x="320" y="928" fill="#334155">its index and is marked as ancestor.</text>
+    <!-- 3. Sideways -->
+    <text x="600" y="878" font-weight="700" fill="#0F172A">← Previous · Next →</text>
+    <text x="600" y="896" fill="#334155">Sideways: tabs on a book; prev/next on</text>
+    <text x="600" y="912" fill="#334155">chapters and characters (the stack).</text>
+    <text x="600" y="928" fill="#334155">Visible links, never swipes.</text>
+    <!-- 4. Composer -->
+    <rect x="880" y="866" width="124" height="18" rx="9" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+    <text x="942" y="879" font-size="10.5" fill="#475569" text-anchor="middle">+ composer, inline</text>
+    <text x="880" y="902" fill="#334155">A disclosure on the page, not a level.</text>
+    <text x="880" y="918" fill="#334155">Posting opens what you made (right).</text>
+  </g>
+</svg>
