@@ -1,9 +1,11 @@
 import { cn } from "cn";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
 import { Bookshelf, type Spine, type YearShelfView } from "@/components/bookshelf";
 import { Kicker, PageSkeleton, StampText, Title } from "@/components/blocks";
+import { RememberShelf } from "@/components/remember-shelf";
 import { Thermometer } from "@/components/thermometer";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
@@ -13,7 +15,7 @@ import { currentMonth } from "@/lib/data";
 import { formatMonth, formatMonthInText, formatPosition, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
-import { shelfCardTitleId } from "@/lib/shelf-ids";
+import { SHELF_COOKIE, shelfCardTitleId } from "@/lib/shelf-ids";
 import {
   clubShelf,
   getMine,
@@ -43,18 +45,21 @@ export default function BooksPage({ searchParams }: PageProps<"/[lang]/books">) 
 // (this month's and upcoming books as a list, then a bookshelf of the
 // books the club read, one shelf per year by the book's month) and mine
 // (what I'm reading now and the upcoming ones I joined as a list, then the
-// books I finished, one shelf per year by when I finished them). It opens
-// on mine, or on the club's if I read none. `?tab=all` (before M6) is the
-// club's.
+// books I finished, one shelf per year by when I finished them). Without
+// `?tab=` it opens on the shelf I looked at last (a cookie, 2026-11-30),
+// else on mine, or on the club's if I read none. `?tab=all` (before M6)
+// is the club's.
 function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParams">) {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const [{ tab }, rows, mine, month] = await Promise.all([
+    const [{ tab: asked }, jar, rows, mine, month] = await Promise.all([
       searchParams,
+      cookies(),
       listBooksWithReaders(),
       getMine(member.id),
       currentMonth(),
     ]);
     const readsAny = [...mine.values()].some((m) => m.isReader);
+    const tab = asked ?? jar.get(SHELF_COOKIE)?.value;
     const view: View =
       tab === "club" || tab === "all" ? "club" : tab === "mine" ? "mine" : readsAny ? "mine" : "club";
     const isMine = (b: ShelfRow) => !!mine.get(b.id)?.isReader;
@@ -86,6 +91,9 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
       <>
         <Title>{dict.shelf.title}</Title>
         <ShelfTabs view={view} dict={dict} locale={locale} />
+        {/* Only a shelf someone chose (a tab tapped, a link with `?tab=`)
+            is remembered, never the default rule's pick. */}
+        {asked !== undefined && <RememberShelf view={view} />}
         {view === "mine" && lists.length === 0 && shelves.length === 0 && (
           <p className="text-muted-foreground">
             {dict.shelves.mineEmpty}{" "}

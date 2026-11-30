@@ -30,7 +30,7 @@ export function NoteComposer({ ctx, position }: { ctx: BookContext; position?: n
   return (
     <ComposeReveal label={dict.notes.write}>
     <Panel>
-      <ComposeForm action={createNote} hidden={{ bookId: book.id }} submitLabel={dict.notes.submit} messages={messages(ctx)}>
+      <ComposeForm action={createNote} hidden={{ bookId: book.id, lang: locale }} submitLabel={dict.notes.submit} messages={messages(ctx)}>
         <TextField id="note-body" name="body" label={dict.notes.new} max={limits.note} dict={dict} locale={locale} />
         <PositionField
           id="note-position"
@@ -47,15 +47,24 @@ export function NoteComposer({ ctx, position }: { ctx: BookContext; position?: n
   );
 }
 
+// The byline's id: a thread is named by its note's byline (author and
+// date), so focusing it (`?note=`) doesn't read the whole thread out.
+export const bylineId = (noteId: string) => `byline-${noteId}`;
+
 function NoteBody({ note, ctx, now, isReply }: { note: NoteView; ctx: BookContext; now: Date; isReply?: boolean }) {
   const { dict, locale, book, club, member } = ctx;
   if (note.body === null) {
-    return <p className="italic text-muted-foreground">{dict.notes.deleted}</p>;
+    return (
+      <p id={isReply ? undefined : bylineId(note.id)} className="italic text-muted-foreground">
+        {dict.notes.deleted}
+      </p>
+    );
   }
   const minutesLeft = minutesLeftToEdit(note.createdAt, club.editWindowMinutes, now);
   return (
     <>
       <Byline
+        id={isReply ? undefined : bylineId(note.id)}
         author={note.author}
         position={note.position}
         // A top-level note sits under its position's heading already.
@@ -94,11 +103,19 @@ function NoteBody({ note, ctx, now, isReply }: { note: NoteView; ctx: BookContex
 
 // One note and its replies, as a ruled line of the feed. `anchor` is the
 // element id "show more" jumps to (scroll-padding-top on <html> keeps it
-// clear of the sticky book bar).
+// clear of the sticky book bar); `data-note` is what `?note=` focuses
+// (FocusHash), with a short highlight while `data-arrived` is set: the
+// card's `muted`, widened over the card's padding by two flat shadows.
 export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: BookContext; now: Date; anchor: string }) {
   const { dict, locale, book, progress } = ctx;
   return (
-    <article id={anchor} tabIndex={-1} className="flex outline-none focus-visible:ring-3 focus-visible:ring-ring/50 flex-col gap-3 border-b border-rule py-4 last:border-b-0">
+    <article
+      id={anchor}
+      data-note={thread.id}
+      aria-labelledby={bylineId(thread.id)}
+      tabIndex={-1}
+      className="flex flex-col gap-3 border-b border-rule py-4 outline-none transition-[background-color,box-shadow] duration-1000 last:border-b-0 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none data-arrived:bg-muted data-arrived:shadow-[-1rem_0_0_var(--muted),1rem_0_0_var(--muted)]"
+    >
       <NoteBody note={thread} ctx={ctx} now={now} />
       {(thread.replies.length > 0 || thread.hiddenReplies > 0) && (
         <ul className="ml-2 flex flex-col gap-4 border-l-2 border-stamp pl-4">
@@ -124,7 +141,7 @@ export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: 
           <div className="pt-2">
             <ComposeForm
               action={createNote}
-              hidden={{ bookId: book.id, parentId: thread.id }}
+              hidden={{ bookId: book.id, parentId: thread.id, lang: locale }}
               submitLabel={dict.notes.replySubmit}
               messages={messages(ctx)}
             >

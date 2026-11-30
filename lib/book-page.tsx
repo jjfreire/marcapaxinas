@@ -6,12 +6,13 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BackLink, StampText } from "@/components/blocks";
+import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { ProgressToggle } from "@/components/progress-toggle";
 import { ReadingButton } from "@/components/reading-button";
 import { buttonVariants } from "@/components/ui/button";
 import { positionLabel } from "@/components/discussion";
-import type { Locale } from "@/i18n/config";
+import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { canManageBook } from "@/lib/books";
@@ -53,9 +54,10 @@ export function isNewFor(
   return item.author.id !== ctx.member.id && (ctx.since === null || item.createdAt > ctx.since);
 }
 
-// Where the bar's "←" goes: a tab's own page goes back to Books, a
-// chapter's page to the notes index, a character to the characters list.
-export type Back = "books" | "notes" | "characters";
+// A tab's own page (its index: the chapters, the characters, the quotes)
+// or one item under it (a chapter's notes, a character): level 3 of the
+// book's tree (decided 2026-11-30).
+export type Level = "tab" | "item";
 
 // A book's page: title, where the viewer is, the sticky bar with the
 // tabs, then `render`. Call it inside <Suspense>, like memberPage.
@@ -63,7 +65,7 @@ export function bookPage(
   bookId: string,
   tab: Tab,
   render: (ctx: BookContext) => Promise<ReactNode> | ReactNode,
-  { back = "books" }: { back?: Back } = {},
+  { level = "tab" }: { level?: Level } = {},
 ) {
   return memberPage(async (ctx) => {
     const book = await getBook(bookId);
@@ -91,12 +93,16 @@ export function bookPage(
     const nothingToShow = !full.isReader && !full.peeking && full.progress === 0;
     return (
       <>
-        <BookHeader {...full} back={backTarget(back, book.id, ctx.dict, ctx.locale)} />
+        {/* The "←" always goes to Books, on every book page ("Up": the
+            same target for the same screen); an item's page says where it
+            sits with a crumb under the tabs instead (2026-11-30). */}
+        <BookHeader {...full} back={{ href: `/${ctx.locale}/books`, label: ctx.dict.bookPage.backToBooks }} />
         {!nothingToShow && (
           <>
             <BookBar
               book={book}
               tab={tab}
+              level={level}
               news={await countNews(book.id, ctx.member.id, full.progress, visits)}
               dict={ctx.dict}
               locale={ctx.locale}
@@ -105,7 +111,7 @@ export function bookPage(
             {/* Only a tab's own page counts as a visit (its index: the
                 chapters, the characters, the quotes): opening one chapter
                 mustn't clear the marks on the others. */}
-            {back === "books" && <SeenMarker bookId={book.id} tab={tab} at={now.getTime()} />}
+            {level === "tab" && <SeenMarker bookId={book.id} tab={tab} at={now.getTime()} />}
           </>
         )}
       </>
@@ -120,32 +126,23 @@ export function bookPage(
 function BookBar({
   book,
   tab,
+  level,
   news,
   dict,
   locale,
 }: {
   book: Book;
   tab: Tab;
+  level: Level;
   news: Record<Tab, number>;
   dict: Dictionary;
   locale: Locale;
 }) {
   return (
     <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
-      <Tabs book={book} tab={tab} news={news} dict={dict} locale={locale} />
+      <Tabs book={book} tab={tab} level={level} news={news} dict={dict} locale={locale} />
     </div>
   );
-}
-
-// Where "←" goes: a tab's own page back to Books, a chapter's notes back
-// to the notes, a character back to the characters.
-function backTarget(back: Back, bookId: string, dict: Dictionary, locale: Locale) {
-  const base = `/${locale}/books/${bookId}`;
-  return {
-    books: { href: `/${locale}/books`, label: dict.bookPage.backToBooks },
-    notes: { href: base, label: dict.bookPage.backToNotes },
-    characters: { href: `${base}/characters`, label: dict.bookPage.backToCharacters },
-  }[back];
 }
 
 // A row of an index (a position with notes, a character): the whole row is
@@ -165,6 +162,86 @@ export function IndexRow({ href, title, detail }: { href: string; title: ReactNo
         →
       </span>
     </Link>
+  );
+}
+
+// An item's section heading, as a one-level breadcrumb (2026-11-30): its
+// tab as a link back to the index, "›", then the item itself when it's
+// named here ("NOTAS › CAP. 5", a heading), and the rule filling the row.
+// Without `current` it's a crumb above the item's own heading
+// ("PERSONAJES ›").
+export function Crumb({
+  parent,
+  current,
+  dict,
+}: {
+  parent: { href: string; label: string };
+  current?: ReactNode;
+  dict: Dictionary;
+}) {
+  return (
+    <nav aria-label={dict.bookPage.crumbs} className="flex items-center gap-3">
+      <ol className="flex min-w-0 flex-wrap items-center gap-x-2 text-sm font-bold tracking-widest uppercase">
+        <li className="flex items-center gap-2">
+          {/* 44px tall for touch; the browser's focus ring stays. */}
+          <Link
+            href={parent.href}
+            className="inline-flex min-h-11 items-center text-muted-foreground underline decoration-rule underline-offset-4 hover:text-foreground"
+          >
+            {parent.label}
+          </Link>
+          <span aria-hidden className="text-muted-foreground">
+            ›
+          </span>
+        </li>
+        {current && (
+          <li>
+            {/* The nav and the list already say this is where you are. */}
+            <h2>{current}</h2>
+          </li>
+        )}
+      </ol>
+      <span className="h-px flex-1 bg-rule" aria-hidden />
+    </nav>
+  );
+}
+
+type Neighbour = { href: string; label: string } | null;
+
+// Previous and next items of the same kind (positions with notes,
+// characters): the way sideways, always as visible links, never a swipe
+// (2026-11-30). `className` places it (under the heading, or at the end).
+export function Neighbours({
+  label,
+  previous,
+  next,
+  dict,
+  className,
+}: {
+  label: string;
+  previous: Neighbour;
+  next: Neighbour;
+  dict: Dictionary;
+  className?: string;
+}) {
+  if (!previous && !next) return null;
+  return (
+    // Two columns, so a long name (a 60-character character in Galician)
+    // wraps inside its own half and the two links never run together.
+    <nav aria-label={label} className={cn("grid grid-cols-2 gap-x-6 border-rule text-sm", className)}>
+      {previous ? (
+        <Link href={previous.href} className="flex min-h-11 min-w-0 items-center py-2 break-words">
+          ← {fmt(dict.bookPage.previous, { name: previous.label })}
+        </Link>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <Link href={next.href} className="col-start-2 flex min-h-11 min-w-0 items-center justify-end py-2 text-right break-words">
+          {fmt(dict.bookPage.next, { name: next.label })} →
+        </Link>
+      )}
+    </nav>
   );
 }
 
@@ -217,6 +294,8 @@ function BookHeader({
       </div>
       <div className="flex flex-col gap-1 pl-[2.375rem]">
       <p className="italic">{book.author}</p>
+      {/* The meetup, where its notifications lead (2026-11-30). */}
+      <MeetingLine book={book} dict={dict} locale={locale} />
       {/* Two rows by topic: my progress (and, here too, the way to change
           it: a finished book leaves home, and one marked finished by
           mistake has to be able to go back), then what I can do with the
@@ -297,12 +376,14 @@ function YouAreAt({ template, children }: { template: string; children: ReactNod
 function Tabs({
   book,
   tab,
+  level,
   news,
   dict,
   locale,
 }: {
   book: Book;
   tab: Tab;
+  level: Level;
   news: Record<Tab, number>;
   dict: Dictionary;
   locale: Locale;
@@ -319,8 +400,10 @@ function Tabs({
         <Link
           key={t.id}
           href={t.href}
-          aria-current={t.id === tab ? "page" : undefined}
-          className="inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground aria-[current=page]:-mb-[1.5px] aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground"
+          // On an item's page its tab is an ancestor, not this page:
+          // "true", styled the same as the open tab.
+          aria-current={t.id === tab ? (level === "tab" ? "page" : "true") : undefined}
+          className="inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground [&[aria-current]]:-mb-[1.5px] [&[aria-current]]:border-foreground [&[aria-current]]:bg-card [&[aria-current]]:text-foreground"
         >
           {dict.bookPage.tabs[t.id]}
           {/* Something new in another tab: a stamp dot, named for screen

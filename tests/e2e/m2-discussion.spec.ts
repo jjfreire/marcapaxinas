@@ -41,6 +41,9 @@ async function postNote(page: Page, text: string, position?: number) {
   await page.getByLabel("Nueva nota").fill(text);
   if (position !== undefined) await page.locator("#note-position").selectOption(String(position));
   await page.getByRole("button", { name: "Publicar nota" }).click();
+  // A new note opens its position's page, with the note focused.
+  // (Its `?note=` is dropped from the URL once it is focused.)
+  await expect(page).toHaveURL(/\/notes\/\d+$/);
   await expect(page.getByLabel("Nueva nota")).toHaveValue("");
 }
 
@@ -136,7 +139,8 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
   await xan.getByLabel("Nombre").fill("Pedro");
   await xan.locator("#character-position").selectOption("8");
   await xan.getByRole("button", { name: "Guardar personaje" }).click();
-  await expect(xan.getByRole("link", { name: /Pedro/ })).toBeVisible();
+  // A new character opens its page.
+  await expect(xan.getByRole("heading", { name: "Pedro" })).toBeVisible();
   const pedro = await characterId(bookId, "Pedro");
 
   await ana.goto(url("/characters"));
@@ -152,11 +156,12 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
   await ana.getByLabel("Nombre").fill("pedro");
   await ana.getByRole("button", { name: "Guardar personaje" }).click();
+  await expect(ana.getByRole("heading", { name: "pedro" })).toBeVisible();
+  await ana.goto(url("/characters"));
   await expect(ana.getByRole("link", { name: /^pedro.*cap\. 3/ })).toBeVisible();
   await expect(ana.getByText("Hay 1 personaje más adelante: lo verás cuando llegues.").filter({ visible: true })).toBeVisible();
 
   // Against a character she can see, a duplicate is an error, and what she typed stays.
-  // Posting folded the form away again.
   await ana.getByRole("button", { name: "Añadir personaje" }).click();
   await ana.getByLabel("Nombre").fill("PEDRO");
   await ana.getByRole("button", { name: "Guardar personaje" }).click();
@@ -164,7 +169,7 @@ test("characters stay hidden until reached, and a duplicate name doesn't spoil",
   await expect(ana.getByLabel("Nombre")).toHaveValue("PEDRO");
 
   // Xan, who can see both, finds the twins.
-  await xan.reload();
+  await xan.goto(url("/characters"));
   await expect(xan.getByRole("link", { name: /Pedro/i })).toHaveCount(2);
 });
 

@@ -75,7 +75,7 @@ test("month and year selects in Galician post the right month; the meetup is wri
   await expect(admin.getByText("Quedada: venres, 29 de xaneiro, 19:30", { exact: true })).toBeVisible();
 
   await admin.getByRole("button", { name: "Crear libro" }).click();
-  await expect(admin).toHaveURL(/\/gl$/);
+  await expect(admin).toHaveURL(/\/gl\/books\/[0-9a-f-]{36}$/);
   const r = await db.execute("SELECT id, month, meeting_at FROM books WHERE title = 'Memorias dun neno labrego'");
   bookId = String(r.rows[0]?.id);
   expect(r.rows[0]?.month).toBe(`${nextYear}-03`);

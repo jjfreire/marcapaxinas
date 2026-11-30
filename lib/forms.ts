@@ -8,6 +8,10 @@ export type FormState = {
   nonce?: number;
   error?: string;
   fields?: Record<string, "required" | "tooLong" | "invalid">;
+  // Where to go after a success, to show what was just written (a new
+  // note on its position's page, a new character's page). Without it the
+  // form stays where it is and refreshes.
+  href?: string;
 };
 
 export function fieldErrors(error: z.ZodError): FormState {

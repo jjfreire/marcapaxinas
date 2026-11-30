@@ -7,8 +7,8 @@ import { PageSkeleton } from "@/components/blocks";
 import { AheadMarker, positionLabel } from "@/components/discussion";
 import { buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
-import { bookPage } from "@/lib/book-page";
-import { listThreadsAt, neighbourPositions, renderNow } from "@/lib/discussion";
+import { bookPage, Crumb, Neighbours } from "@/lib/book-page";
+import { listThreadsAt, neighbourPositions, renderNow, threadRank } from "@/lib/discussion";
 
 import { FocusHash } from "../focus-hash";
 import { NoteComposer, ThreadItem } from "../parts";
@@ -18,6 +18,8 @@ type Props = PageProps<"/[lang]/books/[id]/notes/[position]">;
 // Threads load 20 at a time; "show more" asks for the next 20 with `?n=`.
 const PAGE = 20;
 const MAX = 2000;
+
+const noteParam = z.uuid();
 
 const positionParam = z
   .string()
@@ -51,12 +53,8 @@ async function NotesAt({ params, searchParams }: Props) {
     const base = `/${locale}/books/${book.id}`;
     const label = positionLabel(dict, book.anchorUnit, position);
 
-    const heading = (
-      <h2 className="flex items-center gap-3 text-sm font-bold tracking-widest uppercase">
-        {label}
-        <span className="h-px flex-1 bg-rule" aria-hidden />
-      </h2>
-    );
+    // "NOTAS › CAP. 5": where this page sits, the way up to the index.
+    const heading = <Crumb parent={{ href: base, label: dict.bookPage.tabs.notes }} current={label} dict={dict} />;
     // Past the viewer's progress nothing is read: the page is the same
     // whether or not anything is anchored here.
     if (position > progress) {
@@ -68,7 +66,13 @@ async function NotesAt({ params, searchParams }: Props) {
       );
     }
 
-    const limit = shownCount(query.n);
+    // `?note=<id>` (after posting one, or from a reply notification):
+    // load enough pages to show that thread, and focus it. Only a thread
+    // the viewer sees at this position counts; any other id changes
+    // nothing, so the link can't tell what's hidden.
+    const target = noteParam.safeParse(query.note);
+    const rank = target.success ? await threadRank(book.id, position, progress, target.data) : null;
+    const limit = Math.max(shownCount(query.n), rank === null ? 0 : shownCount(String(rank)));
     const [{ threads, total }, around, now] = await Promise.all([
       listThreadsAt(book.id, position, progress, limit),
       neighbourPositions(book.id, position, progress),
@@ -77,30 +81,21 @@ async function NotesAt({ params, searchParams }: Props) {
 
     // Previous and next positions with visible notes, under the heading
     // and again at the end.
-    const neighbours = (edge: string) =>
-      (around.previous !== null || around.next !== null) && (
-        <nav
-          aria-label={dict.notes.around}
-          className={`flex flex-wrap justify-between gap-2 border-rule text-sm ${edge}`}
-        >
-          {around.previous !== null ? (
-            <Link href={`${base}/notes/${around.previous}`} className="inline-flex h-11 items-center">
-              ← {fmt(dict.notes.previous, { position: positionLabel(dict, book.anchorUnit, around.previous) })}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {around.next !== null && (
-            <Link href={`${base}/notes/${around.next}`} className="inline-flex h-11 items-center">
-              {fmt(dict.notes.next, { position: positionLabel(dict, book.anchorUnit, around.next) })} →
-            </Link>
-          )}
-        </nav>
-      );
+    const at = (p: number | null) =>
+      p === null ? null : { href: `${base}/notes/${p}`, label: positionLabel(dict, book.anchorUnit, p) };
+    const neighbours = (className: string) => (
+      <Neighbours
+        label={dict.notes.around}
+        previous={at(around.previous)}
+        next={at(around.next)}
+        dict={dict}
+        className={className}
+      />
+    );
 
     return (
       <>
-        <FocusHash key={limit} />
+        <FocusHash key={`${limit}-${rank === null ? "" : target.data}`} note={rank === null ? undefined : target.data} posted={dict.notes.posted} />
         {heading}
         {neighbours("-mt-3 border-b pb-2")}
         {threads.length === 0 ? (
@@ -132,5 +127,5 @@ async function NotesAt({ params, searchParams }: Props) {
         {ctx.isReader && <NoteComposer ctx={ctx} position={position} />}
       </>
     );
-  }, { back: "notes" });
+  }, { level: "item" });
 }

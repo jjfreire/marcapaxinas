@@ -235,6 +235,36 @@ export async function neighbourPositions(bookId: string, position: number, viewe
   return { previous: before?.position ?? null, next: after?.position ?? null };
 }
 
+// Where a thread falls in its position's feed (1 for the oldest), so a
+// link to it (`?note=`, after posting or from a reply notification) can
+// load enough pages to show it. Null unless it's a thread the viewer sees
+// at this very position: then the page is the same as without the link.
+export async function threadRank(
+  bookId: string,
+  position: number,
+  viewerProgress: number,
+  noteId: string,
+): Promise<number | null> {
+  if (position > viewerProgress) return null;
+  const where = threadsAt(bookId, position, viewerProgress);
+  const [target] = await db
+    .select({ id: notes.id, createdAt: notes.createdAt })
+    .from(notes)
+    .where(and(where, eq(notes.id, noteId)));
+  if (!target) return null;
+  // Same order as listThreadsAt: oldest first, then by id.
+  return db.$count(
+    notes,
+    and(
+      where,
+      or(
+        lt(notes.createdAt, target.createdAt),
+        and(eq(notes.createdAt, target.createdAt), lte(notes.id, target.id)),
+      ),
+    ),
+  );
+}
+
 // --- Characters and takes -----------------------------------------------------
 
 export type CharacterView = {
@@ -249,7 +279,7 @@ export async function listCharacters(bookId: string, viewerProgress: number): Pr
     .select({ id: characters.id, name: characters.name, position: characters.position })
     .from(characters)
     .where(and(eq(characters.bookId, bookId), lte(characters.position, viewerProgress)))
-    .orderBy(asc(characters.name));
+    .orderBy(asc(characters.name), asc(characters.id));
   if (rows.length === 0) return [];
   const counts = await db
     .select({ characterId: characterTakes.characterId, n: count() })
@@ -266,6 +296,20 @@ export async function listCharacters(bookId: string, viewerProgress: number): Pr
     .groupBy(characterTakes.characterId);
   const by = new Map(counts.map((c) => [c.characterId, c.n]));
   return rows.map((r) => ({ ...r, takes: by.get(r.id) ?? 0 }));
+}
+
+// The characters before and after this one in the list's order (by name),
+// among those the viewer has reached: a hidden one in between is skipped
+// as if it weren't there.
+export async function characterNeighbours(bookId: string, characterId: string, viewerProgress: number) {
+  const rows = await db
+    .select({ id: characters.id, name: characters.name })
+    .from(characters)
+    .where(and(eq(characters.bookId, bookId), lte(characters.position, viewerProgress)))
+    .orderBy(asc(characters.name), asc(characters.id));
+  const i = rows.findIndex((r) => r.id === characterId);
+  if (i < 0) return { previous: null, next: null };
+  return { previous: rows[i - 1] ?? null, next: rows[i + 1] ?? null };
 }
 
 // One character, only if the viewer has reached where it appears.

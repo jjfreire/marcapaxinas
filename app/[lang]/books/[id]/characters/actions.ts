@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, inArray, lte } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
@@ -21,6 +21,7 @@ import { type FormState, formValues } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
 const createSchema = z.object({
+  lang: z.enum(locales),
   bookId: idSchema,
   // Not "name": a control called "name" shadows form.name.
   characterName: z.string().min(1).max(limits.characterName),
@@ -30,7 +31,7 @@ const createSchema = z.object({
 export async function createCharacter(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
-  const { bookId, characterName: name, position } = parsed.data;
+  const { lang, bookId, characterName: name, position } = parsed.data;
   const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   const error = positionError(position, 0, reader.progress);
@@ -46,12 +47,15 @@ export async function createCharacter(_prev: FormState, formData: FormData): Pro
     and(eq(characters.bookId, bookId), eq(characters.nameKey, key), lte(characters.position, reader.progress)),
   );
   if (visibleTwin) return { error: "duplicate" };
-  await db
+  const [created] = await db
     .insert(characters)
-    .values({ bookId, name: name.trim(), nameKey: key, position, createdBy: reader.member.id });
+    .values({ bookId, name: name.trim(), nameKey: key, position, createdBy: reader.member.id })
+    .returning({ id: characters.id });
   await notifyBookNews(reader.book, reader.member.id, position);
-  refresh();
-  return { ok: true, nonce: Date.now() };
+  // Open the new character's page, as a new note opens its chapter
+  // (2026-11-30); see createNote for why the layout is revalidated.
+  revalidatePath(`/${lang}`, "layout");
+  return { ok: true, nonce: Date.now(), href: `/${lang}/books/${bookId}/characters/${created.id}` };
 }
 
 // The character, only if it is in this book and the reader has reached it.

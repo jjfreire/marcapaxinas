@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import { bookPage, isNewFor } from "@/lib/book-page";
+import { bookPage, Crumb, isNewFor, Neighbours } from "@/lib/book-page";
 import {
+  characterNeighbours,
   countHiddenTakes,
   getCharacter,
   listCharacters,
@@ -44,23 +45,39 @@ async function Character({ params }: Pick<Props, "params">) {
     // Not found also when the viewer hasn't reached where it appears.
     const character = await getCharacter(book.id, characterId, progress);
     if (!character) notFound();
-    const [takes, hidden, others, now] = await Promise.all([
+    const [takes, hidden, others, around, now] = await Promise.all([
       listTakes(character.id, progress),
       countHiddenTakes(character.id, progress),
       // Admin tools act on the admin's real progress; while peeking the page
       // shows more than that, so they'd silently do nothing: hide them.
       canAdmin ? listCharacters(book.id, progress) : Promise.resolve([]),
+      characterNeighbours(book.id, character.id, progress),
       renderNow(),
     ]);
+    const list = `/${locale}/books/${book.id}/characters`;
+    const at = (c: { id: string; name: string } | null) => c && { href: `${list}/${c.id}`, label: c.name };
 
     return (
       <>
-        <header className="flex flex-col">
-          <h2 className="font-serif text-3xl font-semibold">{character.name}</h2>
-          <p className="text-sm text-muted-foreground">
-            {fmt(dict.characters.appearsAt, { position: positionLabel(dict, book.anchorUnit, character.position) })}
-          </p>
-        </header>
+        {/* "PERSONAJES ›" right above the name: the way up to the list. */}
+        <div className="flex flex-col">
+          <Crumb parent={{ href: list, label: dict.bookPage.tabs.characters }} dict={dict} />
+          <header className="flex flex-col">
+            <h2 className="font-serif text-3xl font-semibold">{character.name}</h2>
+            <p className="text-sm text-muted-foreground">
+              {fmt(dict.characters.appearsAt, { position: positionLabel(dict, book.anchorUnit, character.position) })}
+            </p>
+          </header>
+        </div>
+        {/* The way sideways, in the list's order, among the characters the
+            viewer has reached. */}
+        <Neighbours
+          label={dict.characters.around}
+          previous={at(around.previous)}
+          next={at(around.next)}
+          dict={dict}
+          className="-mt-3 border-b pb-2"
+        />
 
         {takes.length === 0 && <p className="text-muted-foreground">{dict.characters.takesEmpty}</p>}
         {takes.map((take) => (
@@ -169,5 +186,5 @@ async function Character({ params }: Pick<Props, "params">) {
         )}
       </>
     );
-  }, { back: "characters" });
+  }, { level: "item" });
 }

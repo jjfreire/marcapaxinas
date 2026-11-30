@@ -60,18 +60,21 @@ function capitalise(locale: Locale, text: string) {
 }
 
 // "YYYY-MM-DDTHH:mm" (local wall-clock) -> "venres, 29 de xaneiro, 20:00".
-export function formatMeeting(locale: Locale, wallTime: string) {
+// With `withYear`, the year too ("…, 29 de enero de 2026, 20:00"), for a
+// meetup outside the current year.
+export function formatMeeting(locale: Locale, wallTime: string, { withYear = false } = {}) {
   const [date, time] = wallTime.split("T");
   const [y, mo, d] = date.split("-").map(Number);
   const [h, mi] = time.split(":").map(Number);
-  return meetingFormatter(locale).format(Date.UTC(y, mo - 1, d, h, mi));
+  return meetingFormatter(locale, withYear).format(Date.UTC(y, mo - 1, d, h, mi));
 }
 
-function meetingFormatter(locale: Locale) {
+function meetingFormatter(locale: Locale, withYear = false) {
   return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
+    ...(withYear ? { year: "numeric" as const } : {}),
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "UTC",

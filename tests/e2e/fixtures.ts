@@ -96,13 +96,14 @@ export async function clubCounts(): Promise<{ members: number; admins: number }>
   return { members: Number(r.rows[0].members), admins: Number(r.rows[0].admins) };
 }
 
-// A top-level note, written straight into the database.
-export async function newNote(bookId: string, memberId: string, position: number, body: string) {
+// A top-level note, written straight into the database; `secondsAgo`
+// dates it back, to be sure of where it falls in its feed.
+export async function newNote(bookId: string, memberId: string, position: number, body: string, secondsAgo = 0) {
   await ready;
   const id = randomUUID();
   await db.execute({
-    sql: "INSERT INTO notes (id, book_id, member_id, position, body) VALUES (?, ?, ?, ?, ?)",
-    args: [id, bookId, memberId, position, body],
+    sql: "INSERT INTO notes (id, book_id, member_id, position, body, created_at) VALUES (?, ?, ?, ?, ?, unixepoch() - ?)",
+    args: [id, bookId, memberId, position, body, secondsAgo],
   });
   return id;
 }
@@ -328,7 +329,13 @@ export async function purge({ members = [], books = [], votes = [] }: { members?
   await run("DELETE FROM suggestions WHERE vote_id IN (?)", votes);
   await run("DELETE FROM votes WHERE id IN (?)", votes);
   await run("DELETE FROM progress WHERE book_id IN (?)", books);
+  // What was written in those books, for specs that write.
+  await run("DELETE FROM notes WHERE book_id IN (?)", books);
+  await run("DELETE FROM character_takes WHERE character_id IN (SELECT id FROM characters WHERE book_id IN (?))", books);
+  await run("DELETE FROM characters WHERE book_id IN (?)", books);
+  await run("DELETE FROM tab_visits WHERE book_id IN (?)", books);
   await run("DELETE FROM books WHERE id IN (?)", books);
+  await run("DELETE FROM notifications WHERE member_id IN (?)", members);
   await run("DELETE FROM sessions WHERE member_id IN (?)", members);
   await run("DELETE FROM progress WHERE member_id IN (?)", members);
   await run("DELETE FROM members WHERE id IN (?)", members);

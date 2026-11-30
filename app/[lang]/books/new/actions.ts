@@ -47,5 +47,6 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   // Drop every cached page under this language (home, Books, the
   // book page): the client may hold a prefetched copy.
   revalidatePath(`/${lang}`, "layout");
-  redirect(`/${lang}`);
+  // Open what was just made (2026-11-30).
+  redirect(`/${lang}/books/${created.id}`);
 }
