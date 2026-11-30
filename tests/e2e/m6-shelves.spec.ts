@@ -125,6 +125,10 @@ test("pulling a spine out shows its card", async () => {
   await expect(card).toBeVisible();
   // Focus moves to the card, under the shelf, a region named by its title.
   await expect(rosalia.getByRole("region", { name: "Arraianos" })).toBeFocused();
+  // With a ring you can see.
+  expect(await rosalia.getByRole("region", { name: "Arraianos" }).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe(
+    "none",
+  );
   await expect(card).toContainText("Lo eligió Rosalía");
   await expect(card.getByRole("img", { name: "Nota del club: 7,5 de 10" })).toBeVisible();
   await expect(card).toContainText("1 lectura más tarde: 9 de 10");
@@ -239,6 +243,7 @@ test("a full shelf wraps into rows on a wide screen and scrolls sideways on a ph
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(year).toHaveAttribute("tabindex", "0");
   await year.focus();
+  expect(await year.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => year.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });

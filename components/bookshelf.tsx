@@ -70,11 +70,25 @@ export function Bookshelf({
   // on its own plank; on a phone they stay one row that scrolls sideways.
   const box = useRef<HTMLDivElement>(null);
   const [rowWidth, setRowWidth] = useState<number | null>(null);
+  const refocus = useRef<string | null>(null);
+  useEffect(() => {
+    const target = refocus.current;
+    refocus.current = null;
+    if (target) document.getElementById(target)?.focus({ preventScroll: true });
+  }, [rowWidth]);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const wide = window.matchMedia("(min-width: 48rem)");
-    const measure = () => setRowWidth(wide.matches ? el.clientWidth : null);
+    let wasWide: boolean | null = null;
+    const measure = () => {
+      // Crossing 48rem swaps the layout and its spine buttons: focus the
+      // same id again once it has rendered.
+      const active = document.activeElement;
+      if (wasWide !== null && wasWide !== wide.matches && active?.id && el.contains(active)) refocus.current = active.id;
+      wasWide = wide.matches;
+      setRowWidth(wide.matches ? el.clientWidth : null);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -157,7 +171,8 @@ export function Bookshelf({
             {shelf.year}
           </h3>
           {asList ? (
-            <ul role="region" aria-label={shelf.label} className="border-t border-rule">
+            <div role="region" aria-label={shelf.label}>
+            <ul className="border-t border-rule">
               {shelf.spines.map((s) => (
                 <li key={s.id} className="border-b border-rule">
                   <button
@@ -180,6 +195,7 @@ export function Bookshelf({
                 </li>
               ))}
             </ul>
+            </div>
           ) : (
             <>
               {rowWidth === null ? (
@@ -187,14 +203,14 @@ export function Bookshelf({
                 // keyboard can scroll it too. Room on top for the spine
                 // that is pulled out.
                 <div className="flex flex-col">
-                  <ul
+                  <div
                     role="region"
                     aria-label={shelf.label}
                     tabIndex={0}
-                    className="-mx-4 flex items-end gap-1 overflow-x-auto px-4 pt-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    className="-mx-4 overflow-x-auto px-4 pt-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
                   >
-                    {spineRow(shelf.spines)}
-                  </ul>
+                    <ul className="flex w-max items-end gap-1">{spineRow(shelf.spines)}</ul>
+                  </div>
                   <div aria-hidden className="h-2 rounded-sm bg-foreground" />
                 </div>
               ) : (
@@ -306,7 +322,7 @@ function ShelfCard({
       }}
       // Focus lands here when the book comes out: a visible ring, also
       // after a tap, so you see where you are.
-      className="flex flex-col gap-2 rounded-md outline-none focus:outline-2 focus:outline-offset-4 focus:outline-ring motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
+      className="flex flex-col gap-2 rounded-md outline-none focus:outline-2 focus:outline-offset-4 focus:outline-solid focus:outline-ring motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
     >
       {children}
       <Button type="button" variant="link" className="self-start px-0 text-muted-foreground" onClick={onClose}>
