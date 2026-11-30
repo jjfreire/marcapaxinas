@@ -196,21 +196,31 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
   return out;
 }
 
-// Every member still in the club, and where each one is on the books of `month` they read.
-// Positions are progress, not content: no spoiler rule applies.
+// The Club screen: every member still in the club (by name), when the
+// club began (its first member's arrival, removed ones included), and the
+// books of `month` with their readers (joined, not left, still in the
+// club). Positions are progress, not content: no spoiler rule applies.
 export async function getClubBoard(month: string) {
-  const [people, monthBooks] = await Promise.all([
+  const [people, [first], monthBooks] = await Promise.all([
     db.select().from(members).where(isNull(members.removedAt)).orderBy(asc(members.name)),
+    db.select({ at: members.createdAt }).from(members).orderBy(asc(members.createdAt)).limit(1),
     db
-      .select({ id: books.id, title: books.title, anchorUnit: books.anchorUnit, length: books.length })
+      .select({ id: books.id, title: books.title, author: books.author, anchorUnit: books.anchorUnit, length: books.length })
       .from(books)
       .where(eq(books.month, month))
       .orderBy(asc(books.createdAt)),
   ]);
   const rows = monthBooks.length
     ? await db
-        .select({ memberId: progress.memberId, bookId: progress.bookId, position: progress.position })
+        .select({
+          bookId: progress.bookId,
+          id: members.id,
+          name: members.name,
+          avatar: members.avatar,
+          position: progress.position,
+        })
         .from(progress)
+        .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
         .where(
           and(
             inArray(
@@ -220,12 +230,14 @@ export async function getClubBoard(month: string) {
             isNull(progress.leftAt),
           ),
         )
+        .orderBy(asc(members.name))
     : [];
-  return people.map((member) => ({
-    member,
-    reading: monthBooks.flatMap((book) => {
-      const row = rows.find((r) => r.memberId === member.id && r.bookId === book.id);
-      return row ? [{ book, position: row.position }] : [];
-    }),
-  }));
+  return {
+    people,
+    since: first?.at ?? null,
+    books: monthBooks.map((book) => ({
+      ...book,
+      readers: rows.filter((r) => r.bookId === book.id).map(({ id, name, avatar, position }) => ({ id, name, avatar, position })),
+    })),
+  };
 }

@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
-import { members, stamps, suggestions, votes } from "@/db/schema";
+import { books, members, stamps, suggestions, votes } from "@/db/schema";
 
 // M5 votes (PLAN.md, decided 2026-11-25 and 2026-11-27). What stays
 // hidden is decided here, on the server: an anonymous suggestion's author
@@ -56,6 +56,24 @@ export async function listLiveVotes(now: Date, tx: Db = db) {
     .map((vote) => ({ vote, candidates: counts.get(vote.id) ?? 0 }))
     .filter(({ vote, candidates }) => now < vote.voteUntil || candidates > 0)
     .map(({ vote, candidates }) => ({ vote, candidates, phase: votePhase(vote, now, candidates) }));
+}
+
+// Votes that are over, newest month first, for the Club screen: the ones
+// whose winner was confirmed (with the book it became, if it still
+// exists) and the ones that ended with nobody suggesting a book. Cancelled
+// ones are left out: they never chose anything.
+export async function listPastVotes(now: Date) {
+  const rows = await db
+    .select({ vote: votes, title: books.title })
+    .from(votes)
+    .leftJoin(books, eq(books.id, votes.bookId))
+    .where(isNull(votes.cancelledAt))
+    .orderBy(desc(votes.month), desc(votes.createdAt));
+  const open = rows.filter(({ vote }) => !vote.confirmedAt);
+  const counts = await countByVote(open.map(({ vote }) => vote.id), db);
+  return rows
+    .filter(({ vote }) => vote.confirmedAt || (now >= vote.voteUntil && !counts.get(vote.id)))
+    .map(({ vote, title }) => ({ id: vote.id, month: vote.month, winner: vote.confirmedAt ? title : null, confirmed: !!vote.confirmedAt }));
 }
 
 async function countByVote(ids: string[], tx: Db) {

@@ -1,196 +1,213 @@
 import { cn } from "cn";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
 import { PageSkeleton, Title } from "@/components/blocks";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { fmt } from "@/i18n/config";
-import type { Dictionary } from "@/i18n/dictionaries/es";
-import type { Member } from "@/lib/auth";
-import { countMembers, currentMonth } from "@/lib/data";
-import { formatMonth, formatPosition } from "@/lib/format";
+import { Timeline } from "@/components/timeline";
+import { buttonVariants } from "@/components/ui/button";
+import { VoteCard } from "@/components/vote-card";
+import { fmt, type Locale } from "@/i18n/config";
+import { canAddBooks } from "@/lib/books";
+import { currentMonth } from "@/lib/data";
+import { formatMonth, formatMonthInText, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
+import { listLiveVotes, listPastVotes } from "@/lib/votes";
+import { instantToWall } from "@/lib/zoned";
 
-import { changeRole, removeFromClub } from "./actions";
-import { CancelButton } from "./cancel-button";
+import { InviteLink } from "./invite-link";
+import { MemberSeal, RoleMarks, Section } from "./parts";
 
 export default function ClubPage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Members />
+      <Club />
     </Suspense>
   );
 }
 
-// Everyone in the club and where they are on this month's books. No notes
-// or anything else they wrote: that stays on each book's page.
-function Members() {
-  return memberPage(async ({ member, dict, locale }) => {
+// The club at a glance (PLAN.md, decided 2026-11-30): who and since when,
+// the running vote, where everyone is on this month's books (positions
+// only, never anything they wrote), the members, past votes, and for
+// admins the invite link and the way to run the club.
+function Club() {
+  return memberPage(async ({ member, club, dict, locale }) => {
     const month = await currentMonth();
-    const [board, memberCount] = await Promise.all([getClubBoard(month), countMembers()]);
-    const admins = board.filter(({ member: m }) => m.isAdmin).length;
+    await connection();
+    const now = new Date();
+    const [board, live, past] = await Promise.all([getClubBoard(month), listLiveVotes(now), listPastVotes(now)]);
+    const c = dict.clubPage;
+    const { people } = board;
+    // You first, then everyone else by name.
+    const listed = [...people.filter((p) => p.id === member.id), ...people.filter((p) => p.id !== member.id)];
+    const readingSomething = new Set(board.books.flatMap((b) => b.readers.map((r) => r.id)));
+    const notReading = people.filter((p) => !readingSomething.has(p.id)).map((p) => p.name);
+    const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(notReading);
+    const invite = member.isAdmin ? await inviteUrl(locale) : null;
+
     return (
       <>
-        <Title aside={`${dict.clubPage.thisMonth}: ${formatMonth(locale, month)}`}>{dict.clubPage.title}</Title>
-        <ul>
-          {board.map(({ member: m, reading }) => (
-            <li key={m.id} className="flex gap-3 border-b border-rule py-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-foreground text-xl" aria-hidden>
-                {m.avatar ?? "🙂"}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={m.id === member.id ? "font-bold" : "font-semibold"}>{m.name}</span>
-                  {m.isAdmin && (
-                    <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                      {dict.clubPage.admin}
-                    </span>
-                  )}
-                </p>
-                {reading.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{dict.clubPage.notReading}</p>
-                ) : (
-                  <ul className="flex flex-col gap-0.5">
-                    {reading.map(({ book, position }) => (
-                      <li key={book.id} className="flex flex-wrap gap-x-2 text-sm">
-                        <Link href={`/${locale}/books/${book.id}`} className="italic underline decoration-rule underline-offset-4">
-                          {book.title}
-                        </Link>
-                        <span className="">
-                          {position === 0
-                            ? dict.home.notStarted
-                            : position >= book.length
-                              ? dict.home.finished
-                              : formatPosition(dict, book.anchorUnit, position)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {member.isAdmin && (m.id !== member.id || admins > 1) && (
-                  <AdminControls target={m} self={m.id === member.id} dict={dict.clubPage} />
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-        {member.isAdmin &&
-          (memberCount >= 3 ? (
-            <Link href={`/${locale}/votes/new`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
-              {dict.votes.open}
-            </Link>
+        <div className="flex flex-col gap-2">
+          <Title aside={`${c.thisMonth}: ${formatMonth(locale, month)}`}>{c.title}</Title>
+          {board.since && (
+            <p className="text-muted-foreground">
+              {fmt(plural(c.members, people.length), {
+                month: formatMonthInText(locale, instantToWall(board.since, club.timeZone).slice(0, 7)),
+              })}
+            </p>
+          )}
+        </div>
+
+        {live.map(({ vote, phase }) => (
+          <VoteCard key={vote.id} vote={vote} phase={phase} zone={club.timeZone} dict={dict} locale={locale} />
+        ))}
+
+        <Section id="club-month" title={c.thisMonth}>
+          {board.books.length === 0 ? (
+            <div className="flex flex-col items-start pt-3">
+              <p className="text-muted-foreground">{c.noBooks}</p>
+              {canAddBooks(member, club) && (
+                <Link href={`/${locale}/books?tab=club`} className={cn(buttonVariants({ variant: "link" }), "px-0")}>
+                  {c.addBook}
+                </Link>
+              )}
+            </div>
           ) : (
-            <p className="text-sm text-muted-foreground">{dict.votes.tooFewMembers}</p>
-          ))}
+            <>
+              {board.books.map((book) => (
+                <article key={book.id} aria-labelledby={`month-${book.id}`} className="flex flex-col gap-2 border-b border-rule py-4">
+                  <h3 id={`month-${book.id}`} className="font-serif text-lg leading-snug font-bold">
+                    <Link
+                      href={`/${locale}/books/${book.id}`}
+                      className="inline-flex min-h-11 items-center underline decoration-rule underline-offset-4"
+                    >
+                      {book.title}
+                    </Link>
+                  </h3>
+                  <p className="-mt-2 italic">{book.author}</p>
+                  {book.readers.length > 0 ? (
+                    <Timeline
+                      unit={book.anchorUnit}
+                      length={book.length}
+                      readers={book.readers}
+                      me={member.id}
+                      dict={dict}
+                      showDetails
+                    />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{dict.shelf.readersNone}</p>
+                  )}
+                </article>
+              ))}
+              {notReading.length > 0 && (
+                <p className="pt-3 text-muted-foreground">{fmt(plural(c.notReadingAny, notReading.length), { names })}</p>
+              )}
+            </>
+          )}
+        </Section>
+
+        <Section id="club-members" title={c.membersTitle}>
+          <ul>
+            {listed.map((m) => (
+              <li key={m.id} className="flex min-h-14 items-center gap-3 border-b border-rule py-2">
+                <MemberSeal member={m} />
+                <span className="min-w-0 font-semibold break-words">{m.name}</span>
+                <RoleMarks member={m} me={member.id} dict={c} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        {past.length > 0 && (
+          <Section id="club-past-votes" title={c.pastVotes}>
+            <ul>
+              {past.map((v) => (
+                <li key={v.id}>
+                  <RowLink href={`/${locale}/votes/${v.id}`}>
+                    <span className="flex min-w-0 flex-wrap gap-x-3">
+                      <span className="font-semibold">{formatMonth(locale, v.month)}</span>
+                      {v.winner ? (
+                        <span className="italic">{v.winner}</span>
+                      ) : (
+                        !v.confirmed && <span className="text-muted-foreground">{c.noWinner}</span>
+                      )}
+                    </span>
+                  </RowLink>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        {invite && (
+          <Section id="club-invite" title={c.invite}>
+            <div className="flex flex-col gap-3 pt-3">
+              <InviteLink
+                url={invite}
+                clubName={club.name}
+                copy={{ inviteLink: c.inviteLink, copy: c.copy, copied: c.copied, share: c.share }}
+              />
+              <p className="text-sm text-muted-foreground">{c.inviteHelp}</p>
+            </div>
+          </Section>
+        )}
+
         {member.isAdmin && (
-          <Link href={`/${locale}/club/settings`} className={buttonVariants({ variant: "outline", className: "self-start" })}>
-            {dict.clubPage.settings}
-          </Link>
+          <Section id="club-admin" title={c.administer}>
+            <ul>
+              <li>
+                {live.length > 0 ? (
+                  <RowLink href={`/${locale}/votes/${live[0].vote.id}`}>{c.goToLiveVote}</RowLink>
+                ) : people.length >= 3 ? (
+                  <RowLink href={`/${locale}/votes/new`}>{dict.votes.open}</RowLink>
+                ) : (
+                  <p className="flex min-h-11 items-center border-b border-rule py-2 text-muted-foreground">
+                    {dict.votes.tooFewMembers}
+                  </p>
+                )}
+              </li>
+              <li>
+                <RowLink href={`/${locale}/club/members`}>{c.manageMembers}</RowLink>
+              </li>
+              <li>
+                <RowLink href={`/${locale}/club/settings`}>{c.settings}</RowLink>
+              </li>
+            </ul>
+          </Section>
         )}
       </>
     );
   });
 }
 
-// For admins, behind one "Manage" disclosure per member so the screen
-// stays a list: change someone's role, or remove them after confirming
-// here (no browser dialog). Your own row only offers giving up the admin
-// role, confirmed too since only another admin can give it back, and only
-// while another admin remains; leaving is in "Me". Every control names the
-// member for screen readers. The server re-checks all of it
-// (lib/members.ts).
-function AdminControls({ target, self, dict }: { target: Member; self: boolean; dict: Dictionary["clubPage"] }) {
-  const name = { name: target.name };
-  const roleFields = (
-    <>
-      <input type="hidden" name="memberId" value={target.id} />
-      <input type="hidden" name="admin" value={target.isAdmin ? "0" : "1"} />
-    </>
-  );
+// A ruled 44px row that leads somewhere, with an arrow at the end.
+function RowLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <details className="mt-1 w-full">
-      <summary aria-label={fmt(dict.manageFor, name)} className={cn(buttonVariants({ variant: "outline" }), summaryClass)}>
-        {dict.manage}
-      </summary>
-      <div className="mt-3 flex flex-col items-start gap-5">
-        {self ? (
-          <Confirm
-            open={dict.removeAdmin}
-            openLabel={fmt(dict.removeAdminFor, name)}
-            warning={dict.removeOwnAdminWarning}
-            confirm={dict.removeOwnAdminConfirm}
-            cancel={dict.cancel}
-            action={changeRole}
-          >
-            {roleFields}
-          </Confirm>
-        ) : (
-          <form action={changeRole}>
-            {roleFields}
-            <Button
-              type="submit"
-              variant="outline"
-              aria-label={fmt(target.isAdmin ? dict.removeAdminFor : dict.makeAdminFor, name)}
-            >
-              {target.isAdmin ? dict.removeAdmin : dict.makeAdmin}
-            </Button>
-          </form>
-        )}
-        {!self && (
-          <Confirm
-            open={dict.remove}
-            openLabel={fmt(dict.removeFor, name)}
-            warning={fmt(dict.removeWarning, name)}
-            confirm={dict.removeConfirm}
-            confirmLabel={fmt(dict.removeConfirmFor, name)}
-            cancel={dict.cancel}
-            action={removeFromClub}
-          >
-            <input type="hidden" name="memberId" value={target.id} />
-          </Confirm>
-        )}
-      </div>
-    </details>
+    <Link
+      href={href}
+      className="flex min-h-11 items-center justify-between gap-3 border-b border-rule py-2 hover:bg-muted/40"
+    >
+      {children}
+      <span aria-hidden className="shrink-0">
+        →
+      </span>
+    </Link>
   );
 }
 
-const summaryClass = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
-
-// A two-step action: the summary opens a box that says what happens, with
-// the real button (filling the box, so a long label wraps) and "Cancel".
-function Confirm({
-  open,
-  openLabel,
-  warning,
-  confirm,
-  confirmLabel,
-  cancel,
-  action,
-  children,
-}: {
-  open: string;
-  openLabel: string;
-  warning: string;
-  confirm: string;
-  confirmLabel?: string;
-  cancel: string;
-  action: (formData: FormData) => Promise<void>;
-  children: ReactNode;
-}) {
-  return (
-    <details className="w-full">
-      <summary aria-label={openLabel} className={cn(buttonVariants({ variant: "outline" }), summaryClass)}>
-        {open}
-      </summary>
-      <form action={action} className="mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-stamp p-3">
-        <p className="break-words">{warning}</p>
-        {children}
-        <Button type="submit" aria-label={confirmLabel} className="h-auto min-h-11 w-full py-2 whitespace-normal">
-          {confirm}
-        </Button>
-        <CancelButton label={cancel} />
-      </form>
-    </details>
-  );
+// The link anyone can join with (admins only: never rendered for anyone
+// else). The origin is the one this request came in on, as the proxy in
+// front tells it; a host that doesn't look like one leaves just the path.
+async function inviteUrl(locale: Locale) {
+  const code = process.env.INVITE_CODE;
+  if (!code) return null;
+  const path = `/${locale}/join/${encodeURIComponent(code)}`;
+  const h = await headers();
+  const host = h.get("x-forwarded-host")?.split(",")[0].trim() ?? h.get("host");
+  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() ?? "http";
+  if (!host || !/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) || !/^https?$/.test(proto)) return path;
+  return `${proto}://${host}${path}`;
 }
+

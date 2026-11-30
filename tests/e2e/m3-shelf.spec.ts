@@ -69,11 +69,10 @@ test("the Books screen splits books by month", async () => {
 
 test("the Club screen shows where everyone is this month", async () => {
   await iria.getByRole("link", { name: "Club", exact: true }).click();
-  await expect(iria.getByRole("listitem").filter({ hasText: "Iria" }).first()).toContainText("Made in Galiza");
-  await expect(iria.getByRole("listitem").filter({ hasText: "Iria" }).first()).toContainText("cap. 4");
-  await expect(iria.getByRole("listitem").filter({ hasText: "Brais" }).first()).toContainText(
-    "No lee ningún libro de este mes.",
-  );
+  // One block per book of the month, with home's timeline; Brais left it.
+  const book = iria.getByRole("article").filter({ has: iria.getByRole("link", { name: "Made in Galiza" }) });
+  await expect(book.getByRole("img", { name: "Por dónde vamos: Iria (tú), cap. 4" })).toBeVisible();
+  await expect(iria.getByText(/^Este mes no leen: .*Brais/)).toBeVisible();
 });
 
 test("someone who doesn't read a book can choose to see all of it, with spoilers", async ({ browser }) => {

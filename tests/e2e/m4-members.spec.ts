@@ -18,24 +18,17 @@ let beaId: string;
 let carlosId: string;
 let bookId: string;
 
-// A member's row on the Club screen (not the nested rows of their books).
+// A member's row on the Club screen or on "Gestionar miembros".
 const row = (page: Page, name: string) =>
   page.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
-const manage = (page: Page, name: string) => page.getByLabel(`Gestionar a ${name}`, { exact: true });
 const adminLabel = (page: Page, name: string) => row(page, name).getByText("admin", { exact: true });
-
-// Opens a member's "Gestionar" disclosure, unless it already is.
-async function openManage(page: Page, name: string) {
-  const summary = manage(page, name);
-  const open = await summary.locator("xpath=..").evaluate((d) => (d as HTMLDetailsElement).open);
-  if (!open) await summary.click();
-}
+const forbidden = (page: Page) => page.getByText("Solo quien administra el club puede hacer esto.");
 
 // The hidden field naming the Server Action of the form whose text
 // contains `marker`, as a browser without JavaScript would post it. Read
 // from the server-rendered HTML: hydration drops those fields.
 async function actionField(page: Page, marker: string) {
-  const html = await (await page.request.get("/es/club")).text();
+  const html = await (await page.request.get("/es/club/members")).text();
   const form = html.split("<form").find((f) => f.includes(marker));
   const name = form?.match(/name="(\$ACTION_ID_\w+)"/)?.[1];
   expect(name).toBeTruthy();
@@ -63,14 +56,13 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test("an admin makes a member admin and turns them back into a member", async () => {
+  // The Club screen only lists members; managing them is a page of its own.
   await ana.goto("/es/club");
+  await expect(ana.getByRole("button", { name: "Hacer admin a Bea" })).toHaveCount(0);
+  await ana.getByRole("link", { name: "Gestionar miembros" }).click();
   await expect(adminLabel(ana, "Bea")).toHaveCount(0);
-  // The controls wait behind "Gestionar", one per member.
-  await expect(ana.getByRole("button", { name: "Hacer admin a Bea" })).toBeHidden();
-  await openManage(ana, "Bea");
   await ana.getByRole("button", { name: "Hacer admin a Bea" }).click();
   await expect(adminLabel(ana, "Bea")).toBeVisible();
-  await openManage(ana, "Bea");
   await ana.getByRole("button", { name: "Quitar el rol de admin a Bea" }).click();
   await expect(adminLabel(ana, "Bea")).toHaveCount(0);
 });
@@ -78,27 +70,25 @@ test("an admin makes a member admin and turns them back into a member", async ()
 test("the last admin can't be demoted; with another admin they can step down after confirming", async () => {
   // Ana is the only admin: nothing to manage on her own row, and she can't
   // remove herself here (that's "leave" in Me).
-  await expect(manage(ana, "Ana")).toHaveCount(0);
+  await expect(ana.getByLabel("Quitar el rol de admin a Ana", { exact: true })).toHaveCount(0);
 
-  await openManage(ana, "Bea");
   await ana.getByRole("button", { name: "Hacer admin a Bea" }).click();
-  await openManage(ana, "Ana");
   await expect(ana.getByLabel("Quitar del club a Ana", { exact: true })).toHaveCount(0);
   await ana.getByLabel("Quitar el rol de admin a Ana", { exact: true }).click();
   await expect(ana.getByText("Solo otra persona admin podrá devolverte el rol.", { exact: false })).toBeVisible();
   await ana.getByRole("button", { name: "Sí, quitarme el rol de admin" }).click();
-  // Ana is a plain member now: no admin controls anywhere.
-  await expect(ana.getByLabel(/^Gestionar a /)).toHaveCount(0);
+  // Ana is a plain member now: the page is for admins only.
+  await expect(forbidden(ana)).toBeVisible();
+  await expect(ana.getByRole("button", { name: /^Hacer admin a / })).toHaveCount(0);
 
   // Bea, now the only admin, gives the role back and steps down.
-  await bea.goto("/es/club");
-  await expect(manage(bea, "Bea")).toHaveCount(0);
-  await openManage(bea, "Ana");
+  await bea.goto("/es/club/members");
+  await expect(bea.getByLabel("Quitar el rol de admin a Bea", { exact: true })).toHaveCount(0);
   await bea.getByRole("button", { name: "Hacer admin a Ana" }).click();
-  await openManage(bea, "Bea");
   await bea.getByLabel("Quitar el rol de admin a Bea", { exact: true }).click();
   await bea.getByRole("button", { name: "Sí, quitarme el rol de admin" }).click();
-  await expect(bea.getByLabel(/^Gestionar a /)).toHaveCount(0);
+  await expect(forbidden(bea)).toBeVisible();
+  await bea.goto("/es/club");
   await expect(adminLabel(bea, "Ana")).toBeVisible();
 });
 
@@ -106,21 +96,21 @@ test("a forged request from a non-admin changes nothing", async () => {
   const roleField = await actionField(ana, 'aria-label="Hacer admin a Carlos"');
   const removeField = await actionField(ana, 'aria-label="Sí, quitar del club a Carlos"');
   const post = (page: Page, multipart: Record<string, string>) =>
-    page.request.post("/es/club", { multipart, headers: { Origin: BASE_URL } });
+    page.request.post("/es/club/members", { multipart, headers: { Origin: BASE_URL } });
 
   // Bea, not an admin, posts the forms straight to the server.
   await post(bea, { [roleField]: "", memberId: beaId, admin: "1" });
   await post(bea, { [removeField]: "", memberId: carlosId });
-  await ana.goto("/es/club");
+  await ana.goto("/es/club/members");
   await expect(adminLabel(ana, "Bea")).toHaveCount(0);
   await expect(row(ana, "Carlos")).toBeVisible();
 
   // The same request from an admin does go through.
   await post(ana, { [roleField]: "", memberId: carlosId, admin: "1" });
-  await ana.goto("/es/club");
+  await ana.goto("/es/club/members");
   await expect(adminLabel(ana, "Carlos")).toBeVisible();
   await post(ana, { [roleField]: "", memberId: carlosId, admin: "0" });
-  await ana.goto("/es/club");
+  await ana.goto("/es/club/members");
   await expect(adminLabel(ana, "Carlos")).toHaveCount(0);
 });
 
@@ -128,8 +118,7 @@ test("removing a member logs them out and hides them, but keeps what they wrote"
   await carlos.goto("/es");
   await expect(carlos.getByRole("heading", { name: "Así se usa" })).toHaveCount(0);
 
-  await ana.goto("/es/club");
-  await openManage(ana, "Carlos");
+  await ana.goto("/es/club/members");
   const confirm = ana.getByRole("button", { name: "Sí, quitar del club a Carlos" });
   await expect(confirm).toBeHidden();
   // "Cancelar" closes the confirmation.
@@ -222,8 +211,7 @@ test("two admins removing each other at once leave one admin in the club", async
     [fer, "Gael"],
     [gael, "Fer"],
   ] as const) {
-    await page.goto("/es/club");
-    await openManage(page, other);
+    await page.goto("/es/club/members");
     await page.getByLabel(`Quitar del club a ${other}`, { exact: true }).click();
   }
   const confirms = [
