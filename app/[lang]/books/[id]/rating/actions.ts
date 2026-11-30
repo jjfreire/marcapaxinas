@@ -1,6 +1,6 @@
 "use server";
 
-import { eq, isNull, and } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ import { getClub } from "@/lib/data";
 import { idSchema } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
+import { notifyRevealed, revealIfAllRated } from "./reveal";
 import { ratingState } from "./state";
 
 // Every action re-reads the session (and the admin role for the reveal)
@@ -29,33 +30,27 @@ export async function rateBook(_prev: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, score } = parsed.data;
 
-  let result: FormState;
+  let result: FormState & { revealed?: boolean };
   try {
     result = await db.transaction(async (tx) => {
-      const state = await ratingState(bookId, member.id, club.timeZone, tx);
+      const state = await ratingState(bookId, member.id, club.timeZone, new Date(), tx);
       if (!state || !state.canRate) return { error: state?.revealed ? "revealed" : "notAllowed" };
       const later = state.canRate === "later";
       await tx
         .insert(ratings)
         .values({ memberId: member.id, bookId, score, later })
         .onConflictDoUpdate({ target: [ratings.memberId, ratings.bookId], set: { score, later } });
-      if (!later) {
-        // The last club rater's score reveals it.
-        const after = await ratingState(bookId, member.id, club.timeZone, tx);
-        if (after && after.rated >= after.raters) {
-          await tx
-            .update(books)
-            .set({ ratingsRevealedAt: new Date() })
-            .where(and(eq(books.id, bookId), isNull(books.ratingsRevealedAt)));
-        }
-      }
-      return { ok: true, nonce: Date.now() };
+      // The last club rater's score reveals it.
+      const revealed = !later && (await revealIfAllRated(tx, bookId, club.timeZone));
+      return { ok: true, nonce: Date.now(), revealed };
     });
   } catch {
     return { error: "notSaved" };
   }
+  // Everyone reading it hears, the last rater included.
+  if (result.revealed) await notifyRevealed(bookId, null);
   if (result.ok) refresh();
-  return result;
+  return { ok: result.ok, nonce: result.nonce, error: result.error };
 }
 
 // An admin reveals it before everyone has rated, once there is a score.
@@ -66,13 +61,16 @@ export async function revealRatings(formData: FormData) {
   const parsed = z.object({ bookId: idSchema }).safeParse(formValues(formData));
   if (!parsed.success) return;
   const { bookId } = parsed.data;
-  await db.transaction(async (tx) => {
-    const state = await ratingState(bookId, admin.id, club.timeZone, tx);
-    if (!state || state.revealed || state.clubRatings === 0) return;
-    await tx
+  const revealed = await db.transaction(async (tx) => {
+    const state = await ratingState(bookId, admin.id, club.timeZone, new Date(), tx);
+    if (!state || state.revealed || state.clubRatings === 0) return false;
+    const done = await tx
       .update(books)
       .set({ ratingsRevealedAt: new Date() })
-      .where(and(eq(books.id, bookId), isNull(books.ratingsRevealedAt)));
+      .where(and(eq(books.id, bookId), isNull(books.ratingsRevealedAt)))
+      .returning({ id: books.id });
+    return done.length > 0;
   });
+  if (revealed) await notifyRevealed(bookId, admin.id);
   refresh();
 }

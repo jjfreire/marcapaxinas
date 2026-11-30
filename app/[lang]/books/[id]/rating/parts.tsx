@@ -12,15 +12,15 @@ import { formatScore } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
 import { rateBook, revealRatings } from "./actions";
-import type { RatingState } from "./state";
+import type { RatingRow, RatingState } from "./state";
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // "Valoración", on top of a book's notes (M6, decided 2026-11-27), only
 // for club readings. Blind until every club rater has rated or an admin
 // reveals it: until then everyone sees only how many have rated, and each
-// rater their own score. Then the club's rating as a thermometer, and the
-// later readings' apart.
+// rater their own score. Then the club's rating as a thermometer and who
+// gave what, with the later readings apart (also by name).
 export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingState }) {
   const { book, member, dict, locale } = ctx;
   const r = dict.ratings;
@@ -34,7 +34,9 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
       {!state.revealed ? (
         <>
           <p>
-            {fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
+            {state.rated === 0
+              ? r.ratedNone
+              : fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
           </p>
           <p className="text-sm text-muted-foreground">{r.blindHint}</p>
         </>
@@ -63,13 +65,13 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
               })}
             </p>
           )}
+          <Who title={r.whoClub} rows={state.club} />
+          <Who title={r.whoLater} rows={state.later} />
         </>
       )}
       <Mine state={state} dict={dict} />
+      {state.note && <p className="text-sm text-muted-foreground">{r[state.note]}</p>}
       {state.canRate && <ScoreForm state={state} dict={dict} />}
-      {state.revealed && !state.mine && !state.canRate && state.readingUnfinished && (
-        <p className="text-sm text-muted-foreground">{r.finishToRate}</p>
-      )}
       {!state.revealed && member.isAdmin && state.clubRatings > 0 && <Reveal bookId={book.id} dict={dict} />}
     </section>
   );
@@ -79,11 +81,35 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
 // changeable any time as a later reading.
 function Mine({ state, dict }: { state: RatingState; dict: Dictionary }) {
   const r = dict.ratings;
-  if (!state.mine) {
-    return state.canRate === "later" ? <p className="text-sm text-muted-foreground">{r.rateLater}</p> : null;
-  }
-  const template = !state.revealed ? r.yourScore : state.mine.later ? r.yourLaterScore : r.yourClubScore;
+  if (!state.mine) return null;
+  const template = state.mine.later
+    ? r.yourLaterScore
+    : !state.revealed && state.canRate
+      ? r.yourScore
+      : r.yourClubScore;
   return <p className="font-medium">{fmt(template, { score: state.mine.score })}</p>;
+}
+
+// After the reveal, who gave what (like a vote's stamps): ruled lines,
+// your own name in stamp.
+function Who({ title, rows }: { title: string; rows: RatingRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{title}</h3>
+      <ul className="border-y border-rule">
+        {rows.map((row, i) => (
+          <li key={i} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 last:border-b-0">
+            <span className={cn(row.mine && "font-bold text-stamp")}>
+              {row.avatar && <span aria-hidden>{row.avatar} </span>}
+              {row.name}
+            </span>
+            <span className="font-bold tabular-nums">{row.score}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 // Ten native radios drawn as stamps: the one you pick is stamped.
@@ -119,7 +145,9 @@ function ScoreForm({ state, dict }: { state: RatingState; dict: Dictionary }) {
               <span
                 className={cn(
                   "pointer-events-none flex h-12 items-center justify-center rounded-sm border-[1.5px] border-foreground bg-card text-lg font-bold tabular-nums",
-                  "peer-checked:border-stamp peer-checked:bg-stamp peer-checked:text-stamp-foreground peer-checked:motion-safe:-rotate-3",
+                  // Not by colour alone: the picked one also gets a
+                  // second ink frame (and a tilt, with motion allowed).
+                  "peer-checked:border-stamp peer-checked:bg-stamp peer-checked:text-stamp-foreground peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-foreground peer-checked:motion-safe:-rotate-3",
                   "peer-focus-visible:ring-3 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background",
                 )}
               >
@@ -143,12 +171,14 @@ function Reveal({ bookId, dict }: { bookId: string; dict: Dictionary }) {
       >
         {r.reveal}
       </summary>
-      <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+      <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-destructive p-3">
         <p>{r.revealWarning}</p>
         <div className="flex flex-wrap gap-3">
           <RefreshForm action={revealRatings}>
             <input type="hidden" name="bookId" value={bookId} />
-            <Button type="submit">{r.revealConfirm}</Button>
+            <Button type="submit" variant="destructive">
+              {r.revealConfirm}
+            </Button>
           </RefreshForm>
           <CancelButton label={r.keep} />
         </div>

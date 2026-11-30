@@ -59,5 +59,7 @@ export function notificationText(
       return fmt(n.progressStale, { title });
     case "clubQuiet":
       return fmt(n.clubQuiet, { title });
+    case "ratingsRevealed":
+      return fmt(n.ratingsRevealed, { title });
   }
 }

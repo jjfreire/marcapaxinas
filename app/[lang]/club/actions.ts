@@ -6,6 +6,8 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { removeMember, setAdmin } from "@/lib/members";
 
+import { recheckReveals } from "../books/[id]/rating/reveal";
+
 // Admin controls on the Club screen. Each one re-checks the session and
 // the admin role; lib/members.ts re-checks the invariants (one admin
 // remains, nobody removes themselves here). A refused change just
@@ -24,6 +26,9 @@ export async function changeRole(formData: FormData) {
 export async function removeFromClub(formData: FormData) {
   const admin = await requireAdmin();
   const parsed = removeSchema.safeParse(Object.fromEntries(formData));
-  if (admin && parsed.success) await removeMember(admin.id, parsed.data.memberId);
+  if (admin && parsed.success && (await removeMember(admin.id, parsed.data.memberId))) {
+    // Their scores may have been the only ones missing.
+    await recheckReveals({ memberId: parsed.data.memberId });
+  }
   refresh();
 }

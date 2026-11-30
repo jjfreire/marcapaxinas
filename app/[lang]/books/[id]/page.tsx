@@ -5,7 +5,7 @@ import { AheadMarker, NewMark, positionLabel } from "@/components/discussion";
 import { fmt } from "@/i18n/config";
 import { plural } from "@/lib/format";
 import { bookPage, IndexRow } from "@/lib/book-page";
-import { countAhead, listNotePositions } from "@/lib/discussion";
+import { countAhead, listNotePositions, renderNow } from "@/lib/discussion";
 import { newNotesByPosition } from "@/lib/news";
 import { countReflections } from "@/lib/reflections";
 
@@ -33,7 +33,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
       countAhead(book.id, progress),
       newNotesByPosition(book.id, ctx.member.id, progress, ctx.since),
       reflectionsAhead(ctx),
-      ratingState(book.id, ctx.member.id, ctx.club.timeZone),
+      renderNow().then((now) => ratingState(book.id, ctx.member.id, ctx.club.timeZone, now)),
     ]);
     // The reflections block shows (and the notes get their own heading
     // under it) for someone at the end who reads the book, or when there

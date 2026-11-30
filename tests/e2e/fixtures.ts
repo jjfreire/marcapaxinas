@@ -198,3 +198,22 @@ export async function revealRatings(bookId: string) {
   await ready;
   await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
 }
+
+// The reader stopped reading the book (left it) just now.
+export async function setLeft(memberId: string, bookId: string) {
+  await ready;
+  await db.execute({
+    sql: "UPDATE progress SET left_at = unixepoch() WHERE member_id = ? AND book_id = ?",
+    args: [memberId, bookId],
+  });
+}
+
+// When a reader joined a book, as stored.
+export async function joinedAt(memberId: string, bookId: string): Promise<Date> {
+  await ready;
+  const r = await db.execute({
+    sql: "SELECT joined_at FROM progress WHERE member_id = ? AND book_id = ?",
+    args: [memberId, bookId],
+  });
+  return new Date(Number(r.rows[0].joined_at) * 1000);
+}
