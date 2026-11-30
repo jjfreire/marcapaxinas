@@ -1,9 +1,9 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { members, progress } from "@/db/schema";
+import { books, club, members, progress } from "@/db/schema";
 import { nextMonth } from "@/lib/format";
 import { wallToInstant } from "@/lib/zoned";
 
@@ -22,14 +22,17 @@ export function monthEndsAt(month: string, zone: string): Date {
 }
 
 type BookRef = { id: string; month: string };
+// The database, or a transaction: the rating actions re-check the club's
+// readers inside their write transaction.
+type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // Who read each book with the club: joined by the end of its month and
 // didn't leave before it ended (removed members included: they read it
 // then). Positions and who reads what are not content.
-export async function clubReadersOf(list: BookRef[], zone: string): Promise<Map<string, string[]>> {
+export async function clubReadersOf(list: BookRef[], zone: string, conn: Db = db): Promise<Map<string, string[]>> {
   const out = new Map(list.map((b) => [b.id, [] as string[]]));
   if (list.length === 0) return out;
-  const rows = await db
+  const rows = await conn
     .select({ bookId: progress.bookId, memberId: progress.memberId, joinedAt: progress.joinedAt, leftAt: progress.leftAt })
     .from(progress)
     .where(inArray(progress.bookId, list.map((b) => b.id)));
@@ -43,19 +46,35 @@ export async function clubReadersOf(list: BookRef[], zone: string): Promise<Map<
 
 // Whether each book counts as read by the club (or, while its month
 // runs, already has enough readers to).
-export async function clubReadings(list: BookRef[], zone: string): Promise<Map<string, boolean>> {
-  const readers = await clubReadersOf(list, zone);
+export async function clubReadings(list: BookRef[], zone: string, conn: Db = db): Promise<Map<string, boolean>> {
+  const readers = await clubReadersOf(list, zone, conn);
   return new Map([...readers].map(([id, ids]) => [id, ids.length >= CLUB_MIN_READERS]));
 }
 
 // The club readers who still read the book and are still in the club:
 // whose blind ratings the reveal waits for.
-export async function clubRaters(book: BookRef, zone: string): Promise<string[]> {
+export async function clubRaters(book: BookRef, zone: string, conn: Db = db): Promise<string[]> {
   const end = monthEndsAt(book.month, zone);
-  const rows = await db
+  const rows = await conn
     .select({ id: progress.memberId })
     .from(progress)
     .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
     .where(and(eq(progress.bookId, book.id), lt(progress.joinedAt, end), isNull(progress.leftAt)));
   return rows.map((r) => r.id);
+}
+
+// `joined_at` for an upsert that (re)joins `bookId`: rejoining after
+// leaving within the book's month counts as joining now (decided
+// 2026-11-27), or someone who left in October and came back in December
+// would count as an October reader. Someone who left after the month
+// ended had read it with the club, and keeps counting.
+export async function rejoinedAt(bookId: string, now: Date) {
+  const [[book], [row]] = await Promise.all([
+    db.select({ month: books.month }).from(books).where(eq(books.id, bookId)),
+    db.select({ zone: club.timeZone }).from(club).limit(1),
+  ]);
+  const seconds = (d: Date) => Math.floor(d.getTime() / 1000);
+  if (!book) return sql`${progress.joinedAt}`;
+  const end = seconds(monthEndsAt(book.month, row?.zone ?? "UTC"));
+  return sql`CASE WHEN ${progress.leftAt} IS NOT NULL AND ${progress.leftAt} < ${end} THEN ${seconds(now)} ELSE ${progress.joinedAt} END`;
 }

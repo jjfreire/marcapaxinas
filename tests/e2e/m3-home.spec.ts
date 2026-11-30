@@ -107,16 +107,17 @@ test("finishing a book takes it off home", async () => {
   await expect(olalla.getByRole("heading", { name: "A esmorga" })).toHaveCount(0);
   await expect(card(olalla, "Sempre en Galiza")).toBeVisible();
 
-  // Still on the Books screen, under "My books", stamped as finished.
+  // Still on the Books screen, on my shelf (M6: as a spine).
   await olalla.getByRole("link", { name: "Libros", exact: true }).click();
-  await expect(olalla.getByRole("link", { name: "Mis libros" })).toHaveAttribute("aria-current", "page");
-  await expect(olalla.getByRole("listitem").filter({ hasText: "A esmorga" })).toContainText("Terminado");
+  await expect(olalla.getByRole("link", { name: "La mía" })).toHaveAttribute("aria-current", "page");
+  await expect(olalla.getByRole("button", { name: /^A esmorga,/ })).toBeVisible();
 });
 
 test("a book marked finished by mistake goes back from its page, and onto home again", async () => {
   // Last month's book, finished, no meetup: home no longer shows it, so
   // its own page is where progress changes.
-  await olalla.getByRole("link", { name: /A esmorga/ }).click();
+  await olalla.getByRole("button", { name: /^A esmorga,/ }).click();
+  await olalla.getByRole("article", { name: "A esmorga" }).getByRole("link", { name: "Ir a la conversación" }).click();
   await expect(olalla.getByRole("heading", { level: 1, name: "A esmorga" })).toBeVisible();
   const change = olalla.getByRole("button", { name: "Cambiar", exact: true });
   await expect(change).toHaveAttribute("aria-expanded", "false");
@@ -153,7 +154,7 @@ test("a book finished before its meetup stays on home until the meetup", async (
   await expect(olalla.getByRole("heading", { level: 2, name: "Mis lecturas (1)" })).toBeVisible();
   // The way to the club's whole shelf.
   await olalla.getByRole("link", { name: "Ver todos los libros del club" }).click();
-  await expect(olalla.getByRole("link", { name: "Todos" })).toHaveAttribute("aria-current", "page");
+  await expect(olalla.getByRole("link", { name: "La del club" })).toHaveAttribute("aria-current", "page");
 });
 
 test("15 readers (14 on cap. 5, 1 neighbour on cap. 6) show TÚ, '+13' and 'X'", async ({ browser }) => {

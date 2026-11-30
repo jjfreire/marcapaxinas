@@ -44,13 +44,15 @@ test("the Books screen splits books by month", async () => {
   // toBeHidden, not toHaveCount(0): Next keeps the page just left (home,
   // which names Fariña as the next book) hidden in the DOM.
   await expect(iria.getByText("Fariña")).toBeHidden();
-  await iria.getByRole("link", { name: "Todos", exact: true }).click();
+  await iria.getByRole("link", { name: "La del club", exact: true }).click();
   const section = (name: string) => iria.locator("section").filter({ has: iria.getByRole("heading", { name }) });
   await expect(section("En curso")).toContainText("Made in Galiza");
   await expect(section("Próximos")).toContainText("Nadie lo lee aún");
   await expect(section("Próximos")).toContainText("Fariña");
-  await expect(section("Leídos")).toContainText("Os Eoas");
   await expect(section("En curso")).not.toContainText("Fariña");
+  // Last month's book nobody read isn't a club reading: not on the
+  // club's shelf (M6).
+  await expect(section("Leídos en el club")).not.toContainText("Os Eoas");
 
   // A book's pages belong to Books in the bottom navigation. Wait for the
   // book page itself: "Libros" is marked on the shelf we came from too, so

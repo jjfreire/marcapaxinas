@@ -84,7 +84,15 @@ function Home() {
             </p>
           ) : (
             home.reading.map((book) => (
-              <BookCard key={book.id} book={book} me={member.id} news={news.get(book.id) ?? 0} dict={dict} locale={locale} />
+              <BookCard
+                key={book.id}
+                book={book}
+                me={member.id}
+                news={news.get(book.id) ?? 0}
+                lonely={isLonely(book, month)}
+                dict={dict}
+                locale={locale}
+              />
             ))
           )}
         </HomeSection>
@@ -110,13 +118,13 @@ function Home() {
             dict={dict}
           >
             {home.toJoin.map((book) => (
-              <JoinCard key={book.id} book={book} dict={dict} locale={locale} />
+              <JoinCard key={book.id} book={book} lonely={isLonely(book, month)} dict={dict} locale={locale} />
             ))}
           </HomeSection>
         )}
         {home.thisMonthCount === 0 && <p className="text-muted-foreground">{dict.home.noBookThisMonth}</p>}
         {/* Always there, so the club's whole shelf is never hard to find. */}
-        <Link href={`/${locale}/books?tab=all`} className={cn(buttonVariants({ variant: "link" }), "self-start px-0")}>
+        <Link href={`/${locale}/books?tab=club`} className={cn(buttonVariants({ variant: "link" }), "self-start px-0")}>
           {dict.home.seeAllBooks}
         </Link>
         {home.next && (
@@ -176,12 +184,14 @@ function BookCard({
   book,
   me,
   news,
+  lonely,
   dict,
   locale,
 }: {
   book: HomeBook & { position: number };
   me: string;
   news: number;
+  lonely: boolean;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -199,6 +209,7 @@ function BookCard({
         <div className="mt-1 h-0.5 bg-stamp" aria-hidden />
       </header>
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
+      <LonelyLine lonely={lonely} dict={dict} />
       <MeetingLine book={book} dict={dict} locale={locale} />
       <ProgressForm book={book} mine={book.position} dict={dict} locale={locale} memberId={me} />
       <NewsLine count={news} dict={dict} />
@@ -310,7 +321,7 @@ function MeetingLine({ book, dict, locale }: { book: Book; dict: Dictionary; loc
 // A book of this month I don't read: who reads it, and "Me apunto". A
 // dashed card-edge border instead of the stacked edge: not in my drawer
 // yet. It echoes the button's dashed stamp without a second patch of red.
-function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; locale: Locale }) {
+function JoinCard({ book, lonely, dict, locale }: { book: HomeBook; lonely: boolean; dict: Dictionary; locale: Locale }) {
   const titleId = `join-${book.id}`;
   const shown = book.readers.slice(0, 6);
   return (
@@ -339,6 +350,7 @@ function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; lo
         )}
         <span className="text-sm text-muted-foreground">{readers(dict, book.readers.length)}</span>
       </div>
+      <LonelyLine lonely={lonely} dict={dict} />
       <form action={joinBook} className="mt-1">
         <input type="hidden" name="bookId" value={book.id} />
         <Button type="submit" variant="stamp" size="lg" aria-describedby={titleId}>
@@ -347,6 +359,17 @@ function JoinCard({ book, dict, locale }: { book: HomeBook; dict: Dictionary; lo
       </form>
     </article>
   );
+}
+
+// A book of this month with a single reader isn't a club reading yet: it
+// needs another one by the end of its month (M6, decided 2026-11-27).
+function isLonely(book: HomeBook, month: string) {
+  return book.month === month && book.readers.length === 1;
+}
+
+function LonelyLine({ lonely, dict }: { lonely: boolean; dict: Dictionary }) {
+  if (!lonely) return null;
+  return <p className="text-sm text-muted-foreground">{dict.shelves.needsAnotherReader}</p>;
 }
 
 function readers(dict: Dictionary, count: number) {

@@ -29,6 +29,7 @@ export const categoryOf: Record<Kind, Category> = {
   voteTomorrow: "reminders",
   progressStale: "reminders",
   clubQuiet: "reminders",
+  ratingsRevealed: "books",
 };
 
 export type Notice = {

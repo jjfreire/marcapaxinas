@@ -9,6 +9,7 @@ import { books, notifications, progress, spoilerPeeks } from "@/db/schema";
 import { dictionaries } from "@/i18n/all";
 import { defaultLocale, locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
+import { rejoinedAt } from "@/lib/club-reading";
 import { countUnlocked, unlockNotice, type UnlockNotice } from "@/lib/unlock";
 
 const schema = z.object({
@@ -58,8 +59,8 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
     .values({ memberId: member.id, bookId, position, finishedAt: position < book.length ? null : now })
     .onConflictDoUpdate({
       target: [progress.memberId, progress.bookId],
-      // Marking progress also (re)joins the book (`joinedAt` stays).
-      set: { position, updatedAt: now, leftAt: null, finishedAt },
+      // Marking progress also (re)joins the book (rejoining counts as now).
+      set: { position, updatedAt: now, leftAt: null, finishedAt, joinedAt: await rejoinedAt(bookId, now) },
     });
   // Moving back: an unread "N new in X" may count things now ahead of
   // the reader, so it goes (the "new" marks on the book still show).

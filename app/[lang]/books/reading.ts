@@ -7,6 +7,9 @@ import { z } from "zod";
 import { db } from "@/db";
 import { books, progress, spoilerPeeks } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
+import { rejoinedAt } from "@/lib/club-reading";
+
+import { recheckReveals } from "./[id]/rating/reveal";
 
 // Joining and leaving a book ("Apúntome"). Anyone in the club can join any
 // book; leaving keeps the position and everything the member wrote.
@@ -28,7 +31,10 @@ export async function joinBook(formData: FormData) {
   await db
     .insert(progress)
     .values({ memberId: member.id, bookId })
-    .onConflictDoUpdate({ target: [progress.memberId, progress.bookId], set: { leftAt: null } });
+    .onConflictDoUpdate({
+      target: [progress.memberId, progress.bookId],
+      set: { leftAt: null, joinedAt: await rejoinedAt(bookId, new Date()) },
+    });
   await clearPeek(member.id, bookId);
   refresh();
 }
@@ -43,6 +49,8 @@ export async function leaveBook(formData: FormData) {
     .update(progress)
     .set({ leftAt: new Date() })
     .where(and(eq(progress.memberId, member.id), eq(progress.bookId, bookId)));
+  // Their score may have been the only one missing.
+  await recheckReveals({ bookIds: [bookId] });
   // Leaving never starts with the whole book visible: a choice made from a
   // stale tab while joining would otherwise survive.
   await clearPeek(member.id, bookId);
