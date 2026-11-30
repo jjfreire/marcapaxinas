@@ -25,7 +25,7 @@ export function Title({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 items-start gap-1">
         {back && <BackLink {...back} />}
         <h1 className="min-w-0 font-serif text-[2rem] leading-tight font-bold break-words">{children}</h1>
       </div>
@@ -41,7 +41,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       aria-label={label}
-      className="-ml-2.5 grid size-11 shrink-0 place-items-center rounded-sm text-xl hover:bg-muted active:bg-muted"
+      className="-ml-2.5 grid size-11 shrink-0 place-items-center rounded-sm text-2xl hover:bg-muted active:bg-muted"
     >
       <span aria-hidden>←</span>
     </Link>

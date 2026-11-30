@@ -91,13 +91,12 @@ export function bookPage(
     const nothingToShow = !full.isReader && !full.peeking && full.progress === 0;
     return (
       <>
-        <BookHeader {...full} />
+        <BookHeader {...full} back={backTarget(back, book.id, ctx.dict, ctx.locale)} />
         {!nothingToShow && (
           <>
             <BookBar
               book={book}
               tab={tab}
-              back={back}
               news={await countNews(book.id, ctx.member.id, full.progress, visits)}
               dict={ctx.dict}
               locale={ctx.locale}
@@ -114,37 +113,39 @@ export function bookPage(
   });
 }
 
-// One 44px row that sticks to the top: "←" back, then the tabs, on the
-// ink line. Paper behind it so the page doesn't show through. Its height
+// One 44px row that sticks to the top: the tabs, on the ink line (the
+// way back is next to the title, 2026-11-30). Paper behind it so the page doesn't show through. Its height
 // is covered by `scroll-padding-top` on <html> (globals.css), so focus
 // and anchors land below it.
 function BookBar({
   book,
   tab,
-  back,
   news,
   dict,
   locale,
 }: {
   book: Book;
   tab: Tab;
-  back: Back;
   news: Record<Tab, number>;
   dict: Dictionary;
   locale: Locale;
 }) {
-  const base = `/${locale}/books/${book.id}`;
-  const target = {
+  return (
+    <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
+      <Tabs book={book} tab={tab} news={news} dict={dict} locale={locale} />
+    </div>
+  );
+}
+
+// Where "←" goes: a tab's own page back to Books, a chapter's notes back
+// to the notes, a character back to the characters.
+function backTarget(back: Back, bookId: string, dict: Dictionary, locale: Locale) {
+  const base = `/${locale}/books/${bookId}`;
+  return {
     books: { href: `/${locale}/books`, label: dict.bookPage.backToBooks },
     notes: { href: base, label: dict.bookPage.backToNotes },
     characters: { href: `${base}/characters`, label: dict.bookPage.backToCharacters },
   }[back];
-  return (
-    <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
-      <BackLink href={target.href} label={target.label} />
-      <Tabs book={book} tab={tab} news={news} dict={dict} locale={locale} />
-    </div>
-  );
 }
 
 // A row of an index (a position with notes, a character): the whole row is
@@ -167,7 +168,16 @@ export function IndexRow({ href, title, detail }: { href: string; title: ReactNo
   );
 }
 
-function BookHeader({ book, progress, isReader, peeking, member, dict, locale }: BookContext) {
+function BookHeader({
+  book,
+  progress,
+  isReader,
+  peeking,
+  member,
+  dict,
+  locale,
+  back,
+}: BookContext & { back: { href: string; label: string } }) {
   const lineClass = "mt-1 flex flex-wrap items-center gap-x-3 text-sm";
   const line = (
     <>
@@ -198,8 +208,14 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
     </Link>
   );
   return (
+    // "←" left of the title, as on every screen below a section (decided
+    // 2026-11-30); the lines under it start where the title does.
     <header className="flex flex-col gap-1">
-      <h1 className="font-serif text-[1.75rem] leading-tight font-bold">{book.title}</h1>
+      <div className="flex items-start gap-1">
+        <BackLink {...back} />
+        <h1 className="min-w-0 font-serif text-[1.75rem] leading-tight font-bold break-words">{book.title}</h1>
+      </div>
+      <div className="flex flex-col gap-1 pl-[2.375rem]">
       <p className="italic">{book.author}</p>
       {/* Two rows by topic: my progress (and, here too, the way to change
           it: a finished book leaves home, and one marked finished by
@@ -234,6 +250,7 @@ function BookHeader({ book, progress, isReader, peeking, member, dict, locale }:
           <NotReading bookId={book.id} dict={dict} />
         </>
       )}
+      </div>
     </header>
   );
 }

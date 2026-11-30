@@ -156,9 +156,9 @@ test("from a character back to the list, and from a tab back to Books", async ()
   await expect(lua).toHaveURL(/\/es\/books$/);
 });
 
-test("with nothing to show, there's no bar", async () => {
+test("with nothing to show, there's no bar, but still the way back", async () => {
   await outsider.goto(url());
   await expect(outsider.getByRole("heading", { name: "No estás leyendo este libro" })).toBeVisible();
-  await expect(outsider.getByRole("link", { name: "Volver a los libros" })).toHaveCount(0);
+  await expect(outsider.getByRole("link", { name: "Volver a los libros" })).toBeVisible();
   await expect(outsider.getByRole("navigation", { name: "Secciones del libro" })).toHaveCount(0);
 });
