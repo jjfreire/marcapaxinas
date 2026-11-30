@@ -174,3 +174,45 @@ export async function cancelVote(voteId: string) {
   await ready;
   await db.execute({ sql: "UPDATE votes SET cancelled_at = unixepoch() WHERE id = ?", args: [voteId] });
 }
+
+// A reader's row as M6 sees it: when they joined, and when they finished
+// (null: not finished). Times are instants; stored as unix seconds.
+export async function setReading(
+  memberId: string,
+  bookId: string,
+  position: number,
+  { joinedAt = new Date(), finishedAt = null }: { joinedAt?: Date; finishedAt?: Date | null } = {},
+) {
+  await ready;
+  const s = (d: Date | null) => (d ? Math.floor(d.getTime() / 1000) : null);
+  await db.execute({
+    sql: `INSERT INTO progress (member_id, book_id, position, joined_at, finished_at) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT (member_id, book_id) DO UPDATE SET position = excluded.position, joined_at = excluded.joined_at,
+        finished_at = excluded.finished_at, left_at = NULL`,
+    args: [memberId, bookId, position, s(joinedAt), s(finishedAt)],
+  });
+}
+
+// The first day of the month `monthOffset` months from now, at noon
+// (local time): an instant safely inside that month.
+export function inMonth(monthOffset: number, day = 2): Date {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + monthOffset, day, 12);
+}
+
+export async function setPickedBy(bookId: string, memberId: string) {
+  await ready;
+  await db.execute({ sql: "UPDATE books SET picked_by = ? WHERE id = ?", args: [memberId, bookId] });
+}
+
+// Ratings already revealed: `[memberId, score, later]` each.
+export async function revealedRatings(bookId: string, scores: [string, number, boolean?][]) {
+  await ready;
+  for (const [memberId, score, later = false] of scores) {
+    await db.execute({
+      sql: "INSERT INTO ratings (member_id, book_id, score, later) VALUES (?, ?, ?, ?)",
+      args: [memberId, bookId, score, later ? 1 : 0],
+    });
+  }
+  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
+}
