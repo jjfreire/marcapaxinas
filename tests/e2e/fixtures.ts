@@ -199,12 +199,12 @@ export async function revealRatings(bookId: string) {
   await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
 }
 
-// The reader stopped reading the book (left it) just now.
-export async function setLeft(memberId: string, bookId: string) {
+// The reader stopped reading the book (left it), at `at` (default: now).
+export async function setLeft(memberId: string, bookId: string, at = new Date()) {
   await ready;
   await db.execute({
-    sql: "UPDATE progress SET left_at = unixepoch() WHERE member_id = ? AND book_id = ?",
-    args: [memberId, bookId],
+    sql: "UPDATE progress SET left_at = ? WHERE member_id = ? AND book_id = ?",
+    args: [Math.floor(at.getTime() / 1000), memberId, bookId],
   });
 }
 

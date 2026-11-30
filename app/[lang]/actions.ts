@@ -43,7 +43,7 @@ export async function setProgress(formData: FormData) {
     .onConflictDoUpdate({
       target: [progress.memberId, progress.bookId],
       // Marking progress also (re)joins the book (rejoining counts as now).
-      set: { position, updatedAt: now, leftAt: null, finishedAt, joinedAt: rejoinedAt(now) },
+      set: { position, updatedAt: now, leftAt: null, finishedAt, joinedAt: await rejoinedAt(bookId, now) },
     });
   // Moving back: an unread "N new in X" may count things now ahead of
   // the reader, so it goes (the "new" marks on the book still show).

@@ -33,7 +33,7 @@ export async function joinBook(formData: FormData) {
     .values({ memberId: member.id, bookId })
     .onConflictDoUpdate({
       target: [progress.memberId, progress.bookId],
-      set: { leftAt: null, joinedAt: rejoinedAt(new Date()) },
+      set: { leftAt: null, joinedAt: await rejoinedAt(bookId, new Date()) },
     });
   await clearPeek(member.id, bookId);
   refresh();

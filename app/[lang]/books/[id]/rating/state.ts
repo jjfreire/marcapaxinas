@@ -11,7 +11,7 @@ export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0]
 
 // Who gave which score: shown once the rating is revealed (decided
 // 2026-11-27, like a vote's stamps), never before.
-export type RatingRow = { name: string; avatar: string | null; score: number; mine: boolean };
+export type RatingRow = { id: string; name: string; avatar: string | null; score: number; mine: boolean };
 
 // Where a book's rating stands for one member (M6, decided 2026-11-27).
 // Before the reveal only the member's own score leaves this function (no
@@ -113,6 +113,7 @@ export async function ratingState(
   }
 
   const shown = (r: (typeof rows)[number]): RatingRow => ({
+    id: r.memberId,
     name: r.name,
     avatar: r.avatar,
     score: r.score,

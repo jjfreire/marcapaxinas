@@ -28,6 +28,7 @@ let caio: Page;
 let dani: Page;
 let eva: Page;
 let fran: Page;
+let gil: Page;
 const ids: Record<string, string> = {};
 let blindBook: string;
 let earlyBook: string;
@@ -74,15 +75,16 @@ test.beforeAll(async ({ browser }) => {
   const d = await newMember(browser, "Dani", { avatar: "🦉" });
   const e = await newMember(browser, "Eva", { avatar: "🐢" });
   const f = await newMember(browser, "Fran", { avatar: "🐙" });
-  [ana, bea, caio, dani, eva, fran] = [a.page, b.page, c.page, d.page, e.page, f.page];
-  Object.assign(ids, { ana: a.id, bea: b.id, caio: c.id, eva: e.id, fran: f.id });
+  const g = await newMember(browser, "Gil", { avatar: "🦀" });
+  [ana, bea, caio, dani, eva, fran, gil] = [a.page, b.page, c.page, d.page, e.page, f.page, g.page];
+  Object.assign(ids, { ana: a.id, bea: b.id, caio: c.id, eva: e.id, fran: f.id, gil: g.id });
   // Three club readers; Caio is still halfway.
   for (const [book, readers] of [
     [blindBook, [a.id, b.id]],
     [earlyBook, [a.id, b.id]],
     [pastBook, [a.id, b.id]],
     [leftBook, [a.id, b.id]],
-    [rejoinBook, [a.id, b.id, f.id]],
+    [rejoinBook, [a.id, b.id, f.id, g.id]],
     [soloBook, [a.id]],
     [upcomingBook, [a.id, b.id]],
   ] as const) {
@@ -142,7 +144,8 @@ test("the last club rater's score reveals it, with who gave what, and the reader
   // (7 + 9 + 6) / 3
   await expect(rating(caio).getByRole("img", { name: "Nota del club: 7,3 de 10" })).toBeVisible();
   await expect(rating(caio).getByText("(3 puntuaciones)")).toBeVisible();
-  await expect(rating(caio).getByText("Tu nota: 6", { exact: true })).toBeVisible();
+  // A club score is in the list now, not on its own line.
+  await expect(rating(caio).getByText(/Tu nota/)).toBeHidden();
   await expect(rating(caio).getByRole("radio")).toHaveCount(0);
   const list = "Quién puso qué en el club";
   await expect(scoreOf(caio, list, "Ana")).toContainText("7");
@@ -224,20 +227,31 @@ test("the last missing rater leaving the book reveals it", async () => {
   await expect((await bell(bea)).getByText("Ya está la valoración de «Camiños de ferro»")).toBeVisible();
 });
 
-test("someone who left and rejoins counts as joining now: a later reader", async () => {
-  await setLeft(ids.fran, rejoinBook);
+test("someone who left in the book's month and rejoins counts as joining now: a later reader", async () => {
+  // Fran left before the book's month ended; Gil after it.
+  const now = new Date();
+  await setLeft(ids.fran, rejoinBook, new Date(now.getFullYear(), now.getMonth(), 1 - 10));
+  await setLeft(ids.gil, rejoinBook, now);
   await fran.goto(`/es/books/${rejoinBook}`);
-  await expect(rating(fran).getByText(/Has dejado de leerlo: si vuelves a apuntarte/)).toBeVisible();
+  await expect(rating(fran).getByText(/^Lo dejaste\. Si vuelves a apuntarte/)).toBeVisible();
   await fran.getByRole("button", { name: "Me apunto" }).click();
   await expect(rating(fran).getByText(/No lo leíste con el club en su mes/)).toBeVisible();
   await expect(rating(fran).getByRole("radio")).toHaveCount(0);
   // Joined now, after its month.
   expect((await joinedAt(ids.fran, rejoinBook)).getTime()).toBeGreaterThan(Date.now() - 60_000);
-  // Ana and Bea alone make the club's rating.
+
+  // Gil read it with the club (he left after its month): rejoining keeps
+  // him a club reader, and he rates with the club.
+  await gil.goto(`/es/books/${rejoinBook}`);
+  await gil.getByRole("button", { name: "Me apunto" }).click();
+  await expect(rating(gil).getByRole("button", { name: "Puntuar" })).toBeVisible();
+  expect((await joinedAt(ids.gil, rejoinBook)).getTime()).toBe(0);
+
+  // Ana, Bea and Gil make the club's rating; Fran doesn't count.
   await ana.goto(`/es/books/${rejoinBook}`);
   await expect(rating(ana).getByText("Aún nadie ha puntuado")).toBeVisible();
   await rate(ana, 7);
-  await expect(rating(ana).getByText("1 de 2 ha puntuado")).toBeVisible();
+  await expect(rating(ana).getByText("1 de 3 ha puntuado")).toBeVisible();
 });
 
 test("no rating for a past book with a single reader, nor before a book's month", async () => {

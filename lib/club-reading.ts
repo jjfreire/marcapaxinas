@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { members, progress } from "@/db/schema";
+import { books, club, members, progress } from "@/db/schema";
 import { nextMonth } from "@/lib/format";
 import { wallToInstant } from "@/lib/zoned";
 
@@ -63,9 +63,18 @@ export async function clubRaters(book: BookRef, zone: string, conn: Db = db): Pr
   return rows.map((r) => r.id);
 }
 
-// `joined_at` for an upsert that (re)joins a book: rejoining after
-// leaving counts as joining now (decided 2026-11-27), or someone who left
-// in October and came back in December would count as an October reader.
-export function rejoinedAt(now: Date) {
-  return sql`CASE WHEN ${progress.leftAt} IS NOT NULL THEN ${Math.floor(now.getTime() / 1000)} ELSE ${progress.joinedAt} END`;
+// `joined_at` for an upsert that (re)joins `bookId`: rejoining after
+// leaving within the book's month counts as joining now (decided
+// 2026-11-27), or someone who left in October and came back in December
+// would count as an October reader. Someone who left after the month
+// ended had read it with the club, and keeps counting.
+export async function rejoinedAt(bookId: string, now: Date) {
+  const [[book], [row]] = await Promise.all([
+    db.select({ month: books.month }).from(books).where(eq(books.id, bookId)),
+    db.select({ zone: club.timeZone }).from(club).limit(1),
+  ]);
+  const seconds = (d: Date) => Math.floor(d.getTime() / 1000);
+  if (!book) return sql`${progress.joinedAt}`;
+  const end = seconds(monthEndsAt(book.month, row?.zone ?? "UTC"));
+  return sql`CASE WHEN ${progress.leftAt} IS NOT NULL AND ${progress.leftAt} < ${end} THEN ${seconds(now)} ELSE ${progress.joinedAt} END`;
 }

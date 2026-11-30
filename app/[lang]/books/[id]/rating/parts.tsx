@@ -81,7 +81,8 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
 // changeable any time as a later reading.
 function Mine({ state, dict }: { state: RatingState; dict: Dictionary }) {
   const r = dict.ratings;
-  if (!state.mine) return null;
+  // After the reveal a club score is in the list of who gave what.
+  if (!state.mine || (state.revealed && !state.mine.later)) return null;
   const template = state.mine.later
     ? r.yourLaterScore
     : !state.revealed && state.canRate
@@ -98,8 +99,8 @@ function Who({ title, rows }: { title: string; rows: RatingRow[] }) {
     <div className="flex flex-col gap-1">
       <h3 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{title}</h3>
       <ul className="border-y border-rule">
-        {rows.map((row, i) => (
-          <li key={i} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 last:border-b-0">
+        {rows.map((row) => (
+          <li key={row.id} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 last:border-b-0">
             <span className={cn(row.mine && "font-bold text-stamp")}>
               {row.avatar && <span aria-hidden>{row.avatar} </span>}
               {row.name}
