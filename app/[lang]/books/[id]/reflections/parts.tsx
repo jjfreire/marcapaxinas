@@ -9,7 +9,7 @@ import { countReflections, listReflections } from "@/lib/reflections";
 import { RichText } from "@/lib/rich-text";
 
 import { createReflection, deleteReflection, editReflection } from "./actions";
-import { FocusWhenMine } from "./focus";
+import { FocusWhenMine, ScrollToHash } from "./focus";
 
 // How many reflections someone who hasn't finished will find at the end:
 // the notes tab says so in its ahead marker (only a number).
@@ -84,6 +84,7 @@ export async function Reflections({ ctx }: { ctx: BookContext }) {
       {isReader && !mine && (
         // Where home's "Leave your final reflection" leads.
         <div id="reflection-write" className="scroll-mt-4">
+          <ScrollToHash targetId="reflection-write" />
           <ComposeReveal label={r.write}>
             <Panel>
               <ComposeForm

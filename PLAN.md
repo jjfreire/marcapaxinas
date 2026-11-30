@@ -94,7 +94,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 ### M6: The meetup and the shelves
 - [x] A book counts as read by the club when at least 2 members read it in its month (`progress.joined_at`); a book of this month with one reader says so on home.
-- [ ] Blind rating 1–10, revealed when every reader has rated or the admin reveals it. Late readers rate too, shown apart from the club's rating.
+- [x] Blind rating 1–10, revealed when every reader has rated or the admin reveals it. Late readers rate too, shown apart from the club's rating.
 - [x] Read books show their ratings (as a thermometer) and quotes (fuel for the December awards).
 - [x] Two shelves on Books: the club's (books it read, one shelf per year by month, with each read book as a drawn spine; tapping one pulls it out to show its card: month, who picked it, the club's rating, quotes, the way to the conversation) and mine (books I finished, by when I finished them: `progress.finished_at`, per member).
 - [x] Reading a club book late: a spine I haven't read invites me to read it now, with how much is waiting for me (counts only).

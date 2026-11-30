@@ -16,6 +16,8 @@ import {
 } from "@/lib/auth";
 import { leaveClub } from "@/lib/members";
 
+import { recheckReveals } from "../books/[id]/rating/reveal";
+
 const LINK_MINUTES = 15;
 const langSchema = z.enum(locales);
 
@@ -57,6 +59,7 @@ export async function leave(formData: FormData) {
   const member = await getCurrentMember();
   if (!member) redirect(`/${lang}`);
   if (!(await leaveClub(member.id))) redirect(`/${lang}/me`);
+  await recheckReveals({ memberId: member.id });
   await endSession();
   redirect(`/${lang}`);
 }
