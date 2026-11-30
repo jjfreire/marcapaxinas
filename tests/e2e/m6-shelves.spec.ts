@@ -123,8 +123,8 @@ test("pulling a spine out shows its card", async () => {
   await expect(book).toHaveAttribute("aria-expanded", "true");
   const card = rosalia.getByRole("article", { name: "Arraianos" });
   await expect(card).toBeVisible();
-  // Focus moves to the card, under the shelf.
-  await expect(rosalia.locator(`#club-card-${arraianos}`)).toBeFocused();
+  // Focus moves to the card, under the shelf, a region named by its title.
+  await expect(rosalia.getByRole("region", { name: "Arraianos" })).toBeFocused();
   await expect(card).toContainText("Lo eligió Rosalía");
   await expect(card.getByRole("img", { name: "Nota del club: 7,5 de 10" })).toBeVisible();
   await expect(card).toContainText("1 lectura más tarde: 9 de 10");
@@ -142,6 +142,17 @@ test("pulling a spine out shows its card", async () => {
   await rosalia.getByRole("button", { name: "Devolverlo al estante" }).filter({ visible: true }).click();
   await expect(rosalia.getByRole("article", { name: "Vello libro" })).toBeHidden();
   await expect(spine(rosalia, "Vello libro")).toBeFocused();
+
+  // Escape puts it back too, from the card or from its open spine.
+  await spine(rosalia, "Vello libro").click();
+  await expect(rosalia.getByRole("region", { name: "Vello libro" })).toBeFocused();
+  await rosalia.keyboard.press("Escape");
+  await expect(rosalia.getByRole("article", { name: "Vello libro" })).toBeHidden();
+  await expect(spine(rosalia, "Vello libro")).toBeFocused();
+  await spine(rosalia, "Vello libro").click();
+  await spine(rosalia, "Vello libro").focus();
+  await rosalia.keyboard.press("Escape");
+  await expect(spine(rosalia, "Vello libro")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("a card's quotes follow the spoiler rule for a member behind", async () => {
@@ -193,6 +204,43 @@ test("the shelf can be shown as a list", async () => {
   await expect(rosalia.getByRole("article", { name: "Arraianos" })).toBeVisible();
   await rosalia.getByRole("button", { name: "Ver como estantería" }).click();
   await expect(spine(rosalia, "Arraianos")).toBeVisible();
+});
+
+test("a full shelf wraps into rows on a wide screen and scrolls sideways on a phone", async ({ browser }) => {
+  const r = await newMember(browser, "Lamas");
+  const c = await newMember(browser, "Carré");
+  for (let i = 1; i <= 12; i++) {
+    const tomo = await newBook(`Tomo ${i}`, 30, { monthOffset: -2 });
+    await setReading(r.id, tomo, 30, { joinedAt: inMonth(-2), finishedAt: inMonth(-2, 20) });
+    await setReading(c.id, tomo, 30, { joinedAt: inMonth(-2) });
+  }
+  const page = r.page;
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/es/books?tab=club");
+  const year = shelf(page, yearOf(-2));
+  await expect(spine(year, "Tomo 12")).toBeVisible();
+  // Measured and laid out in rows (not the phone scroller).
+  await expect(year).not.toHaveAttribute("tabindex", "0");
+  // Every spine inside the column, none clipped, in more than one row.
+  const fit = await year.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const spines = [...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect());
+    return {
+      inside: spines.every((b) => b.left >= box.left - 0.5 && b.right <= box.right + 0.5),
+      rows: new Set(spines.map((b) => Math.round(b.bottom))).size,
+      count: spines.length,
+    };
+  });
+  expect(fit.count).toBeGreaterThanOrEqual(12);
+  expect(fit.inside).toBe(true);
+  expect(fit.rows).toBeGreaterThan(1);
+
+  // On a phone: one row that scrolls, focusable for the keyboard.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(year).toHaveAttribute("tabindex", "0");
+  await year.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => year.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
 test("home says when a book of this month needs another reader", async () => {

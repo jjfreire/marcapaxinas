@@ -1,9 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { and, eq, isNull } from "drizzle-orm";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { db } from "@/db";
+import { progress } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
 
@@ -21,6 +24,16 @@ export async function readNow(formData: FormData) {
   if (!parsed.success) return;
   const { lang, bookId } = parsed.data;
   await joinBook(formData);
+  // Not joined (the book was deleted meanwhile): stay on the shelf rather
+  // than going to a page that isn't there.
+  const joined = await db.$count(
+    progress,
+    and(eq(progress.memberId, member.id), eq(progress.bookId, bookId), isNull(progress.leftAt)),
+  );
+  if (joined === 0) {
+    refresh();
+    return;
+  }
   // Or the client may show a prefetched, stale copy of the book (CLAUDE.md).
   revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books/${bookId}`);

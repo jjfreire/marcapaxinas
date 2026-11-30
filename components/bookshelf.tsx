@@ -8,10 +8,11 @@
 // which one shows.
 
 import { cn } from "cn";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Thermometer } from "@/components/thermometer";
 import { Button } from "@/components/ui/button";
+import { shelfCardTitleId } from "@/lib/shelf-ids";
 
 export type Spine = {
   id: string;
@@ -65,6 +66,24 @@ export function Bookshelf({
   // Where focus goes after a change: the card that opened, or the spine
   // (or row) it came from when it closes.
   const focusNext = useRef<string | null>(null);
+  // From md up, a year's spines wrap into rows that fit the column, each
+  // on its own plank; on a phone they stay one row that scrolls sideways.
+  const box = useRef<HTMLDivElement>(null);
+  const [rowWidth, setRowWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const measure = () => setRowWidth(wide.matches ? el.clientWidth : null);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    wide.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      wide.removeEventListener("change", measure);
+    };
+  }, []);
 
   useEffect(() => {
     const target = focusNext.current;
@@ -87,14 +106,40 @@ export function Bookshelf({
     setOpen(null);
   };
 
+  // Escape on the open spine (or row) puts the book back too.
+  const onTriggerKey = (bookId: string) => (e: KeyboardEvent) => {
+    if (e.key === "Escape" && open === bookId) close(bookId);
+  };
+
+  const spineRow = (spines: Spine[]) =>
+    spines.map((s) => (
+      <li key={s.id} className="shrink-0">
+        <SpineButton
+          spine={s}
+          id={triggerId(id, s.id)}
+          controls={cardId(id, s.id)}
+          open={open === s.id}
+          onClick={() => toggle(s.id)}
+          onKeyDown={onTriggerKey(s.id)}
+        />
+      </li>
+    ));
+
   const card = (bookId: string) => (
-    <ShelfCard key={bookId} id={cardId(id, bookId)} shown={open === bookId} onClose={() => close(bookId)} copy={copy}>
+    <ShelfCard
+      key={bookId}
+      id={cardId(id, bookId)}
+      titleId={shelfCardTitleId(bookId)}
+      shown={open === bookId}
+      onClose={() => close(bookId)}
+      copy={copy}
+    >
       {cards[bookId]}
     </ShelfCard>
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={box} className="flex flex-col gap-4">
       <Button
         type="button"
         variant="link"
@@ -107,12 +152,12 @@ export function Bookshelf({
         {asList ? copy.shelfView : copy.listView}
       </Button>
       {shelves.map((shelf) => (
-        <section key={shelf.year} aria-label={shelf.label} className="flex flex-col gap-3">
+        <div key={shelf.year} className="flex flex-col gap-3">
           <h3 aria-hidden className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
             {shelf.year}
           </h3>
           {asList ? (
-            <ul className="border-t border-rule">
+            <ul role="region" aria-label={shelf.label} className="border-t border-rule">
               {shelf.spines.map((s) => (
                 <li key={s.id} className="border-b border-rule">
                   <button
@@ -121,6 +166,7 @@ export function Bookshelf({
                     aria-expanded={open === s.id}
                     aria-controls={cardId(id, s.id)}
                     onClick={() => toggle(s.id)}
+                    onKeyDown={onTriggerKey(s.id)}
                     className="flex min-h-11 w-full flex-col items-start gap-0.5 py-3 text-left"
                   >
                     <span className="text-xs text-muted-foreground uppercase">{s.monthLong}</span>
@@ -136,29 +182,35 @@ export function Bookshelf({
             </ul>
           ) : (
             <>
-              <div className="flex flex-col">
-                {/* Scrolls sideways on a phone; room on top for the spine
-                    that is pulled out. */}
-                <ul className="-mx-4 flex items-end gap-1 overflow-x-auto px-4 pt-4">
-                  {shelf.spines.map((s) => (
-                    <li key={s.id} className="shrink-0">
-                      <SpineButton
-                        spine={s}
-                        id={triggerId(id, s.id)}
-                        controls={cardId(id, s.id)}
-                        open={open === s.id}
-                        onClick={() => toggle(s.id)}
-                      />
-                    </li>
+              {rowWidth === null ? (
+                // A phone: one row that scrolls sideways, focusable so a
+                // keyboard can scroll it too. Room on top for the spine
+                // that is pulled out.
+                <div className="flex flex-col">
+                  <ul
+                    role="region"
+                    aria-label={shelf.label}
+                    tabIndex={0}
+                    className="-mx-4 flex items-end gap-1 overflow-x-auto px-4 pt-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {spineRow(shelf.spines)}
+                  </ul>
+                  <div aria-hidden className="h-2 rounded-sm bg-foreground" />
+                </div>
+              ) : (
+                <div role="region" aria-label={shelf.label} className="flex flex-col gap-2">
+                  {rows(shelf.spines, rowWidth).map((row) => (
+                    <div key={row[0].id} className="flex flex-col">
+                      <ul className="flex items-end gap-1 pt-4">{spineRow(row)}</ul>
+                      <div aria-hidden className="h-2 rounded-sm bg-foreground" />
+                    </div>
                   ))}
-                </ul>
-                {/* The plank. */}
-                <div aria-hidden className="h-2 rounded-sm bg-foreground" />
-              </div>
+                </div>
+              )}
               {shelf.spines.map((s) => card(s.id))}
             </>
           )}
-        </section>
+        </div>
       ))}
     </div>
   );
@@ -170,12 +222,14 @@ function SpineButton({
   controls,
   open,
   onClick,
+  onKeyDown,
 }: {
   spine: Spine;
   id: string;
   controls: string;
   open: boolean;
   onClick: () => void;
+  onKeyDown: (e: KeyboardEvent) => void;
 }) {
   return (
     <button
@@ -185,6 +239,7 @@ function SpineButton({
       aria-expanded={open}
       aria-controls={controls}
       onClick={onClick}
+      onKeyDown={onKeyDown}
       style={{ width: spine.width, height: spine.height }}
       className={cn(
         "flex flex-col items-center gap-2 rounded-t-sm border-[1.5px] border-b-0 px-1 pt-2 pb-1.5",
@@ -202,8 +257,10 @@ function SpineButton({
       <span
         aria-hidden
         className={cn(
-          "min-h-0 flex-1 overflow-hidden font-serif text-sm leading-none text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]",
+          "min-h-0 flex-1 overflow-hidden font-serif leading-none text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]",
           spine.quiet ? "font-normal" : "font-bold",
+          // Long titles a step smaller before they're cut (12px at least).
+          spine.title.length > 24 ? "text-xs" : "text-sm",
         )}
       >
         {spine.title}
@@ -222,12 +279,14 @@ function SpineButton({
 
 function ShelfCard({
   id,
+  titleId,
   shown,
   onClose,
   copy,
   children,
 }: {
   id: string;
+  titleId: string;
   shown: boolean;
   onClose: () => void;
   copy: BookshelfCopy;
@@ -238,12 +297,16 @@ function ShelfCard({
   return (
     <div
       id={id}
+      role="region"
+      aria-labelledby={titleId}
       tabIndex={-1}
       hidden={!shown}
       onKeyDown={(e) => {
         if (e.key === "Escape") onClose();
       }}
-      className="flex flex-col gap-2 outline-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
+      // Focus lands here when the book comes out: a visible ring, also
+      // after a tap, so you see where you are.
+      className="flex flex-col gap-2 rounded-md outline-none focus:outline-2 focus:outline-offset-4 focus:outline-ring motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
     >
       {children}
       <Button type="button" variant="link" className="self-start px-0 text-muted-foreground" onClick={onClose}>
@@ -251,6 +314,23 @@ function ShelfCard({
       </Button>
     </div>
   );
+}
+
+// Spines into rows that fit `width` (4px between spines).
+function rows(spines: Spine[], width: number): Spine[][] {
+  const out: Spine[][] = [];
+  let used = 0;
+  for (const s of spines) {
+    const need = s.width + (used > 0 ? 4 : 0);
+    if (out.length === 0 || used + need > width) {
+      out.push([s]);
+      used = s.width;
+    } else {
+      out[out.length - 1].push(s);
+      used += need;
+    }
+  }
+  return out;
 }
 
 const triggerId = (shelf: string, book: string) => `${shelf}-spine-${book}`;

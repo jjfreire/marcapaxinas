@@ -13,6 +13,7 @@ import { currentMonth } from "@/lib/data";
 import { formatMonth, formatMonthInText, formatPosition, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
+import { shelfCardTitleId } from "@/lib/shelf-ids";
 import {
   clubShelf,
   getMine,
@@ -265,7 +266,7 @@ function BookCard({
   dict: Dictionary;
   locale: Locale;
 }) {
-  const titleId = `shelf-card-${book.id}`;
+  const titleId = shelfCardTitleId(book.id);
   const read = hasRead(mine);
   const href = `/${locale}/books/${book.id}`;
   const { club, later } = card.rating ?? { club: null, later: null };
