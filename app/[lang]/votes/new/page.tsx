@@ -24,7 +24,7 @@ function NewVote() {
       if (members < 3) {
         return (
           <>
-            <Title>{dict.votes.newTitle}</Title>
+            <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }}>{dict.votes.newTitle}</Title>
             <Panel>
               <p>{dict.votes.tooFewMembers}</p>
             </Panel>
@@ -37,7 +37,7 @@ function NewVote() {
       const next = nextMonth(month);
       return (
         <>
-          <Title>{dict.votes.newTitle}</Title>
+          <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }}>{dict.votes.newTitle}</Title>
           <p className="text-muted-foreground">{dict.votes.newHelp}</p>
           <Panel>
             <VoteForm

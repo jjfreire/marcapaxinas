@@ -30,7 +30,7 @@ function NewBook() {
       const [members, defaultMonth] = await Promise.all([listMembers(), currentMonth()]);
       return (
         <>
-          <Title>{dict.book.newTitle}</Title>
+          <Title back={{ href: `/${locale}/books?tab=club`, label: dict.bookPage.backToBooks }}>{dict.book.newTitle}</Title>
           <Panel>
             <BookForm
               action={createBook}

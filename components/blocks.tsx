@@ -1,6 +1,7 @@
 // App-level building blocks on top of the shadcn/ui primitives in
 // components/ui/.
 
+import Link from "next/link";
 import type React from "react";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
@@ -10,12 +11,40 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 // A page title on a 2px ink rule (DESIGN.md), with an optional aside on
 // the right (a count, a link).
-export function Title({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+//
+// `back`: the one way back on screens under a section (decided
+// 2026-11-30), the same "←" as in a book's bar, left of the title.
+export function Title({
+  children,
+  aside,
+  back,
+}: {
+  children: ReactNode;
+  aside?: ReactNode;
+  back?: { href: string; label: string };
+}) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
-      <h1 className="font-serif text-[2rem] leading-tight font-bold">{children}</h1>
+      <div className="flex min-w-0 items-center gap-1">
+        {back && <BackLink {...back} />}
+        <h1 className="min-w-0 font-serif text-[2rem] leading-tight font-bold break-words">{children}</h1>
+      </div>
       {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
     </div>
+  );
+}
+
+// "←" in a 44px square, named for screen readers by where it goes
+// ("Volver al club"). Pulled left so the arrow lines up with the text.
+export function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      className="-ml-2.5 grid size-11 shrink-0 place-items-center rounded-sm text-xl hover:bg-muted active:bg-muted"
+    >
+      <span aria-hidden>←</span>
+    </Link>
   );
 }
 

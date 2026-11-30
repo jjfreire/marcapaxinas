@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
 import { PageSkeleton, Title } from "@/components/blocks";
@@ -38,10 +37,7 @@ function ManageMembers() {
       const listed = [...people.filter((p) => p.id === member.id), ...people.filter((p) => p.id !== member.id)];
       return (
         <>
-          <Link href={`/${locale}/club`} className={cn(buttonVariants({ variant: "link" }), "self-start px-0")}>
-            <span aria-hidden>←</span> {c.backToClub}
-          </Link>
-          <Title>{c.manageMembers}</Title>
+          <Title back={{ href: `/${locale}/club`, label: c.backToClub }}>{c.manageMembers}</Title>
           <ul>
             {listed.map((m) => (
               <li key={m.id} className="flex flex-col gap-3 border-b border-rule py-3">

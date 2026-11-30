@@ -175,6 +175,18 @@ test("Administrar: go to the running vote or open one, manage members, settings"
   await expect(uxia.getByRole("button", { name: "Hacer admin a Brais" })).toBeVisible();
   await uxia.getByRole("link", { name: "Volver al club" }).click();
   await expect(uxia).toHaveURL(/\/es\/club$/);
+
+  // Every screen under a section has the same "←" left of its title.
+  for (const [path, title, back, to] of [
+    ["/es/club/settings", "Ajustes del club", "Volver al club", /\/es\/club$/],
+    ["/es/votes/new", "Nueva votación", "Volver al club", /\/es\/club$/],
+    ["/es/books/new", "Nuevo libro", "Volver a los libros", /\/es\/books\?tab=club$/],
+  ] as const) {
+    await uxia.goto(path);
+    await expect(uxia.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    await uxia.getByRole("link", { name: back }).filter({ visible: true }).click();
+    await expect(uxia).toHaveURL(to);
+  }
 });
 
 test("past 10 members, the rest of the list waits behind a disclosure", async ({ browser }) => {

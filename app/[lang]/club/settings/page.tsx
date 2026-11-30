@@ -16,9 +16,9 @@ export default function ClubPage() {
 
 function ClubSettings() {
   return memberPage(
-    ({ club, dict }) => (
+    ({ club, dict, locale }) => (
       <>
-        <Title>{dict.club.title}</Title>
+        <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }}>{dict.club.title}</Title>
         <Panel>
           <ClubForm
             dict={{ club: dict.club, common: dict.common, units: dict.units }}

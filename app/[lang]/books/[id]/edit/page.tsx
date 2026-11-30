@@ -1,6 +1,5 @@
 import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -48,13 +47,7 @@ async function EditBook({ params }: Pick<Props, "params">) {
     const kinds = (["notes", "quotes", "characters", "reflections"] as const).filter((kind) => lost[kind] > 0);
     return (
       <>
-        <Link
-          href={`/${locale}/books/${book.id}`}
-          className="-mb-2 inline-flex h-11 items-center self-start text-sm text-primary"
-        >
-          ← {dict.book.back}
-        </Link>
-        <Title>{dict.book.editTitle}</Title>
+        <Title back={{ href: `/${locale}/books/${book.id}`, label: dict.book.back }}>{dict.book.editTitle}</Title>
         <Panel>
           <BookForm
             action={editBook.bind(null, book.id)}

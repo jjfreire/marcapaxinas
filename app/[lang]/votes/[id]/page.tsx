@@ -57,7 +57,7 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
 
     return (
       <>
-        <Title>{fmt(v.title, { month: formatMonthInText(locale, vote.month) })}</Title>
+        <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }}>{fmt(v.title, { month: formatMonthInText(locale, vote.month) })}</Title>
         <p className="font-medium">{status}</p>
         {view.phase === "call" && <Call {...ctx} />}
         {view.phase === "voting" && <Voting {...ctx} />}

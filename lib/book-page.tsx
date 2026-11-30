@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { StampText } from "@/components/blocks";
+import { BackLink, StampText } from "@/components/blocks";
 import { ProgressForm } from "@/components/progress-form";
 import { ProgressToggle } from "@/components/progress-toggle";
 import { ReadingButton } from "@/components/reading-button";
@@ -141,13 +141,7 @@ function BookBar({
   }[back];
   return (
     <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
-      <Link
-        href={target.href}
-        aria-label={target.label}
-        className="-ml-2.5 grid size-11 shrink-0 place-items-center rounded-sm text-xl hover:bg-muted active:bg-muted"
-      >
-        <span aria-hidden>←</span>
-      </Link>
+      <BackLink href={target.href} label={target.label} />
       <Tabs book={book} tab={tab} news={news} dict={dict} locale={locale} />
     </div>
   );
