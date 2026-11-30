@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, lt } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { members, progress } from "@/db/schema";
@@ -61,4 +61,11 @@ export async function clubRaters(book: BookRef, zone: string, conn: Db = db): Pr
     .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
     .where(and(eq(progress.bookId, book.id), lt(progress.joinedAt, end), isNull(progress.leftAt)));
   return rows.map((r) => r.id);
+}
+
+// `joined_at` for an upsert that (re)joins a book: rejoining after
+// leaving counts as joining now (decided 2026-11-27), or someone who left
+// in October and came back in December would count as an October reader.
+export function rejoinedAt(now: Date) {
+  return sql`CASE WHEN ${progress.leftAt} IS NOT NULL THEN ${Math.floor(now.getTime() / 1000)} ELSE ${progress.joinedAt} END`;
 }
