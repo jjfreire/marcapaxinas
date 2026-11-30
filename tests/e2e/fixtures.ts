@@ -22,7 +22,7 @@ export async function ensureClub(editWindowMinutes = 10) {
 export async function newMember(
   browser: Browser,
   name: string,
-  { admin = false, avatar = "📚" }: { admin?: boolean; avatar?: string } = {},
+  { admin = false, avatar = "📚" }: { admin?: boolean; avatar?: string | null } = {},
 ): Promise<{ id: string; page: Page }> {
   await ensureClub();
   const id = randomUUID();
@@ -303,4 +303,33 @@ export async function joinedAt(memberId: string, bookId: string): Promise<Date> 
     args: [memberId, bookId],
   });
   return new Date(Number(r.rows[0].joined_at) * 1000);
+}
+
+// A vote that ended a week ago: confirmed with `bookId` as its winner, or,
+// with null, one nobody suggested a book for.
+export async function newPastVote(month: string, bookId: string | null): Promise<string> {
+  await ready;
+  const id = randomUUID();
+  const weekAgo = Math.floor(Date.now() / 1000) - 7 * 24 * 3600;
+  await db.execute({
+    sql: "INSERT INTO votes (id, month, suggest_until, vote_until, book_id, confirmed_at) VALUES (?, ?, ?, ?, ?, ?)",
+    args: [id, month, weekAgo - 3600, weekAgo, bookId, bookId ? weekAgo : null],
+  });
+  return id;
+}
+
+// Deletes what a spec made, for a spec that runs before the ones that
+// expect an empty club (m1 starts with no members and no books).
+export async function purge({ members = [], books = [], votes = [] }: { members?: string[]; books?: string[]; votes?: string[] }) {
+  await ready;
+  const run = async (sql: string, ids: string[]) => {
+    if (ids.length) await db.execute({ sql: sql.replace("?", ids.map(() => "?").join(", ")), args: ids });
+  };
+  await run("DELETE FROM suggestions WHERE vote_id IN (?)", votes);
+  await run("DELETE FROM votes WHERE id IN (?)", votes);
+  await run("DELETE FROM progress WHERE book_id IN (?)", books);
+  await run("DELETE FROM books WHERE id IN (?)", books);
+  await run("DELETE FROM sessions WHERE member_id IN (?)", members);
+  await run("DELETE FROM progress WHERE member_id IN (?)", members);
+  await run("DELETE FROM members WHERE id IN (?)", members);
 }
