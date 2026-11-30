@@ -32,7 +32,8 @@ function ManageMembers() {
   return memberPage(
     async ({ member, dict, locale }) => {
       const c = dict.clubPage;
-      const people = await listMembers();
+      const collator = new Intl.Collator(locale, { sensitivity: "base" });
+      const people = (await listMembers()).sort((a, b) => collator.compare(a.name, b.name));
       const admins = people.filter((m) => m.isAdmin).length;
       const listed = [...people.filter((p) => p.id === member.id), ...people.filter((p) => p.id !== member.id)];
       return (

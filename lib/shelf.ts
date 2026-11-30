@@ -200,7 +200,11 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
 // club began (its first member's arrival, removed ones included), and the
 // books of `month` with their readers (joined, not left, still in the
 // club). Positions are progress, not content: no spoiler rule applies.
-export async function getClubBoard(month: string) {
+export async function getClubBoard(month: string, locale: string) {
+  // SQLite sorts by bytes ("Zoe" before "Óscar"): sort by the reader's
+  // language instead.
+  const collator = new Intl.Collator(locale, { sensitivity: "base" });
+  const byName = (a: { name: string }, b: { name: string }) => collator.compare(a.name, b.name);
   const [people, [first], monthBooks] = await Promise.all([
     db.select().from(members).where(isNull(members.removedAt)).orderBy(asc(members.name)),
     db.select({ at: members.createdAt }).from(members).orderBy(asc(members.createdAt)).limit(1),
@@ -233,11 +237,14 @@ export async function getClubBoard(month: string) {
         .orderBy(asc(members.name))
     : [];
   return {
-    people,
+    people: people.sort(byName),
     since: first?.at ?? null,
     books: monthBooks.map((book) => ({
       ...book,
-      readers: rows.filter((r) => r.bookId === book.id).map(({ id, name, avatar, position }) => ({ id, name, avatar, position })),
+      readers: rows
+        .filter((r) => r.bookId === book.id)
+        .sort(byName)
+        .map(({ id, name, avatar, position }) => ({ id, name, avatar, position })),
     })),
   };
 }

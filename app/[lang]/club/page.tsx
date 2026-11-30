@@ -39,7 +39,7 @@ function Club() {
     const month = await currentMonth();
     await connection();
     const now = new Date();
-    const [board, live, past] = await Promise.all([getClubBoard(month), listLiveVotes(now), listPastVotes(now)]);
+    const [board, live, past] = await Promise.all([getClubBoard(month, locale), listLiveVotes(now), listPastVotes(now)]);
     const c = dict.clubPage;
     const { people } = board;
     // You first, then everyone else by name.
