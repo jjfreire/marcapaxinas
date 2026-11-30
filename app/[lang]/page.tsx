@@ -7,14 +7,14 @@ import { Kicker, PageSkeleton, Title } from "@/components/blocks";
 import { ProgressForm } from "@/components/progress-form";
 import { PublicLanding } from "@/components/public-landing";
 import { Timeline } from "@/components/timeline";
+import { VoteCard } from "@/components/vote-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentWallTime } from "@/lib/data";
-import { formatDeadline, formatMeeting, formatMonth, formatMonthInText, plural } from "@/lib/format";
+import { formatMeeting, formatMonth, plural } from "@/lib/format";
 import type { Book } from "@/lib/data";
-import type { Phase, Vote } from "@/lib/votes";
 import { getHome, type HomeBook } from "@/lib/home";
 import { countNewsForBooks } from "@/lib/news";
 import { reflectedBooks } from "@/lib/reflections";
@@ -217,42 +217,6 @@ function BookCard({
         {dict.bookPage.goToDiscussion}
       </Link>
     </article>
-  );
-}
-
-// A vote running or waiting for its winner: flat on the paper under an
-// ink rule (cards are only for books), its state in stamp red.
-function VoteCard({
-  vote,
-  phase,
-  zone,
-  dict,
-  locale,
-}: {
-  vote: Vote;
-  phase: Phase;
-  zone: string;
-  dict: Dictionary;
-  locale: Locale;
-}) {
-  const v = dict.votes;
-  const [state, line] =
-    phase === "call"
-      ? [v.kickerCall, fmt(v.homeCall, { date: formatDeadline(locale, vote.suggestUntil, zone) })]
-      : phase === "voting"
-        ? [v.kickerVoting, fmt(v.homeVoting, { date: formatDeadline(locale, vote.voteUntil, zone) })]
-        : [v.kickerClosed, v.homeClosed];
-  return (
-    <section aria-labelledby={`vote-${vote.id}`} className="flex flex-col gap-1.5 border-t-2 border-foreground pt-2">
-      <Kicker className="text-stamp">{state}</Kicker>
-      <h2 id={`vote-${vote.id}`} className="font-serif text-lg leading-snug font-bold">
-        {fmt(v.title, { month: formatMonthInText(locale, vote.month) })}
-      </h2>
-      <p>{line}</p>
-      <Link href={`/${locale}/votes/${vote.id}`} className={cn(buttonVariants({ variant: "outline" }), "mt-1 self-start")}>
-        {v.goToVote}
-      </Link>
-    </section>
   );
 }
 
