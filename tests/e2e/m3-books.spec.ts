@@ -81,7 +81,7 @@ test("with 'every member', a member adds a book and edits only her own", async (
   await ana.getByLabel("Autor/a").fill("Castelao");
   await ana.getByLabel("Número de capítulos").fill("10");
   await ana.getByRole("button", { name: "Crear libro" }).click();
-  await expect(ana).toHaveURL(/\/es$/);
+  await expect(ana).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);
 
   const r = await db.execute({ sql: "SELECT id, created_by FROM books WHERE title = 'Sempre en Galiza'" });
   anaBook = String(r.rows[0]?.id);

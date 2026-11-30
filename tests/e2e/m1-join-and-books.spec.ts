@@ -68,7 +68,11 @@ test("the first member creates the club and is its admin", async ({ page }) => {
   await page.getByLabel("Lugar de la quedada (opcional)").fill("Casa de Ana");
   await page.getByRole("button", { name: "Crear libro" }).click();
 
-  await expect(page).toHaveURL(/\/es$/);
+  // Creating a book opens it, with its meetup under the author.
+  await expect(page).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: "O lapis do carpinteiro" })).toBeVisible();
+  await expect(page.getByText("Quedada: viernes, 29 de enero, 20:00 en Casa de Ana", { exact: true })).toBeVisible();
+  await page.goto("/es");
   // Adding a book makes you one of its readers: it's already among your
   // readings, with nothing to join.
   await expect(page.getByRole("heading", { name: "O lapis do carpinteiro" })).toBeVisible();

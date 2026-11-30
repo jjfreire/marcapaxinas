@@ -76,7 +76,7 @@ async function writeNote(page: Page, text: string, position: number) {
   await page.locator("#note-position").selectOption(String(position));
   await page.getByRole("button", { name: "Publicar nota" }).click();
   // A new note opens its position's page.
-  await expect(page).toHaveURL(new RegExp(`/notes/${position}\\?note=`));
+  await expect(page).toHaveURL(new RegExp(`/notes/${position}$`));
   await expect(page.getByLabel("Nueva nota")).toHaveValue("");
 }
 

@@ -11,12 +11,21 @@ import { useEffect } from "react";
 export function FocusHash({ note }: { note?: string }) {
   useEffect(() => {
     if (note) {
-      // Next keeps the pages you left mounted but hidden: take the one
-      // that shows.
+      // Once: the param is dropped from the URL right after (below), so
+      // when Next shows this page again (it keeps pages you left mounted
+      // but hidden, and reruns their effects), coming back doesn't jump
+      // or flash.
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("note") !== note) return;
+      // Take the copy that shows, not a hidden page's.
       const el = [...document.querySelectorAll<HTMLElement>(`[data-note="${CSS.escape(note)}"]`)].find((e) =>
         e.checkVisibility(),
       );
       if (!el) return;
+      // Same path and other params; Next folds native replaceState into
+      // its router, so links and back keep working.
+      url.searchParams.delete("note");
+      window.history.replaceState(null, "", url);
       el.focus();
       el.dataset.arrived = "";
       // It fades out (instantly with reduced motion: see ThreadItem).

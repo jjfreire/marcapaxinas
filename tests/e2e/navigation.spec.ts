@@ -10,11 +10,21 @@
 
 import { expect, type Page, test } from "@playwright/test";
 
-import { characterId, newBook, newCharacter, newMember, newNote, purge, setProgress } from "./fixtures";
+import {
+  characterId,
+  newBook,
+  newCharacter,
+  newMember,
+  newNote,
+  newVotingVote,
+  purge,
+  setMeeting,
+  setProgress,
+} from "./fixtures";
 
 test.describe.configure({ mode: "serial" });
 
-const made: { members: string[]; books: string[] } = { members: [], books: [] };
+const made: { members: string[]; books: string[]; votes: string[] } = { members: [], books: [], votes: [] };
 let bookId: string;
 let iria: Page;
 let brais: Page;
@@ -24,7 +34,7 @@ const title = "O camiño das estrelas";
 test.beforeAll(async ({ browser }) => {
   bookId = await newBook(title, 20, { monthOffset: -3 });
   made.books.push(bookId);
-  const i = await newMember(browser, "Iria", { avatar: "🦊" });
+  const i = await newMember(browser, "Iria", { admin: true, avatar: "🦊" });
   made.members.push(i.id);
   const b = await newMember(browser, "Brais", { avatar: "🐻" });
   made.members.push(b.id);
@@ -97,10 +107,23 @@ test("a note written from the index opens its chapter's page, focused", async ()
   await iria.getByLabel("Nueva nota").fill("Escrita desde o índice");
   await iria.locator("#note-position").selectOption("7");
   await iria.getByRole("button", { name: "Publicar nota" }).click();
-  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/notes/7\\?note=`));
+  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/notes/7$`));
   const note = iria.locator("article").filter({ hasText: "Escrita desde o índice" });
   await expect(note).toBeFocused();
   await expect(note).toBeInViewport();
+
+  // The `?note=` is gone from the URL (above) and the router still works:
+  // a tab, back, then the previous chapter.
+  await tabs(iria).getByRole("link", { name: "Citas" }).click();
+  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/quotes$`));
+  await iria.goBack();
+  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/notes/7$`));
+  const shown = iria.locator("article").filter({ hasText: "Escrita desde o índice" }).filter({ visible: true });
+  await expect(shown).toBeVisible();
+  // Coming back doesn't flash it again.
+  await expect(shown).not.toHaveAttribute("data-arrived");
+  await iria.getByRole("link", { name: "Anterior: cap. 5" }).filter({ visible: true }).first().click();
+  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/notes/5$`));
 });
 
 test("a note written on a chapter with more than 20 shows, past the first page", async () => {
@@ -109,7 +132,7 @@ test("a note written on a chapter with more than 20 shows, past the first page",
   await iria.getByRole("button", { name: "Escribir una nota" }).click();
   await iria.getByLabel("Nueva nota").fill("A vinte e dous");
   await iria.getByRole("button", { name: "Publicar nota" }).click();
-  await expect(iria).toHaveURL(new RegExp(`/notes/5\\?note=`));
+  await expect(iria).toHaveURL(new RegExp(`/notes/5$`));
   const note = iria.locator("article").filter({ hasText: "A vinte e dous" });
   await expect(note).toBeFocused();
   await expect(iria.getByText("22 de 22 notas").filter({ visible: true })).toBeVisible();
@@ -128,7 +151,7 @@ test("a reply notification opens the thread, also past the first 20", async () =
   await iria.goto("/es");
   await iria.getByRole("button", { name: /^Avisos/ }).click();
   await iria.getByRole("dialog").getByRole("link", { name: `Brais ha respondido a tu nota en «${title}»` }).click();
-  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/notes/5\\?note=`));
+  await expect(iria).toHaveURL(new RegExp(`/books/${bookId}/notes/5$`));
   const opened = iria.locator("article").filter({ hasText: "A vinte e dous" });
   await expect(opened).toBeFocused();
   await expect(opened.getByText("Respondo á 22")).toBeVisible();
@@ -174,4 +197,33 @@ test("Books reopens on the shelf you looked at last", async () => {
   await iria.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Libros" }).click();
   await expect(iria).toHaveURL(/\/es\/books$/);
   await expect(shelfTab("Míos")).toHaveAttribute("aria-current", "page");
+});
+
+test("a new book opens its page, with its meetup under the author once it has one", async () => {
+  await iria.goto("/es/books/new");
+  await iria.getByLabel("Título").fill("Unha quedada por vir");
+  await iria.getByLabel("Autor/a").fill("Autora nova");
+  await iria.getByLabel("Número de capítulos").fill("12");
+  await iria.getByRole("button", { name: "Crear libro" }).click();
+  await expect(iria).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);
+  const newId = iria.url().split("/").pop()!;
+  made.books.push(newId);
+  await expect(iria.getByRole("heading", { level: 1, name: "Unha quedada por vir" })).toBeVisible();
+  // No meetup yet: no line.
+  await expect(iria.getByText(/^Quedada:/).filter({ visible: true })).toHaveCount(0);
+
+  // Where the meetup notifications lead, the meetup shows.
+  await setMeeting(newId, "2027-01-29T20:00", "Café Moderno");
+  await iria.reload();
+  await expect(iria.getByText("Quedada: viernes, 29 de enero, 20:00 en Café Moderno", { exact: true })).toBeVisible();
+});
+
+test("cancelling a vote goes back to Club, where votes hang from", async () => {
+  const voteId = await newVotingVote("2031-05", [ids.iria, ids.brais]);
+  made.votes.push(voteId);
+  await iria.goto(`/es/votes/${voteId}`);
+  await iria.locator("summary", { hasText: "Administrar la votación" }).click();
+  await iria.locator("summary", { hasText: "Cancelar la votación" }).click();
+  await iria.getByRole("button", { name: "Sí, cancelarla" }).click();
+  await expect(iria).toHaveURL(/\/es\/club$/);
 });

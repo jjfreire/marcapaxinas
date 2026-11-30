@@ -232,7 +232,8 @@ export async function cancelVote(formData: FormData) {
     .set({ cancelledAt: new Date() })
     .where(and(eq(votes.id, parsed.data.voteId), isNull(votes.confirmedAt), isNull(votes.cancelledAt)));
   revalidatePath(`/${parsed.data.lang}`, "layout");
-  redirect(`/${parsed.data.lang}`);
+  // Votes hang from Club: back there (2026-11-30).
+  redirect(`/${parsed.data.lang}/club`);
 }
 
 // Once it has closed, an admin confirms the winner: one of the candidates

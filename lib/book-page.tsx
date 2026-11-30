@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BackLink, StampText } from "@/components/blocks";
+import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { ProgressToggle } from "@/components/progress-toggle";
 import { ReadingButton } from "@/components/reading-button";
@@ -290,6 +291,8 @@ function BookHeader({
       </div>
       <div className="flex flex-col gap-1 pl-[2.375rem]">
       <p className="italic">{book.author}</p>
+      {/* The meetup, where its notifications lead (2026-11-30). */}
+      <MeetingLine book={book} dict={dict} locale={locale} />
       {/* Two rows by topic: my progress (and, here too, the way to change
           it: a finished book leaves home, and one marked finished by
           mistake has to be able to go back), then what I can do with the

@@ -42,7 +42,8 @@ async function postNote(page: Page, text: string, position?: number) {
   if (position !== undefined) await page.locator("#note-position").selectOption(String(position));
   await page.getByRole("button", { name: "Publicar nota" }).click();
   // A new note opens its position's page, with the note focused.
-  await expect(page).toHaveURL(/\/notes\/\d+\?note=/);
+  // (Its `?note=` is dropped from the URL once it is focused.)
+  await expect(page).toHaveURL(/\/notes\/\d+$/);
   await expect(page.getByLabel("Nueva nota")).toHaveValue("");
 }
 

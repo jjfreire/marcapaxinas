@@ -60,7 +60,7 @@ test("the composer opens on tap, in view, and folds away after posting", async (
   await lua.getByRole("button", { name: "Publicar nota" }).click();
   // Posting a note opens its chapter's page with the note focused
   // (navigation.spec.ts), and the composer there is folded.
-  await expect(lua).toHaveURL(new RegExp(`/notes/6\\?note=`));
+  await expect(lua).toHaveURL(new RegExp(`/notes/6$`));
   await expect(lua.locator("article").filter({ hasText: "Que noite tan longa" })).toBeFocused();
   await expect(lua.getByRole("button", { name: "Escribir una nota" })).toHaveAttribute("aria-expanded", "false");
   await expect(lua.getByLabel("Nueva nota")).toBeHidden();

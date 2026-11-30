@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
+import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { PublicLanding } from "@/components/public-landing";
 import { Timeline } from "@/components/timeline";
@@ -13,7 +14,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentWallTime } from "@/lib/data";
-import { formatMeeting, formatMonth, plural } from "@/lib/format";
+import { formatMonth, plural } from "@/lib/format";
 import type { Book } from "@/lib/data";
 import { getHome, type HomeBook } from "@/lib/home";
 import { countNewsForBooks } from "@/lib/news";
@@ -268,16 +269,6 @@ function FinishedCard({
         )}
       </div>
     </article>
-  );
-}
-
-function MeetingLine({ book, dict, locale }: { book: Book; dict: Dictionary; locale: Locale }) {
-  if (!book.meetingAt) return null;
-  return (
-    <p className="text-sm">
-      {fmt(dict.home.meeting, { date: formatMeeting(locale, book.meetingAt) })}
-      {book.meetingPlace && ` ${fmt(dict.home.meetingPlace, { place: book.meetingPlace })}`}
-    </p>
   );
 }
 
