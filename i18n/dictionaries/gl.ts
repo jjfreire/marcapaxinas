@@ -528,7 +528,22 @@ export const gl: Dictionary = {
     needsAnotherReader: "Falta outro lector para que conte como lectura do club.",
   },
   unlock: {
-    title: "Desbloqueaches",
+    sentence: "Desbloqueaches {items} {where}.",
+    items: {
+      notes: { one: "1 nota", other: "{count} notas" },
+      replies: { one: "1 resposta", other: "{count} respostas" },
+      characters: { one: "1 personaxe", other: "{count} personaxes" },
+      takes: { one: "1 opinión", other: "{count} opinións" },
+      quotes: { one: "1 cita", other: "{count} citas" },
+      reflections: { one: "1 reflexión final", other: "{count} reflexións finais" },
+    },
+    where: {
+      chapter: { one: "no cap. {n}", range: "nos caps. {from}–{to}" },
+      page: { one: "na páx. {n}", range: "nas páxs. {from}–{to}" },
+      percent: { one: "no {n} %", range: "entre o {from} % e o {to} %" },
+    },
+    link: { notes: "Ver notas", characters: "Ver personaxes", quotes: "Ver citas" },
+    close: "Pechar aviso",
   },
   notFound: {
     title: "Non está aquí",

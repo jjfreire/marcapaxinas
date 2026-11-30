@@ -211,7 +211,7 @@ function BookCard({
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
       <LonelyLine lonely={lonely} dict={dict} />
       <MeetingLine book={book} dict={dict} locale={locale} />
-      <ProgressForm book={book} mine={book.position} dict={dict} />
+      <ProgressForm book={book} mine={book.position} dict={dict} locale={locale} memberId={me} />
       <NewsLine count={news} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>
         {dict.bookPage.goToDiscussion}
