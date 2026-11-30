@@ -203,6 +203,7 @@ export const es = {
     showing: "{shown} de {total} notas",
     showMore: "Ver más notas",
     write: "Escribir una nota",
+    posted: "Nota publicada",
     around: "Puntos del libro con notas",
   },
   characters: {

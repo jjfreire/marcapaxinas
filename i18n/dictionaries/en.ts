@@ -202,6 +202,7 @@ export const en: Dictionary = {
     showing: "{shown} of {total} notes",
     showMore: "Show more notes",
     write: "Write a note",
+    posted: "Note posted",
     around: "Places in the book with notes",
   },
   characters: {

@@ -202,6 +202,7 @@ export const gl: Dictionary = {
     showing: "{shown} de {total} notas",
     showMore: "Ver máis notas",
     write: "Escribir unha nota",
+    posted: "Nota publicada",
     around: "Puntos do libro con notas",
   },
   characters: {

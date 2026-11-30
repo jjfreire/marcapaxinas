@@ -98,7 +98,7 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
   // anchored ("Ir a su capítulo", 2026-11-30). The whole layout is marked
   // stale so the client doesn't show a prefetched copy without it.
   revalidatePath(`/${lang}`, "layout");
-  return { ok: true, nonce: Date.now(), href: `/${lang}/books/${bookId}/notes/${position}?note=${created.id}` };
+  return { ok: true, nonce: Date.now(), href: `/${lang}/books/${bookId}/notes/${position}?note=${created.id}&posted=1` };
 }
 
 const editSchema = z.object({ text: z.string().trim().min(1).max(limits.note) });

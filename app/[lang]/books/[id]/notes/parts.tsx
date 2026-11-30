@@ -47,15 +47,24 @@ export function NoteComposer({ ctx, position }: { ctx: BookContext; position?: n
   );
 }
 
+// The byline's id: a thread is named by its note's byline (author and
+// date), so focusing it (`?note=`) doesn't read the whole thread out.
+export const bylineId = (noteId: string) => `byline-${noteId}`;
+
 function NoteBody({ note, ctx, now, isReply }: { note: NoteView; ctx: BookContext; now: Date; isReply?: boolean }) {
   const { dict, locale, book, club, member } = ctx;
   if (note.body === null) {
-    return <p className="italic text-muted-foreground">{dict.notes.deleted}</p>;
+    return (
+      <p id={isReply ? undefined : bylineId(note.id)} className="italic text-muted-foreground">
+        {dict.notes.deleted}
+      </p>
+    );
   }
   const minutesLeft = minutesLeftToEdit(note.createdAt, club.editWindowMinutes, now);
   return (
     <>
       <Byline
+        id={isReply ? undefined : bylineId(note.id)}
         author={note.author}
         position={note.position}
         // A top-level note sits under its position's heading already.
@@ -103,6 +112,7 @@ export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: 
     <article
       id={anchor}
       data-note={thread.id}
+      aria-labelledby={bylineId(thread.id)}
       tabIndex={-1}
       className="flex flex-col gap-3 border-b border-rule py-4 outline-none transition-[background-color,box-shadow] duration-1000 last:border-b-0 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none data-arrived:bg-muted data-arrived:shadow-[-1rem_0_0_var(--muted),1rem_0_0_var(--muted)]"
     >

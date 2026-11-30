@@ -196,7 +196,8 @@ export function Crumb({
         </li>
         {current && (
           <li>
-            <h2 aria-current="page">{current}</h2>
+            {/* The nav and the list already say this is where you are. */}
+            <h2>{current}</h2>
           </li>
         )}
       </ol>
@@ -225,16 +226,18 @@ export function Neighbours({
 }) {
   if (!previous && !next) return null;
   return (
-    <nav aria-label={label} className={cn("flex flex-wrap justify-between gap-2 border-rule text-sm", className)}>
+    // Two columns, so a long name (a 60-character character in Galician)
+    // wraps inside its own half and the two links never run together.
+    <nav aria-label={label} className={cn("grid grid-cols-2 gap-x-6 border-rule text-sm", className)}>
       {previous ? (
-        <Link href={previous.href} className="inline-flex h-11 items-center">
+        <Link href={previous.href} className="flex min-h-11 min-w-0 items-center py-2 break-words">
           ← {fmt(dict.bookPage.previous, { name: previous.label })}
         </Link>
       ) : (
         <span />
       )}
       {next && (
-        <Link href={next.href} className="inline-flex h-11 items-center">
+        <Link href={next.href} className="col-start-2 flex min-h-11 min-w-0 items-center justify-end py-2 text-right break-words">
           {fmt(dict.bookPage.next, { name: next.label })} →
         </Link>
       )}

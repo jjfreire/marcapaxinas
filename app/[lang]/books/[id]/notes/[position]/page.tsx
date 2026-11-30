@@ -95,7 +95,7 @@ async function NotesAt({ params, searchParams }: Props) {
 
     return (
       <>
-        <FocusHash key={`${limit}-${rank === null ? "" : target.data}`} note={rank === null ? undefined : target.data} />
+        <FocusHash key={`${limit}-${rank === null ? "" : target.data}`} note={rank === null ? undefined : target.data} posted={dict.notes.posted} />
         {heading}
         {neighbours("-mt-3 border-b pb-2")}
         {threads.length === 0 ? (

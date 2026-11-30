@@ -68,7 +68,7 @@ test("on a chapter, the crumb goes up to the notes, the ← by the title to Book
   const up = crumbs(iria).getByRole("link", { name: "Notas" });
   await expect(up).toHaveAttribute("href", url());
   expect((await up.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await expect(crumbs(iria).getByRole("heading", { level: 2, name: "cap. 2" })).toHaveAttribute("aria-current", "page");
+  await expect(crumbs(iria).getByRole("heading", { level: 2, name: "cap. 2" })).toBeVisible();
   // The Notes tab is an ancestor here, the current page on the index.
   await expect(tabs(iria).getByRole("link", { name: "Notas" })).toHaveAttribute("aria-current", "true");
 
@@ -111,6 +111,9 @@ test("a note written from the index opens its chapter's page, focused", async ()
   const note = iria.locator("article").filter({ hasText: "Escrita desde o índice" });
   await expect(note).toBeFocused();
   await expect(note).toBeInViewport();
+  // Said politely, once, and the ring doesn't linger after the highlight.
+  await expect(iria.getByRole("status").filter({ hasText: "Nota publicada" }).filter({ visible: true })).toHaveCount(1);
+  await expect(note).not.toBeFocused({ timeout: 5000 });
 
   // The `?note=` is gone from the URL (above) and the router still works:
   // a tab, back, then the previous chapter.
@@ -155,6 +158,9 @@ test("a reply notification opens the thread, also past the first 20", async () =
   const opened = iria.locator("article").filter({ hasText: "A vinte e dous" });
   await expect(opened).toBeFocused();
   await expect(opened.getByText("Respondo á 22")).toBeVisible();
+  // Named by its byline, and no "posted" message: she didn't write it now.
+  await expect(opened).toHaveAccessibleName(/Iria/);
+  await expect(iria.getByRole("status").filter({ hasText: "Nota publicada" })).toHaveCount(0);
 });
 
 test("?note= with a note you can't see there changes nothing", async () => {
@@ -176,6 +182,11 @@ test("?note= with a note you can't see there changes nothing", async () => {
 test("Books reopens on the shelf you looked at last", async () => {
   const shelfTab = (name: string) =>
     iria.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name, exact: true }).filter({ visible: true });
+  // The default pick isn't remembered: only a shelf she chose.
+  await iria.goto("/es/books");
+  await expect(shelfTab("Míos")).toHaveAttribute("aria-current", "page");
+  await iria.waitForLoadState("networkidle");
+  expect(await shelfCookie(iria)).toBeUndefined();
   // Iria reads a book, so Books would open on hers; she looks at the club's.
   await iria.goto("/es/books?tab=club");
   await expect(shelfTab("Club")).toHaveAttribute("aria-current", "page");
@@ -215,7 +226,17 @@ test("a new book opens its page, with its meetup under the author once it has on
   // Where the meetup notifications lead, the meetup shows.
   await setMeeting(newId, "2027-01-29T20:00", "Café Moderno");
   await iria.reload();
-  await expect(iria.getByText("Quedada: viernes, 29 de enero, 20:00 en Café Moderno", { exact: true })).toBeVisible();
+  // (With its year while it isn't this year's.)
+  const upcoming = iria.getByText(/^Quedada: viernes, 29 de enero( de 2027)?, 20:00 en Café Moderno$/);
+  await expect(upcoming).toBeVisible();
+  await expect(upcoming).not.toHaveClass(/text-muted-foreground/);
+
+  // Once it's past it stays, as a record: muted, and with its year.
+  await setMeeting(newId, "2025-03-14T19:00", "Café Moderno");
+  await iria.reload();
+  const past = iria.getByText("Quedada: viernes, 14 de marzo de 2025, 19:00 en Café Moderno", { exact: true });
+  await expect(past).toBeVisible();
+  await expect(past).toHaveClass(/text-muted-foreground/);
 });
 
 test("cancelling a vote goes back to Club, where votes hang from", async () => {

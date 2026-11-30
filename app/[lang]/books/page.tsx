@@ -91,7 +91,9 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
       <>
         <Title>{dict.shelf.title}</Title>
         <ShelfTabs view={view} dict={dict} locale={locale} />
-        <RememberShelf view={view} />
+        {/* Only a shelf someone chose (a tab tapped, a link with `?tab=`)
+            is remembered, never the default rule's pick. */}
+        {asked !== undefined && <RememberShelf view={view} />}
         {view === "mine" && lists.length === 0 && shelves.length === 0 && (
           <p className="text-muted-foreground">
             {dict.shelves.mineEmpty}{" "}

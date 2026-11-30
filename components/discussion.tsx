@@ -112,7 +112,10 @@ export function Byline({
   locale,
   showPosition = true,
   isNew = false,
+  id,
 }: {
+  // Lets the note it belongs to be named by it (`aria-labelledby`).
+  id?: string;
   author: Author;
   // Written by someone else since the viewer last opened this tab (M5).
   isNew?: boolean;
@@ -128,7 +131,7 @@ export function Byline({
 }) {
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(createdAt);
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+    <p id={id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
       <span className="font-bold text-foreground">
         {author.avatar} {author.name}
       </span>
