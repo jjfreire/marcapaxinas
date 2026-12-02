@@ -151,7 +151,8 @@ export const es = {
   },
   bookPage: {
     tabs: { notes: "Notas", characters: "Personajes", quotes: "Citas" },
-    youAreAt: "Has leído {position}",
+    // The stamp holds only the position ("Has leído hasta el [CAP. 5]").
+    youAreAt: { chapter: "Has leído hasta el {position}", page: "Has leído hasta la {position}", percent: "Has leído el {position}" },
     notStarted: "Aún no has empezado",
     updateProgress: "Cambiar",
     goToDiscussion: "Ir a la conversación",

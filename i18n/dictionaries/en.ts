@@ -146,7 +146,8 @@ export const en: Dictionary = {
   },
   bookPage: {
     tabs: { notes: "Notes", characters: "Characters", quotes: "Quotes" },
-    youAreAt: "You've read {position}",
+    // The stamp holds only the position ("You've read up to [CH. 5]").
+    youAreAt: { chapter: "You've read up to {position}", page: "You've read up to {position}", percent: "You've read {position}" },
     notStarted: "You haven't started yet",
     updateProgress: "Change",
     goToDiscussion: "Go to the discussion",

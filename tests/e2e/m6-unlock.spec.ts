@@ -97,7 +97,7 @@ test("it can be closed, and moving back shows nothing", async () => {
   await change.click();
   await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("1");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(bea.getByText("Has leído hasta cap. 1")).toBeVisible();
+  await expect(bea.getByText("Has leído hasta el cap. 1")).toBeVisible();
   await expect(notice(bea)).toBeHidden();
 
   // Forward again: what was hidden again is unlocked again (from cap. 2:
@@ -135,7 +135,7 @@ test("reaching the end counts the final reflections too", async () => {
 test("the link goes to the tab that holds the most", async () => {
   await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("6");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(bea.getByText("Has leído hasta cap. 6")).toBeVisible();
+  await expect(bea.getByText("Has leído hasta el cap. 6")).toBeVisible();
   await expect(notice(bea)).toBeHidden();
   // From cap. 6 to 9: the character and its take (2) against one note.
   await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("9");
@@ -151,7 +151,7 @@ test("saved from the keyboard, it stays until closed", async () => {
   await bea.getByRole("button", { name: "Cambiar", exact: true }).click();
   await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("6");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(bea.getByText("Has leído hasta cap. 6")).toBeVisible();
+  await expect(bea.getByText("Has leído hasta el cap. 6")).toBeVisible();
   await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("9");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).focus();
   await bea.keyboard.press("Enter");

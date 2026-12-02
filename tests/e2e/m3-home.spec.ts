@@ -127,7 +127,7 @@ test("a book marked finished by mistake goes back from its page, and onto home a
   // controls) mounted but hidden.
   await olalla.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("9");
   await olalla.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(olalla.getByText("Has leído hasta cap. 9")).toBeVisible();
+  await expect(olalla.getByText("Has leído hasta el cap. 9")).toBeVisible();
 
   await olalla.getByRole("link", { name: "Inicio" }).click();
   await expect(card(olalla, "A esmorga").getByLabel("¿Qué capítulo terminaste?")).toHaveValue("9");

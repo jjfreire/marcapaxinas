@@ -87,9 +87,9 @@ export const gl: Dictionary = {
     progressQuestion: {
       chapter: "Que capítulo remataches?",
       page: "Ata que páxina liches?",
-      percent: "Que porcentaxe levas lido?",
+      percent: "Que porcentaxe levas lida?",
     },
-    progressNone: "Ningún aínda",
+    progressNone: "Aínda ningún",
     progressChapter: "Cap. {n}",
     progressLast: "Cap. {n} (o último: libro rematado)",
     progressHint: "Se o teu marcapáxinas está ao comezo do cap. 6, escolle o 5.",
@@ -146,7 +146,8 @@ export const gl: Dictionary = {
   },
   bookPage: {
     tabs: { notes: "Notas", characters: "Personaxes", quotes: "Citas" },
-    youAreAt: "Liches {position}",
+    // The stamp holds only the position ("Liches ata o [CAP. 5]").
+    youAreAt: { chapter: "Liches ata o {position}", page: "Liches ata a {position}", percent: "Liches o {position}" },
     notStarted: "Aínda non comezaches",
     updateProgress: "Cambiar",
     goToDiscussion: "Ir á conversa",
