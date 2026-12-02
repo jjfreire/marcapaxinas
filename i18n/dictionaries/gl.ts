@@ -512,7 +512,7 @@ export const gl: Dictionary = {
     clubCountOther: "({count} puntuacións)",
     reveal: "Desvelar a valoración",
     revealWarning:
-      "As notas que hai agora quedarán fixas e veranse, co nome de quen puxo cada unha. Quen falte puntuará como lectura máis tarde, cando remate o libro.",
+      "As notas que hai agora veranse, co nome de quen puxo cada unha. Quen falte puntuará como lectura máis tarde, cando remate o libro. Se fai falta, poderás volver ocultalas antes da data.",
     revealConfirm: "Si, desvelala",
     hide: "Ocultar as notas outra vez",
     hideWarning:

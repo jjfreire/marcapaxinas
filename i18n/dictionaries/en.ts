@@ -512,7 +512,7 @@ export const en: Dictionary = {
     clubCountOther: "({count} scores)",
     reveal: "Reveal the rating",
     revealWarning:
-      "The scores given so far will be fixed and shown, with the name of whoever gave each one. Anyone missing will rate it as a later reading once they finish the book.",
+      "The scores given so far will be shown, with the name of whoever gave each one. Anyone missing will rate it as a later reading once they finish the book. If needed, you can hide them again before the deadline.",
     revealConfirm: "Yes, reveal it",
     hide: "Hide the scores again",
     hideWarning:

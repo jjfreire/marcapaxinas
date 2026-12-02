@@ -513,7 +513,7 @@ export const es = {
     clubCountOther: "({count} puntuaciones)",
     reveal: "Desvelar la valoración",
     revealWarning:
-      "Las notas que hay ahora quedarán fijas y se verán, con el nombre de quien puso cada una. Quien falte puntuará como lectura más tarde, cuando termine el libro.",
+      "Las notas que hay ahora se verán, con el nombre de quien puso cada una. Quien falte puntuará como lectura más tarde, cuando termine el libro. Si hace falta, podrás volver a ocultarlas antes de la fecha.",
     revealConfirm: "Sí, desvelarla",
     hide: "Ocultar las notas otra vez",
     hideWarning:
