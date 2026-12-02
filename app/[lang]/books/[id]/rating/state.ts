@@ -39,6 +39,8 @@ export type RatingState = {
   // the day the club reads, and whether that has passed (then the first
   // club score reveals it). A date, never anything about the scores.
   deadline: { day: string; meetup: boolean; passed: boolean } | null;
+  // After the reveal, for admins: whether "hide them again" applies.
+  canHide: boolean;
 };
 
 // The first instant of `month` ("YYYY-MM") in `zone`.
@@ -65,6 +67,7 @@ export async function ratingState(
       length: books.length,
       meetingAt: books.meetingAt,
       revealedAt: books.ratingsRevealedAt,
+      revealCause: books.ratingsRevealCause,
     })
     .from(books)
     .where(eq(books.id, bookId));
@@ -122,7 +125,16 @@ export async function ratingState(
     } else if (isReader && !own) note = "finishToRate";
   }
 
-  const due = revealed ? null : ratingDeadline(book, zone);
+  const deadline = ratingDeadline(book, zone);
+  const due = revealed ? null : deadline;
+  // Hiding it again only makes sense when it would stay blind: a club
+  // rater still hasn't rated at all, and the deadline is ahead.
+  const anyRated = new Set(rows.map((r) => r.memberId));
+  const canHide =
+    revealed &&
+    book.revealCause !== "all" &&
+    deadline.at > now &&
+    raters.some((id) => !anyRated.has(id));
   const shown = (r: (typeof rows)[number]): RatingRow => ({
     id: r.memberId,
     name: r.name,
@@ -142,5 +154,6 @@ export async function ratingState(
     club: revealed ? clubRows.map(shown) : [],
     later: revealed ? rows.filter((r) => r.later).map(shown) : [],
     deadline: due && { day: due.day, meetup: due.meetup, passed: due.at <= now },
+    canHide,
   };
 }

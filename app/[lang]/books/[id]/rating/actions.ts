@@ -12,7 +12,7 @@ import { getClub } from "@/lib/data";
 import { idSchema } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
-import { notifyRevealed, revealIfReady } from "./reveal";
+import { hideRatings, notifyRevealed, revealIfReady } from "./reveal";
 import { ratingState } from "./state";
 
 // Every action re-reads the session (and the admin role for the reveal)
@@ -73,11 +73,29 @@ export async function revealRatings(formData: FormData) {
     if (!state || state.revealed || state.clubRatings === 0) return false;
     const done = await tx
       .update(books)
-      .set({ ratingsRevealedAt: new Date() })
+      .set({ ratingsRevealedAt: new Date(), ratingsRevealCause: "admin" })
       .where(and(eq(books.id, bookId), isNull(books.ratingsRevealedAt)))
       .returning({ id: books.id });
     return done.length > 0;
   });
   if (revealed) await notifyRevealed(bookId, admin.id);
+  refresh();
+}
+
+// An admin makes a revealed rating blind again (decided 2026-12-02), when
+// it would stay blind: someone is still to rate and the deadline is ahead
+// (`canHide`). No notification; it reveals again by the usual rules.
+export async function hideRatingsAgain(formData: FormData) {
+  const admin = await requireAdmin();
+  const club = await getClub();
+  if (!admin || !club) return;
+  const parsed = z.object({ bookId: idSchema }).safeParse(formValues(formData));
+  if (!parsed.success) return;
+  const { bookId } = parsed.data;
+  await db.transaction(async (tx) => {
+    const state = await ratingState(bookId, admin.id, club.timeZone, new Date(), tx);
+    if (!state?.canHide) return false;
+    return hideRatings(tx, bookId, club.timeZone);
+  });
   refresh();
 }

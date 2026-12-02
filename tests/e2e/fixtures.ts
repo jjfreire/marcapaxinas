@@ -267,7 +267,7 @@ export async function revealedRatings(bookId: string, scores: [string, number, b
       args: [memberId, bookId, score, later ? 1 : 0],
     });
   }
-  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
+  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch(), ratings_reveal_cause = 'admin' WHERE id = ?", args: [bookId] });
 }
 
 // When a reader joined a book: `now` for a late reader of a past book
@@ -291,7 +291,7 @@ export async function newRating(memberId: string, bookId: string, score: number)
 
 export async function revealRatings(bookId: string) {
   await ready;
-  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
+  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch(), ratings_reveal_cause = 'admin' WHERE id = ?", args: [bookId] });
 }
 
 // The reader stopped reading the book (left it), at `at` (default: now).

@@ -514,6 +514,10 @@ export const en: Dictionary = {
     revealWarning:
       "The scores given so far will be fixed and shown, with the name of whoever gave each one. Anyone missing will rate it as a later reading once they finish the book.",
     revealConfirm: "Yes, reveal it",
+    hide: "Hide the scores again",
+    hideWarning:
+      "The scores will be hidden and blind again until the whole club has rated or the deadline comes. Whoever rated can change their score, also if they rated as a later reading.",
+    hideConfirm: "Yes, hide them",
     keep: "Cancel",
     notAllowed: "You can't rate this book.",
     revealed: "The rating has already been revealed.",

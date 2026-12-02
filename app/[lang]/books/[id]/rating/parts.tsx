@@ -12,7 +12,7 @@ import { formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
 import { ScrollToHash } from "../reflections/focus";
-import { rateBook, revealRatings } from "./actions";
+import { hideRatingsAgain, rateBook, revealRatings } from "./actions";
 import type { RatingRow, RatingState } from "./state";
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -31,7 +31,7 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
   return (
     // Where home's "Rate it" and the reminders to rate lead (#rating):
     // it takes the focus on arrival.
-    <section id="rating" tabIndex={-1} aria-labelledby="rating-title" className="flex scroll-mt-4 flex-col gap-3">
+    <section id="rating" tabIndex={-1} aria-labelledby="rating-title" className="flex scroll-mt-4 flex-col gap-3 rounded-md outline-none focus:outline-2 focus:outline-offset-4 focus:outline-solid focus:outline-ring">
       <ScrollToHash targetId="rating" focus />
       <h2 id="rating-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
         {r.title}
@@ -79,7 +79,22 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
       <Mine state={state} dict={dict} />
       {state.note && <p className="text-sm text-muted-foreground">{r[state.note]}</p>}
       {state.canRate && <ScoreForm state={state} dict={dict} />}
-      {!state.revealed && member.isAdmin && state.clubRatings > 0 && <Reveal bookId={book.id} dict={dict} />}
+      {!state.revealed && member.isAdmin && state.clubRatings > 0 && (
+        <AdminStep
+          bookId={book.id}
+          action={revealRatings}
+          copy={{ open: r.reveal, warning: r.revealWarning, confirm: r.revealConfirm }}
+          dict={dict}
+        />
+      )}
+      {member.isAdmin && state.canHide && (
+        <AdminStep
+          bookId={book.id}
+          action={hideRatingsAgain}
+          copy={{ open: r.hide, warning: r.hideWarning, confirm: r.hideConfirm }}
+          dict={dict}
+        />
+      )}
     </section>
   );
 }
@@ -98,14 +113,15 @@ function Deadline({
   locale: Locale;
 }) {
   const r = dict.ratings;
-  if (deadline.passed) return <p>{r.deadlinePassed}</p>;
   const date = formatDayMonth(locale, deadline.day);
   return (
     <>
       <p>
-        {deadline.meetup
-          ? fmt(r.deadlineMeetup, { weekday: formatWeekday(locale, deadline.day), date })
-          : fmt(r.deadlineDate, { date })}
+        {deadline.passed
+          ? r.deadlinePassed
+          : deadline.meetup
+            ? fmt(r.deadlineMeetup, { weekday: formatWeekday(locale, deadline.day), date })
+            : fmt(r.deadlineDate, { date })}
       </p>
       <p className="text-sm text-muted-foreground">{r.blindHint}</p>
     </>
@@ -197,23 +213,34 @@ function ScoreForm({ state, dict }: { state: RatingState; dict: Dictionary }) {
   );
 }
 
-// For admins: reveal it before everyone has rated, after confirming here.
-function Reveal({ bookId, dict }: { bookId: string; dict: Dictionary }) {
+// For admins, after confirming here: reveal it before everyone has rated,
+// or (2026-12-02) make a revealed one blind again.
+function AdminStep({
+  bookId,
+  action,
+  copy,
+  dict,
+}: {
+  bookId: string;
+  action: (formData: FormData) => Promise<void>;
+  copy: { open: string; warning: string; confirm: string };
+  dict: Dictionary;
+}) {
   const r = dict.ratings;
   return (
     <details className="mt-1">
       <summary
         className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
       >
-        {r.reveal}
+        {copy.open}
       </summary>
       <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-destructive p-3">
-        <p>{r.revealWarning}</p>
+        <p>{copy.warning}</p>
         <div className="flex flex-wrap gap-3">
-          <RefreshForm action={revealRatings}>
+          <RefreshForm action={action}>
             <input type="hidden" name="bookId" value={bookId} />
             <Button type="submit" variant="destructive">
-              {r.revealConfirm}
+              {copy.confirm}
             </Button>
           </RefreshForm>
           <CancelButton label={r.keep} />

@@ -14,6 +14,8 @@ import { getBook, getProgress } from "@/lib/discussion";
 import { fieldErrors, formValues } from "@/lib/forms";
 import { notify, quietly, readersOf } from "@/lib/notify";
 
+import { recheckDeadline } from "../rating/reveal";
+
 const bookId = z.uuid();
 
 // The book's creator and admins edit it. The anchor unit never changes
@@ -69,6 +71,9 @@ export async function editBook(id: string, _prev: BookFormState, formData: FormD
       }),
     );
   }
+  // The ratings' deadline follows the meetup: due now, or blind again
+  // (decided 2026-12-02).
+  if ((meetingAt ?? null) !== book.meetingAt) await recheckDeadline(book.id);
   // Drop every cached page under this language (home, Books, the
   // book page): the client may hold a prefetched copy.
   revalidatePath(`/${lang}`, "layout");

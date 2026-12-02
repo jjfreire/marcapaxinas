@@ -120,13 +120,13 @@
     <text x="451" y="632">rated: club readers still reading it and</text>
     <text x="451" y="648">still in the club, finished or not.</text>
     <text x="451" y="672" font-weight="600" fill="#0F172A">Or by itself at the meetup (no meetup: the</text>
-    <text x="451" y="688" font-weight="600" fill="#0F172A">end of the next month), with the scores in;</text>
-    <text x="451" y="704">with none yet, the first score reveals it.</text>
+    <text x="451" y="688" font-weight="600" fill="#0F172A">end of the next month), if at least one score</text>
+    <text x="451" y="704">is in; with none, the first score reveals it.</text>
     <text x="451" y="720">Moving the meetup moves the deadline.</text>
-    <text x="451" y="744">Leaving the book or the club, or being</text>
-    <text x="451" y="760">removed, checks again.</text>
-    <text x="451" y="784">An admin can reveal it earlier, once there</text>
-    <text x="451" y="800">is a score.</text>
+    <text x="451" y="740">Leaving or being removed checks again.</text>
+    <text x="451" y="764">An admin can reveal it earlier (once there's</text>
+    <text x="451" y="780">a score) or hide it again: blind once more.</text>
+    <text x="451" y="796">A meetup moved ahead undoes its own reveal.</text>
   </g>
   <text x="451" y="820" font-size="12" font-weight="600" fill="#0F172A">Readers are notified: the title, no score.</text>
 
@@ -136,8 +136,8 @@
   <rect x="790" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
   <text x="806" y="594" font-size="13" font-weight="700" fill="#0F172A">3. Revealed</text>
   <g font-size="12" fill="#334155">
-    <text x="806" y="616">The club's scores are fixed and shown with</text>
-    <text x="806" y="632">who gave each, even if a reader leaves later.</text>
+    <text x="806" y="616">The club's scores are shown, each with</text>
+    <text x="806" y="632">who gave it, even if a reader leaves later.</text>
   </g>
   <!-- rating bar: ten boxes, the first round(score) filled (7.7 fills 8) -->
   <text x="806" y="662" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
