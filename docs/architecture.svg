@@ -25,13 +25,13 @@
   <use href="#i-pwa" x="62" y="138" width="30" height="30" fill="#5A0FC8"/>
   <text x="62" y="198" font-size="18" font-weight="700" fill="#0F172A">Members' phones</text>
   <text x="62" y="222" font-size="13" fill="#334155">In the browser, or installed</text>
-  <text x="62" y="240" font-size="13" fill="#334155">as an app.</text>
+  <text x="62" y="240" font-size="13" fill="#334155">like an app.</text>
 
   <!-- Notifications -->
   <rect x="40" y="310" width="220" height="74" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="58" y="338" font-size="14" font-weight="600" fill="#0F172A">The browser's push service</text>
-  <text x="58" y="358" font-size="12" fill="#334155">Google, Apple or Mozilla: it delivers</text>
-  <text x="58" y="374" font-size="12" fill="#334155">the notification to the phone.</text>
+  <text x="58" y="338" font-size="14" font-weight="600" fill="#0F172A">Phone notifications</text>
+  <text x="58" y="358" font-size="12" fill="#334155">Delivered by Google, Apple</text>
+  <text x="58" y="374" font-size="12" fill="#334155">or Mozilla, as for any website.</text>
   <path d="M150,310 V264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
 
   <!-- The club's server: app + database -->
@@ -40,33 +40,37 @@
 
   <rect x="352" y="138" width="300" height="246" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
   <use href="#i-nextdotjs" x="370" y="154" width="26" height="26" fill="#000000"/>
-  <text x="406" y="174" font-size="18" font-weight="700" fill="#0F172A">The app</text>
-  <rect x="370" y="196" width="264" height="44" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="386" y="223" font-size="14" font-weight="600" fill="#0F172A">Join with an invite link</text>
-  <rect x="370" y="252" width="264" height="58" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-  <text x="386" y="276" font-size="14" font-weight="700" fill="#0F172A">Spoiler filter</text>
-  <text x="386" y="297" font-size="12" fill="#475569">Only what you've read leaves the server.</text>
+  <text x="406" y="174" font-size="18" font-weight="700" fill="#0F172A">marcapaxinas</text>
+  <rect x="370" y="196" width="264" height="58" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="386" y="220" font-size="14" font-weight="600" fill="#0F172A">Join with a link</text>
+  <text x="386" y="240" font-size="12" fill="#475569">No email, no passwords.</text>
+  <rect x="370" y="266" width="264" height="76" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="386" y="290" font-size="14" font-weight="700" fill="#0F172A">You see only what you've read</text>
+  <text x="386" y="310" font-size="12" fill="#475569">Each note is tied to a chapter; the ones</text>
+  <text x="386" y="326" font-size="12" fill="#475569">ahead of you stay on the server.</text>
 
   <rect x="782" y="168" width="266" height="150" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
   <use href="#i-sqlite" x="800" y="186" width="26" height="26" fill="#003B57"/>
-  <text x="836" y="206" font-size="18" font-weight="700" fill="#0F172A">The database</text>
-  <text x="800" y="238" font-size="13" fill="#334155">One SQLite database with</text>
-  <text x="800" y="257" font-size="13" fill="#334155">everything the club writes.</text>
+  <text x="836" y="206" font-size="18" font-weight="700" fill="#0F172A">The club's data</text>
+  <text x="800" y="238" font-size="13" fill="#334155">Notes, votes, ratings, shelves:</text>
+  <text x="800" y="257" font-size="13" fill="#334155">all in one SQLite database.</text>
 
   <!-- phones <-> app -->
   <path d="M260,168 H348" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
   <text x="304" y="158" font-size="12" fill="#475569" text-anchor="middle">what you write</text>
   <path d="M352,218 H264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-  <text x="304" y="238" font-size="12" fill="#475569" text-anchor="middle">pages, filtered</text>
+  <text x="304" y="236" font-size="12" fill="#475569" text-anchor="middle">only what</text>
+  <text x="304" y="251" font-size="12" fill="#475569" text-anchor="middle">you've read</text>
   <!-- app <-> database -->
   <path d="M652,220 H778" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-  <text x="715" y="194" font-size="12" fill="#475569" text-anchor="middle">asks only for what</text>
-  <text x="715" y="209" font-size="12" fill="#475569" text-anchor="middle">you've reached</text>
+  <text x="715" y="194" font-size="12" fill="#475569" text-anchor="middle">asks for notes up</text>
+  <text x="715" y="209" font-size="12" fill="#475569" text-anchor="middle">to your chapter</text>
   <path d="M782,262 H656" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-  <text x="715" y="281" font-size="12" fill="#475569" text-anchor="middle">gets just that</text>
+  <text x="715" y="281" font-size="12" fill="#475569" text-anchor="middle">gets only those</text>
   <!-- app -> push service -->
   <path d="M352,347 H264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-  <text x="304" y="337" font-size="12" fill="#475569" text-anchor="middle">a title only</text>
+  <text x="304" y="322" font-size="12" fill="#475569" text-anchor="middle">a heads-up,</text>
+  <text x="304" y="337" font-size="12" fill="#475569" text-anchor="middle">not the text</text>
 
   <!-- Where the server runs -->
   <text x="352" y="440" font-size="13" font-weight="700" fill="#0F172A">The server runs on one of these:</text>
