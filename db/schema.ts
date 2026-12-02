@@ -20,6 +20,9 @@ import {
 
 export const anchorUnits = ["chapter", "page", "percent"] as const;
 export const revealCauses = ["all", "deadline", "admin"] as const;
+// A book's binding cloth on the shelf (2026-12-02), in this order: the
+// backfill of migration 0012 deals them out cyclically in it.
+export const cloths = ["granate", "botella", "marino", "tabaco", "pizarra", "ocre", "papel"] as const;
 // Who can add books to the club (decided 2026-11-25).
 export const bookAdders = ["everyone", "admins"] as const;
 
@@ -143,6 +146,11 @@ export const books = sqliteTable(
     // to the future), or an admin did ("admin"). Null while blind. A
     // reveal can be undone (blind again) except an "all" one.
     ratingsRevealCause: text("ratings_reveal_cause", { enum: revealCauses }),
+    // Its binding cloth (2026-12-02): picked once at creation, different
+    // from the two books before it and the one after (lib/cloth.ts),
+    // never changed by an edit. It marks the book's identity only: its
+    // spine, its shelf card, its page's header.
+    cloth: text("cloth", { enum: cloths }).notNull().default("papel"),
     createdAt: createdAt(),
   },
   (t) => [check("books_length_positive", sql`${t.length} >= 1`)],

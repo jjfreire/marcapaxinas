@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { books, progress } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canAddBooks, isMember } from "@/lib/books";
+import { newBookCloth } from "@/lib/cloth";
 import { currentMonth, getClub } from "@/lib/data";
 import { fieldErrors, formValues } from "@/lib/forms";
 import { everyoneBut, notify, quietly } from "@/lib/notify";
@@ -26,10 +27,17 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   if (!bookLength) return { error: "invalidForm", fields: { length: "required" } };
   if (pickedBy && !(await isMember(pickedBy))) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
 
-  const [created] = await db
-    .insert(books)
-    .values({ ...book, pickedBy, createdBy: member.id, anchorUnit, length: bookLength })
-    .returning({ id: books.id });
+  // The cloth is picked and the book inserted in one write transaction:
+  // two books created at once can't both take the same cloth.
+  const id = crypto.randomUUID();
+  const created = await db.transaction(async (tx) => {
+    const cloth = await newBookCloth(tx, id, book.month);
+    const [row] = await tx
+      .insert(books)
+      .values({ ...book, id, cloth, pickedBy, createdBy: member.id, anchorUnit, length: bookLength })
+      .returning({ id: books.id });
+    return row;
+  });
   // Whoever adds a book almost always reads it, so they join it; they can
   // leave it from the book page (decided 2026-11-25).
   await db.insert(progress).values({ memberId: member.id, bookId: created.id });

@@ -240,6 +240,28 @@ export async function setPickedBy(bookId: string, memberId: string) {
   await db.execute({ sql: "UPDATE books SET picked_by = ? WHERE id = ?", args: [memberId, bookId] });
 }
 
+// A book's binding cloth, and its created_at (unix seconds) to order books
+// within a month.
+export async function setCloth(bookId: string, cloth: string, createdAt?: number) {
+  await db.execute({ sql: "UPDATE books SET cloth = ? WHERE id = ?", args: [cloth, bookId] });
+  if (createdAt !== undefined)
+    await db.execute({ sql: "UPDATE books SET created_at = ? WHERE id = ?", args: [createdAt, bookId] });
+}
+
+export async function booksInMonth(month: string): Promise<string[]> {
+  const r = await db.execute({ sql: "SELECT id FROM books WHERE month = ?", args: [month] });
+  return r.rows.map((row) => String(row.id));
+}
+
+export async function setBookMonth(bookId: string, month: string) {
+  await db.execute({ sql: "UPDATE books SET month = ? WHERE id = ?", args: [month, bookId] });
+}
+
+export async function bookCloth(bookId: string): Promise<string> {
+  const r = await db.execute({ sql: "SELECT cloth FROM books WHERE id = ?", args: [bookId] });
+  return String(r.rows[0]?.cloth);
+}
+
 // Ratings already revealed: `[memberId, score, later]` each.
 export async function revealedRatings(bookId: string, scores: [string, number, boolean?][]) {
   for (const [memberId, score, later = false] of scores) {

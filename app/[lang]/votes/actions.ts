@@ -10,6 +10,7 @@ import { books, limits, stamps, suggestions, votes } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { requireAdmin } from "@/lib/admin";
 import { getCurrentMember } from "@/lib/auth";
+import { newBookCloth } from "@/lib/cloth";
 import { countMembers, getClub } from "@/lib/data";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 import { countSuggestions, getVoteRow, getVoteView, liveVoteForMonth, stampValues, votePhase } from "@/lib/votes";
@@ -264,9 +265,12 @@ export async function confirmWinner(_prev: FormState, formData: FormData): Promi
       .where(and(eq(votes.id, vote.id), isNull(votes.confirmedAt), isNull(votes.cancelledAt)))
       .returning({ id: votes.id });
     if (claimed.length === 0) return null;
+    const id = crypto.randomUUID();
     const [book] = await tx
       .insert(books)
       .values({
+        id,
+        cloth: await newBookCloth(tx, id, vote.month),
         title: winner.title,
         author: winner.author,
         month: vote.month,

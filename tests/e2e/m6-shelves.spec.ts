@@ -17,6 +17,7 @@ import {
   newNote,
   newQuote,
   revealedRatings,
+  setCloth,
   setPickedBy,
   setReading,
 } from "./fixtures";
@@ -279,22 +280,15 @@ test("a full shelf wraps into rows on a wide screen and scrolls sideways on a ph
   await expect.poll(() => year.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
-// The spine's tone, as the Books page picks it from the book's id.
-function tone(id: string) {
-  let h = 0;
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return ["paper", "card", "ink"][(h >> 3) % 3];
-}
-
-test("narrow spines fit every month label, and an ink spine's rating shows", async ({ browser }) => {
+test("narrow spines fit every month label, and a dark cloth's rating shows", async ({ browser }) => {
   const r = await newMember(browser, "Seoane");
   const c = await newMember(browser, "Dieste");
   // A thin book (44px) for each of the last twelve months, all of them
-  // on ink spines, rated 6.
+  // bound in marino, rated 6.
   for (let offset = -1; offset >= -12; offset--) {
-    let id = randomUUID();
-    while (tone(id) !== "ink") id = randomUUID();
+    const id = randomUUID();
     await newBook(`Delgado ${-offset}`, 5, { monthOffset: offset, id, author: "Ana Lois" });
+    await setCloth(id, "marino");
     await setReading(r.id, id, 5, { joinedAt: inMonth(offset), finishedAt: inMonth(offset, 20) });
     await setReading(c.id, id, 5, { joinedAt: inMonth(offset) });
     await revealedRatings(id, [
@@ -313,7 +307,7 @@ test("narrow spines fit every month label, and an ink spine's rating shows", asy
       .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
     expect(over, lang).toEqual([]);
   }
-  // On an ink spine the boxes are in the spine's text colour, not ink on ink.
+  // On a dark cloth the boxes are in the spine's text colour, not ink on it.
   const thin = page.getByRole("button", { name: /^Delgado 1,/ });
   expect(await thin.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(44, 0);
   const colours = await thin.evaluate((el) => ({

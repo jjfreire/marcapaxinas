@@ -10,8 +10,10 @@
 import { cn } from "cn";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
+import { type Cloth, clothClass, clothEdge } from "@/components/cloth";
 import { RatingBar, SpineRatingBar } from "@/components/rating-bar";
 import { Button } from "@/components/ui/button";
+import { GHOST_THIN, GHOST_WIDE, ghostLayout } from "@/lib/shelf-ghosts";
 import { shelfCardTitleId } from "@/lib/shelf-ids";
 
 export type Spine = {
@@ -29,21 +31,18 @@ export type Spine = {
   year?: string;
   width: number;
   height: number;
-  tone: "paper" | "card" | "ink";
+  // Its binding cloth (stored, stable).
+  cloth: Cloth;
   // A book I haven't read, on the club's shelf.
   quiet: boolean;
   rating?: { score: number; label: string; text: string };
 };
 
-export type YearShelfView = { year: string; label: string; spines: Spine[] };
+// `ghosts`: the months still to come this year as short labels, newest
+// first like the spines (only on the club's shelf, in this year's row).
+export type YearShelfView = { year: string; label: string; spines: Spine[]; ghosts?: string[] };
 
 export type BookshelfCopy = { listView: string; shelfView: string; close: string };
-
-const tones = {
-  paper: "bg-background text-foreground border-foreground",
-  card: "bg-card text-card-foreground border-foreground",
-  ink: "bg-foreground text-background border-foreground",
-};
 
 // Hatching of card and hatch (DESIGN.md "Not read yet"), with the card
 // edge instead of ink: there, but quieter.
@@ -125,19 +124,23 @@ export function Bookshelf({
     if (e.key === "Escape" && open === bookId) close(bookId);
   };
 
-  const spineRow = (spines: Spine[]) =>
-    spines.map((s) => (
-      <li key={s.id} className="shrink-0">
-        <SpineButton
-          spine={s}
-          id={triggerId(id, s.id)}
-          controls={cardId(id, s.id)}
-          open={open === s.id}
-          onClick={() => toggle(s.id)}
-          onKeyDown={onTriggerKey(s.id)}
-        />
-      </li>
-    ));
+  const spineRow = (row: Item[]) =>
+    row.map((item) => {
+      if (item.kind === "ghost") return <Ghost key={item.id} month={item.month} thin={item.thin} />;
+      const s = item.spine;
+      return (
+        <li key={s.id} className="shrink-0">
+          <SpineButton
+            spine={s}
+            id={triggerId(id, s.id)}
+            controls={cardId(id, s.id)}
+            open={open === s.id}
+            onClick={() => toggle(s.id)}
+            onKeyDown={onTriggerKey(s.id)}
+          />
+        </li>
+      );
+    });
 
   const card = (bookId: string) => (
     <ShelfCard
@@ -209,13 +212,13 @@ export function Bookshelf({
                     tabIndex={0}
                     className="-mx-4 overflow-x-auto px-4 pt-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring"
                   >
-                    <ul className="flex w-max items-end gap-1">{spineRow(shelf.spines)}</ul>
+                    <ul className="flex w-max items-end gap-1">{spineRow(items(shelf, null))}</ul>
                   </div>
                   <div aria-hidden className="h-2 rounded-sm bg-foreground" />
                 </div>
               ) : (
                 <div role="region" aria-label={shelf.label} className="flex flex-col gap-2">
-                  {rows(shelf.spines, rowWidth).map((row) => (
+                  {rows(items(shelf, rowWidth), rowWidth).map((row) => (
                     <div key={row[0].id} className="flex flex-col">
                       <ul className="flex items-end gap-1 pt-4">{spineRow(row)}</ul>
                       <div aria-hidden className="h-2 rounded-sm bg-foreground" />
@@ -254,6 +257,7 @@ function SpineButton({
       aria-label={spine.name}
       aria-expanded={open}
       aria-controls={controls}
+      data-cloth={spine.quiet ? undefined : spine.cloth}
       onClick={onClick}
       onKeyDown={onKeyDown}
       style={{ width: spine.width, height: spine.height }}
@@ -261,7 +265,7 @@ function SpineButton({
         "flex flex-col items-center rounded-t-sm border-[1.5px] border-b-0 pb-1",
         "transition-transform duration-150 ease-out motion-reduce:transition-none",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        spine.quiet ? quiet : tones[spine.tone],
+        spine.quiet ? quiet : [clothClass[spine.cloth], clothEdge],
         open && "-translate-y-3",
       )}
     >
@@ -370,9 +374,50 @@ function ShelfCard({
   );
 }
 
+// A month still to come, drawn as an empty place on the shelf (decided
+// 2026-12-02): a dashed outline at the base height, the thinnest spine's
+// width with the month muted at its foot, or thin (24px, no label) on a
+// phone and wherever the wide ones don't fit beside the first book.
+// Decorative only: hidden from screen readers, never focusable, no
+// interaction.
+function Ghost({ month, thin }: { month: string; thin: boolean }) {
+  return (
+    <li aria-hidden data-ghost={thin ? "thin" : "wide"} className="shrink-0">
+      <span
+        style={{ width: thin ? GHOST_THIN : GHOST_WIDE, height: 192 }}
+        className="flex flex-col items-center justify-end rounded-t-sm border-2 border-b-0 border-dashed border-border pb-1"
+      >
+        {!thin && (
+          <span className="w-full rounded-[2px] border border-border py-0.5 text-center text-xs leading-tight font-bold tracking-tight whitespace-nowrap text-muted-foreground uppercase">
+            {month}
+          </span>
+        )}
+      </span>
+    </li>
+  );
+}
+
+type Item =
+  | { kind: "spine"; id: string; width: number; spine: Spine }
+  | { kind: "ghost"; id: string; width: number; month: string; thin: boolean };
+
+// What stands on a year's shelf, left to right: the months to come, then
+// the books, newest first. The empty places never make a row of their own
+// (lib/shelf-ghosts.ts): `width` is the row's (null on a phone).
+function items(shelf: YearShelfView, width: number | null): Item[] {
+  const ghosts = shelf.ghosts ?? [];
+  const { keep, thin } = ghostLayout(ghosts.length, shelf.spines[0]?.width ?? 0, width);
+  return [
+    ...ghosts.slice(ghosts.length - keep).map(
+      (month): Item => ({ kind: "ghost", id: `ghost-${month}`, width: thin ? GHOST_THIN : GHOST_WIDE, month, thin }),
+    ),
+    ...shelf.spines.map((spine): Item => ({ kind: "spine", id: spine.id, width: spine.width, spine })),
+  ];
+}
+
 // Spines into rows that fit `width` (4px between spines).
-function rows(spines: Spine[], width: number): Spine[][] {
-  const out: Spine[][] = [];
+function rows<T extends { width: number }>(spines: T[], width: number): T[][] {
+  const out: T[][] = [];
   let used = 0;
   for (const s of spines) {
     const need = s.width + (used > 0 ? 4 : 0);
