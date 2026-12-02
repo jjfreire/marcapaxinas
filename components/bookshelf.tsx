@@ -10,7 +10,7 @@
 import { cn } from "cn";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
-import { Thermometer } from "@/components/thermometer";
+import { RatingBar, SpineRatingBar } from "@/components/rating-bar";
 import { Button } from "@/components/ui/button";
 import { shelfCardTitleId } from "@/lib/shelf-ids";
 
@@ -188,7 +188,7 @@ export function Bookshelf({
                     <span className="font-serif text-lg leading-snug font-bold">{s.title}</span>
                     <span className="italic">{s.author}</span>
                     {s.rating && (
-                      <Thermometer score={s.rating.score} label={s.rating.label} text={s.rating.text} className="mt-1" />
+                      <RatingBar score={s.rating.score} label={s.rating.label} text={s.rating.text} className="mt-1" />
                     )}
                   </button>
                   {card(s.id)}
@@ -258,38 +258,76 @@ function SpineButton({
       onKeyDown={onKeyDown}
       style={{ width: spine.width, height: spine.height }}
       className={cn(
-        "flex flex-col items-center gap-2 rounded-t-sm border-[1.5px] border-b-0 px-1 pt-2 pb-1.5",
+        "flex flex-col items-center rounded-t-sm border-[1.5px] border-b-0 pb-1",
         "transition-transform duration-150 ease-out motion-reduce:transition-none",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         spine.quiet ? quiet : tones[spine.tone],
         open && "-translate-y-3",
       )}
     >
-      {spine.rating && (
-        <span aria-hidden className="shrink-0">
-          <Thermometer score={spine.rating.score} label="" vertical className="[&>span]:h-10" />
-        </span>
-      )}
-      <span
-        aria-hidden
-        className={cn(
-          "min-h-0 flex-1 overflow-hidden font-serif leading-none text-ellipsis whitespace-nowrap [writing-mode:vertical-rl]",
-          spine.quiet ? "font-normal" : "font-bold",
-          // Long titles a step smaller before they're cut (12px at least).
-          spine.title.length > 24 ? "text-xs" : "text-sm",
-        )}
-      >
-        {spine.title}
+      {/* The library sticker on top: the club's rating as ten boxes, no
+          number (the shelf is for comparing at a glance; the number is in
+          the card, and in the spine's name). The same room is kept without
+          a rating, so the bands line up along the shelf. */}
+      <span aria-hidden className="flex h-[18px] w-full shrink-0 items-center px-0.5">
+        {spine.rating && <SpineRatingBar score={spine.rating.score} />}
       </span>
-      {/* The library label: the month in stamp, the one accent. */}
+      <Band quiet={spine.quiet} />
+      {/* The title, then the author whole or not at all: the column wraps,
+          so an author that doesn't fit under the title moves to a second
+          column, out of the clipped box (the spine's name still says it,
+          and the card shows it). The empty first item makes the first
+          column as wide as the spine, so nothing of the second peeks in.
+          No padding across: the clip is at the padding edge. */}
+      <span aria-hidden className="flex min-h-0 w-full flex-1 flex-col flex-wrap items-center gap-x-1.5 overflow-hidden py-1">
+        <span className="h-0 w-full shrink-0" />
+        <span
+          className={cn(
+            // Up to two columns, then an ellipsis: `line-clamp` cuts the
+            // block axis, which runs across the spine here, and `2lh` keeps
+            // a third column from peeking out.
+            "line-clamp-2 h-max max-h-full max-w-[2lh] shrink-0 font-serif leading-[1.15] [writing-mode:vertical-rl]",
+            spine.quiet ? "font-normal" : "font-bold",
+            // Long titles a step smaller before they're cut (12px at least).
+            spine.title.length > 24 ? "text-xs" : "text-sm",
+          )}
+        >
+          {spine.title}
+        </span>
+        <span
+          data-spine-author
+          className="mt-auto shrink-0 pt-1.5 text-xs leading-none whitespace-nowrap italic [writing-mode:vertical-rl]"
+        >
+          {spine.author}
+        </span>
+      </span>
+      <Band quiet={spine.quiet} low />
+      {/* The library label: the month in stamp, the one accent. Tighter on
+          narrow spines, so four-letter months ("SEPT", "MAIO", "XUÑO") fit. */}
       <span
         aria-hidden
-        className="flex w-full shrink-0 flex-col items-center rounded-[2px] border border-stamp bg-card py-0.5 text-xs leading-tight font-bold tracking-wider text-stamp uppercase"
+        data-month-label
+        className={cn(
+          "mt-1 flex shrink-0 flex-col items-center rounded-[2px] border border-stamp bg-card py-0.5 text-xs leading-tight font-bold whitespace-nowrap text-stamp uppercase",
+          spine.width < 52 ? "w-full tracking-tight" : "w-[calc(100%-6px)] tracking-wider",
+        )}
       >
         <span>{spine.month}</span>
         {spine.year && <span>{spine.year}</span>}
       </span>
     </button>
+  );
+}
+
+// A cloth binding's raised band, drawn flat: a 1.5px rule and a 1px rule
+// 2px from it, in the spine's text colour (the edge colour on a quiet
+// spine). `low` mirrors it for the foot.
+function Band({ quiet, low = false }: { quiet: boolean; low?: boolean }) {
+  const colour = quiet ? "border-border" : "border-current";
+  return (
+    <span aria-hidden className={cn("relative h-1.5 w-full shrink-0", low ? "border-t-[1.5px]" : "border-b-[1.5px]", colour)}>
+      <span className={cn("absolute inset-x-0", low ? "top-0.5 border-t" : "bottom-0.5 border-b", colour)} />
+    </span>
   );
 }
 

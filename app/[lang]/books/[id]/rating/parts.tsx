@@ -3,7 +3,7 @@ import { cn } from "cn";
 import { CancelButton } from "@/app/[lang]/club/cancel-button";
 import { ComposeForm } from "@/components/compose-form";
 import { RefreshForm } from "@/components/refresh-form";
-import { Thermometer } from "@/components/thermometer";
+import { RatingBar } from "@/components/rating-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
@@ -19,7 +19,7 @@ const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 // "Valoración", on top of a book's notes (M6, decided 2026-11-27), only
 // for club readings. Blind until every club rater has rated or an admin
 // reveals it: until then everyone sees only how many have rated, and each
-// rater their own score. Then the club's rating as a thermometer and who
+// rater their own score. Then the club's rating as ten boxes and who
 // gave what, with the later readings apart (also by name).
 export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingState }) {
   const { book, member, dict, locale } = ctx;
@@ -47,7 +47,7 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
               <span aria-hidden className="text-xs font-bold tracking-widest uppercase">
                 {r.clubLabel}
               </span>
-              <Thermometer
+              <RatingBar
                 score={summary.club.average}
                 text={formatScore(locale, summary.club.average)}
                 label={fmt(r.clubScore, { score: formatScore(locale, summary.club.average) })}

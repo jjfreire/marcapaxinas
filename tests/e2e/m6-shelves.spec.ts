@@ -5,6 +5,8 @@
 // to read it now, with counts only. Home says when a book of this month
 // still needs another reader to count.
 
+import { randomUUID } from "node:crypto";
+
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import {
@@ -95,6 +97,30 @@ test("the club's shelf holds the books the club read, by month", async () => {
   await expect(spine(rosalia, "Arraianos")).toHaveAccessibleName(/^Arraianos, de Autora de proba, .+, Nota del club: 7,5 de 10$/);
 });
 
+test("a spine shows the rating as ten boxes, without the number", async () => {
+  const book = spine(shelf(rosalia, yearOf(-1)), "Arraianos");
+  // No number on the spine: only the title, the author and the month.
+  expect(await book.innerText()).not.toMatch(/\d/);
+  // 7.5 rounds to 8 filled boxes out of 10.
+  const sticker = book.locator("[data-rating-sticker]");
+  await expect(sticker.locator("i")).toHaveCount(10);
+  await expect(sticker.locator("i[data-on=true]")).toHaveCount(8);
+  // The author on a spine is whole or not there: never cut.
+  const authors = await rosalia.locator("[data-spine-author]").evaluateAll((els) =>
+    els.map((e) => {
+      const box = e.parentElement!.getBoundingClientRect();
+      const a = e.getBoundingClientRect();
+      const inside = a.left >= box.left - 0.5 && a.right <= box.right + 0.5 && a.top >= box.top - 0.5 && a.bottom <= box.bottom + 0.5;
+      const outside = a.left >= box.right - 0.5 || a.right <= box.left + 0.5;
+      return inside || outside;
+    }),
+  );
+  expect(authors.length).toBeGreaterThan(0);
+  expect(authors.every(Boolean)).toBe(true);
+  // No sticker without a revealed rating.
+  await expect(spine(shelf(rosalia, lastYear), "Vello libro").locator("[data-rating-sticker]")).toHaveCount(0);
+});
+
 test("my shelf holds what I finished, by when I finished it", async () => {
   await rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Míos", exact: true }).click();
   await expect(rosalia.getByRole("navigation", { name: "Qué estantería ver" }).getByRole("link", { name: "Míos", exact: true }).filter({ visible: true })).toHaveAttribute("aria-current", "page");
@@ -130,7 +156,11 @@ test("pulling a spine out shows its card", async () => {
     "none",
   );
   await expect(card).toContainText("Lo eligió Rosalía");
-  await expect(card.getByRole("img", { name: "Nota del club: 7,5 de 10" })).toBeVisible();
+  // Where you look closer, the boxes come with the number.
+  const bar = card.getByRole("img", { name: "Nota del club: 7,5 de 10" });
+  await expect(bar).toBeVisible();
+  await expect(bar).toHaveText("7,5");
+  await expect(bar.locator("i[data-on=true]")).toHaveCount(8);
   await expect(card).toContainText("1 lectura más tarde: 9 de 10");
   await expect(card).toContainText("Cita temperá da raia");
   await expect(card).toContainText("Cita do final da raia");
@@ -203,6 +233,7 @@ test("the shelf can be shown as a list", async () => {
   await rosalia.getByRole("button", { name: "Ver como lista" }).click();
   const row = shelf(rosalia, yearOf(-1)).getByRole("button", { name: /Arraianos/ });
   await expect(row).toBeVisible();
+  await expect(row.getByRole("img", { name: "Nota del club: 7,5 de 10" })).toHaveText("7,5");
   await row.click();
   await expect(row).toHaveAttribute("aria-expanded", "true");
   await expect(rosalia.getByRole("article", { name: "Arraianos" })).toBeVisible();
@@ -246,6 +277,61 @@ test("a full shelf wraps into rows on a wide screen and scrolls sideways on a ph
   expect(await year.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => year.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+});
+
+// The spine's tone, as the Books page picks it from the book's id.
+function tone(id: string) {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return ["paper", "card", "ink"][(h >> 3) % 3];
+}
+
+test("narrow spines fit every month label, and an ink spine's rating shows", async ({ browser }) => {
+  const r = await newMember(browser, "Seoane");
+  const c = await newMember(browser, "Dieste");
+  // A thin book (44px) for each of the last twelve months, all of them
+  // on ink spines, rated 6.
+  for (let offset = -1; offset >= -12; offset--) {
+    let id = randomUUID();
+    while (tone(id) !== "ink") id = randomUUID();
+    await newBook(`Delgado ${-offset}`, 5, { monthOffset: offset, id, author: "Ana Lois" });
+    await setReading(r.id, id, 5, { joinedAt: inMonth(offset), finishedAt: inMonth(offset, 20) });
+    await setReading(c.id, id, 5, { joinedAt: inMonth(offset) });
+    await revealedRatings(id, [
+      [r.id, 6],
+      [c.id, 6],
+    ]);
+  }
+  const page = r.page;
+  for (const lang of ["gl", "es", "en"]) {
+    await page.goto(`/${lang}/books?tab=club`);
+    await expect(page.getByRole("button", { name: /^Delgado 12,/ })).toBeVisible();
+    // "SEPT", "MAIO", "XUÑO"... none overflows its label.
+    const over = await page
+      .locator("[data-month-label]")
+      .filter({ visible: true })
+      .evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+    expect(over, lang).toEqual([]);
+  }
+  // On an ink spine the boxes are in the spine's text colour, not ink on ink.
+  const thin = page.getByRole("button", { name: /^Delgado 1,/ });
+  expect(await thin.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(44, 0);
+  const colours = await thin.evaluate((el) => ({
+    spine: getComputedStyle(el).backgroundColor,
+    on: getComputedStyle(el.querySelector("[data-rating-sticker] i[data-on=true]")!).backgroundColor,
+    off: getComputedStyle(el.querySelector("[data-rating-sticker] i[data-on=false]")!).backgroundColor,
+  }));
+  expect(colours.on).not.toBe(colours.spine);
+  // Empty boxes are holes onto the spine's own ground.
+  expect(colours.off).toBe("rgba(0, 0, 0, 0)");
+  await expect(thin.locator("[data-rating-sticker] i[data-on=true]")).toHaveCount(6);
+  // A short author fits whole, inside the spine.
+  const author = await thin.locator("[data-spine-author]").evaluate((e) => {
+    const box = e.parentElement!.getBoundingClientRect();
+    const a = e.getBoundingClientRect();
+    return a.right <= box.right + 0.5 && a.left >= box.left - 0.5 && a.bottom <= box.bottom + 0.5;
+  });
+  expect(author).toBe(true);
 });
 
 test("home says when a book of this month needs another reader", async () => {

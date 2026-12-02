@@ -44,14 +44,21 @@ export async function newMember(
 }
 
 // `monthOffset`: 0 for this month, -1 for last month, 1 for next month.
-export async function newBook(title: string, length = 20, { monthOffset = 0 } = {}): Promise<string> {
-  const id = randomUUID();
+export async function newBook(
+  title: string,
+  length = 20,
+  {
+    monthOffset = 0,
+    author = "Autora de proba",
+    id = randomUUID(),
+  }: { monthOffset?: number; author?: string; id?: string } = {},
+): Promise<string> {
   const now = new Date();
   const d = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
   const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   await db.execute({
-    sql: "INSERT INTO books (id, title, author, month, anchor_unit, length) VALUES (?, ?, 'Autora de proba', ?, 'chapter', ?)",
-    args: [id, title, month, length],
+    sql: "INSERT INTO books (id, title, author, month, anchor_unit, length) VALUES (?, ?, ?, ?, 'chapter', ?)",
+    args: [id, title, author, month, length],
   });
   return id;
 }
