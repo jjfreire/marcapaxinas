@@ -13,7 +13,9 @@ import { readFileSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { expect, type Page, test } from "@playwright/test";
 
-import { bookCloth, inMonth, newBook, newMember, setCloth, setReading } from "./fixtures";
+import { GHOST_THIN, ghostLayout, monthsToCome } from "../../lib/shelf-ghosts";
+
+import { bookCloth, booksInMonth, inMonth, newBook, newMember, purge, setBookMonth, setCloth, setReading } from "./fixtures";
 
 test.describe.configure({ mode: "serial" });
 
@@ -54,16 +56,18 @@ test.beforeAll(async ({ browser }) => {
   }
 });
 
-test("a new book's cloth differs from the two before it, and editing keeps it", async () => {
+test("a new book's cloth differs from the two before it and the one after, and editing keeps it", async () => {
   // November, two years ahead: a month no other spec uses. Two books
-  // already there, the newest last.
+  // already there, the newest last, and December's first book after it.
   const offset = 24 + 11 - thisMonth;
   const month = `${now.getFullYear() + 2}-11`;
   const first = await newBook("Tela primeira", 10, { monthOffset: offset });
   const second = await newBook("Tela segunda", 10, { monthOffset: offset });
+  const after = await newBook("Tela seguinte", 10, { monthOffset: offset + 1 });
   const t = Math.floor(Date.now() / 1000);
   await setCloth(first, "granate", t - 100);
   await setCloth(second, "botella", t - 50);
+  await setCloth(after, "marino", t - 100_000);
 
   const create = async (title: string) => {
     await admin.goto("/es/books/new");
@@ -79,11 +83,11 @@ test("a new book's cloth differs from the two before it, and editing keeps it", 
   const third = await create("Tela terceira");
   const thirdCloth = await bookCloth(third);
   expect(cloths).toContain(thirdCloth);
-  expect(["granate", "botella"]).not.toContain(thirdCloth);
+  expect(["granate", "botella", "marino"]).not.toContain(thirdCloth);
   const fourth = await create("Tela cuarta");
-  expect(["botella", thirdCloth]).not.toContain(await bookCloth(fourth));
+  expect(["botella", thirdCloth, "marino"]).not.toContain(await bookCloth(fourth));
 
-  // The book page's header opens with a strip of its cloth.
+  // The book page's header has its cloth as an edge beside the title.
   await expect(admin.locator(`header [data-cloth]`)).toHaveAttribute("data-cloth", await bookCloth(fourth));
 
   // Editing never changes it.
@@ -178,32 +182,90 @@ test("a book I haven't read keeps its hatching, without a cloth", async () => {
   await expect(quiet).not.toHaveAttribute("data-cloth");
   expect(await quiet.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
   await expect(admin.getByRole("button", { name: /^Tela lida,/ })).toHaveAttribute("data-cloth", "granate");
+  // Its card shows no cloth either; a book I read shows its own.
+  await quiet.click();
+  const card = admin.getByRole("region", { name: "Tela sen ler" });
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-cloth]")).toHaveCount(0);
+  await admin.getByRole("button", { name: /^Tela lida,/ }).click();
+  await expect(admin.getByRole("region", { name: "Tela lida" }).locator("[data-cloth]")).toHaveAttribute(
+    "data-cloth",
+    "granate",
+  );
 });
 
-test("this year's row on the club's shelf ends with the months to come", async () => {
-  await admin.goto("/es/books?tab=club");
-  const row = shelf(admin, thisYear);
-  if (thisMonth === 1) {
-    // No book of this year on the shelf yet: no row of empty places.
-    await expect(row).toHaveCount(0);
-  } else {
-    const ghosts = row.locator("[data-ghost]");
-    // This month to December: no book of those months is on the shelf.
-    await expect(ghosts).toHaveCount(13 - thisMonth);
-    await expect(ghosts.first()).toHaveText(
-      new Intl.DateTimeFormat("es", { month: "short", timeZone: "UTC" }).format(Date.UTC(2000, 11, 1)).replace(".", ""),
-      { ignoreCase: true },
-    );
-    // Decorative: out of the accessibility tree, nothing to focus or tap.
-    for (const ghost of await ghosts.all()) {
-      await expect(ghost).toHaveAttribute("aria-hidden", "true");
-      expect(await ghost.locator("button, a, [tabindex]").count()).toBe(0);
+test("the months to come: which months, and how they stand in a row", () => {
+  // February with only January's book: February to December, newest first.
+  const feb = monthsToCome("2026", "2026-02", new Set(["2026-01"]), false);
+  expect(feb).toHaveLength(11);
+  expect(feb[0]).toBe("2026-12");
+  expect(feb.at(-1)).toBe("2026-02");
+  // This month has a book (this month's list, or upcoming): no place for it.
+  expect(monthsToCome("2026", "2026-02", new Set(["2026-01"]), true)).toEqual(feb.slice(0, -1));
+  // A month with a book on the shelf has none; other years have none.
+  expect(monthsToCome("2026", "2026-10", new Set(["2026-11"]), false)).toEqual(["2026-12", "2026-10"]);
+  expect(monthsToCome("2025", "2026-02", new Set(), false)).toEqual([]);
+
+  // On a phone they're thin, all of them.
+  expect(ghostLayout(11, 44, null)).toEqual({ keep: 11, thin: true });
+  // From md up, wide beside the first book when they fit...
+  expect(ghostLayout(3, 60, 544)).toEqual({ keep: 3, thin: false });
+  // ...else thin (11 in February on a 544px column)...
+  expect(ghostLayout(11, 44, 544)).toEqual({ keep: 11, thin: true });
+  // ...and only as many as fit beside it, never a row of their own.
+  expect(ghostLayout(11, 76, 300)).toEqual({ keep: Math.floor((300 - 76) / (GHOST_THIN + 4)), thin: true });
+  expect(ghostLayout(11, 76, 90)).toEqual({ keep: 0, thin: true });
+});
+
+test("this year's row on the club's shelf starts with the months to come", async () => {
+  const ym = `${now.getFullYear()}-${String(thisMonth).padStart(2, "0")}`;
+  // This month's books (other specs add some) move away for a moment, so
+  // this month gets its place too.
+  const moved = await booksInMonth(ym);
+  for (const id of moved) await setBookMonth(id, "1999-01");
+  try {
+    await admin.setViewportSize({ width: 1280, height: 900 });
+    await admin.goto("/es/books?tab=club");
+    const row = shelf(admin, thisYear);
+    if (thisMonth === 1) {
+      // No book of this year on the shelf yet: no row of empty places.
+      await expect(row).toHaveCount(0);
+    } else {
+      const ghosts = row.locator("[data-ghost]");
+      // This month to December: no book of those months is on the shelf.
+      await expect(ghosts).toHaveCount(13 - thisMonth);
+      // Decorative: out of the accessibility tree, nothing to focus or tap.
+      for (const ghost of await ghosts.all()) {
+        await expect(ghost).toHaveAttribute("aria-hidden", "true");
+        expect(await ghost.locator("button, a, [tabindex]").count()).toBe(0);
+      }
+      expect(await row.getByRole("listitem").count()).toBe(await row.getByRole("button").count());
+      // Never a row of their own: they share the first row with the
+      // newest book.
+      const firstRow = row.locator("ul").first();
+      await expect(firstRow.locator("[data-ghost]")).toHaveCount(13 - thisMonth);
+      expect(await firstRow.getByRole("button").count()).toBeGreaterThan(0);
+
+      // On a phone they're thin outlines, without the month.
+      await admin.setViewportSize({ width: 390, height: 900 });
+      const thin = shelf(admin, thisYear).locator("[data-ghost]").first();
+      await expect(thin).toHaveAttribute("data-ghost", "thin");
+      expect(await thin.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(24, 0);
+      await expect(thin).toHaveText("");
+      await admin.setViewportSize({ width: 1280, height: 900 });
     }
-    const listed = await row.getByRole("listitem").count();
-    const spines = await row.getByRole("button").count();
-    expect(listed).toBe(spines);
+
+    // With a book this month (in "Este mes"), this month has no place.
+    const current = await newBook("Tela deste mes", 10);
+    await admin.goto("/es/books?tab=club");
+    if (thisMonth > 1) await expect(shelf(admin, thisYear).locator("[data-ghost]")).toHaveCount(12 - thisMonth);
+    await purge({ books: [current] });
+  } finally {
+    for (const id of moved) await setBookMonth(id, ym);
   }
+
   // Not on past years.
+  await admin.goto("/es/books?tab=club");
   await expect(shelf(admin, lastYear)).toBeVisible();
   await expect(shelf(admin, lastYear).locator("[data-ghost]")).toHaveCount(0);
   // Not on "Míos".

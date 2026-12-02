@@ -147,9 +147,9 @@ export const books = sqliteTable(
     // reveal can be undone (blind again) except an "all" one.
     ratingsRevealCause: text("ratings_reveal_cause", { enum: revealCauses }),
     // Its binding cloth (2026-12-02): picked once at creation, different
-    // from the two books before it (lib/cloth.ts), never changed by an
-    // edit. It marks the book's identity only: its spine, its shelf card,
-    // its page's header.
+    // from the two books before it and the one after (lib/cloth.ts),
+    // never changed by an edit. It marks the book's identity only: its
+    // spine, its shelf card, its page's header.
     cloth: text("cloth", { enum: cloths }).notNull().default("papel"),
     createdAt: createdAt(),
   },

@@ -17,6 +17,7 @@ import { renderNow } from "@/lib/discussion";
 import { formatMonth, formatMonthInText, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
+import { monthsToCome } from "@/lib/shelf-ghosts";
 import { SHELF_COOKIE, shelfCardTitleId } from "@/lib/shelf-ids";
 import {
   clubShelf,
@@ -144,7 +145,7 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
             ) : (
               <Bookshelf
                 id={view}
-                shelves={shelves.map((s) => yearView(s, view, mine, cards, dict, locale, month))}
+                shelves={shelves.map((s) => yearView(s, view, mine, cards, dict, locale, month, rows.some((b) => b.month === month)))}
                 cards={Object.fromEntries(
                   onShelf.map((b) => [
                     b.id,
@@ -230,18 +231,18 @@ function yearView(
   dict: Dictionary,
   locale: Locale,
   month: string,
+  thisMonthHasBook: boolean,
 ): YearShelfView {
   // The months to come (decided 2026-12-02): on the club's shelf, in this
   // year's row only, an empty place for each month from this one to
-  // December with no book on the shelf, newest first like the spines.
-  const ghosts: string[] = [];
-  if (view === "club" && shelf.year === month.slice(0, 4)) {
-    const shelved = new Set(shelf.books.map((b) => b.month));
-    for (let m = 12; m >= Number(month.slice(5, 7)); m--) {
-      const key = `${shelf.year}-${String(m).padStart(2, "0")}`;
-      if (!shelved.has(key)) ghosts.push(shortMonth(locale, key));
-    }
-  }
+  // December with no book on the shelf (this month only if it has no book
+  // at all), newest first like the spines.
+  const ghosts =
+    view === "club"
+      ? monthsToCome(shelf.year, month, new Set(shelf.books.map((b) => b.month)), thisMonthHasBook).map((m) =>
+          shortMonth(locale, m),
+        )
+      : [];
   return {
     year: shelf.year,
     label: fmt(dict.shelves.shelfLabel, { year: shelf.year }),
@@ -308,8 +309,9 @@ function BookCard({
   return (
     <article aria-labelledby={titleId} className={cardClass}>
       <header className="flex flex-col gap-1">
-        {/* The book's cloth, as on its spine (and its page's header). */}
-        <ClothStrip cloth={book.cloth} className="mb-1" />
+        {/* The book's cloth, as on its spine (and its page's header); none
+            while the spine is quiet (a book I haven't read). */}
+        {read && <ClothStrip cloth={book.cloth} className="mb-1 h-2 w-12" />}
         <p className="flex flex-wrap justify-between gap-x-4">
           <Kicker>{formatMonth(locale, book.month)}</Kicker>
           {card.pickerName && <Kicker>{fmt(dict.home.pickedBy, { name: card.pickerName })}</Kicker>}

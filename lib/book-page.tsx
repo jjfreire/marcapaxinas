@@ -290,14 +290,21 @@ function BookHeader({
     // "←" left of the title, as on every screen below a section (decided
     // 2026-11-30); the lines under it start where the title does.
     <header className="flex flex-col gap-1">
-      {/* The book's binding cloth, as on its spine on the shelf. */}
-      <ClothStrip cloth={book.cloth} className="mt-1 mb-1 ml-[2.375rem]" />
       <div className="flex items-start gap-1">
         <BackLink {...back} />
-        <h1 className="min-w-0 font-serif text-[1.75rem] leading-tight font-bold break-words">{book.title}</h1>
+        <div className="flex min-w-0 gap-2.5">
+          {/* The book's binding cloth as a spine's edge beside its title
+              and author, as on its spine on the shelf. */}
+          <ClothStrip cloth={book.cloth} className="my-1 w-1.5 self-stretch" />
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="min-w-0 font-serif text-[1.75rem] leading-tight font-bold break-words">{book.title}</h1>
+            <p className="italic">{book.author}</p>
+          </div>
+        </div>
       </div>
-      <div className="flex flex-col gap-1 pl-[2.375rem]">
-      <p className="italic">{book.author}</p>
+      {/* The lines under it start where the title does: past the ←
+          (2.375rem), the edge and its gap. */}
+      <div className="flex flex-col gap-1 pl-[3.375rem]">
       {/* The meetup, where its notifications lead (2026-11-30). */}
       <MeetingLine book={book} dict={dict} locale={locale} />
       {/* Two rows by topic: my progress (and, here too, the way to change
