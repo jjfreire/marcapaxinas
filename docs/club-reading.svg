@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 1190" width="1190" height="1190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <!-- marcapaxinas, club reading: when a book is the club's, its blind rating, and reading it late.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 1150" width="1190" height="1150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <!-- marcapaxinas, club reading: when a book is the club's, the club's score, and reading it late.
        Same style as spoilers.svg: white background, slate palette, amber for the boundary that decides
-       (the end of the book's month; a late reader's newly unlocked range). Dates and names are examples. -->
+       (the end of the book's month; what a late reader just unlocked). Dates and names are examples.
+       Only the main rules: the edge cases live in PLAN.md (Decisions) and lib/club-reading.ts. -->
   <defs>
     <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="8" height="8" fill="#F8FAFC"/>
@@ -11,212 +12,171 @@
       <path d="M0,0 L10,5 L0,10 z" fill="#64748B"/>
     </marker>
   </defs>
-  <rect width="1190" height="1190" fill="#ffffff"/>
+  <rect width="1190" height="1150" fill="#ffffff"/>
   <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A">marcapaxinas: club reading</text>
-  <text x="40" y="62" font-size="12" fill="#64748B">A book is the club's when at least 2 members read it in its month. Only then is it on the club's shelf, with a blind club rating. Anyone can still read it later.</text>
+  <text x="40" y="62" font-size="12" fill="#64748B">How a book becomes the club's, how the club scores it, and what happens when someone reads it later.</text>
 
-  <!-- ============ Panel 1: a book's month ============ -->
-  <text x="40" y="104" font-size="13" font-weight="700" fill="#0F172A">A book's month</text>
+  <!-- ============ Panel 1: when a book is the club's ============ -->
+  <text x="40" y="104" font-size="15" font-weight="700" fill="#0F172A">1. When a book is the club's</text>
+  <text x="40" y="124" font-size="12" fill="#475569">A book is the club's when at least 2 members read it in its month. This one is October's book.</text>
 
   <!-- the book's month (October here) and what comes after -->
-  <rect x="200" y="116" width="420" height="234" fill="#F1F5F9"/>
-  <rect x="620" y="116" width="200" height="234" fill="url(#hatch)"/>
-  <text x="410" y="134" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">October: the book's month</text>
-  <text x="720" y="134" font-size="12" font-weight="600" fill="#64748B" text-anchor="middle">After it</text>
+  <rect x="200" y="140" width="420" height="166" fill="#F1F5F9"/>
+  <rect x="620" y="140" width="200" height="166" fill="url(#hatch)"/>
+  <text x="410" y="160" font-size="12" font-weight="600" fill="#334155" text-anchor="middle">October: the book's month</text>
+  <text x="720" y="160" font-size="12" font-weight="600" fill="#64748B" text-anchor="middle">After October</text>
 
   <!-- time axis -->
-  <line x1="160" y1="356" x2="820" y2="356" stroke="#334155" stroke-width="2" marker-end="url(#head)"/>
+  <line x1="160" y1="312" x2="820" y2="312" stroke="#334155" stroke-width="2" marker-end="url(#head)"/>
   <g font-size="11" fill="#64748B" text-anchor="middle">
-    <text x="200" y="374">Oct 1</text><text x="390" y="374">Oct 15</text><text x="760" y="374">Dec</text>
+    <text x="200" y="330">Oct 1</text><text x="390" y="330">Oct 15</text><text x="770" y="330">March</text>
   </g>
 
-  <!-- lanes: one member each. Solid = reading, faded dashed = a stint that doesn't count, tick = left -->
+  <!-- lanes: one member each, a line from the day they started reading -->
   <g font-size="13" font-weight="600" fill="#0F172A">
-    <text x="80" y="164">Uxía</text>
-    <text x="80" y="206">Brais</text>
-    <text x="80" y="248">Elena</text>
-    <text x="80" y="290" fill="#64748B">Xoán</text>
-    <text x="80" y="332" fill="#64748B">Antía</text>
+    <text x="80" y="189">Uxía</text>
+    <text x="80" y="225">Elena</text>
+    <text x="80" y="261">Brais</text>
+    <text x="80" y="297" fill="#64748B">Antía</text>
   </g>
   <g stroke-linecap="round">
-    <!-- Uxía: joins Oct 3, still reading -->
-    <line x1="228" y1="160" x2="812" y2="160" stroke="#475569" stroke-width="6"/>
-    <circle cx="228" cy="160" r="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
-    <!-- Brais: joins Oct 21, leaves in November -->
-    <line x1="470" y1="202" x2="700" y2="202" stroke="#475569" stroke-width="6"/>
-    <circle cx="470" cy="202" r="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
-    <line x1="706" y1="192" x2="706" y2="212" stroke="#475569" stroke-width="2"/>
-    <!-- Elena: joins Oct 6, leaves Oct 12, comes back Oct 25 -->
-    <line x1="268" y1="244" x2="344" y2="244" stroke="#CBD5E1" stroke-width="6" stroke-dasharray="6 8"/>
-    <line x1="352" y1="234" x2="352" y2="254" stroke="#94A3B8" stroke-width="2"/>
-    <line x1="525" y1="244" x2="812" y2="244" stroke="#475569" stroke-width="6"/>
-    <circle cx="525" cy="244" r="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
-    <!-- Xoán: joins Oct 9, leaves Oct 19 -->
-    <line x1="310" y1="286" x2="440" y2="286" stroke="#CBD5E1" stroke-width="6" stroke-dasharray="6 8"/>
-    <line x1="448" y1="276" x2="448" y2="296" stroke="#94A3B8" stroke-width="2"/>
-    <!-- Antía: joins in December -->
-    <line x1="770" y1="328" x2="812" y2="328" stroke="#94A3B8" stroke-width="6"/>
-    <circle cx="770" cy="328" r="5" fill="#ffffff" stroke="#94A3B8" stroke-width="2"/>
+    <line x1="228" y1="184" x2="812" y2="184" stroke="#475569" stroke-width="6"/>
+    <circle cx="228" cy="184" r="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+    <line x1="268" y1="220" x2="812" y2="220" stroke="#475569" stroke-width="6"/>
+    <circle cx="268" cy="220" r="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+    <line x1="470" y1="256" x2="812" y2="256" stroke="#475569" stroke-width="6"/>
+    <circle cx="470" cy="256" r="5" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+    <line x1="770" y1="292" x2="812" y2="292" stroke="#94A3B8" stroke-width="6"/>
+    <circle cx="770" cy="292" r="5" fill="#ffffff" stroke="#94A3B8" stroke-width="2"/>
   </g>
 
   <!-- the month's end decides -->
-  <line x1="620" y1="116" x2="620" y2="384" stroke="#D97706" stroke-width="2.5"/>
-  <rect x="450" y="382" width="340" height="30" rx="15" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-  <text x="620" y="402" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">Month ends: midnight, club's time zone</text>
+  <line x1="620" y1="140" x2="620" y2="340" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="540" y="338" width="160" height="30" rx="15" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="620" y="358" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">October ends</text>
 
-  <!-- verdict per lane -->
+  <!-- who counts -->
   <g font-size="12">
-    <text x="850" y="156" font-weight="700" fill="#0F172A">Club reader</text>
-    <text x="850" y="172" fill="#475569">joined in October, still reading</text>
-    <text x="850" y="198" font-weight="700" fill="#0F172A">Club reader</text>
-    <text x="850" y="214" fill="#475569">left after the month ended: still counts</text>
-    <text x="850" y="240" font-weight="700" fill="#0F172A">Club reader, from Oct 25</text>
-    <text x="850" y="256" fill="#475569">left and came back within the month</text>
-    <text x="850" y="282" font-weight="700" fill="#64748B">Not a club reader</text>
-    <text x="850" y="298" fill="#64748B">left before the month ended</text>
-    <text x="850" y="324" font-weight="700" fill="#64748B">Later reader</text>
-    <text x="850" y="340" fill="#64748B">joined after it: see "Reading it late"</text>
+    <text x="850" y="188"><tspan font-weight="700" fill="#0F172A">Counts:</tspan><tspan fill="#475569"> read it in October</tspan></text>
+    <text x="850" y="224"><tspan font-weight="700" fill="#0F172A">Counts:</tspan><tspan fill="#475569"> read it in October</tspan></text>
+    <text x="850" y="260"><tspan font-weight="700" fill="#0F172A">Counts:</tspan><tspan fill="#475569"> read it in October</tspan></text>
+    <text x="850" y="296"><tspan font-weight="700" fill="#64748B">Later reader:</tspan><tspan fill="#64748B"> started in March (see 3)</tspan></text>
   </g>
 
   <!-- outcomes -->
-  <rect x="80" y="430" width="500" height="70" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="96" y="454" font-size="13" font-weight="700" fill="#0F172A">3 club readers (2 or more): it's the club's</text>
-  <text x="96" y="474" font-size="12" fill="#334155">On the club's shelf, with a club rating. Someone removed from</text>
-  <text x="96" y="490" font-size="12" fill="#334155">the club later still counts: they read it then.</text>
+  <rect x="80" y="388" width="500" height="56" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="96" y="411" font-size="13" font-weight="700" fill="#0F172A">3 members read it in October: it's the club's</text>
+  <text x="96" y="430" font-size="12" fill="#334155">It goes on the club's shelf and gets a club score.</text>
 
-  <rect x="610" y="430" width="500" height="70" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 5"/>
-  <text x="626" y="454" font-size="13" font-weight="700" fill="#64748B">Fewer than 2 when the month ends</text>
-  <text x="626" y="474" font-size="12" fill="#64748B">Not the club's: no club shelf, no club rating; it stays on its reader's</text>
-  <text x="626" y="490" font-size="12" fill="#64748B">own shelf. During the month, home says it needs another reader.</text>
+  <rect x="610" y="388" width="500" height="56" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="626" y="411" font-size="13" font-weight="700" fill="#64748B">If only one member reads it in its month</text>
+  <text x="626" y="430" font-size="12" fill="#64748B">It isn't the club's: it goes on that member's own shelf, without a club score.</text>
 
-  <!-- ============ Panel 2: blind ratings ============ -->
-  <text x="40" y="552" font-size="13" font-weight="700" fill="#0F172A">Blind ratings</text>
+  <!-- ============ Panel 2: the club's score ============ -->
+  <text x="40" y="496" font-size="15" font-weight="700" fill="#0F172A">2. The club's score</text>
+  <text x="40" y="516" font-size="12" fill="#475569">Everyone who read it in October gives it a score from 1 to 10.</text>
+  <text x="40" y="532" font-size="12" fill="#475569">The scores stay hidden until everyone has scored or the meetup arrives.</text>
 
-  <!-- step 1: blind -->
-  <rect x="80" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="96" y="594" font-size="13" font-weight="700" fill="#0F172A">1. Rate it, blind</text>
-  <g font-size="12" fill="#334155">
-    <text x="96" y="616">Club readers rate 1 to 10 once they finish it;</text>
-    <text x="96" y="632">mid-book, they see how many have rated.</text>
-    <text x="96" y="648">Nobody sees anyone else's score, nor an</text>
-    <text x="96" y="664">average. Yours you can change until the reveal.</text>
-    <text x="96" y="688">Finished and not rated? Home invites you; a</text>
-    <text x="96" y="704">reminder comes 3 days after finishing and the</text>
-    <text x="96" y="720">day before the deadline (the title, no score).</text>
-  </g>
-  <rect x="96" y="732" width="288" height="86" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="110" y="754" font-size="13" font-weight="700" fill="#0F172A">2 of 3 have rated</text>
-  <text x="110" y="772" font-size="11" fill="#334155">Scores are revealed at the meetup, on</text>
-  <text x="110" y="787" font-size="11" fill="#334155">Saturday, December 14.</text>
-  <text x="110" y="808" font-size="12" font-weight="600" fill="#334155">Your score: 8</text>
+  <!-- before: hidden -->
+  <rect x="80" y="552" width="460" height="206" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="96" y="578" font-size="13" font-weight="700" fill="#0F172A">While the scores are hidden</text>
+  <rect x="96" y="594" width="428" height="94" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="112" y="618" font-size="13" font-weight="700" fill="#0F172A">2 of 3 have rated</text>
+  <text x="112" y="638" font-size="11" fill="#334155">Scores are revealed at the meetup, on Saturday, December 14.</text>
+  <text x="112" y="670" font-size="12" font-weight="600" fill="#334155">Your score: 8</text>
+  <text x="96" y="716" font-size="12" fill="#334155">You see your own score and how many have scored.</text>
+  <text x="96" y="734" font-size="12" fill="#334155">Nobody sees anyone else's score yet.</text>
 
-  <path d="M404,680 H431" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#head)"/>
+  <path d="M546,655 H624" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#head)"/>
 
-  <!-- step 2: the reveal -->
-  <rect x="435" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="451" y="594" font-size="13" font-weight="700" fill="#0F172A">2. The reveal</text>
-  <g font-size="12" fill="#334155">
-    <text x="451" y="616">Automatic, as soon as every club rater has</text>
-    <text x="451" y="632">rated: club readers still reading it and</text>
-    <text x="451" y="648">still in the club, finished or not.</text>
-    <text x="451" y="672" font-weight="600" fill="#0F172A">Or by itself at the meetup (no meetup: the</text>
-    <text x="451" y="688" font-weight="600" fill="#0F172A">end of the next month), if at least one score</text>
-    <text x="451" y="704">is in; with none, the first score reveals it.</text>
-    <text x="451" y="720">Moving the meetup moves the deadline.</text>
-    <text x="451" y="740">Leaving or being removed checks again.</text>
-    <text x="451" y="764">An admin can reveal it earlier (once there's</text>
-    <text x="451" y="780">a score) or hide it again: blind once more.</text>
-    <text x="451" y="796">A meetup moved ahead undoes its own reveal.</text>
-  </g>
-  <text x="451" y="820" font-size="12" font-weight="600" fill="#0F172A">Readers are notified: the title, no score.</text>
-
-  <path d="M759,680 H786" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#head)"/>
-
-  <!-- step 3: revealed -->
-  <rect x="790" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="806" y="594" font-size="13" font-weight="700" fill="#0F172A">3. Revealed</text>
-  <g font-size="12" fill="#334155">
-    <text x="806" y="616">The club's scores are shown, each with</text>
-    <text x="806" y="632">who gave it, even if a reader leaves later.</text>
-  </g>
+  <!-- after: everyone sees them -->
+  <rect x="630" y="552" width="480" height="206" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="646" y="578" font-size="13" font-weight="700" fill="#0F172A">Once all 3 have scored, or on December 14</text>
   <!-- rating bar: ten boxes, the first round(score) filled (7.7 fills 8) -->
-  <text x="806" y="662" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
-  <g><rect x="902.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="912.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="922.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="932.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="942.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="952.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="962.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="972.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="982.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/><rect x="992.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/></g>
-  <text x="1008" y="663" font-size="13" font-weight="700" fill="#0F172A">7.7</text>
-  <text x="1034" y="663" font-size="11" fill="#64748B">(3 scores)</text>
+  <text x="646" y="614" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
+  <g><rect x="742.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="752.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="762.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="772.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="782.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="792.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="802.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="812.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="822.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/><rect x="832.75" y="606.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/></g>
+  <text x="848" y="615" font-size="13" font-weight="700" fill="#0F172A">7.7</text>
+  <text x="874" y="615" font-size="11" fill="#64748B">(3 scores)</text>
   <!-- who gave what -->
   <g font-size="12" fill="#334155">
-    <line x1="806" y1="678" x2="1094" y2="678" stroke="#E2E8F0" stroke-width="1"/>
-    <text x="806" y="694">Brais</text><text x="1094" y="694" font-weight="700" text-anchor="end">7</text>
-    <line x1="806" y1="702" x2="1094" y2="702" stroke="#E2E8F0" stroke-width="1"/>
-    <text x="806" y="718">Elena</text><text x="1094" y="718" font-weight="700" text-anchor="end">8</text>
-    <line x1="806" y1="726" x2="1094" y2="726" stroke="#E2E8F0" stroke-width="1"/>
-    <text x="806" y="742">Uxía</text><text x="1094" y="742" font-weight="700" text-anchor="end">8</text>
-    <line x1="806" y1="750" x2="1094" y2="750" stroke="#E2E8F0" stroke-width="1"/>
+    <line x1="646" y1="630" x2="1094" y2="630" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="646" y="646">Brais</text><text x="1094" y="646" font-weight="700" text-anchor="end">7</text>
+    <line x1="646" y1="654" x2="1094" y2="654" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="646" y="670">Elena</text><text x="1094" y="670" font-weight="700" text-anchor="end">8</text>
+    <line x1="646" y1="678" x2="1094" y2="678" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="646" y="694">Uxía</text><text x="1094" y="694" font-weight="700" text-anchor="end">8</text>
+    <line x1="646" y1="702" x2="1094" y2="702" stroke="#E2E8F0" stroke-width="1"/>
   </g>
-  <text x="806" y="820" font-size="12" fill="#475569">On the shelf's spine: the same boxes, no number.</text>
+  <text x="646" y="734" font-size="12" fill="#334155">Everyone sees the average and who gave what.</text>
 
-  <!-- ============ Panel 3: reading it late (moved down 50 for the taller panel 2) ============ -->
-  <g transform="translate(0,50)">
-  <text x="40" y="842" font-size="13" font-weight="700" fill="#0F172A">Reading it late</text>
-  <text x="80" y="866" font-size="12" fill="#475569">In March, Antía picks October's book on the club's shelf ("Read it now"). The spoiler rule works as for everyone.</text>
+  <text x="80" y="784" font-size="12" fill="#64748B">An admin can show the scores earlier, and hide them again.</text>
 
-  <!-- chapters; amber = what saving ch. 7 (from ch. 3) just unlocked -->
-  <rect x="80" y="956" width="150" height="24" fill="#F1F5F9"/>
-  <rect x="230" y="956" width="200" height="24" fill="#FFFBEB"/>
-  <rect x="430" y="956" width="250" height="24" fill="url(#hatch)"/>
-  <line x1="80" y1="968" x2="680" y2="968" stroke="#334155" stroke-width="2"/>
-  <g font-size="11" fill="#64748B" text-anchor="middle">
-    <text x="105" y="996">1</text><text x="155" y="996">2</text><text x="205" y="996">3</text><text x="255" y="996">4</text><text x="305" y="996">5</text><text x="355" y="996">6</text>
-    <text x="405" y="996">7</text><text x="455" y="996">8</text><text x="505" y="996">9</text><text x="555" y="996">10</text><text x="605" y="996">11</text><text x="655" y="996">12</text>
-  </g>
-  <text x="680" y="1014" font-size="11" fill="#64748B" text-anchor="end">chapters</text>
+  <!-- ============ Panel 3: reading it late ============ -->
+  <text x="40" y="836" font-size="15" font-weight="700" fill="#0F172A">3. Reading it late</text>
+  <text x="40" y="856" font-size="12" fill="#475569">In March, Antía picks October's book from the club's shelf. As she reads on, she unlocks what the others wrote, up to where she is.</text>
 
   <!-- what the club wrote, by chapter -->
   <g font-size="12">
-    <line x1="155" y1="926" x2="155" y2="968" stroke="#94A3B8" stroke-width="1.5"/>
-    <rect x="100" y="886" width="110" height="40" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="112" y="911" font-weight="600" fill="#0F172A">Note, ch. 2</text>
+    <line x1="155" y1="920" x2="155" y2="962" stroke="#94A3B8" stroke-width="1.5"/>
+    <rect x="100" y="880" width="110" height="40" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+    <text x="112" y="905" font-weight="600" fill="#0F172A">Note, ch. 2</text>
 
-    <line x1="305" y1="926" x2="305" y2="968" stroke="#D97706" stroke-width="1.5"/>
-    <rect x="250" y="886" width="110" height="40" rx="8" fill="#ffffff" stroke="#D97706" stroke-width="1.5"/>
-    <text x="262" y="911" font-weight="600" fill="#0F172A">Quote, ch. 5</text>
+    <line x1="305" y1="920" x2="305" y2="962" stroke="#D97706" stroke-width="1.5"/>
+    <rect x="250" y="880" width="110" height="40" rx="8" fill="#ffffff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="262" y="905" font-weight="600" fill="#0F172A">Quote, ch. 5</text>
 
-    <line x1="405" y1="926" x2="405" y2="968" stroke="#D97706" stroke-width="1.5"/>
-    <rect x="370" y="886" width="110" height="40" rx="8" fill="#ffffff" stroke="#D97706" stroke-width="1.5"/>
-    <text x="382" y="911" font-weight="600" fill="#0F172A">Note, ch. 7</text>
+    <line x1="405" y1="920" x2="405" y2="962" stroke="#D97706" stroke-width="1.5"/>
+    <rect x="370" y="880" width="110" height="40" rx="8" fill="#ffffff" stroke="#D97706" stroke-width="1.5"/>
+    <text x="382" y="905" font-weight="600" fill="#0F172A">Note, ch. 7</text>
 
-    <line x1="605" y1="926" x2="605" y2="968" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4"/>
-    <rect x="538" y="886" width="134" height="40" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 5"/>
-    <text x="550" y="911" font-weight="600" fill="#64748B">Character, ch. 11</text>
+    <line x1="605" y1="920" x2="605" y2="962" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <rect x="538" y="880" width="134" height="40" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 5"/>
+    <text x="550" y="905" font-weight="600" fill="#64748B">Character, ch. 11</text>
+  </g>
+
+  <!-- chapters: read before, just unlocked (amber), still ahead (hatched) -->
+  <rect x="80" y="950" width="150" height="24" fill="#F1F5F9"/>
+  <rect x="230" y="950" width="200" height="24" fill="#FFFBEB"/>
+  <rect x="430" y="950" width="250" height="24" fill="url(#hatch)"/>
+  <line x1="80" y1="962" x2="680" y2="962" stroke="#334155" stroke-width="2"/>
+  <g font-size="11" fill="#64748B" text-anchor="middle">
+    <text x="105" y="990">1</text><text x="155" y="990">2</text><text x="205" y="990">3</text><text x="255" y="990">4</text><text x="305" y="990">5</text><text x="355" y="990">6</text>
+    <text x="405" y="990">7</text><text x="455" y="990">8</text><text x="505" y="990">9</text><text x="555" y="990">10</text><text x="605" y="990">11</text><text x="655" y="990">12</text>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <text x="155" y="1008" fill="#64748B">read before</text>
+    <text x="330" y="1008" font-weight="600" fill="#B45309">just unlocked</text>
+    <text x="555" y="1008" fill="#64748B">still hidden: she isn't there yet</text>
   </g>
 
   <!-- her progress: was at ch. 3, saves ch. 7 -->
-  <line x1="230" y1="946" x2="230" y2="1010" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3"/>
-  <line x1="430" y1="946" x2="430" y2="1010" stroke="#D97706" stroke-width="2.5"/>
-  <rect x="250" y="1006" width="200" height="30" rx="15" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-  <text x="350" y="1026" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">Antía: ch. 3 → ch. 7</text>
+  <line x1="230" y1="940" x2="230" y2="996" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3"/>
+  <line x1="430" y1="940" x2="430" y2="1022" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="330" y="1020" width="200" height="30" rx="15" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="430" y="1040" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">Antía: ch. 3 → ch. 7</text>
 
   <!-- the notice she gets -->
-  <rect x="80" y="1050" width="600" height="56" rx="8" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/>
-  <text x="96" y="1073" font-size="13" font-weight="600" fill="#0F172A">You unlocked 1 note and 1 quote in ch. 5–7.</text>
-  <text x="96" y="1093" font-size="12" font-weight="600" fill="#0F172A" text-decoration="underline">See notes</text>
-  <text x="664" y="1073" font-size="11" fill="#64748B" text-anchor="end">only for her, for a few seconds</text>
-  <text x="664" y="1093" font-size="11" fill="#64748B" text-anchor="end">counts and where, never the text</text>
+  <rect x="80" y="1064" width="600" height="56" rx="8" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/>
+  <text x="96" y="1087" font-size="13" font-weight="600" fill="#0F172A">You unlocked 1 note and 1 quote in ch. 5–7.</text>
+  <text x="96" y="1107" font-size="12" font-weight="600" fill="#0F172A" text-decoration="underline">See notes</text>
+  <text x="664" y="1087" font-size="11" fill="#64748B" text-anchor="end">only she sees this notice</text>
 
-  <!-- her rating, apart -->
-  <rect x="720" y="886" width="390" height="220" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="740" y="912" font-size="15" font-weight="700" fill="#0F172A">Her score counts apart</text>
+  <!-- her score, apart -->
+  <rect x="720" y="880" width="390" height="240" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="740" y="908" font-size="15" font-weight="700" fill="#0F172A">Her score is shown apart</text>
   <g font-size="12" fill="#334155">
-    <text x="740" y="936">Once she finishes it, she rates it as a later reading</text>
-    <text x="740" y="952">(if the club's rating is out; until then she waits).</text>
-    <text x="740" y="968">She can change it any time. The club's stays 7.7.</text>
+    <text x="740" y="934">When she finishes, she gives it a score too.</text>
+    <text x="740" y="952">It shows on its own line and leaves the club's as it was.</text>
   </g>
-  <text x="740" y="1006" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
-  <g><rect x="836.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="846.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="856.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="866.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="876.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="886.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="896.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="906.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="916.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/><rect x="926.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/></g>
-  <text x="942" y="1007" font-size="13" font-weight="700" fill="#0F172A">7.7</text>
-  <text x="740" y="1030" font-size="12" fill="#64748B">1 later reading: 9 out of 10</text>
-  <text x="740" y="1066" font-size="12" fill="#334155">What she writes reaches those who already got</text>
-  <text x="740" y="1082" font-size="12" fill="#334155">that far, as book news, like anyone's.</text>
+  <text x="740" y="990" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
+  <g><rect x="836.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="846.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="856.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="866.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="876.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="886.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="896.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="906.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="916.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/><rect x="926.75" y="982.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/></g>
+  <text x="942" y="991" font-size="13" font-weight="700" fill="#0F172A">7.7</text>
+  <text x="968" y="991" font-size="11" fill="#64748B">(3 scores)</text>
+  <text x="740" y="1014" font-size="12" fill="#64748B">1 later reading: 9 out of 10</text>
+  <g font-size="12" fill="#334155">
+    <text x="740" y="1056" font-weight="700" fill="#0F172A">Later readings</text>
+    <line x1="740" y1="1066" x2="1090" y2="1066" stroke="#E2E8F0" stroke-width="1"/>
+    <text x="740" y="1082">Antía</text><text x="1090" y="1082" font-weight="700" text-anchor="end">9</text>
+    <line x1="740" y1="1090" x2="1090" y2="1090" stroke="#E2E8F0" stroke-width="1"/>
   </g>
 </svg>
