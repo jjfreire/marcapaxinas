@@ -467,6 +467,8 @@ export const notificationKinds = [
   "progressStale",
   "clubQuiet",
   "ratingsRevealed",
+  "rateFinished",
+  "rateTomorrow",
 ] as const;
 
 export const notifications = sqliteTable(

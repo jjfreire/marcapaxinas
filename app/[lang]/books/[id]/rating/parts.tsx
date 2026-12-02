@@ -5,20 +5,22 @@ import { ComposeForm } from "@/components/compose-form";
 import { RefreshForm } from "@/components/refresh-form";
 import { RatingBar } from "@/components/rating-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { fmt } from "@/i18n/config";
+import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
-import { formatScore } from "@/lib/format";
+import { formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
+import { ScrollToHash } from "../reflections/focus";
 import { rateBook, revealRatings } from "./actions";
 import type { RatingRow, RatingState } from "./state";
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // "Valoración", on top of a book's notes (M6, decided 2026-11-27), only
-// for club readings. Blind until every club rater has rated or an admin
-// reveals it: until then everyone sees only how many have rated, and each
+// for club readings. Blind until every club rater has rated, the deadline
+// passes (the meetup, or the end of the next month: 2026-12-02) or an
+// admin reveals it: until then everyone sees only how many have rated, and each
 // rater their own score. Then the club's rating as ten boxes and who
 // gave what, with the later readings apart (also by name).
 export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingState }) {
@@ -27,7 +29,10 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
   const summary = state.revealed ? (await ratingSummaries([book.id])).get(book.id) : undefined;
 
   return (
-    <section id="rating" aria-labelledby="rating-title" className="flex flex-col gap-3">
+    // Where home's "Rate it" and the reminders to rate lead (#rating):
+    // it takes the focus on arrival.
+    <section id="rating" tabIndex={-1} aria-labelledby="rating-title" className="flex scroll-mt-4 flex-col gap-3">
+      <ScrollToHash targetId="rating" focus />
       <h2 id="rating-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
         {r.title}
       </h2>
@@ -38,7 +43,9 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
               ? r.ratedNone
               : fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
           </p>
-          <p className="text-sm text-muted-foreground">{r.blindHint}</p>
+          {/* When it reveals by itself (decided 2026-12-02): how many have
+              rated, never who is missing. */}
+          {state.deadline && <Deadline deadline={state.deadline} dict={dict} locale={locale} />}
         </>
       ) : (
         <>
@@ -74,6 +81,34 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
       {state.canRate && <ScoreForm state={state} dict={dict} />}
       {!state.revealed && member.isAdmin && state.clubRatings > 0 && <Reveal bookId={book.id} dict={dict} />}
     </section>
+  );
+}
+
+// "Se revelan en la quedada, el sábado 14 de diciembre", or "el 31 de
+// diciembre" without a meetup, and that nobody sees them before unless
+// everyone rates. Past the deadline with no score yet, the first one
+// reveals them.
+function Deadline({
+  deadline,
+  dict,
+  locale,
+}: {
+  deadline: NonNullable<RatingState["deadline"]>;
+  dict: Dictionary;
+  locale: Locale;
+}) {
+  const r = dict.ratings;
+  if (deadline.passed) return <p>{r.deadlinePassed}</p>;
+  const date = formatDayMonth(locale, deadline.day);
+  return (
+    <>
+      <p>
+        {deadline.meetup
+          ? fmt(r.deadlineMeetup, { weekday: formatWeekday(locale, deadline.day), date })
+          : fmt(r.deadlineDate, { date })}
+      </p>
+      <p className="text-sm text-muted-foreground">{r.blindHint}</p>
+    </>
   );
 }
 

@@ -12,6 +12,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentMonth } from "@/lib/data";
+import { renderNow } from "@/lib/discussion";
 import { formatMonth, formatMonthInText, formatPosition, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
@@ -29,6 +30,7 @@ import {
   type YearShelf,
 } from "@/lib/shelf";
 
+import { revealDue } from "./[id]/rating/reveal";
 import { readNow } from "./shelf-actions";
 
 type View = "club" | "mine";
@@ -51,6 +53,8 @@ export default function BooksPage({ searchParams }: PageProps<"/[lang]/books">) 
 // is the club's.
 function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParams">) {
   return memberPage(async ({ member, club, dict, locale }) => {
+    // Ratings whose deadline passed are revealed before the shelf shows.
+    await revealDue(await renderNow());
     const [{ tab: asked }, jar, rows, mine, month] = await Promise.all([
       searchParams,
       cookies(),

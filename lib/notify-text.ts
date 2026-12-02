@@ -61,5 +61,9 @@ export function notificationText(
       return fmt(n.clubQuiet, { title });
     case "ratingsRevealed":
       return fmt(n.ratingsRevealed, { title });
+    case "rateFinished":
+      return fmt(n.rateFinished, { title });
+    case "rateTomorrow":
+      return fmt(n.rateTomorrow, { title });
   }
 }

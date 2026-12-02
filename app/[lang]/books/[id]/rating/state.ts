@@ -4,7 +4,7 @@ import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { books, members, progress, ratings } from "@/db/schema";
-import { CLUB_MIN_READERS, clubRaters, clubReadersOf } from "@/lib/club-reading";
+import { CLUB_MIN_READERS, clubRaters, clubReadersOf, ratingDeadline } from "@/lib/club-reading";
 import { wallToInstant } from "@/lib/zoned";
 
 export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -35,6 +35,10 @@ export type RatingState = {
   // After the reveal: the club's scores and the later readings', by name.
   club: RatingRow[];
   later: RatingRow[];
+  // Before the reveal: when it reveals by itself (decided 2026-12-02),
+  // the day the club reads, and whether that has passed (then the first
+  // club score reveals it). A date, never anything about the scores.
+  deadline: { day: string; meetup: boolean; passed: boolean } | null;
 };
 
 // The first instant of `month` ("YYYY-MM") in `zone`.
@@ -55,7 +59,13 @@ export async function ratingState(
   conn: Db = db,
 ): Promise<RatingState | null> {
   const [book] = await conn
-    .select({ id: books.id, month: books.month, length: books.length, revealedAt: books.ratingsRevealedAt })
+    .select({
+      id: books.id,
+      month: books.month,
+      length: books.length,
+      meetingAt: books.meetingAt,
+      revealedAt: books.ratingsRevealedAt,
+    })
     .from(books)
     .where(eq(books.id, bookId));
   if (!book) return null;
@@ -112,6 +122,7 @@ export async function ratingState(
     } else if (isReader && !own) note = "finishToRate";
   }
 
+  const due = revealed ? null : ratingDeadline(book, zone);
   const shown = (r: (typeof rows)[number]): RatingRow => ({
     id: r.memberId,
     name: r.name,
@@ -130,5 +141,6 @@ export async function ratingState(
     note,
     club: revealed ? clubRows.map(shown) : [],
     later: revealed ? rows.filter((r) => r.later).map(shown) : [],
+    deadline: due && { day: due.day, meetup: due.meetup, passed: due.at <= now },
   };
 }

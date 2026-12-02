@@ -347,3 +347,11 @@ export async function purge({ members = [], books = [], votes = [] }: { members?
   await run("DELETE FROM progress WHERE member_id IN (?)", members);
   await run("DELETE FROM members WHERE id IN (?)", members);
 }
+
+// When a book's blind ratings were revealed (null: still blind).
+export async function revealedAt(bookId: string): Promise<Date | null> {
+  await ready;
+  const r = await db.execute({ sql: "SELECT ratings_revealed_at FROM books WHERE id = ?", args: [bookId] });
+  const at = r.rows[0]?.ratings_revealed_at;
+  return at == null ? null : new Date(Number(at) * 1000);
+}

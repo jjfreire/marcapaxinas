@@ -17,7 +17,10 @@ import {
   stamps,
   suggestions,
 } from "@/db/schema";
+import { revealDue } from "@/app/[lang]/books/[id]/rating/reveal";
+import { ratingDeadline } from "@/lib/club-reading";
 import { everyoneBut, notify, notifyOrThrow, readersOf } from "@/lib/notify";
+import { waitingRaters } from "@/lib/ratings";
 import { listLiveVotes } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
 
@@ -39,6 +42,9 @@ export async function runDue(now = new Date(), { force = false } = {}) {
   const [row] = await db.select({ timeZone: club.timeZone }).from(club).limit(1);
   if (!row) return;
   await phaseEvents(now, row.timeZone);
+  // Blind ratings whose deadline passed (the meetup, or the end of the
+  // next month), at any hour.
+  await revealDue(now);
   const wall = instantToWall(now, row.timeZone);
   if (Number(wall.slice(11, 13)) >= REMINDER_HOUR) await dailyReminders(now, row.timeZone, wall.slice(0, 10));
 }
@@ -189,6 +195,42 @@ async function dailyReminders(now: Date, zone: string, today: string) {
         href: `/books/${book.id}`,
         dedupeKey: `clubQuiet:${book.id}:${week}`,
       });
+    }
+  }
+
+  // Reminders to rate (decided 2026-12-02), only to club raters who
+  // finished and haven't rated, before the reveal: three days after
+  // finishing, and the day before the deadline. Each once per member and
+  // book; on the deadline's eve only that one. The title only.
+  const unrevealed = await db
+    .select({ id: books.id, title: books.title, month: books.month, meetingAt: books.meetingAt })
+    .from(books)
+    .where(and(isNull(books.ratingsRevealedAt), lte(books.month, month)));
+  const waiting = await waitingRaters(
+    unrevealed.map((b) => b.id),
+    zone,
+    now,
+  );
+  for (const book of unrevealed) {
+    const deadline = ratingDeadline(book, zone);
+    if (deadline.at <= now) continue;
+    const eve = deadline.day === tomorrow;
+    for (const w of waiting.get(book.id) ?? []) {
+      if (eve) {
+        await notify([w.memberId], {
+          kind: "rateTomorrow",
+          params: { title: book.title },
+          href: `/books/${book.id}#rating`,
+          dedupeKey: `rateTomorrow:${book.id}`,
+        });
+      } else if (w.finishedAt && w.finishedAt.getTime() <= now.getTime() - 3 * DAY) {
+        await notify([w.memberId], {
+          kind: "rateFinished",
+          params: { title: book.title },
+          href: `/books/${book.id}#rating`,
+          dedupeKey: `rateFinished:${book.id}`,
+        });
+      }
     }
   }
 

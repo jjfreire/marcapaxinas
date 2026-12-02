@@ -12,13 +12,15 @@ import { getClub } from "@/lib/data";
 import { idSchema } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
-import { notifyRevealed, revealIfAllRated } from "./reveal";
+import { notifyRevealed, revealIfReady } from "./reveal";
 import { ratingState } from "./state";
 
 // Every action re-reads the session (and the admin role for the reveal)
 // and decides the phase inside one write transaction (libsql's are BEGIN
-// IMMEDIATE): a blind score can't land after the reveal, and the last
-// club rater's score reveals the rating in the same transaction.
+// IMMEDIATE): a blind score can't land after the reveal, nor join the
+// scores due at a passed deadline, and the last club rater's score (or
+// the first one after the deadline) reveals the rating in the same
+// transaction.
 
 const rateSchema = z.object({ bookId: idSchema, score: z.coerce.number().int().min(1).max(10) });
 
@@ -33,15 +35,20 @@ export async function rateBook(_prev: FormState, formData: FormData): Promise<Fo
   let result: FormState & { revealed?: boolean };
   try {
     result = await db.transaction(async (tx) => {
-      const state = await ratingState(bookId, member.id, club.timeZone, new Date(), tx);
+      const now = new Date();
+      // The deadline may have passed since the form showed: the scores
+      // already in are revealed first, and this one can't join them.
+      if (await revealIfReady(tx, bookId, club.timeZone, now)) return { error: "revealed", revealed: true };
+      const state = await ratingState(bookId, member.id, club.timeZone, now, tx);
       if (!state || !state.canRate) return { error: state?.revealed ? "revealed" : "notAllowed" };
       const later = state.canRate === "later";
       await tx
         .insert(ratings)
         .values({ memberId: member.id, bookId, score, later })
         .onConflictDoUpdate({ target: [ratings.memberId, ratings.bookId], set: { score, later } });
-      // The last club rater's score reveals it.
-      const revealed = !later && (await revealIfAllRated(tx, bookId, club.timeZone));
+      // The last club rater's score reveals it, and so does the first one
+      // after the deadline.
+      const revealed = !later && (await revealIfReady(tx, bookId, club.timeZone, now));
       return { ok: true, nonce: Date.now(), revealed };
     });
   } catch {
@@ -49,7 +56,7 @@ export async function rateBook(_prev: FormState, formData: FormData): Promise<Fo
   }
   // Everyone reading it hears, the last rater included.
   if (result.revealed) await notifyRevealed(bookId, null);
-  if (result.ok) refresh();
+  if (result.ok || result.revealed) refresh();
   return { ok: result.ok, nonce: result.nonce, error: result.error };
 }
 
