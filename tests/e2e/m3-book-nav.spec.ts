@@ -32,13 +32,13 @@ const bar = (page: Page) => page.getByRole("navigation", { name: "Secciones del 
 const box = async (l: Locator) => (await l.boundingBox())!;
 
 // Fully between the bottom of the sticky bar and the top of the bottom nav.
+// Measured together on each try: the composer scrolls smoothly into view,
+// and until the bar sticks to the top it moves with the page.
 async function expectClear(page: Page, field: Locator) {
-  const barBottom = (await box(bar(page))).y + (await box(bar(page))).height;
-  const navTop = (await box(page.getByRole("navigation", { name: "Principal" }))).y;
   await expect
     .poll(async () => {
-      const b = await box(field);
-      return b.y >= barBottom && b.y + b.height <= navTop;
+      const [b, top, nav] = await Promise.all([box(field), box(bar(page)), box(page.getByRole("navigation", { name: "Principal" }))]);
+      return b.y >= top.y + top.height && b.y + b.height <= nav.y;
     })
     .toBe(true);
 }
@@ -96,10 +96,13 @@ test("the bar is one row that stays on top, and the crumb goes up from a chapter
   // "Show more" lands the first new note just below the bar.
   await lua.getByRole("link", { name: "Ver más notas" }).click();
   await expect(lua.locator("#t21")).toBeFocused();
-  const barBottom = (await box(bar(lua))).y + (await box(bar(lua))).height;
-  const target = (await box(lua.locator("#t21"))).y;
-  expect(target).toBeGreaterThanOrEqual(barBottom);
-  expect(target).toBeLessThan(barBottom + 60);
+  await expect
+    .poll(async () => {
+      const [top, target] = await Promise.all([box(bar(lua)), box(lua.locator("#t21"))]);
+      const barBottom = top.y + top.height;
+      return target.y >= barBottom && target.y < barBottom + 60;
+    })
+    .toBe(true);
 
   await back.click();
   await expect(lua).toHaveURL(new RegExp(`/books/${bookId}$`));

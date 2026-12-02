@@ -59,10 +59,14 @@ test("after a visit, only what others wrote up to my progress is news, on home a
   await expect(iago.locator("article").filter({ hasText: "Que paisaxe a da raia" })).toContainText("Novedad");
 
   // Quotes: marked; then home no longer counts what I've seen.
+  // The visit is recorded by a Server Action once the page shows.
+  const seen = iago.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().endsWith("/quotes") && !!r.request().headers()["next-action"],
+  );
   await iago.getByRole("link", { name: /^Citas/ }).click();
   await expect(iago.getByText("A raia non separa, xunta")).toBeVisible();
   await expect(iago.getByText("Novedad").filter({ visible: true }).first()).toBeVisible();
-  await iago.waitForTimeout(500); // the visit is recorded after the page shows
+  await seen;
   await iago.goto("/es");
   await expect(card(iago, "Arraianos").getByText(/novedad/)).toHaveCount(0);
 });

@@ -180,7 +180,7 @@ test("a book I haven't read keeps its hatching, without a cloth", async () => {
   const quiet = admin.getByRole("button", { name: /^Tela sen ler,/ });
   await expect(quiet).toBeVisible();
   await expect(quiet).not.toHaveAttribute("data-cloth");
-  expect(await quiet.evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("repeating-linear-gradient");
+  await expect(quiet).toHaveCSS("background-image", /repeating-linear-gradient/);
   await expect(admin.getByRole("button", { name: /^Tela lida,/ })).toHaveAttribute("data-cloth", "granate");
   // Its card shows no cloth either; a book I read shows its own.
   await quiet.click();

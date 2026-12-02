@@ -75,15 +75,24 @@ test("moving forward from home says what it unlocked, and where, with a link to 
   // Announced politely: only the sentence is in the status region.
   await expect(notice(bea)).toHaveText("Has desbloqueado 2 notas, 1 respuesta y 1 cita en los caps. 3–5.");
   await expect(noticeCard(bea)).toBeVisible();
-  // It covers neither the bottom navigation nor the form that saved.
-  const nav = await bea.getByRole("navigation", { name: "Principal" }).boundingBox();
-  const box = await noticeCard(bea).boundingBox();
-  expect(box!.y + box!.height).toBeLessThanOrEqual(nav!.y);
-  const saved = await save.boundingBox();
-  expect(saved!.y + saved!.height).toBeLessThanOrEqual(box!.y);
-  // Nor the rest of its book card, the way to the conversation included.
-  const talk = await card(bea).getByRole("link", { name: "Ir a la conversación" }).boundingBox();
-  expect(talk!.y + talk!.height).toBeLessThanOrEqual(box!.y);
+  // It covers neither the bottom navigation nor the form that saved, nor
+  // the rest of its book card, the way to the conversation included.
+  // Measured on each try: the card slides in.
+  await expect
+    .poll(async () => {
+      const [nav, box, saved, talk] = await Promise.all([
+        bea.getByRole("navigation", { name: "Principal" }).boundingBox(),
+        noticeCard(bea).boundingBox(),
+        save.boundingBox(),
+        card(bea).getByRole("link", { name: "Ir a la conversación" }).boundingBox(),
+      ]);
+      return {
+        aboveNav: box!.y + box!.height <= nav!.y,
+        belowForm: saved!.y + saved!.height <= box!.y,
+        belowTalk: talk!.y + talk!.height <= box!.y,
+      };
+    })
+    .toEqual({ aboveNav: true, belowForm: true, belowTalk: true });
 
   await noticeCard(bea).getByRole("link", { name: "Ver notas" }).click();
   await expect(bea).toHaveURL(new RegExp(`/es/books/${bookId}$`));
