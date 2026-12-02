@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 480" width="1190" height="480" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <!-- marcapaxinas, architecture at a glance. Solid: in the repo. Dashed: decided, not built yet.
-       Amber numbers: open questions (legend at the bottom; same numbers as in PLAN.md).
-       Each club runs ONE setup: the two cards on the right are alternatives, not parts.
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" width="1100" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <!-- marcapaxinas, architecture at a glance: the essentials only.
+       Solid: in the repo. Dashed: decided, not built yet (none right now).
+       Amber numbers: open questions from PLAN.md (none right now).
+       Each club runs ONE setup: the two cards on the right are alternatives.
        Brand icons: Simple Icons (CC0), https://simpleicons.org -->
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -9,88 +10,62 @@
     </marker>
     <symbol id="i-pwa" viewBox="0 0 24 24"><path d="M20.5967 7.482L24 16.518h-2.5098l-.5816-1.6184h-3.2452l.6933-1.7532h2.0019l-.95-2.6597 1.1881-3.0047zm-8.111 0l1.7722 5.8393L16.75 7.482h2.4154l-3.6433 9.036h-2.3833l-1.6395-5.2366-1.7196 5.2366h-2.377l-1.233-2.1161 1.2144-3.7415 1.342 2.6609 1.9029-5.8393h1.8566zm-8.7453 0c1.0635 0 1.8713.3055 2.4234.9166a2.647 2.647 0 01.2806.3684l-1.0753 3.3128-.3847 1.1854c-.352.1006-.7533.1509-1.204.1509H2.2928v3.102H0V7.482zm-.5816 1.7532h-.866v2.4276h.8597c.5577 0 .9406-.1194 1.1485-.3582.1896-.215.2845-.5058.2845-.8724 0-.364-.1079-.6544-.3235-.8714-.2157-.217-.5834-.3256-1.1032-.3256z"/></symbol>
     <symbol id="i-nextdotjs" viewBox="0 0 24 24"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></symbol>
-    <symbol id="i-drizzle" viewBox="0 0 24 24"><path d="M5.353 11.823a1.036 1.036 0 0 0-.395-1.422 1.063 1.063 0 0 0-1.437.399L.138 16.702a1.035 1.035 0 0 0 .395 1.422 1.063 1.063 0 0 0 1.437-.398l3.383-5.903Zm11.216 0a1.036 1.036 0 0 0-.394-1.422 1.064 1.064 0 0 0-1.438.399l-3.382 5.902a1.036 1.036 0 0 0 .394 1.422c.506.283 1.15.104 1.438-.398l3.382-5.903Zm7.293-4.525a1.036 1.036 0 0 0-.395-1.422 1.062 1.062 0 0 0-1.437.399l-3.383 5.902a1.036 1.036 0 0 0 .395 1.422 1.063 1.063 0 0 0 1.437-.399l3.383-5.902Zm-11.219 0a1.035 1.035 0 0 0-.394-1.422 1.064 1.064 0 0 0-1.438.398l-3.382 5.903a1.036 1.036 0 0 0 .394 1.422c.506.282 1.15.104 1.438-.399l3.382-5.902Z"/></symbol>
     <symbol id="i-sqlite" viewBox="0 0 24 24"><path d="M21.678.521c-1.032-.92-2.28-.55-3.513.544a8.71 8.71 0 0 0-.547.535c-2.109 2.237-4.066 6.38-4.674 9.544.237.48.422 1.093.544 1.561a13.044 13.044 0 0 1 .164.703s-.019-.071-.096-.296l-.05-.146a1.689 1.689 0 0 0-.033-.08c-.138-.32-.518-.995-.686-1.289-.143.423-.27.818-.376 1.176.484.884.778 2.4.778 2.4s-.025-.099-.147-.442c-.107-.303-.644-1.244-.772-1.464-.217.804-.304 1.346-.226 1.478.152.256.296.698.422 1.186.286 1.1.485 2.44.485 2.44l.017.224a22.41 22.41 0 0 0 .056 2.748c.095 1.146.273 2.13.5 2.657l.155-.084c-.334-1.038-.47-2.399-.41-3.967.09-2.398.642-5.29 1.661-8.304 1.723-4.55 4.113-8.201 6.3-9.945-1.993 1.8-4.692 7.63-5.5 9.788-.904 2.416-1.545 4.684-1.931 6.857.666-2.037 2.821-2.912 2.821-2.912s1.057-1.304 2.292-3.166c-.74.169-1.955.458-2.362.629-.6.251-.762.337-.762.337s1.945-1.184 3.613-1.72C21.695 7.9 24.195 2.767 21.678.521m-18.573.543A1.842 1.842 0 0 0 1.27 2.9v16.608a1.84 1.84 0 0 0 1.835 1.834h9.418a22.953 22.953 0 0 1-.052-2.707c-.006-.062-.011-.141-.016-.2a27.01 27.01 0 0 0-.473-2.378c-.121-.47-.275-.898-.369-1.057-.116-.197-.098-.31-.097-.432 0-.12.015-.245.037-.386a9.98 9.98 0 0 1 .234-1.045l.217-.028c-.017-.035-.014-.065-.031-.097l-.041-.381a32.8 32.8 0 0 1 .382-1.194l.2-.019c-.008-.016-.01-.038-.018-.053l-.043-.316c.63-3.28 2.587-7.443 4.8-9.791.066-.069.133-.128.198-.194Z"/></symbol>
     <symbol id="i-turso" viewBox="0 0 24 24"><path d="m23.31.803-.563-.42-1.11 1.189-.891-1.286-.512.235.704 1.798-.326.35L18.082 0l-.574.284 2.25 4.836-2.108.741h-.05l-1.143-1.359-1.144 1.36H8.687l-1.144-1.36-1.146 1.363H6.36l-2.12-.745L6.491.284 5.919 0l-2.53 2.668-.327-.349.705-1.798-.512-.236-.89 1.287L1.253.382.69.804 2.42 3.69l-.89.939.311 2.375 2.061.787L3.9 8.817H1.947v.444l.755 1.078 1.197.433v6.971l3.057 4.55L7.657 24l1.101-1.606L9.9 24l.999-1.606L12 24l1.102-1.606L14.1 24l1.141-1.606L16.343 24l.701-1.706 3.058-4.55v-6.972l1.196-.433.756-1.078v-.444h-1.952l.003-1.03 2.054-.784.311-2.375-.89-.939zm-8.93 18.718H8.033l.793-1.615.794 1.615.793-1.083.793 1.083.794-1.083.793 1.083.794-1.083.793 1.083.793-1.615.794 1.615zm3.886-7.39-3.3 1.084-.143 3.061-2.827.627-2.826-.627-.142-3.06-3.3-1.085v-1.635l4.266 1.21-.052 4.126h4.109l-.052-4.127 4.266-1.209z"/></symbol>
     <symbol id="i-vercel" viewBox="0 0 24 24"><path d="m12 1.608 12 20.784H0Z"/></symbol>
     <symbol id="i-docker" viewBox="0 0 24 24"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></symbol>
-    <symbol id="i-raspberrypi" viewBox="0 0 24 24"><path d="m19.8955 10.8961-.1726-.3028c.0068-2.1746-1.0022-3.061-2.1788-3.7348.356-.0938.7237-.1711.8245-.6182.6118-.1566.7397-.4398.8011-.7398.16-.1066.6955-.4061.6394-.9211.2998-.2069.4669-.4725.3819-.8487.3222-.3515.407-.6419.2702-.9096.3868-.4805.2152-.7295.05-.9817.2897-.5254.0341-1.0887-.7758-.9944-.3221-.4733-1.0244-.3659-1.133-.3637-.1215-.1519-.2819-.2821-.7755-.219-.3197-.2851-.6771-.2364-1.0458-.0964-.4378-.3403-.7275-.0675-1.0584.0356-.53-.1706-.6513.0631-.9117.1583-.5781-.1203-.7538.1416-1.0309.4182l-.3224-.0063c-.8719.5061-1.305 1.5366-1.4585 2.0664-.1536-.5299-.5858-1.5604-1.4575-2.0664l-.3223.0063C9.942.5014 9.7663.2394 9.1883.3597 8.9279.2646 8.807.0309 8.2766.2015c-.2172-.0677-.417-.2084-.6522-.2012l.0004.0002C7.5017.0041 7.369.049 7.2185.166c-.3688-.1401-.7262-.1887-1.0459.0964-.4936-.0631-.654.0671-.7756.219C5.2887.4791 4.5862.3717 4.264.845c-.8096-.0943-1.0655.4691-.7756.9944-.1653.2521-.3366.5013.05.9819-.1367.2677-.0519.5581.2703.9096-.085.3763.0822.6418.3819.8487-.0561.515.4795.8144.6394.9211.0614.3001.1894.5832.8011.7398.1008.4472.4685.5244.8245.6183-1.1766.6737-2.1856 1.56-2.1788 3.7348l-.1724.3028c-1.3491.8082-2.5629 3.4056-.6648 5.5167.124.6609.3319 1.1355.5171 1.6609.2769 2.117 2.0841 3.1082 2.5608 3.2255.6984.524 1.4423 1.0212 2.449 1.3696.949.964 1.977 1.3314 3.0107 1.3308.0152 0 .0306.0002.0457 0 1.0337.0006 2.0618-.3668 3.0107-1.3308 1.0067-.3483 1.7506-.8456 2.4491-1.3696.4766-.1173 2.2838-1.1085 2.5607-3.2255.1851-.5253.3931-1 .517-1.6609 1.8981-2.1113.6843-4.7089-.6649-5.517zm-1.0386-.3715c-.0704.8759-4.6354-3.0504-3.8472-3.1808 2.1391-.3558 3.9191.896 3.8472 3.1808zm-2.0155 4.3649c-1.1481.7409-2.8025.2626-3.6953-1.0681-.8928-1.3306-.6858-3.0101.4623-3.7509 1.1481-.7409 2.8025-.2627 3.6953 1.068.8927 1.3307.6858 3.0101-.4623 3.751zM13.6591 1.3721c.0396.1967.0843.321.1354.3577.2537-.272.4611-.5506.7878-.8123.0011.1537-.0776.3205.1169.4425.1752-.2356.4119-.4459.7263-.6244-.1514.2611-.026.3404.0554.4486.24-.2059.4681-.4144.9109-.5759-.121.1474-.2902.2914-.1108.4607.2473-.1544.496-.3086 1.0833-.4183-.1323.1475-.4059.295-.2401.4426.3104-.1186.6539-.2047 1.034-.2546-.182.1496-.3337.2963-.1846.4122.3323-.1022.7899-.2398 1.2372-.1212l-.2832.2849c-.0314.0382.6623.0297 1.1202.0364-.167.2321-.3375.4562-.437.8548.0454.0459.2723.0204.4862 0-.2194.4618-.6004.5783-.6893.776.134.1015.32.075.5232.006-.158.3254-.4892.5484-.7509.8123.0662.047.1818.075.4555.0425-.2418.257-.5339.492-.8802.7032.0614.0708.2722.0681.4678.0727-.3136.3069-.7173.466-1.0955.6668.1885.1288.3234.0988.4678.097-.2676.2198-.7225.3342-1.1448.4668.0803.1249.1607.1589.3324.194-.447.2473-1.0873.1343-1.2679.2607.0435.1243.1665.2053.3139.2728-.7197.0418-2.6879-.0262-3.0652-1.5156.7367-.8094 2.0813-1.7593 4.394-2.934-1.7994.6022-3.4229 1.405-4.7817 2.5096-1.5978-.7436-.4965-2.6197.283-3.3645zm-1.6126 5.3718c1.1329-.0123 2.5356.8325 2.53 1.6286-.005.7027-.9851 1.2715-2.5213 1.2607-1.5043-.0177-2.5172-.7148-2.5137-1.3957.003-.5603 1.2282-1.5263 2.505-1.4936zm-5.7646-.6006c.1717-.0351.252-.0692.3323-.194-.4223-.1327-.8772-.247-1.1448-.4668.1444.0018.2792.0318.4678-.097-.3783-.2008-.782-.3599-1.0956-.6668.1955-.0048.4064-.002.4677-.0728-.3462-.2113-.6383-.4463-.8801-.7033.2738.0325.3893.0045.4555-.0425-.2617-.264-.593-.487-.7509-.8123.2032.069.3892.0954.5232-.006-.089-.1977-.47-.3142-.6894-.776.214.0204.4409.0459.4863 0-.0994-.3985-.2698-.6226-.4369-.8547.4579-.0067 1.1516.0018 1.1202-.0364l-.2831-.2849c.4472-.1186.9049.019 1.2371.1213.1492-.1159-.0026-.2626-.1847-.4123.3801.05.7236.1361 1.034.2547.1659-.1476-.1076-.2951-.24-.4426.5872.1097.8361.2639 1.0833.4183.1794-.1694.0103-.3133-.1108-.4607.4428.1615.6709.37.911.5759.0814-.1082.2068-.1875.0554-.4486.3143.1785.5511.3888.7263.6244.1945-.122.1159-.2888.1169-.4426.3267.2618.534.5404.7879.8124.0511-.0366.0959-.161.1354-.3577.7794.7448 1.8807 2.6208.2831 3.3646-1.3589-1.1039-2.9817-1.9064-4.78-2.5086 2.3115 1.174 3.6556 2.1239 4.392 2.9328-.3773 1.4895-2.3455 1.5575-3.0651 1.5157.1473-.0676.2703-.1485.3139-.2728-.1806-.1264-.8209-.0134-1.2679-.2607zm2.8175 1.1334c.7881.1304-3.7769 4.0567-3.8472 3.1809-.0719-2.2846 1.7079-3.5367 3.8472-3.1809zm-4.847 8.7567c-1.1094-.8789-1.4668-3.4529.5901-4.6097 1.2394-.3273.4184 5.051-.5901 4.6097zm4.2656 4.5989c-.6257.3719-2.1452.2187-3.2252-1.3095-.7283-1.2823-.6345-2.5872-.123-2.9705.7648-.4589 1.9464.1609 2.8559 1.2003.7923.9405 1.1536 2.5927.4923 3.0797zm-1.2415-5.6086c-1.1481-.7409-1.3551-2.4203-.4623-3.7511.8928-1.3307 2.5472-1.8089 3.6952-1.068 1.1481.7409 1.3551 2.4203.4623 3.7509-.8926 1.3308-2.5471 1.809-3.6952 1.0682zm4.7948 8.2279c-1.3763.0584-2.7258-1.1105-2.7081-1.5157-.0206-.594 1.6758-1.0578 2.782-1.0306 1.1131-.0479 2.6068.3531 2.6097.8851.0184.5166-1.3547 1.6838-2.6836 1.6612zm2.7584-5.8578c.0081 1.3899-1.226 2.5225-2.7562 2.5299-1.5302.0073-2.7773-1.1135-2.7854-2.5033v-.0265c-.008-1.3899 1.2259-2.5226 2.7562-2.5299 1.5302-.0073 2.7773 1.1134 2.7853 2.5033a.7794.7794 0 0 1 .0001.0265zm3.855 2.0029c-1.186 1.6208-2.7916 1.684-3.3896 1.2325-.6255-.5811-.148-2.3854.7094-3.3747v-.0003c.9812-1.0912 2.0302-1.8037 2.7609-1.2469.4919.4828.7805 2.3008-.0807 3.3894zm1.0724-3.4301c-1.0086.4413-1.8298-4.9372-.5901-4.61 2.0568 1.1569 1.6994 3.731.5901 4.61zm-.0256-8.3279h.2985v-.5304h.2986c.1502 0 .2053.0624.2262.2052.0152.1088.0113.2395.0477.3253h.2984c-.0533-.0763-.0515-.2358-.0571-.3213-.0097-.1373-.0513-.2796-.1977-.3176v-.0037c.1502-.061.2149-.1807.2149-.341 0-.2048-.1539-.3738-.3974-.3738h-.732v1.3573zm.2985-1.1255h.3269c.1333 0 .2054.0573.2054.188 0 .1369-.0721.1942-.2054.1942H20.03v-.3822zm-1.0337.4633c0 .7009.5682 1.2694 1.2695 1.2694s1.2695-.5684 1.2695-1.2694c0-.7013-.5683-1.2697-1.2695-1.2697-.7013 0-1.2695.5684-1.2695 1.2697zm2.3275 0c0 .5845-.4737 1.058-1.058 1.058s-1.058-.4735-1.058-1.058c0-.5849.4737-1.058 1.058-1.058s1.058.4731 1.058 1.058z"/></symbol>
-    <symbol id="i-cloudflare" viewBox="0 0 24 24"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></symbol>
-    <symbol id="i-zod" viewBox="0 0 24 24"><path d="M2.584 3.582a2.247 2.247 0 0 1 2.112-1.479h14.617c.948 0 1.794.595 2.115 1.487l2.44 6.777a2.248 2.248 0 0 1-.624 2.443l-9.61 8.52a2.247 2.247 0 0 1-2.963.018L.776 12.773a2.248 2.248 0 0 1-.64-2.467Zm12.038 4.887-9.11 5.537 5.74 5.007c.456.399 1.139.396 1.593-.006l5.643-5.001H14.4l6.239-3.957c.488-.328.69-.947.491-1.5l-1.24-3.446a1.535 1.535 0 0 0-1.456-1.015H5.545a1.535 1.535 0 0 0-1.431 1.01l-1.228 3.37z"/></symbol>
   </defs>
-  <rect width="1190" height="480" fill="#ffffff"/>
-    <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A" text-anchor="start">marcapaxinas: architecture at a glance</text>
-    <text x="40" y="62" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Solid: in the repo. Dashed: decided, not built yet. Amber numbers: open questions (none right now).</text>
+  <rect width="1100" height="400" fill="#ffffff"/>
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0F172A">marcapaxinas: how it fits together</text>
+  <text x="40" y="68" font-size="13" fill="#64748B">One app, one database, one club. Nothing else to sign up for.</text>
 
-    <rect x="40" y="130" width="250" height="230" rx="28" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-pwa" x="64" y="152" width="30" height="30" fill="#5A0FC8"/>
-    <text x="64" y="218" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">Members' phones</text>
-    <text x="64" y="244" font-size="13" font-weight="400" fill="#334155" text-anchor="start">In the browser, or installed</text>
-    <text x="64" y="264" font-size="13" font-weight="400" fill="#334155" text-anchor="start">as a PWA. No app stores.</text>
-    <text x="64" y="290" font-size="13" font-weight="400" fill="#334155" text-anchor="start">Only renders what the server</text>
-    <text x="64" y="310" font-size="13" font-weight="400" fill="#334155" text-anchor="start">sends, already filtered</text>
-    <path d="M290,255 H416" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)" marker-start="url(#head)"/>
-    <text x="355" y="246" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">HTTPS</text>
+  <!-- Members' phones -->
+  <rect x="40" y="110" width="230" height="150" rx="24" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-pwa" x="62" y="128" width="30" height="30" fill="#5A0FC8"/>
+  <text x="62" y="190" font-size="18" font-weight="700" fill="#0F172A">Members' phones</text>
+  <text x="62" y="214" font-size="13" fill="#334155">In the browser, or installed.</text>
+  <text x="62" y="234" font-size="13" fill="#334155">They only get what you've read.</text>
+  <path d="M270,185 H386" fill="none" stroke="#64748B" stroke-width="1.8" marker-start="url(#head)" marker-end="url(#head)"/>
 
-    <!-- Web Push: the browsers' own push services (no account, no config) -->
-    <rect x="40" y="384" width="250" height="72" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="56" y="406" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Browsers' push services</text>
-    <text x="56" y="425" font-size="11" font-weight="400" fill="#334155" text-anchor="start">Google, Apple, Mozilla. Web Push, VAPID</text>
-    <text x="56" y="442" font-size="11" font-weight="400" fill="#334155" text-anchor="start">keys in the DB. Titles only, never content.</text>
-    <path d="M420,420 H294" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-    <path d="M165,384 V364" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <!-- Notifications -->
+  <rect x="40" y="290" width="230" height="74" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="58" y="318" font-size="14" font-weight="600" fill="#0F172A">Notifications</text>
+  <text x="58" y="340" font-size="12" fill="#334155">Through the browser's own push.</text>
+  <text x="58" y="356" font-size="12" fill="#334155">A title, never what someone wrote.</text>
+  <path d="M390,327 H274" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <path d="M155,290 V264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
 
-    <rect x="420" y="110" width="330" height="330" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-nextdotjs" x="440" y="126" width="28" height="28" fill="#000000"/>
-    <text x="478" y="140" font-size="18" font-weight="700" fill="#0F172A" text-anchor="start">marcapaxinas app</text>
-    <text x="478" y="158" font-size="12" font-weight="400" fill="#475569" text-anchor="start">Next.js 16 (App Router) + TypeScript</text>
-    <rect x="436" y="176" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="448" y="199" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Invite-link login</text>
-    <text x="722" y="199" font-size="11" font-weight="400" fill="#475569" text-anchor="end">one session per device</text>
-    <rect x="436" y="220" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="448" y="243" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Pages</text>
-    <text x="722" y="243" font-size="11" font-weight="400" fill="#475569" text-anchor="end">shadcn/ui on Base UI, gl/es/en</text>
-    <rect x="436" y="264" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-zod" x="446" y="272" width="20" height="20" fill="#408AFF"/>
-    <text x="474" y="287" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Server actions</text>
-    <text x="722" y="287" font-size="11" font-weight="400" fill="#475569" text-anchor="end">every input parsed</text>
-    <rect x="436" y="308" width="298" height="36" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-    <text x="448" y="331" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">Spoiler filter</text>
-    <text x="722" y="331" font-size="11" font-weight="400" fill="#475569" text-anchor="end">position &lt;= my progress, in SQL</text>
-    <rect x="436" y="352" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-drizzle" x="446" y="360" width="20" height="20" fill="#0F172A"/>
-    <text x="474" y="375" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">Drizzle ORM</text>
-    <text x="722" y="375" font-size="11" font-weight="400" fill="#475569" text-anchor="end">21 tables, 11 migrations</text>
-    <rect x="436" y="396" width="298" height="36" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <text x="448" y="419" font-size="13" font-weight="600" fill="#0F172A" text-anchor="start">libSQL client</text>
-    <text x="722" y="419" font-size="11" font-weight="400" fill="#475569" text-anchor="end">same code for file and Turso</text>
+  <!-- The app -->
+  <rect x="390" y="110" width="320" height="254" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-nextdotjs" x="410" y="128" width="28" height="28" fill="#000000"/>
+  <text x="448" y="149" font-size="18" font-weight="700" fill="#0F172A">marcapaxinas</text>
+  <rect x="408" y="176" width="284" height="46" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="424" y="204" font-size="14" font-weight="600" fill="#0F172A">Join with an invite link</text>
+  <rect x="408" y="232" width="284" height="60" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="424" y="257" font-size="14" font-weight="700" fill="#0F172A">Spoiler filter, on the server</text>
+  <text x="424" y="279" font-size="12" fill="#475569">Hidden notes never leave it.</text>
+  <rect x="408" y="302" width="284" height="46" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-sqlite" x="420" y="314" width="22" height="22" fill="#003B57"/>
+  <text x="452" y="330" font-size="14" font-weight="600" fill="#0F172A">One SQLite database</text>
 
-    <!-- One setup per club: alternatives -->
-    <path d="M750,275 H816" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-    <text x="783" y="266" font-size="12" font-weight="400" fill="#475569" text-anchor="middle">runs on</text>
-    <text x="830" y="104" font-size="13" font-weight="700" fill="#0F172A" text-anchor="start">One setup per club (pick one)</text>
-    <rect x="820" y="112" width="330" height="330" rx="16" fill="#F8FAFC"/>
+  <!-- One setup per club -->
+  <path d="M710,237 H776" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="743" y="228" font-size="12" fill="#475569" text-anchor="middle">runs on</text>
+  <text x="790" y="102" font-size="13" font-weight="700" fill="#0F172A">Pick one</text>
 
-    <rect x="836" y="128" width="298" height="132" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-docker" x="852" y="144" width="22" height="22" fill="#2496ED"/>
-    <use href="#i-sqlite" x="880" y="144" width="22" height="22" fill="#003B57"/>
-    <text x="912" y="161" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Docker + SQLite file</text>
-    <text x="852" y="188" font-size="12" font-weight="400" fill="#334155" text-anchor="start">Home server (Pi or old PC + Cloudflare Tunnel)</text>
-    <text x="852" y="205" font-size="12" font-weight="400" fill="#334155" text-anchor="start">or any VPS. docker compose up.</text>
-    <text x="852" y="228" font-size="12" font-weight="400" fill="#475569" text-anchor="start">DATABASE_URL=file:./data/marcapaxinas.db</text>
-    <text x="852" y="245" font-size="12" font-weight="400" fill="#64748B" text-anchor="start">Free. Back up the data/ folder.</text>
+  <rect x="780" y="110" width="280" height="116" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-docker" x="798" y="128" width="22" height="22" fill="#2496ED"/>
+  <text x="830" y="145" font-size="15" font-weight="600" fill="#0F172A">Your own machine</text>
+  <text x="798" y="176" font-size="12" fill="#334155">A Raspberry Pi, an old PC or a VPS,</text>
+  <text x="798" y="194" font-size="12" fill="#334155">with Docker. The data is a file you own.</text>
 
-    <rect x="963" y="263" width="44" height="24" rx="12" fill="#ffffff" stroke="#CBD5E1" stroke-width="1.2"/>
-    <text x="985" y="279" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">or</text>
+  <rect x="905" y="223" width="44" height="24" rx="12" fill="#ffffff" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="927" y="239" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">or</text>
 
-    <rect x="836" y="292" width="298" height="132" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-    <use href="#i-vercel" x="852" y="308" width="22" height="22" fill="#000000"/>
-    <use href="#i-turso" x="880" y="308" width="22" height="22" fill="#1A9C80"/>
-    <text x="912" y="325" font-size="15" font-weight="600" fill="#0F172A" text-anchor="start">Vercel Hobby + Turso</text>
-    <text x="852" y="348" font-size="11" font-weight="400" fill="#334155" text-anchor="start">Serverless, free tiers. Our club:</text>
-    <text x="852" y="363" font-size="11" font-weight="400" fill="#334155" text-anchor="start">marcapaxinas.vercel.app</text>
-    <text x="852" y="378" font-size="11" font-weight="400" fill="#334155" text-anchor="start">No disk: the data lives in Turso.</text>
-    <text x="852" y="397" font-size="11" font-weight="400" fill="#475569" text-anchor="start">DATABASE_URL=libsql://… + auth token</text>
-    <text x="852" y="414" font-size="11" font-weight="400" fill="#64748B" text-anchor="start">Turso: hosted SQLite; Supabase-owned.</text>
-
+  <rect x="780" y="248" width="280" height="116" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-vercel" x="798" y="266" width="22" height="22" fill="#000000"/>
+  <use href="#i-turso" x="826" y="266" width="22" height="22" fill="#1A9C80"/>
+  <text x="858" y="283" font-size="15" font-weight="600" fill="#0F172A">Free cloud</text>
+  <text x="798" y="314" font-size="12" fill="#334155">Vercel and Turso, on their free tiers.</text>
+  <text x="798" y="332" font-size="12" fill="#334155">No server to look after.</text>
 </svg>
