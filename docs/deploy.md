@@ -94,6 +94,10 @@ Turso keeps the data; back it up now and then with `turso db shell marcapaxinas 
 
 In Vercel, **Settings → Domains**, add yours and follow the DNS instructions. Nothing in the app needs to change.
 
+## If you modify it
+
+marcapaxinas is AGPL-3.0-or-later: whoever uses a modified version over the network must be offered its source. The app links to its source code from **Me** and the public landing page, using `SOURCE_URL` in `lib/source.ts`. If you change the code, point that at your fork (with your changes pushed) before deploying. Running it unmodified needs nothing.
+
 ## Recovering a lost login
 
 If someone loses their browser cookies on their only device (including the sole admin), whoever hosts the instance can issue a 15-minute, one-time login link from the CLI.

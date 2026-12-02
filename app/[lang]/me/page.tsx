@@ -2,11 +2,13 @@ import { cn } from "cn";
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
+import { SourceLink } from "@/components/source-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { localeNames, locales } from "@/i18n/config";
 import { leaveContext } from "@/lib/members";
 import { getPrefs } from "@/lib/notify";
 import { memberPage } from "@/lib/page";
+import { APP_VERSION } from "@/lib/source";
 
 import { leave, logout, setLanguage } from "./actions";
 import { CancelButton } from "../club/cancel-button";
@@ -115,6 +117,15 @@ function Me() {
             )}
           </div>
         </section>
+
+        {/* What runs here and where its source is (AGPL-3.0 §13). */}
+        <footer className="mt-6 flex flex-col border-t border-rule pt-3 text-sm text-muted-foreground">
+          <p className="flex flex-wrap gap-x-3">
+            <span>marcapaxinas {APP_VERSION}</span>
+            <span>{dict.source.license}</span>
+          </p>
+          <SourceLink copy={dict.source} />
+        </footer>
       </>
     );
   });

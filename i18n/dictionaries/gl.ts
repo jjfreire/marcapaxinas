@@ -37,6 +37,10 @@ export const gl: Dictionary = {
     privateBody: "Club privado. Necesitas unha invitación para entrar.",
     madeFor: "Software libre para clubs de lectura entre amigos.",
   },
+  source: {
+    link: "Código fonte",
+    license: "Software libre (AGPL)",
+  },
   units: {
     chapter: {
       name: "Por capítulo",

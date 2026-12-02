@@ -37,6 +37,10 @@ export const en: Dictionary = {
     privateBody: "Private club. You need an invitation to join.",
     madeFor: "Free, open-source software for book clubs among friends.",
   },
+  source: {
+    link: "Source code",
+    license: "Free software (AGPL)",
+  },
   units: {
     chapter: {
       name: "By chapter",
