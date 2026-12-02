@@ -8,6 +8,7 @@ import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 
 import * as schema from "./schema";
+import { serialiseWrites } from "./serial-writes";
 
 // DATABASE_URL is either a local file (`file:./data/marcapaxinas.db`,
 // for Docker or a home server) or a Turso URL (`libsql://...`, for
@@ -21,6 +22,12 @@ if (url.startsWith("file:")) {
   mkdirSync(dirname(path), { recursive: true });
 }
 
-const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+// Writes from this process take turns (see serial-writes.ts: a busy
+// timeout alone can't help them). The timeout is for other processes on
+// the same file (`pnpm login-link`, the e2e fixtures): every connection
+// of the pool waits up to 5 s for their lock. Remote clients ignore it.
+const client = serialiseWrites(
+  createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN, timeout: 5000 }),
+);
 
 export const db = drizzle(client, { schema });

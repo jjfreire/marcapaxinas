@@ -9,12 +9,12 @@ import { createClient } from "@libsql/client";
 import type { Browser, Page } from "@playwright/test";
 
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
-const db = createClient({ url: "file:./data/e2e.db" });
-// The server writes to the same file; wait for its lock instead of failing.
-const ready = db.execute("PRAGMA busy_timeout = 5000");
+// The server writes to the same file; wait for its lock instead of
+// failing. `timeout` applies to every connection the client opens (a
+// PRAGMA would only reach the first one).
+const db = createClient({ url: "file:./data/e2e.db", timeout: 5000 });
 
 export async function ensureClub(editWindowMinutes = 10) {
-  await ready;
   await db.execute("INSERT OR IGNORE INTO club (id, name) VALUES (1, 'Club de proba')");
   await db.execute({ sql: "UPDATE club SET edit_window_minutes = ? WHERE id = 1", args: [editWindowMinutes] });
 }
@@ -87,7 +87,6 @@ export async function characterId(bookId: string, name: string, exact?: string):
 // Pass `id` to mark only that member, keeping their sessions (the app
 // deletes them), to check that a leftover session is refused anyway.
 export async function emptyClub(id?: string) {
-  await ready;
   await db.execute({
     sql: `UPDATE members SET removed_at = unixepoch(), is_admin = 0 WHERE removed_at IS NULL${id ? " AND id = ?" : ""}`,
     args: id ? [id] : [],
@@ -96,7 +95,6 @@ export async function emptyClub(id?: string) {
 
 // Who is still in the club, and how many of them are admins.
 export async function clubCounts(): Promise<{ members: number; admins: number }> {
-  await ready;
   const r = await db.execute(
     "SELECT count(*) AS members, coalesce(sum(is_admin), 0) AS admins FROM members WHERE removed_at IS NULL",
   );
@@ -106,7 +104,6 @@ export async function clubCounts(): Promise<{ members: number; admins: number }>
 // A top-level note, written straight into the database; `secondsAgo`
 // dates it back, to be sure of where it falls in its feed.
 export async function newNote(bookId: string, memberId: string, position: number, body: string, secondsAgo = 0) {
-  await ready;
   const id = randomUUID();
   await db.execute({
     sql: "INSERT INTO notes (id, book_id, member_id, position, body, created_at) VALUES (?, ?, ?, ?, ?, unixepoch() - ?)",
@@ -116,13 +113,11 @@ export async function newNote(bookId: string, memberId: string, position: number
 }
 
 export async function setClubTimeZone(zone: string) {
-  await ready;
   await db.execute({ sql: "UPDATE club SET time_zone = ? WHERE id = 1", args: [zone] });
 }
 
 // A vote's deadlines as stored (instants).
 export async function voteDeadlines(voteId: string): Promise<{ suggestUntil: Date; voteUntil: Date }> {
-  await ready;
   const r = await db.execute({ sql: "SELECT suggest_until, vote_until FROM votes WHERE id = ?", args: [voteId] });
   return {
     suggestUntil: new Date(Number(r.rows[0].suggest_until) * 1000),
@@ -132,7 +127,6 @@ export async function voteDeadlines(voteId: string): Promise<{ suggestUntil: Dat
 
 // A quote, written straight into the database.
 export async function newQuote(bookId: string, memberId: string, position: number, text: string) {
-  await ready;
   await db.execute({
     sql: "INSERT INTO quotes (id, book_id, member_id, position, text) VALUES (?, ?, ?, ?, ?)",
     args: [randomUUID(), bookId, memberId, position, text],
@@ -141,7 +135,6 @@ export async function newQuote(bookId: string, memberId: string, position: numbe
 
 // A device subscribed to push, pointing at a fake push service.
 export async function newPushSubscription(memberId: string, endpoint: string, p256dh: string, auth: string) {
-  await ready;
   // Tied to one of the member's sessions, as the app does.
   const session = await db.execute({ sql: "SELECT token_hash FROM sessions WHERE member_id = ? LIMIT 1", args: [memberId] });
   await db.execute({
@@ -153,7 +146,6 @@ export async function newPushSubscription(memberId: string, endpoint: string, p2
 // A vote whose call ended `hoursAgo` hours ago, voting still open, with
 // a suggestion from each of `by`.
 export async function newVotingVote(month: string, by: string[], hoursAgo = 1): Promise<string> {
-  await ready;
   const id = randomUUID();
   const now = Math.floor(Date.now() / 1000);
   await db.execute({
@@ -170,24 +162,20 @@ export async function newVotingVote(month: string, by: string[], hoursAgo = 1): 
 }
 
 export async function setMeeting(bookId: string, at: string | null, place: string | null = null) {
-  await ready;
   await db.execute({ sql: "UPDATE books SET meeting_at = ?, meeting_place = ? WHERE id = ?", args: [at, place, bookId] });
 }
 
 // Lets the morning reminders run again today (they run once a day).
 export async function resetDailyReminders() {
-  await ready;
   await db.execute("DELETE FROM notification_events WHERE key LIKE 'daily:%'");
 }
 
 export async function cancelVote(voteId: string) {
-  await ready;
   await db.execute({ sql: "UPDATE votes SET cancelled_at = unixepoch() WHERE id = ?", args: [voteId] });
 }
 
 // A reply to a note, written straight into the database.
 export async function newReply(bookId: string, memberId: string, parentId: string, position: number, body: string) {
-  await ready;
   await db.execute({
     sql: "INSERT INTO notes (id, book_id, member_id, parent_id, position, body) VALUES (?, ?, ?, ?, ?, ?)",
     args: [randomUUID(), bookId, memberId, parentId, position, body],
@@ -196,7 +184,6 @@ export async function newReply(bookId: string, memberId: string, parentId: strin
 
 // A character, written straight into the database; returns its id.
 export async function newCharacter(bookId: string, memberId: string, name: string, position: number) {
-  await ready;
   const id = randomUUID();
   await db.execute({
     sql: "INSERT INTO characters (id, book_id, name, name_key, position, created_by) VALUES (?, ?, ?, ?, ?, ?)",
@@ -206,7 +193,6 @@ export async function newCharacter(bookId: string, memberId: string, name: strin
 }
 
 export async function newTake(characterId: string, memberId: string, position: number, body: string) {
-  await ready;
   await db.execute({
     sql: "INSERT INTO character_takes (id, character_id, member_id, position, body) VALUES (?, ?, ?, ?, ?)",
     args: [randomUUID(), characterId, memberId, position, body],
@@ -215,7 +201,6 @@ export async function newTake(characterId: string, memberId: string, position: n
 
 // A final reflection, written straight into the database.
 export async function newReflection(bookId: string, memberId: string, body: string) {
-  await ready;
   await db.execute({
     sql: "INSERT INTO reflections (id, book_id, member_id, body) VALUES (?, ?, ?, ?)",
     args: [randomUUID(), bookId, memberId, body],
@@ -224,7 +209,6 @@ export async function newReflection(bookId: string, memberId: string, body: stri
 
 // The author deletes a note: its text goes, the row stays.
 export async function deleteNote(id: string) {
-  await ready;
   await db.execute({ sql: "UPDATE notes SET body = NULL, deleted_at = unixepoch() WHERE id = ?", args: [id] });
 }
 
@@ -236,7 +220,6 @@ export async function setReading(
   position: number,
   { joinedAt = new Date(), finishedAt = null }: { joinedAt?: Date; finishedAt?: Date | null } = {},
 ) {
-  await ready;
   const s = (d: Date | null) => (d ? Math.floor(d.getTime() / 1000) : null);
   await db.execute({
     sql: `INSERT INTO progress (member_id, book_id, position, joined_at, finished_at) VALUES (?, ?, ?, ?, ?)
@@ -254,13 +237,11 @@ export function inMonth(monthOffset: number, day = 2): Date {
 }
 
 export async function setPickedBy(bookId: string, memberId: string) {
-  await ready;
   await db.execute({ sql: "UPDATE books SET picked_by = ? WHERE id = ?", args: [memberId, bookId] });
 }
 
 // Ratings already revealed: `[memberId, score, later]` each.
 export async function revealedRatings(bookId: string, scores: [string, number, boolean?][]) {
-  await ready;
   for (const [memberId, score, later = false] of scores) {
     await db.execute({
       sql: "INSERT INTO ratings (member_id, book_id, score, later) VALUES (?, ?, ?, ?)",
@@ -273,7 +254,6 @@ export async function revealedRatings(bookId: string, scores: [string, number, b
 // When a reader joined a book: `now` for a late reader of a past book
 // (the fixtures' readers count as joined in its month).
 export async function setJoinedAt(memberId: string, bookId: string, at: Date) {
-  await ready;
   await db.execute({
     sql: "UPDATE progress SET joined_at = ? WHERE member_id = ? AND book_id = ?",
     args: [Math.floor(at.getTime() / 1000), memberId, bookId],
@@ -282,7 +262,6 @@ export async function setJoinedAt(memberId: string, bookId: string, at: Date) {
 
 // A blind club rating, written straight into the database.
 export async function newRating(memberId: string, bookId: string, score: number) {
-  await ready;
   await db.execute({
     sql: "INSERT INTO ratings (member_id, book_id, score) VALUES (?, ?, ?)",
     args: [memberId, bookId, score],
@@ -290,13 +269,11 @@ export async function newRating(memberId: string, bookId: string, score: number)
 }
 
 export async function revealRatings(bookId: string) {
-  await ready;
   await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch(), ratings_reveal_cause = 'admin' WHERE id = ?", args: [bookId] });
 }
 
 // The reader stopped reading the book (left it), at `at` (default: now).
 export async function setLeft(memberId: string, bookId: string, at = new Date()) {
-  await ready;
   await db.execute({
     sql: "UPDATE progress SET left_at = ? WHERE member_id = ? AND book_id = ?",
     args: [Math.floor(at.getTime() / 1000), memberId, bookId],
@@ -305,7 +282,6 @@ export async function setLeft(memberId: string, bookId: string, at = new Date())
 
 // When a reader joined a book, as stored.
 export async function joinedAt(memberId: string, bookId: string): Promise<Date> {
-  await ready;
   const r = await db.execute({
     sql: "SELECT joined_at FROM progress WHERE member_id = ? AND book_id = ?",
     args: [memberId, bookId],
@@ -316,7 +292,6 @@ export async function joinedAt(memberId: string, bookId: string): Promise<Date> 
 // A vote that ended a week ago: confirmed with `bookId` as its winner, or,
 // with null, one nobody suggested a book for.
 export async function newPastVote(month: string, bookId: string | null): Promise<string> {
-  await ready;
   const id = randomUUID();
   const weekAgo = Math.floor(Date.now() / 1000) - 7 * 24 * 3600;
   await db.execute({
@@ -329,7 +304,6 @@ export async function newPastVote(month: string, bookId: string | null): Promise
 // Deletes what a spec made, for a spec that runs before the ones that
 // expect an empty club (m1 starts with no members and no books).
 export async function purge({ members = [], books = [], votes = [] }: { members?: string[]; books?: string[]; votes?: string[] }) {
-  await ready;
   const run = async (sql: string, ids: string[]) => {
     if (ids.length) await db.execute({ sql: sql.replace("?", ids.map(() => "?").join(", ")), args: ids });
   };
@@ -350,7 +324,6 @@ export async function purge({ members = [], books = [], votes = [] }: { members?
 
 // When a book's blind ratings were revealed (null: still blind).
 export async function revealedAt(bookId: string): Promise<Date | null> {
-  await ready;
   const r = await db.execute({ sql: "SELECT ratings_revealed_at FROM books WHERE id = ?", args: [bookId] });
   const at = r.rows[0]?.ratings_revealed_at;
   return at == null ? null : new Date(Number(at) * 1000);

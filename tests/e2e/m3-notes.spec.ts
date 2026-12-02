@@ -12,7 +12,7 @@ import { ensureClub, newBook, newMember, setProgress } from "./fixtures";
 
 test.describe.configure({ mode: "serial" });
 
-const db = createClient({ url: "file:./data/e2e.db" });
+const db = createClient({ url: "file:./data/e2e.db", timeout: 5000 });
 const ready = db.execute("PRAGMA busy_timeout = 5000");
 
 let bookId: string;
