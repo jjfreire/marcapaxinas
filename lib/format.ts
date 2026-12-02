@@ -139,6 +139,19 @@ export function formatMeetingWith(format: MeetingFormat, wallTime: string) {
     .join("");
 }
 
+// A day ("YYYY-MM-DD", the club's) without its weekday or year: "14 de
+// decembro", "December 14". With `formatWeekday` ("sábado", "Saturday"),
+// so each language's sentence puts them together its own way.
+export function formatDayMonth(locale: Locale, day: string) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+}
+
+export function formatWeekday(locale: Locale, day: string) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+}
+
 // A deadline (an instant) as the club reads it: "venres, 10 de xaneiro,
 // 22:00" in the club's time zone.
 export function formatDeadline(locale: Locale, date: Date, zone: string) {

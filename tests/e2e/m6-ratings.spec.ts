@@ -172,7 +172,7 @@ test("an admin reveals it early; a club reader who hadn't rated rates as a later
   await rate(ana, 5);
   await expect(rating(ana).getByText("1 de 2 ha puntuado")).toBeVisible();
   await rating(ana).getByText("Desvelar la valoración").click();
-  await expect(rating(ana).getByText(/quedarán fijas y se verán, con el nombre/)).toBeVisible();
+  await expect(rating(ana).getByText(/Las notas que hay ahora se verán, con el nombre/)).toBeVisible();
   await rating(ana).getByRole("button", { name: "Sí, desvelarla" }).click();
   await expect(rating(ana).getByRole("img", { name: "Nota del club: 5 de 10" })).toBeVisible();
   await expect(rating(ana).getByText("(1 puntuación)")).toBeVisible();

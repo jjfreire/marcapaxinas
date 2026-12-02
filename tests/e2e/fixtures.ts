@@ -267,7 +267,7 @@ export async function revealedRatings(bookId: string, scores: [string, number, b
       args: [memberId, bookId, score, later ? 1 : 0],
     });
   }
-  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
+  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch(), ratings_reveal_cause = 'admin' WHERE id = ?", args: [bookId] });
 }
 
 // When a reader joined a book: `now` for a late reader of a past book
@@ -291,7 +291,7 @@ export async function newRating(memberId: string, bookId: string, score: number)
 
 export async function revealRatings(bookId: string) {
   await ready;
-  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch() WHERE id = ?", args: [bookId] });
+  await db.execute({ sql: "UPDATE books SET ratings_revealed_at = unixepoch(), ratings_reveal_cause = 'admin' WHERE id = ?", args: [bookId] });
 }
 
 // The reader stopped reading the book (left it), at `at` (default: now).
@@ -346,4 +346,12 @@ export async function purge({ members = [], books = [], votes = [] }: { members?
   await run("DELETE FROM sessions WHERE member_id IN (?)", members);
   await run("DELETE FROM progress WHERE member_id IN (?)", members);
   await run("DELETE FROM members WHERE id IN (?)", members);
+}
+
+// When a book's blind ratings were revealed (null: still blind).
+export async function revealedAt(bookId: string): Promise<Date | null> {
+  await ready;
+  const r = await db.execute({ sql: "SELECT ratings_revealed_at FROM books WHERE id = ?", args: [bookId] });
+  const at = r.rows[0]?.ratings_revealed_at;
+  return at == null ? null : new Date(Number(at) * 1000);
 }

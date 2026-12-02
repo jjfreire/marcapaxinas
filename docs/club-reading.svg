@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 1140" width="1190" height="1140" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 1190" width="1190" height="1190" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <!-- marcapaxinas, club reading: when a book is the club's, its blind rating, and reading it late.
        Same style as spoilers.svg: white background, slate palette, amber for the boundary that decides
        (the end of the book's month; a late reader's newly unlocked range). Dates and names are examples. -->
@@ -11,7 +11,7 @@
       <path d="M0,0 L10,5 L0,10 z" fill="#64748B"/>
     </marker>
   </defs>
-  <rect width="1190" height="1140" fill="#ffffff"/>
+  <rect width="1190" height="1190" fill="#ffffff"/>
   <text x="40" y="40" font-size="22" font-weight="700" fill="#0F172A">marcapaxinas: club reading</text>
   <text x="40" y="62" font-size="12" fill="#64748B">A book is the club's when at least 2 members read it in its month. Only then is it on the club's shelf, with a blind club rating. Anyone can still read it later.</text>
 
@@ -93,45 +93,51 @@
   <text x="40" y="552" font-size="13" font-weight="700" fill="#0F172A">Blind ratings</text>
 
   <!-- step 1: blind -->
-  <rect x="80" y="570" width="320" height="220" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="80" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
   <text x="96" y="594" font-size="13" font-weight="700" fill="#0F172A">1. Rate it, blind</text>
   <g font-size="12" fill="#334155">
     <text x="96" y="616">Club readers rate 1 to 10 once they finish it;</text>
     <text x="96" y="632">mid-book, they see how many have rated.</text>
     <text x="96" y="648">Nobody sees anyone else's score, nor an</text>
     <text x="96" y="664">average. Yours you can change until the reveal.</text>
+    <text x="96" y="688">Finished and not rated? Home invites you; a</text>
+    <text x="96" y="704">reminder comes 3 days after finishing and the</text>
+    <text x="96" y="720">day before the deadline (the title, no score).</text>
   </g>
-  <rect x="96" y="682" width="288" height="92" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
-  <text x="110" y="706" font-size="13" font-weight="700" fill="#0F172A">2 of 3 have rated</text>
-  <text x="110" y="724" font-size="11" fill="#64748B">Scores stay hidden until the whole club</text>
-  <text x="110" y="739" font-size="11" fill="#64748B">has rated.</text>
-  <text x="110" y="760" font-size="12" font-weight="600" fill="#334155">Your score: 8</text>
+  <rect x="96" y="732" width="288" height="86" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="110" y="754" font-size="13" font-weight="700" fill="#0F172A">2 of 3 have rated</text>
+  <text x="110" y="772" font-size="11" fill="#334155">Scores are revealed at the meetup, on</text>
+  <text x="110" y="787" font-size="11" fill="#334155">Saturday, December 14.</text>
+  <text x="110" y="808" font-size="12" font-weight="600" fill="#334155">Your score: 8</text>
 
   <path d="M404,680 H431" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#head)"/>
 
   <!-- step 2: the reveal -->
-  <rect x="435" y="570" width="320" height="220" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="435" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
   <text x="451" y="594" font-size="13" font-weight="700" fill="#0F172A">2. The reveal</text>
   <g font-size="12" fill="#334155">
     <text x="451" y="616">Automatic, as soon as every club rater has</text>
     <text x="451" y="632">rated: club readers still reading it and</text>
     <text x="451" y="648">still in the club, finished or not.</text>
-    <text x="451" y="672">Leaving the book or the club, or being</text>
-    <text x="451" y="688">removed, checks again: the score missing</text>
-    <text x="451" y="704">may have been theirs.</text>
-    <text x="451" y="728">An admin can reveal it earlier, once there</text>
-    <text x="451" y="744">is a score (say, at the meetup).</text>
+    <text x="451" y="672" font-weight="600" fill="#0F172A">Or by itself at the meetup (no meetup: the</text>
+    <text x="451" y="688" font-weight="600" fill="#0F172A">end of the next month), if at least one score</text>
+    <text x="451" y="704">is in; with none, the first score reveals it.</text>
+    <text x="451" y="720">Moving the meetup moves the deadline.</text>
+    <text x="451" y="740">Leaving or being removed checks again.</text>
+    <text x="451" y="764">An admin can reveal it earlier (once there's</text>
+    <text x="451" y="780">a score) or hide it again: blind once more.</text>
+    <text x="451" y="796">A meetup moved ahead undoes its own reveal.</text>
   </g>
-  <text x="451" y="772" font-size="12" font-weight="600" fill="#0F172A">Readers are notified: the title, no score.</text>
+  <text x="451" y="820" font-size="12" font-weight="600" fill="#0F172A">Readers are notified: the title, no score.</text>
 
   <path d="M759,680 H786" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#head)"/>
 
   <!-- step 3: revealed -->
-  <rect x="790" y="570" width="320" height="220" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <rect x="790" y="570" width="320" height="260" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
   <text x="806" y="594" font-size="13" font-weight="700" fill="#0F172A">3. Revealed</text>
   <g font-size="12" fill="#334155">
-    <text x="806" y="616">The club's scores are fixed and shown with</text>
-    <text x="806" y="632">who gave each, even if a reader leaves later.</text>
+    <text x="806" y="616">The club's scores are shown, each with</text>
+    <text x="806" y="632">who gave it, even if a reader leaves later.</text>
   </g>
   <!-- rating bar: ten boxes, the first round(score) filled (7.7 fills 8) -->
   <text x="806" y="662" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
@@ -148,9 +154,10 @@
     <text x="806" y="742">Uxía</text><text x="1094" y="742" font-weight="700" text-anchor="end">8</text>
     <line x1="806" y1="750" x2="1094" y2="750" stroke="#E2E8F0" stroke-width="1"/>
   </g>
-  <text x="806" y="772" font-size="12" fill="#475569">On the shelf's spine: the same boxes, no number.</text>
+  <text x="806" y="820" font-size="12" fill="#475569">On the shelf's spine: the same boxes, no number.</text>
 
-  <!-- ============ Panel 3: reading it late ============ -->
+  <!-- ============ Panel 3: reading it late (moved down 50 for the taller panel 2) ============ -->
+  <g transform="translate(0,50)">
   <text x="40" y="842" font-size="13" font-weight="700" fill="#0F172A">Reading it late</text>
   <text x="80" y="866" font-size="12" fill="#475569">In March, Antía picks October's book on the club's shelf ("Read it now"). The spoiler rule works as for everyone.</text>
 
@@ -211,4 +218,5 @@
   <text x="740" y="1030" font-size="12" fill="#64748B">1 later reading: 9 out of 10</text>
   <text x="740" y="1066" font-size="12" fill="#334155">What she writes reaches those who already got</text>
   <text x="740" y="1082" font-size="12" fill="#334155">that far, as book news, like anyone's.</text>
+  </g>
 </svg>

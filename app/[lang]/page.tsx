@@ -2,6 +2,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
+import { revealDue } from "@/app/[lang]/books/[id]/rating/reveal";
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
 import { MeetingLine } from "@/components/meeting-line";
@@ -18,6 +19,7 @@ import { formatMonth, plural } from "@/lib/format";
 import type { Book } from "@/lib/data";
 import { getHome, type HomeBook } from "@/lib/home";
 import { countNewsForBooks } from "@/lib/news";
+import { waitingRaters } from "@/lib/ratings";
 import { reflectedBooks } from "@/lib/reflections";
 import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
@@ -37,9 +39,14 @@ function Home() {
   return memberPage(async ({ member, club, dict, locale }) => {
     const now = await currentWallTime();
     const month = now.slice(0, 7);
-    const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(new Date())]);
-    // What others wrote since my last visit to each book's tabs (M5).
-    const [news, reflected] = await Promise.all([
+    const instant = new Date();
+    // Ratings whose deadline passed are revealed first: no invite to rate
+    // a book that is no longer blind.
+    await revealDue(instant);
+    const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(instant)]);
+    // What others wrote since my last visit to each book's tabs (M5), and
+    // the finished books I'm still to rate with the club (2026-12-02).
+    const [news, reflected, waiting] = await Promise.all([
       countNewsForBooks(member.id, [
         ...home.reading.map((b) => ({ id: b.id, progress: b.position })),
         ...home.finished.map((b) => ({ id: b.id, progress: b.length })),
@@ -48,7 +55,13 @@ function Home() {
         member.id,
         home.finished.map((b) => b.id),
       ),
+      waitingRaters(
+        home.finished.map((b) => b.id),
+        club.timeZone,
+        instant,
+      ),
     ]);
+    const toRate = (bookId: string) => !!waiting.get(bookId)?.some((w) => w.memberId === member.id);
     // A vote running (or waiting for its winner) comes first: it has a
     // deadline, and nobody should miss it.
     const voteCards = liveVotes.map(({ vote, phase }) => (
@@ -105,6 +118,7 @@ function Home() {
                 book={book}
                 news={news.get(book.id) ?? 0}
                 reflected={reflected.has(book.id)}
+                toRate={toRate(book.id)}
                 dict={dict}
                 locale={locale}
               />
@@ -236,12 +250,14 @@ function FinishedCard({
   book,
   news,
   reflected,
+  toRate,
   dict,
   locale,
 }: {
   book: Book;
   news: number;
   reflected: boolean;
+  toRate: boolean;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -265,6 +281,13 @@ function FinishedCard({
         {!reflected && (
           <Link href={`/${locale}/books/${book.id}#reflection-write`} className={cn(buttonVariants({ variant: "link" }), "px-0")}>
             {dict.reflections.write}
+          </Link>
+        )}
+        {/* A club reader who finished and hasn't rated, before the reveal
+            (2026-12-02): the way to the rating block. */}
+        {toRate && (
+          <Link href={`/${locale}/books/${book.id}#rating`} className={cn(buttonVariants({ variant: "link" }), "px-0")}>
+            {dict.ratings.rateNow}
           </Link>
         )}
       </div>

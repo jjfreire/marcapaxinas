@@ -19,6 +19,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 export const anchorUnits = ["chapter", "page", "percent"] as const;
+export const revealCauses = ["all", "deadline", "admin"] as const;
 // Who can add books to the club (decided 2026-11-25).
 export const bookAdders = ["everyone", "admins"] as const;
 
@@ -137,6 +138,11 @@ export const books = sqliteTable(
     meetingPlace: text("meeting_place"),
     // Blind ratings stay hidden until everyone has rated or this is set.
     ratingsRevealedAt: timestamp("ratings_revealed_at"),
+    // Why they were revealed (2026-12-02): every club rater rated ("all"),
+    // the deadline passed ("deadline": undone if the deadline moves back
+    // to the future), or an admin did ("admin"). Null while blind. A
+    // reveal can be undone (blind again) except an "all" one.
+    ratingsRevealCause: text("ratings_reveal_cause", { enum: revealCauses }),
     createdAt: createdAt(),
   },
   (t) => [check("books_length_positive", sql`${t.length} >= 1`)],
@@ -317,8 +323,9 @@ export const spoilerPeeks = sqliteTable(
 
 // Blind ratings, 1–10 (M6, 2026-11-27). Hidden until the book's
 // `ratingsRevealedAt`: set when every club reader (lib/club-reading.ts)
-// has rated, or by an admin. Ratings given after that are `later` (a late
-// reader's), shown apart: the club's rating is fixed when revealed.
+// has rated, the deadline passed, or by an admin. Ratings given after
+// that are `later` (a late reader's), shown apart. A reveal can be undone
+// (2026-12-02): the club raters' later ones then count with the club again.
 export const ratings = sqliteTable(
   "ratings",
   {
@@ -467,6 +474,8 @@ export const notificationKinds = [
   "progressStale",
   "clubQuiet",
   "ratingsRevealed",
+  "rateFinished",
+  "rateTomorrow",
 ] as const;
 
 export const notifications = sqliteTable(

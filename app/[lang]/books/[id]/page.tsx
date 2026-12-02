@@ -11,6 +11,7 @@ import { countReflections } from "@/lib/reflections";
 
 import { NoteComposer } from "./notes/parts";
 import { Rating } from "./rating/parts";
+import { revealDue } from "./rating/reveal";
 import { ratingState } from "./rating/state";
 import { Reflections, reflectionsAhead } from "./reflections/parts";
 
@@ -33,7 +34,12 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
       countAhead(book.id, progress),
       newNotesByPosition(book.id, ctx.member.id, progress, ctx.since),
       reflectionsAhead(ctx),
-      renderNow().then((now) => ratingState(book.id, ctx.member.id, ctx.club.timeZone, now)),
+      // A deadline that passed is acted on before showing it, so the
+      // reveal never waits for the morning job.
+      renderNow().then(async (now) => {
+        await revealDue(now, [book.id]);
+        return ratingState(book.id, ctx.member.id, ctx.club.timeZone, now);
+      }),
     ]);
     // The reflections block shows (and the notes get their own heading
     // under it) for someone at the end who reads the book, or when there

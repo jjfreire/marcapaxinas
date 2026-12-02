@@ -5,20 +5,22 @@ import { ComposeForm } from "@/components/compose-form";
 import { RefreshForm } from "@/components/refresh-form";
 import { RatingBar } from "@/components/rating-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { fmt } from "@/i18n/config";
+import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
-import { formatScore } from "@/lib/format";
+import { formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
-import { rateBook, revealRatings } from "./actions";
+import { ScrollToHash } from "../reflections/focus";
+import { hideRatingsAgain, rateBook, revealRatings } from "./actions";
 import type { RatingRow, RatingState } from "./state";
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 // "Valoración", on top of a book's notes (M6, decided 2026-11-27), only
-// for club readings. Blind until every club rater has rated or an admin
-// reveals it: until then everyone sees only how many have rated, and each
+// for club readings. Blind until every club rater has rated, the deadline
+// passes (the meetup, or the end of the next month: 2026-12-02) or an
+// admin reveals it: until then everyone sees only how many have rated, and each
 // rater their own score. Then the club's rating as ten boxes and who
 // gave what, with the later readings apart (also by name).
 export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingState }) {
@@ -27,7 +29,10 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
   const summary = state.revealed ? (await ratingSummaries([book.id])).get(book.id) : undefined;
 
   return (
-    <section id="rating" aria-labelledby="rating-title" className="flex flex-col gap-3">
+    // Where home's "Rate it" and the reminders to rate lead (#rating):
+    // it takes the focus on arrival.
+    <section id="rating" tabIndex={-1} aria-labelledby="rating-title" className="flex scroll-mt-4 flex-col gap-3 rounded-md outline-none focus:outline-2 focus:outline-offset-4 focus:outline-solid focus:outline-ring">
+      <ScrollToHash targetId="rating" focus />
       <h2 id="rating-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
         {r.title}
       </h2>
@@ -38,7 +43,9 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
               ? r.ratedNone
               : fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
           </p>
-          <p className="text-sm text-muted-foreground">{r.blindHint}</p>
+          {/* When it reveals by itself (decided 2026-12-02): how many have
+              rated, never who is missing. */}
+          {state.deadline && <Deadline deadline={state.deadline} dict={dict} locale={locale} />}
         </>
       ) : (
         <>
@@ -72,8 +79,52 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
       <Mine state={state} dict={dict} />
       {state.note && <p className="text-sm text-muted-foreground">{r[state.note]}</p>}
       {state.canRate && <ScoreForm state={state} dict={dict} />}
-      {!state.revealed && member.isAdmin && state.clubRatings > 0 && <Reveal bookId={book.id} dict={dict} />}
+      {!state.revealed && member.isAdmin && state.clubRatings > 0 && (
+        <AdminStep
+          bookId={book.id}
+          action={revealRatings}
+          copy={{ open: r.reveal, warning: r.revealWarning, confirm: r.revealConfirm }}
+          dict={dict}
+        />
+      )}
+      {member.isAdmin && state.canHide && (
+        <AdminStep
+          bookId={book.id}
+          action={hideRatingsAgain}
+          copy={{ open: r.hide, warning: r.hideWarning, confirm: r.hideConfirm }}
+          dict={dict}
+        />
+      )}
     </section>
+  );
+}
+
+// "Se revelan en la quedada, el sábado 14 de diciembre", or "el 31 de
+// diciembre" without a meetup, and that nobody sees them before unless
+// everyone rates. Past the deadline with no score yet, the first one
+// reveals them.
+function Deadline({
+  deadline,
+  dict,
+  locale,
+}: {
+  deadline: NonNullable<RatingState["deadline"]>;
+  dict: Dictionary;
+  locale: Locale;
+}) {
+  const r = dict.ratings;
+  const date = formatDayMonth(locale, deadline.day);
+  return (
+    <>
+      <p>
+        {deadline.passed
+          ? r.deadlinePassed
+          : deadline.meetup
+            ? fmt(r.deadlineMeetup, { weekday: formatWeekday(locale, deadline.day), date })
+            : fmt(r.deadlineDate, { date })}
+      </p>
+      <p className="text-sm text-muted-foreground">{r.blindHint}</p>
+    </>
   );
 }
 
@@ -162,23 +213,34 @@ function ScoreForm({ state, dict }: { state: RatingState; dict: Dictionary }) {
   );
 }
 
-// For admins: reveal it before everyone has rated, after confirming here.
-function Reveal({ bookId, dict }: { bookId: string; dict: Dictionary }) {
+// For admins, after confirming here: reveal it before everyone has rated,
+// or (2026-12-02) make a revealed one blind again.
+function AdminStep({
+  bookId,
+  action,
+  copy,
+  dict,
+}: {
+  bookId: string;
+  action: (formData: FormData) => Promise<void>;
+  copy: { open: string; warning: string; confirm: string };
+  dict: Dictionary;
+}) {
   const r = dict.ratings;
   return (
     <details className="mt-1">
       <summary
         className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
       >
-        {r.reveal}
+        {copy.open}
       </summary>
       <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-destructive p-3">
-        <p>{r.revealWarning}</p>
+        <p>{copy.warning}</p>
         <div className="flex flex-wrap gap-3">
-          <RefreshForm action={revealRatings}>
+          <RefreshForm action={action}>
             <input type="hidden" name="bookId" value={bookId} />
             <Button type="submit" variant="destructive">
-              {r.revealConfirm}
+              {copy.confirm}
             </Button>
           </RefreshForm>
           <CancelButton label={r.keep} />

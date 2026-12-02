@@ -78,3 +78,19 @@ export async function rejoinedAt(bookId: string, now: Date) {
   const end = seconds(monthEndsAt(book.month, row?.zone ?? "UTC"));
   return sql`CASE WHEN ${progress.leftAt} IS NOT NULL AND ${progress.leftAt} < ${end} THEN ${seconds(now)} ELSE ${progress.joinedAt} END`;
 }
+
+// When a club reading's blind ratings reveal by themselves (decided
+// 2026-12-02): at the book's meetup (its wall time in the club's zone),
+// or, without one, at the end of the month after the book's month. It
+// follows the meetup when that changes. `day` is the date the club reads
+// ("YYYY-MM-DD"): the meetup's, or the last day of that next month.
+export type RatingDeadline = { at: Date; day: string; meetup: boolean };
+
+export function ratingDeadline(book: { month: string; meetingAt: string | null }, zone: string): RatingDeadline {
+  const meetupAt = book.meetingAt ? wallToInstant(book.meetingAt, zone) : null;
+  if (book.meetingAt && meetupAt) return { at: meetupAt, day: book.meetingAt.slice(0, 10), meetup: true };
+  const month = nextMonth(book.month);
+  const [y, m] = month.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { at: monthEndsAt(month, zone), day: `${month}-${String(last).padStart(2, "0")}`, meetup: false };
+}

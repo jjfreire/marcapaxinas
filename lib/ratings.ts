@@ -1,9 +1,11 @@
 import "server-only";
 
-import { and, avg, count, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, avg, count, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 
 import { db } from "@/db";
-import { books, ratings } from "@/db/schema";
+import { books, progress, ratings } from "@/db/schema";
+import { CLUB_MIN_READERS, clubRaters, clubReadersOf } from "@/lib/club-reading";
+import { instantToWall } from "@/lib/zoned";
 
 // M6 ratings (decided 2026-11-27): the club's rating is the blind 1–10 of
 // the readers who read it in its month, fixed when it is revealed. Late
@@ -30,6 +32,39 @@ export async function ratingSummaries(bookIds: string[]): Promise<Map<string, Ra
     if (r.later) entry.later = value;
     else entry.club = value;
     out.set(r.bookId, entry);
+  }
+  return out;
+}
+
+// Who is still to rate a club reading blind (decided 2026-12-02): club
+// raters who finished it and haven't rated, before the reveal, from the
+// book's month on. Home invites them and the morning reminders remind
+// them; nobody else is told who is missing. Books not revealed only;
+// `finishedAt` for the reminder three days after finishing.
+export type Waiting = { memberId: string; finishedAt: Date | null };
+
+export async function waitingRaters(bookIds: string[], zone: string, now: Date): Promise<Map<string, Waiting[]>> {
+  const out = new Map<string, Waiting[]>();
+  if (bookIds.length === 0) return out;
+  const month = instantToWall(now, zone).slice(0, 7);
+  const list = await db
+    .select({ id: books.id, month: books.month, length: books.length })
+    .from(books)
+    .where(and(inArray(books.id, bookIds), isNull(books.ratingsRevealedAt), lte(books.month, month)));
+  const readers = await clubReadersOf(list, zone);
+  for (const book of list) {
+    if ((readers.get(book.id) ?? []).length < CLUB_MIN_READERS) continue;
+    const [raters, rated, rows] = await Promise.all([
+      clubRaters(book, zone),
+      db.select({ id: ratings.memberId }).from(ratings).where(eq(ratings.bookId, book.id)),
+      db
+        .select({ memberId: progress.memberId, finishedAt: progress.finishedAt })
+        .from(progress)
+        .where(and(eq(progress.bookId, book.id), isNull(progress.leftAt), gte(progress.position, book.length))),
+    ]);
+    const done = new Set(rated.map((r) => r.id));
+    const waiting = rows.filter((r) => raters.includes(r.memberId) && !done.has(r.memberId));
+    if (waiting.length > 0) out.set(book.id, waiting);
   }
   return out;
 }
