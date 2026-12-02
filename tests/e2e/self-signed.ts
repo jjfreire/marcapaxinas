@@ -38,7 +38,9 @@ export function selfSignedCert(commonName = "localhost"): { key: string; cert: s
   const ecdsaWithSha256 = seq(oid("1.2.840.10045.4.3.2"));
   const name = seq(der(0x31, seq(oid("2.5.4.3"), der(0x0c, Buffer.from(commonName, "utf8")))));
   const serial = randomBytes(8);
-  serial[0] &= 0x7f; // a positive INTEGER
+  // A positive INTEGER in minimal DER: top bit clear, and never a
+  // leading zero byte (that's "illegal padding", ~1 in 128 runs).
+  serial[0] = (serial[0] & 0x7f) | 0x40;
   const now = Date.now();
   const san = seq(
     oid("2.5.29.17"),
