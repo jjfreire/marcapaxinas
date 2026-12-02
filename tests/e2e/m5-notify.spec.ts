@@ -4,7 +4,6 @@
 // receives the encrypted push and decrypts it as a phone would.
 
 import { createDecipheriv, createECDH, createHmac, randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:https";
 
 import { expect, type Page, test } from "@playwright/test";
@@ -22,6 +21,7 @@ import {
   setMeeting,
   setProgress,
 } from "./fixtures";
+import { selfSignedCert } from "./self-signed";
 
 test.describe.configure({ mode: "serial" });
 
@@ -42,8 +42,9 @@ device.generateKeys();
 const authSecret = randomBytes(16);
 
 test.beforeAll(async ({ browser }) => {
+  // A fresh self-signed certificate on every run: no key in the repo.
   server = createServer(
-    { key: readFileSync("tests/e2e/push-service.key"), cert: readFileSync("tests/e2e/push-service.crt") },
+    selfSignedCert("localhost"),
     (req, res) => {
       const chunks: Buffer[] = [];
       req.on("data", (c) => chunks.push(c));

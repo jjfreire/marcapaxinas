@@ -8,6 +8,9 @@ export default defineConfig({
   // The tests share one club and run in order.
   workers: 1,
   fullyParallel: false,
+  // On CI, also an HTML report (uploaded when a run fails).
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  forbidOnly: !!process.env.CI,
   use: {
     baseURL: `http://localhost:${PORT}`,
     // Uses the installed Chrome: no browser download needed.
@@ -23,7 +26,8 @@ export default defineConfig({
     timeout: 240_000,
     reuseExistingServer: false,
     // The push test runs a fake push service on https://localhost with a
-    // self-signed certificate (tests/e2e/push-service.crt): only this
+    // self-signed certificate made when the test starts
+    // (tests/e2e/self-signed.ts): only this
     // test server accepts it.
     env: { DATABASE_URL: "file:./data/e2e.db", INVITE_CODE: "test-invite", NODE_TLS_REJECT_UNAUTHORIZED: "0", PUSH_TEST_HOSTS: "localhost" },
   },
