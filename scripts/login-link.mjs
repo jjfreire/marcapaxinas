@@ -26,7 +26,7 @@ if (url.startsWith("file:")) {
   }
 }
 
-const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN, timeout: 5000 });
 
 // Returns the exit code instead of calling process.exit(), so the
 // `finally` below always closes the connection.
