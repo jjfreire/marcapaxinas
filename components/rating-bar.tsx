@@ -34,19 +34,30 @@ export function RatingBar({
   );
 }
 
-// The bar alone, as wide as its box, for a spine's sticker. Empty boxes
-// are a tint of the colour instead of an outline: on a 44px spine a box
-// is 2px wide, too narrow to show a hole.
-export function SpineRatingBar({ score, className }: { score: number; className?: string }) {
+// The bar alone, for a spine's library sticker: a track as wide as the
+// spine, 9px tall, with a 1px border in the spine's text colour; filled
+// boxes solid, empty ones holes onto the spine's own ground, 1px apart.
+// Read at a glance as how far the track is filled.
+export function SpineRatingBar({ score }: { score: number }) {
   return (
-    <Boxes score={score} className={cn("w-full grid-cols-10 gap-px", className)} box="h-[5px] data-[on=false]:bg-current/30" />
+    <Boxes
+      score={score}
+      data-rating-sticker
+      className="w-full grid-cols-10 gap-px rounded-[2px] border border-current p-px"
+      box="h-[5px] rounded-none"
+    />
   );
 }
 
-function Boxes({ score, className, box }: { score: number; className?: string; box: string }) {
+function Boxes({
+  score,
+  className,
+  box,
+  ...rest
+}: { score: number; className?: string; box: string; "data-rating-sticker"?: boolean }) {
   const on = filledBoxes(score);
   return (
-    <span aria-hidden data-filled={on} className={cn("grid", className)}>
+    <span aria-hidden data-filled={on} className={cn("grid", className)} {...rest}>
       {Array.from({ length: 10 }, (_, i) => (
         <i key={i} data-on={i < on} className={cn("rounded-[1px] border-current data-[on=true]:bg-current", box)} />
       ))}

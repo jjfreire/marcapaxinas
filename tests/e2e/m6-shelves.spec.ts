@@ -105,8 +105,18 @@ test("a spine shows the rating as ten boxes, without the number", async () => {
   const sticker = book.locator("[data-rating-sticker]");
   await expect(sticker.locator("i")).toHaveCount(10);
   await expect(sticker.locator("i[data-on=true]")).toHaveCount(8);
-  // The author, whole, at the foot.
-  await expect(book).toContainText("Autora de proba");
+  // The author on a spine is whole or not there: never cut.
+  const authors = await rosalia.locator("[data-spine-author]").evaluateAll((els) =>
+    els.map((e) => {
+      const box = e.parentElement!.getBoundingClientRect();
+      const a = e.getBoundingClientRect();
+      const inside = a.left >= box.left - 0.5 && a.right <= box.right + 0.5 && a.top >= box.top - 0.5 && a.bottom <= box.bottom + 0.5;
+      const outside = a.left >= box.right - 0.5 || a.right <= box.left + 0.5;
+      return inside || outside;
+    }),
+  );
+  expect(authors.length).toBeGreaterThan(0);
+  expect(authors.every(Boolean)).toBe(true);
   // No sticker without a revealed rating.
   await expect(spine(shelf(rosalia, lastYear), "Vello libro").locator("[data-rating-sticker]")).toHaveCount(0);
 });
@@ -284,7 +294,7 @@ test("narrow spines fit every month label, and an ink spine's rating shows", asy
   for (let offset = -1; offset >= -12; offset--) {
     let id = randomUUID();
     while (tone(id) !== "ink") id = randomUUID();
-    await newBook(`Delgado ${-offset}`, 5, { monthOffset: offset, id });
+    await newBook(`Delgado ${-offset}`, 5, { monthOffset: offset, id, author: "Ana Lois" });
     await setReading(r.id, id, 5, { joinedAt: inMonth(offset), finishedAt: inMonth(offset, 20) });
     await setReading(c.id, id, 5, { joinedAt: inMonth(offset) });
     await revealedRatings(id, [
@@ -312,9 +322,16 @@ test("narrow spines fit every month label, and an ink spine's rating shows", asy
     off: getComputedStyle(el.querySelector("[data-rating-sticker] i[data-on=false]")!).backgroundColor,
   }));
   expect(colours.on).not.toBe(colours.spine);
-  expect(colours.off).not.toBe(colours.spine);
-  expect(colours.off).not.toBe(colours.on);
+  // Empty boxes are holes onto the spine's own ground.
+  expect(colours.off).toBe("rgba(0, 0, 0, 0)");
   await expect(thin.locator("[data-rating-sticker] i[data-on=true]")).toHaveCount(6);
+  // A short author fits whole, inside the spine.
+  const author = await thin.locator("[data-spine-author]").evaluate((e) => {
+    const box = e.parentElement!.getBoundingClientRect();
+    const a = e.getBoundingClientRect();
+    return a.right <= box.right + 0.5 && a.left >= box.left - 0.5 && a.bottom <= box.bottom + 0.5;
+  });
+  expect(author).toBe(true);
 });
 
 test("home says when a book of this month needs another reader", async () => {

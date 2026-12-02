@@ -269,21 +269,24 @@ function SpineButton({
           number (the shelf is for comparing at a glance; the number is in
           the card, and in the spine's name). The same room is kept without
           a rating, so the bands line up along the shelf. */}
-      <span aria-hidden className="flex h-[18px] w-full shrink-0 items-center justify-center px-1">
-        {spine.rating && (
-          <span data-rating-sticker className="w-full max-w-14 rounded-[2px] border border-current p-0.5">
-            <SpineRatingBar score={spine.rating.score} />
-          </span>
-        )}
+      <span aria-hidden className="flex h-[18px] w-full shrink-0 items-center px-0.5">
+        {spine.rating && <SpineRatingBar score={spine.rating.score} />}
       </span>
       <Band quiet={spine.quiet} />
-      <span aria-hidden className="flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-1.5 px-1 py-1">
+      {/* The title, then the author whole or not at all: the column wraps,
+          so an author that doesn't fit under the title moves to a second
+          column, out of the clipped box (the spine's name still says it,
+          and the card shows it). The empty first item makes the first
+          column as wide as the spine, so nothing of the second peeks in.
+          No padding across: the clip is at the padding edge. */}
+      <span aria-hidden className="flex min-h-0 w-full flex-1 flex-col flex-wrap items-center gap-x-1.5 overflow-hidden py-1">
+        <span className="h-0 w-full shrink-0" />
         <span
           className={cn(
             // Up to two columns, then an ellipsis: `line-clamp` cuts the
             // block axis, which runs across the spine here, and `2lh` keeps
             // a third column from peeking out.
-            "line-clamp-2 h-max max-h-[calc(100%-38px)] max-w-[2lh] shrink-0 font-serif leading-[1.15] [writing-mode:vertical-rl]",
+            "line-clamp-2 h-max max-h-full max-w-[2lh] shrink-0 font-serif leading-[1.15] [writing-mode:vertical-rl]",
             spine.quiet ? "font-normal" : "font-bold",
             // Long titles a step smaller before they're cut (12px at least).
             spine.title.length > 24 ? "text-xs" : "text-sm",
@@ -291,8 +294,10 @@ function SpineButton({
         >
           {spine.title}
         </span>
-        {/* The author, whole, as entered: one line, cut if it doesn't fit. */}
-        <span className="min-h-8 truncate text-xs leading-none italic [writing-mode:vertical-rl]">
+        <span
+          data-spine-author
+          className="mt-auto shrink-0 pt-1.5 text-xs leading-none whitespace-nowrap italic [writing-mode:vertical-rl]"
+        >
           {spine.author}
         </span>
       </span>
