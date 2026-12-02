@@ -94,8 +94,8 @@ test("a member sees the club: count, this month's timelines, who reads none, the
 
   const thisMonth = brais.getByRole("region", { name: /^Este mes: \S+ de \d{4}$/ });
   await expect(thisMonth.getByRole("link", { name: "Memorias dun neno labrego" })).toHaveAttribute("href", /\/es\/books\//);
-  await expect(thisMonth.getByRole("img", { name: "Por dónde vamos: Uxía, cap. 4" })).toBeVisible();
-  await expect(thisMonth.getByRole("img", { name: "Por dónde vamos: Brais (tú), cap. 2" })).toBeVisible();
+  await expect(thisMonth.getByRole("img", { name: "Hasta dónde ha leído cada lector: Uxía, leído hasta el cap. 4" })).toBeVisible();
+  await expect(thisMonth.getByRole("img", { name: "Hasta dónde ha leído cada lector: Brais (tú), leído hasta el cap. 2" })).toBeVisible();
   await expect(thisMonth.getByText("Este mes no leen: Elena y Fran.")).toBeVisible();
   await expect(brais.getByText("No lee ningún libro de este mes.")).toHaveCount(0);
 

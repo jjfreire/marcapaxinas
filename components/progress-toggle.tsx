@@ -2,7 +2,7 @@
 
 import { type ReactNode, useId, useState } from "react";
 
-// The book page's "Vas por: CAP. 9  Cambiar" line: the button sits next to
+// The book page's "Has leído hasta el CAP. 9  Cambiar" line: the button sits next to
 // the stamp it changes, and the progress control (children, rendered on the
 // server) opens below the line.
 export function ProgressToggle({

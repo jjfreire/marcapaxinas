@@ -39,8 +39,8 @@ test("only readers write; joining and leaving a book", async () => {
 test("the Books screen splits books by month", async () => {
   await iria.goto("/es");
   await iria.getByRole("link", { name: "Libros", exact: true }).click();
-  // "My books" first: only the one Iria reads, with where she is.
-  await expect(iria.getByRole("listitem").filter({ hasText: "Made in Galiza" })).toContainText("cap. 4");
+  // "My books" first: only the one Iria reads, stamped with how far she read.
+  await expect(iria.getByRole("listitem").filter({ hasText: "Made in Galiza" })).toContainText("hasta cap. 4");
   // toBeHidden, not toHaveCount(0): Next keeps the page just left (home,
   // which names Fariña as the next book) hidden in the DOM.
   await expect(iria.getByText("Fariña")).toBeHidden();
@@ -71,7 +71,7 @@ test("the Club screen shows where everyone is this month", async () => {
   await iria.getByRole("link", { name: "Club", exact: true }).click();
   // One block per book of the month, with home's timeline; Brais left it.
   const book = iria.getByRole("article").filter({ has: iria.getByRole("link", { name: "Made in Galiza" }) });
-  await expect(book.getByRole("img", { name: "Por dónde vamos: Iria (tú), cap. 4" })).toBeVisible();
+  await expect(book.getByRole("img", { name: "Hasta dónde ha leído cada lector: Iria (tú), leído hasta el cap. 4" })).toBeVisible();
   await expect(iria.getByText(/^Este mes no leen: .*Brais/)).toBeVisible();
 });
 

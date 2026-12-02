@@ -148,7 +148,7 @@ test("reply and write from a position's page", async () => {
   await bea.goto(url("/notes/87"));
   const note = bea.locator("article").filter({ hasText: "Xa sei quen foi" });
   await note.locator("summary", { hasText: "Responder" }).click();
-  await expect(note.locator('select[name="position"] option')).toHaveText(["cap. 87 (por donde vas)"]);
+  await expect(note.locator('select[name="position"] option')).toHaveText(["cap. 87 (hasta donde has leído)"]);
   await note.getByLabel("Tu respuesta").fill("Eu tamén o vin vir");
   await note.getByRole("button", { name: "Publicar respuesta" }).click();
   await expect(note.getByText("Eu tamén o vin vir").filter({ visible: true })).toBeVisible();

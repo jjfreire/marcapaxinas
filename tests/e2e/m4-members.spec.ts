@@ -142,7 +142,7 @@ test("removing a member logs them out and hides them, but keeps what they wrote"
   // Gone from the progress timeline on home and the "who picked it" choices.
   await ana.goto("/es");
   const card = ana.locator("article").filter({ has: ana.getByRole("heading", { name: "O lapis do carpinteiro" }) });
-  await expect(card.getByRole("img", { name: "Por dónde vamos: Ana (tú), cap. 5; Bea, cap. 3" })).toBeVisible();
+  await expect(card.getByRole("img", { name: "Hasta dónde ha leído cada lector: Ana (tú), leído hasta el cap. 5; Bea, leído hasta el cap. 3" })).toBeVisible();
   await ana.goto("/es/books/new");
   await expect(ana.locator("#pickedBy option")).toHaveText(["Nadie en concreto", "🦊 Ana", "🐝 Bea"]);
 

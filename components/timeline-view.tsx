@@ -14,8 +14,10 @@ import { fmt } from "@/i18n/config";
 import { type PositionCopy, positionText } from "@/lib/format";
 
 export type TimelineReader = { id: string; name: string; avatar?: string | null; position: number };
-// `position` is the book's unit pattern, e.g. "cap. {n}".
+// `position` is the book's unit pattern for the line's ends ("cap. {n}"),
+// `upTo` a reader's progress in the list ("hasta cap. {n}").
 export type TimelineCopy = PositionCopy & {
+  upTo: string;
   youSeal: string;
   moreSeal: string;
   timelineMe: string;
@@ -143,7 +145,7 @@ export function TimelineView({
             {groups.map((g) => (
               <li key={g.position} className="flex flex-col gap-1 border-b border-rule py-2 last:border-b-0">
                 <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
-                  {positionText(copy, length, g.position)}
+                  {positionText({ ...copy, position: copy.upTo }, length, g.position)}
                   {g.readers.length > 1 ? ` (${g.readers.length})` : ""}
                 </span>
                 <div className="flex flex-wrap gap-x-3 gap-y-1">

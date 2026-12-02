@@ -94,10 +94,18 @@ test("other members join, aren't admins, and mark their progress", async ({ brow
   await ana.goto("/es");
   await expect(ana.getByText("1 lector")).toBeVisible();
   await ana.getByRole("button", { name: "Me apunto" }).click();
-  await ana.getByLabel("Llevo leído hasta…").selectOption("7");
+  // It asks for the last chapter finished (2026-12-02): a bookmark at the
+  // start of ch. 8 means 7, and the last option says it's the whole book.
+  const progress = ana.getByLabel("¿Qué capítulo terminaste?");
+  await expect(progress).toHaveAccessibleDescription("Si tu marcapáginas está al inicio del cap. 6, elige el 5.");
+  const options = progress.locator("option");
+  await expect(options.first()).toHaveText("Ninguno todavía");
+  await expect(options.nth(1)).toHaveText("Cap. 1");
+  await expect(options.last()).toHaveText(/^Cap\. \d+ \(el último: libro terminado\)$/);
+  await progress.selectOption("7");
   await ana.getByRole("button", { name: "Guardar" }).click();
   // The timeline lists the book's readers and where each one is.
-  await expect(ana.getByRole("img", { name: "Por dónde vamos: Ana (tú), cap. 7; Fabián, Sin empezar" })).toBeVisible();
+  await expect(ana.getByRole("img", { name: "Hasta dónde ha leído cada lector: Ana (tú), leído hasta el cap. 7; Fabián, sin empezar" })).toBeVisible();
 });
 
 test("a one-time link logs in on another device, only once", async ({ browser }) => {
@@ -129,6 +137,6 @@ test("switching language changes the UI and is remembered on the device", async 
   await xan.goto("/");
   await expect(xan).toHaveURL(/\/gl$/);
   await xan.getByRole("button", { name: "Apúntome" }).click();
-  await expect(xan.getByText("Levo lido ata…")).toBeVisible();
+  await expect(xan.getByText("Que capítulo remataches?")).toBeVisible();
   await expect(xan.getByText(/Quedada: venres, 29 de xaneiro/)).toBeVisible();
 });
