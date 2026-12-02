@@ -6,7 +6,7 @@ import { type ReactNode, Suspense } from "react";
 import { Bookshelf, type Spine, type YearShelfView } from "@/components/bookshelf";
 import { Kicker, PageSkeleton, StampText, Title } from "@/components/blocks";
 import { RememberShelf } from "@/components/remember-shelf";
-import { Thermometer } from "@/components/thermometer";
+import { RatingBar } from "@/components/rating-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
@@ -305,7 +305,7 @@ function BookCard({
       {(club || later) && (
         <div className="flex flex-col gap-1">
           {club && (
-            <Thermometer
+            <RatingBar
               score={club.average}
               label={fmt(dict.ratings.clubScore, { score: formatScore(locale, club.average) })}
               text={formatScore(locale, club.average)}

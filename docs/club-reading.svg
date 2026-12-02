@@ -133,10 +133,9 @@
     <text x="806" y="616">The club's scores are fixed and shown with</text>
     <text x="806" y="632">who gave each, even if a reader leaves later.</text>
   </g>
-  <!-- thermometer: a bar filled to the score out of 10 -->
+  <!-- rating bar: ten boxes, the first round(score) filled (7.7 fills 8) -->
   <text x="806" y="662" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
-  <rect x="902" y="653" width="96" height="10" rx="2" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/>
-  <rect x="902" y="653" width="74" height="10" rx="2" fill="#0F172A"/>
+  <g><rect x="902.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="912.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="922.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="932.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="942.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="952.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="962.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="972.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="982.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/><rect x="992.75" y="654.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/></g>
   <text x="1008" y="663" font-size="13" font-weight="700" fill="#0F172A">7.7</text>
   <text x="1034" y="663" font-size="11" fill="#64748B">(3 scores)</text>
   <!-- who gave what -->
@@ -149,7 +148,7 @@
     <text x="806" y="742">Uxía</text><text x="1094" y="742" font-weight="700" text-anchor="end">8</text>
     <line x1="806" y1="750" x2="1094" y2="750" stroke="#E2E8F0" stroke-width="1"/>
   </g>
-  <text x="806" y="772" font-size="12" fill="#475569">The same thermometer shows on the shelf.</text>
+  <text x="806" y="772" font-size="12" fill="#475569">On the shelf's spine: the same boxes, no number.</text>
 
   <!-- ============ Panel 3: reading it late ============ -->
   <text x="40" y="842" font-size="13" font-weight="700" fill="#0F172A">Reading it late</text>
@@ -207,8 +206,7 @@
     <text x="740" y="968">She can change it any time. The club's stays 7.7.</text>
   </g>
   <text x="740" y="1006" font-size="10" font-weight="700" fill="#0F172A" letter-spacing="1.5">CLUB RATING</text>
-  <rect x="836" y="997" width="96" height="10" rx="2" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/>
-  <rect x="836" y="997" width="74" height="10" rx="2" fill="#0F172A"/>
+  <g><rect x="836.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="846.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="856.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="866.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="876.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="886.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="896.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="906.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/><rect x="916.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/><rect x="926.75" y="998.75" width="6.5" height="6.5" rx="1" fill="#ffffff" stroke="#0F172A" stroke-width="1.5"/></g>
   <text x="942" y="1007" font-size="13" font-weight="700" fill="#0F172A">7.7</text>
   <text x="740" y="1030" font-size="12" fill="#64748B">1 later reading: 9 out of 10</text>
   <text x="740" y="1066" font-size="12" fill="#334155">What she writes reaches those who already got</text>
