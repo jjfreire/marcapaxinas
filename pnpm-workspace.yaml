@@ -2,3 +2,11 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   esbuild: false
+
+# Patched versions of transitive dev tooling flagged by Dependabot
+# (2026-12-02): cross-spawn via eslint, minimatch via shadcn's ts-morph,
+# esbuild via drizzle-kit's old loader. Drop each once its parent ships it.
+overrides:
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  esbuild@<0.25.0: ^0.25.0
