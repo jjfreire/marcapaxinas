@@ -145,7 +145,7 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
             ) : (
               <Bookshelf
                 id={view}
-                shelves={shelves.map((s) => yearView(s, view, mine, cards, dict, locale, month, rows.some((b) => b.month === month)))}
+                shelves={shelves.map((s) => yearView(s, view, mine, cards, dict, locale, month, new Set(rows.map((b) => b.month))))}
                 cards={Object.fromEntries(
                   onShelf.map((b) => [
                     b.id,
@@ -231,15 +231,15 @@ function yearView(
   dict: Dictionary,
   locale: Locale,
   month: string,
-  thisMonthHasBook: boolean,
+  withBooks: Set<string>,
 ): YearShelfView {
   // The months to come (decided 2026-12-02): on the club's shelf, in this
   // year's row only, an empty place for each month from this one to
-  // December with no book on the shelf (this month only if it has no book
-  // at all), newest first like the spines.
+  // December with no club book at all (a month with one is in the lists
+  // above), newest first like the spines.
   const ghosts =
     view === "club"
-      ? monthsToCome(shelf.year, month, new Set(shelf.books.map((b) => b.month)), thisMonthHasBook).map((m) =>
+      ? monthsToCome(shelf.year, month, withBooks).map((m) =>
           shortMonth(locale, m),
         )
       : [];

@@ -3,15 +3,15 @@
 // (how they fit), and tested on their own in tests/e2e/shelf-cloth.spec.ts.
 
 // The months of `year` still to come, newest first like the spines, as
-// "YYYY-MM": from `month` (this month) to December, without the months that
-// have a book on the shelf, and without this month when it has a book at
-// all (it's in the list above the shelf already). None for another year.
-export function monthsToCome(year: string, month: string, shelved: Set<string>, thisMonthHasBook: boolean): string[] {
+// "YYYY-MM": from `month` (this month) to December, only those with no
+// club book at all (`withBooks`: the months of every book; a month with
+// one is in the lists above the shelf already). None for another year.
+export function monthsToCome(year: string, month: string, withBooks: Set<string>): string[] {
   if (year !== month.slice(0, 4)) return [];
   const out: string[] = [];
   for (let m = 12; m >= Number(month.slice(5, 7)); m--) {
     const key = `${year}-${String(m).padStart(2, "0")}`;
-    if (shelved.has(key) || (key === month && thisMonthHasBook)) continue;
+    if (withBooks.has(key)) continue;
     out.push(key);
   }
   return out;

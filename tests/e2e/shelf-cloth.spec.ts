@@ -196,15 +196,19 @@ test("a book I haven't read keeps its hatching, without a cloth", async () => {
 
 test("the months to come: which months, and how they stand in a row", () => {
   // February with only January's book: February to December, newest first.
-  const feb = monthsToCome("2026", "2026-02", new Set(["2026-01"]), false);
+  const feb = monthsToCome("2026", "2026-02", new Set(["2026-01"]));
   expect(feb).toHaveLength(11);
   expect(feb[0]).toBe("2026-12");
   expect(feb.at(-1)).toBe("2026-02");
-  // This month has a book (this month's list, or upcoming): no place for it.
-  expect(monthsToCome("2026", "2026-02", new Set(["2026-01"]), true)).toEqual(feb.slice(0, -1));
-  // A month with a book on the shelf has none; other years have none.
-  expect(monthsToCome("2026", "2026-10", new Set(["2026-11"]), false)).toEqual(["2026-12", "2026-10"]);
-  expect(monthsToCome("2025", "2026-02", new Set(), false)).toEqual([]);
+  // A month with any club book (this month's, upcoming or on the shelf)
+  // has no place: it's in the lists above.
+  expect(monthsToCome("2026", "2026-02", new Set(["2026-01", "2026-02"]))).toEqual(feb.slice(0, -1));
+  expect(monthsToCome("2026", "2026-02", new Set(["2026-01", "2026-05", "2026-12"]))).toEqual(
+    feb.filter((m) => m !== "2026-05" && m !== "2026-12"),
+  );
+  expect(monthsToCome("2026", "2026-10", new Set(["2026-11"]))).toEqual(["2026-12", "2026-10"]);
+  // Other years have none.
+  expect(monthsToCome("2025", "2026-02", new Set())).toEqual([]);
 
   // On a phone they're thin, all of them.
   expect(ghostLayout(11, 44, null)).toEqual({ keep: 11, thin: true });
@@ -227,13 +231,18 @@ test("this year's row on the club's shelf starts with the months to come", async
     await admin.setViewportSize({ width: 1280, height: 900 });
     await admin.goto("/es/books?tab=club");
     const row = shelf(admin, thisYear);
+    // This month to December, but only months with no club book at all
+    // (other specs may add upcoming ones).
+    let empty = 0;
+    for (let m = thisMonth; m <= 12; m++) {
+      if ((await booksInMonth(`${thisYear}-${String(m).padStart(2, "0")}`)).length === 0) empty++;
+    }
     if (thisMonth === 1) {
       // No book of this year on the shelf yet: no row of empty places.
       await expect(row).toHaveCount(0);
     } else {
       const ghosts = row.locator("[data-ghost]");
-      // This month to December: no book of those months is on the shelf.
-      await expect(ghosts).toHaveCount(13 - thisMonth);
+      await expect(ghosts).toHaveCount(empty);
       // Decorative: out of the accessibility tree, nothing to focus or tap.
       for (const ghost of await ghosts.all()) {
         await expect(ghost).toHaveAttribute("aria-hidden", "true");
@@ -243,7 +252,7 @@ test("this year's row on the club's shelf starts with the months to come", async
       // Never a row of their own: they share the first row with the
       // newest book.
       const firstRow = row.locator("ul").first();
-      await expect(firstRow.locator("[data-ghost]")).toHaveCount(13 - thisMonth);
+      await expect(firstRow.locator("[data-ghost]")).toHaveCount(empty);
       expect(await firstRow.getByRole("button").count()).toBeGreaterThan(0);
 
       // On a phone they're thin outlines, without the month.
@@ -258,7 +267,7 @@ test("this year's row on the club's shelf starts with the months to come", async
     // With a book this month (in "Este mes"), this month has no place.
     const current = await newBook("Tela deste mes", 10);
     await admin.goto("/es/books?tab=club");
-    if (thisMonth > 1) await expect(shelf(admin, thisYear).locator("[data-ghost]")).toHaveCount(12 - thisMonth);
+    if (thisMonth > 1) await expect(shelf(admin, thisYear).locator("[data-ghost]")).toHaveCount(empty - 1);
     await purge({ books: [current] });
   } finally {
     for (const id of moved) await setBookMonth(id, ym);
