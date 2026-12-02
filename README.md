@@ -4,7 +4,7 @@
 
 A tiny, self-hosted app for a book club of friends: **spoiler-free async discussion while you read**, plus the little rituals for the monthly meetup.
 
-> Status: early development. Built first for one real club of ~10 friends starting in January 2027.
+> Status: early development. Built first for one real club of ~10 friends, who already use it (their reading starts in January 2027). The milestones in [PLAN.md](PLAN.md) are built; expect changes as the club tries them.
 
 ## The idea
 
@@ -14,15 +14,23 @@ Everyone marks how far they've read (by chapter, page or %, as the club prefers)
 
 ![When a book is the club's: readers, ratings, late readers](docs/club-reading.svg)
 
-Planned for the first version:
+What it does:
 
-- The month's books (one, or several to debate together), who's reading each, and how far they've got on a progress timeline with an expandable reader list.
-- Notes and replies anchored to a chapter (or page, or %), hidden from anyone who hasn't got there.
-- Character cards with each member's take, which can change as the book goes on.
-- Saved quotes.
-- Votes to pick upcoming books.
-- What's new since your last visit, and push notifications, never past where you've read.
-- Blind ratings: hidden until everyone has rated (or the meetup starts).
+- **Notes and replies anchored to a position** (chapter, page or %), hidden from anyone who hasn't got there; you still see how many are waiting ahead.
+- **Characters** with each member's take, which can change as the book goes on, and **saved quotes**, under the same rule.
+- **Progress timelines**: who's reading each book and how far they've got, with an expandable reader list.
+- **Several books a month**: members join the ones they read.
+- **Votes** for upcoming books: one suggestion each, 3-2-1 stamps hidden until it closes, the winner becomes that month's book.
+- **Blind ratings** 1–10, revealed when every reader has rated or at the meetup; **final reflections** once you finish.
+- **Shelves**: the club's (what it read, by month, with bound spines in a cloth of their own) and yours. Read a past book late and the app tells you what each step forward unlocked.
+- **What's new since your last visit**, a notification bell and **Web Push** (with morning reminders), never past where you've read.
+- In **Galician, Spanish and English**, installable on phones as a **PWA**.
+
+<p>
+  <img src="docs/screenshots/home.png" alt="Home: this month's book with everyone's progress on a timeline" width="260">
+  <img src="docs/screenshots/notes.png" alt="A chapter's notes and replies, only up to where you've read" width="260">
+  <img src="docs/screenshots/shelf.png" alt="The club's shelf in dark mode: one bound spine per month" width="260">
+</p>
 
 It is deliberately small: one club per deployment, no feeds, no chat (you already have a group chat), no book APIs.
 
@@ -73,6 +81,12 @@ To try it from a phone on the same network, run `pnpm dev -H 0.0.0.0` and open `
 Look: a library checkout card (paper, ink, a red stamp; Literata), described in [DESIGN.md](DESIGN.md) and checked for WCAG AA in light and dark.
 
 Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind v4, shadcn/ui on Base UI, Drizzle ORM on libSQL/SQLite, Zod, Playwright.
+
+## Built with AI coding agents
+
+This project is built with AI coding agents. Their instructions and working notes are kept public on purpose: [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), [docs/agents/](docs/agents/) and [PLAN.md](PLAN.md) (with its decision log).
+
+Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
 
