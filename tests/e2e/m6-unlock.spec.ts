@@ -68,7 +68,7 @@ test("moving forward from home says what it unlocked, and where, with a link to 
   await bea.setViewportSize({ width: 390, height: 640 });
   await bea.goto("/es");
   const save = card(bea).getByRole("button", { name: "Guardar" });
-  await card(bea).getByLabel("Llevo leído hasta…").selectOption("5");
+  await card(bea).getByLabel("¿Qué capítulo terminaste?").selectOption("5");
   // With the form low on the screen, where the card goes.
   await save.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight + 80));
   await save.click();
@@ -95,14 +95,14 @@ test("moving forward from home says what it unlocked, and where, with a link to 
 test("it can be closed, and moving back shows nothing", async () => {
   const change = bea.getByRole("button", { name: "Cambiar", exact: true });
   await change.click();
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("1");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("1");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(bea.getByText("Vas por: cap. 1")).toBeVisible();
+  await expect(bea.getByText("Has leído hasta cap. 1")).toBeVisible();
   await expect(notice(bea)).toBeHidden();
 
   // Forward again: what was hidden again is unlocked again (from cap. 2:
   // the note there too). Closing it takes it away.
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("3");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("3");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
   await expect(notice(bea)).toContainText("Has desbloqueado 2 notas en los caps. 2–3.");
   await noticeCard(bea).getByRole("button", { name: "Cerrar aviso" }).click();
@@ -110,7 +110,7 @@ test("it can be closed, and moving back shows nothing", async () => {
 });
 
 test("it goes away by itself after a few seconds", async () => {
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("5");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("5");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
   // From cap. 3: the reply (under its cap. 3 note), the quote and the
   // cap. 5 note; never Bea's own cap. 4 note.
@@ -120,7 +120,7 @@ test("it goes away by itself after a few seconds", async () => {
 });
 
 test("reaching the end counts the final reflections too", async () => {
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("10");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("10");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
   await expect(notice(bea)).toContainText(
     "Has desbloqueado 1 nota, 1 personaje, 1 opinión y 1 reflexión final en los caps. 7–10.",
@@ -133,12 +133,12 @@ test("reaching the end counts the final reflections too", async () => {
 });
 
 test("the link goes to the tab that holds the most", async () => {
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("6");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("6");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(bea.getByText("Vas por: cap. 6")).toBeVisible();
+  await expect(bea.getByText("Has leído hasta cap. 6")).toBeVisible();
   await expect(notice(bea)).toBeHidden();
   // From cap. 6 to 9: the character and its take (2) against one note.
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("9");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("9");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
   await expect(notice(bea)).toContainText("Has desbloqueado 1 nota, 1 personaje y 1 opinión en los caps. 7–9.");
   await noticeCard(bea).getByRole("link", { name: "Ver personajes" }).click();
@@ -149,10 +149,10 @@ test("the link goes to the tab that holds the most", async () => {
 test("saved from the keyboard, it stays until closed", async () => {
   await bea.goto(`/es/books/${bookId}`);
   await bea.getByRole("button", { name: "Cambiar", exact: true }).click();
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("6");
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("6");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(bea.getByText("Vas por: cap. 6")).toBeVisible();
-  await bea.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("9");
+  await expect(bea.getByText("Has leído hasta cap. 6")).toBeVisible();
+  await bea.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("9");
   await bea.getByRole("button", { name: "Guardar" }).filter({ visible: true }).focus();
   await bea.keyboard.press("Enter");
   await expect(notice(bea)).toContainText("Has desbloqueado");
@@ -187,10 +187,10 @@ test("someone who had seen it all with spoilers gets no notice", async () => {
   await other.getByRole("button", { name: "Sí, enséñamelo todo" }).filter({ visible: true }).click();
   await expect(other.getByText("Estás viendo todo el libro, con spoilers.")).toBeVisible();
 
-  await card(dani).getByLabel("Llevo leído hasta…").selectOption("9");
+  await card(dani).getByLabel("¿Qué capítulo terminaste?").selectOption("9");
   await card(dani).getByRole("button", { name: "Guardar" }).click();
   // Saved (back as a reader, at cap. 9), and nothing announced.
-  await expect(card(dani).getByRole("img", { name: /Dani \(tú\), cap\. 9/ })).toBeVisible();
+  await expect(card(dani).getByRole("img", { name: /Dani \(tú\), leído hasta el cap\. 9/ })).toBeVisible();
   await expect(notice(dani)).toBeHidden();
   await expect(noticeCard(dani)).toBeHidden();
 });

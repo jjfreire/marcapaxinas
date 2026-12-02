@@ -35,7 +35,7 @@ test("last month's unfinished book stays on home, with a timeline of its readers
   const book = card(olalla, "A esmorga");
   await expect(reading).toContainText("A esmorga");
   // Only readers are on the timeline: Sabela reads nothing.
-  await expect(book.getByRole("img", { name: "Por dónde vamos: Olalla (tú), cap. 6; Roi, Terminado" })).toBeVisible();
+  await expect(book.getByRole("img", { name: "Lectores: Olalla (tú), leído hasta el cap. 6; Roi, Terminado" })).toBeVisible();
   await expect(book.getByText("TÚ", { exact: true })).toBeVisible();
 });
 
@@ -57,14 +57,14 @@ test("section headings show their count and stay at the top while scrolling", as
 test("this month's book I don't read offers 'Me apunto'; joining moves it to my readings", async () => {
   const join = card(olalla, "Sempre en Galiza");
   await expect(join).toContainText("1 lector");
-  await expect(join.getByLabel("Llevo leído hasta…")).toHaveCount(0);
+  await expect(join.getByLabel("¿Qué capítulo terminaste?")).toHaveCount(0);
   await join.getByRole("button", { name: "Me apunto" }).click();
 
   const reading = olalla.locator("section").filter({ has: olalla.getByRole("heading", { name: "Mis lecturas" }) });
   await expect(reading.getByRole("heading", { name: "Sempre en Galiza" })).toBeVisible();
   const book = card(olalla, "Sempre en Galiza");
   await expect(book.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
-  await expect(book.getByRole("img", { name: "Por dónde vamos: Olalla (tú), Sin empezar; Roi, cap. 3" })).toBeVisible();
+  await expect(book.getByRole("img", { name: "Lectores: Olalla (tú), Sin empezar; Roi, leído hasta el cap. 3" })).toBeVisible();
 });
 
 test("a crowded chapter stacks three rows of seals, then '+N'; the label still lists everyone", async ({ browser }) => {
@@ -77,7 +77,7 @@ test("a crowded chapter stacks three rows of seals, then '+N'; the label still l
   await olalla.goto("/es");
   const timeline = card(olalla, "Cantares gallegos").getByRole("img");
   await expect(timeline).toHaveAccessibleName(
-    "Por dónde vamos: Antía, cap. 5; Bieito, cap. 5; Celso, cap. 5; Dores, cap. 5; Elvira, cap. 5; Olalla (tú), cap. 5",
+    "Lectores: Antía, leído hasta el cap. 5; Bieito, leído hasta el cap. 5; Celso, leído hasta el cap. 5; Dores, leído hasta el cap. 5; Elvira, leído hasta el cap. 5; Olalla (tú), leído hasta el cap. 5",
   );
   // Overflow (> 3 readers): mine on the line and one "+5" seal above it
   // instead of picking one arbitrary other initial.
@@ -102,7 +102,7 @@ test("a crowded chapter stacks three rows of seals, then '+N'; the label still l
 
 test("finishing a book takes it off home", async () => {
   const book = card(olalla, "A esmorga");
-  await book.getByLabel("Llevo leído hasta…").selectOption("10");
+  await book.getByLabel("¿Qué capítulo terminaste?").selectOption("10");
   await book.getByRole("button", { name: "Guardar" }).click();
   await expect(olalla.getByRole("heading", { name: "A esmorga" })).toHaveCount(0);
   await expect(card(olalla, "Sempre en Galiza")).toBeVisible();
@@ -125,15 +125,15 @@ test("a book marked finished by mistake goes back from its page, and onto home a
   await expect(change).toHaveAttribute("aria-expanded", "true");
   // Only the visible one: Next keeps home (with its own progress
   // controls) mounted but hidden.
-  await olalla.getByLabel("Llevo leído hasta…").filter({ visible: true }).selectOption("9");
+  await olalla.getByLabel("¿Qué capítulo terminaste?").filter({ visible: true }).selectOption("9");
   await olalla.getByRole("button", { name: "Guardar" }).filter({ visible: true }).click();
-  await expect(olalla.getByText("Vas por: cap. 9")).toBeVisible();
+  await expect(olalla.getByText("Has leído hasta cap. 9")).toBeVisible();
 
   await olalla.getByRole("link", { name: "Inicio" }).click();
-  await expect(card(olalla, "A esmorga").getByLabel("Llevo leído hasta…")).toHaveValue("9");
+  await expect(card(olalla, "A esmorga").getByLabel("¿Qué capítulo terminaste?")).toHaveValue("9");
 
   // And finished again, as the next tests expect.
-  await card(olalla, "A esmorga").getByLabel("Llevo leído hasta…").selectOption("10");
+  await card(olalla, "A esmorga").getByLabel("¿Qué capítulo terminaste?").selectOption("10");
   await card(olalla, "A esmorga").getByRole("button", { name: "Guardar" }).click();
   await expect(olalla.getByRole("heading", { name: "A esmorga" })).toBeHidden();
 });
@@ -142,14 +142,14 @@ test("a book finished before its meetup stays on home until the meetup", async (
   // This month's book has no meetup: it stays until the month is over.
   await olalla.goto("/es");
   const book = card(olalla, "Sempre en Galiza");
-  await book.getByLabel("Llevo leído hasta…").selectOption("30");
+  await book.getByLabel("¿Qué capítulo terminaste?").selectOption("30");
   await book.getByRole("button", { name: "Guardar" }).click();
   const finished = olalla.getByRole("region", { name: "Terminados (1)" });
   await expect(finished.getByRole("heading", { name: "Sempre en Galiza" })).toBeVisible();
   await expect(finished.getByRole("link", { name: "Ir a la conversación" })).toBeVisible();
   // Compact: no timeline and no progress control on a finished card.
   await expect(finished.getByRole("img")).toHaveCount(0);
-  await expect(finished.getByLabel("Llevo leído hasta…")).toHaveCount(0);
+  await expect(finished.getByLabel("¿Qué capítulo terminaste?")).toHaveCount(0);
   // Cantares gallegos is still being read.
   await expect(olalla.getByRole("heading", { level: 2, name: "Mis lecturas (1)" })).toBeVisible();
   // The way to the club's whole shelf.
@@ -179,8 +179,8 @@ test("15 readers (14 on cap. 5, 1 neighbour on cap. 6) show TÚ, '+13' and 'X'",
 
   await bookCard.getByRole("button", { name: "Ver los 15 lectores" }).click();
   const readersList = bookCard.getByRole("list");
-  await expect(readersList.getByText("cap. 6")).toBeVisible();
+  await expect(readersList.getByText("hasta cap. 6")).toBeVisible();
   await expect(readersList.getByText("Xela")).toBeVisible();
   await expect(readersList.getByText("Marta")).toBeVisible();
-  await expect(readersList.getByText("cap. 5 (14)")).toBeVisible();
+  await expect(readersList.getByText("hasta cap. 5 (14)")).toBeVisible();
 });

@@ -29,6 +29,7 @@ export function Timeline({
   const home = dict.home;
   const copy: TimelineCopy = {
     position: dict.units[unit].short,
+    upTo: dict.units[unit].upTo,
     notStarted: home.notStarted,
     finished: home.finished,
     youSeal: home.youSeal,
@@ -43,18 +44,27 @@ export function Timeline({
       readers={readers}
       me={me}
       copy={copy}
-      ariaLabel={ariaLabel ?? label(dict, copy, length, readers, me)}
+      ariaLabel={ariaLabel ?? label(dict, unit, copy, length, readers, me)}
       showDetails={showDetails}
     />
   );
 }
 
-function label(dict: Dictionary, copy: TimelineCopy, length: number, readers: TimelineReader[], me: string) {
+// "Lectores: Uxía, leído hasta el cap. 4; Brais (tú), Sin empezar".
+function label(
+  dict: Dictionary,
+  unit: AnchorUnit,
+  copy: TimelineCopy,
+  length: number,
+  readers: TimelineReader[],
+  me: string,
+) {
+  const readTo = { ...copy, position: dict.units[unit].readTo };
   const list = readers
     .map((r) =>
       fmt(dict.home.timelineReader, {
         name: r.id === me ? fmt(dict.home.timelineMe, { name: r.name }) : r.name,
-        position: positionText(copy, length, r.position),
+        position: positionText(readTo, length, r.position),
       }),
     )
     .join("; ");

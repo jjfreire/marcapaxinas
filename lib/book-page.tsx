@@ -11,7 +11,6 @@ import { ProgressForm } from "@/components/progress-form";
 import { ProgressToggle } from "@/components/progress-toggle";
 import { ReadingButton } from "@/components/reading-button";
 import { buttonVariants } from "@/components/ui/button";
-import { positionLabel } from "@/components/discussion";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
@@ -267,12 +266,13 @@ function BookHeader({
         <span>
           {progress === 0 ? (
             dict.bookPage.notStarted
+          ) : progress >= book.length ? (
+            // Same stamp as Books and the timeline: finished, or read up to
+            // a position ("Has leído HASTA CAP. 9", decided 2026-12-02).
+            <StampText>{dict.home.finished}</StampText>
           ) : (
             <YouAreAt template={dict.bookPage.youAreAt}>
-              {/* Same stamp as home and Books: finished, or the position. */}
-              <StampText>
-                {progress >= book.length ? dict.home.finished : positionLabel(dict, book.anchorUnit, progress)}
-              </StampText>
+              <StampText>{fmt(dict.units[book.anchorUnit].upTo, { n: progress })}</StampText>
             </YouAreAt>
           )}
         </span>
@@ -359,7 +359,7 @@ function NotReading({ bookId, dict }: { bookId: string; dict: Dictionary }) {
   );
 }
 
-// "Vas por: {position}" with the position as a node (a stamp).
+// "Has leído {position}" with the position as a node (a stamp).
 function YouAreAt({ template, children }: { template: string; children: ReactNode }) {
   const [before, after = ""] = template.split("{position}");
   return (

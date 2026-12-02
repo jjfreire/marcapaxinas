@@ -13,7 +13,7 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
 import { currentMonth } from "@/lib/data";
 import { renderNow } from "@/lib/discussion";
-import { formatMonth, formatMonthInText, formatPosition, formatScore, plural } from "@/lib/format";
+import { formatMonth, formatMonthInText, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
 import { SHELF_COOKIE, shelfCardTitleId } from "@/lib/shelf-ids";
@@ -401,12 +401,12 @@ function ReadLate({
   );
 }
 
-// Where I am on a book I read: a stamp ("TERMINADO", "CAP. 9") or "not
+// How far I read a book: a stamp ("TERMINADO", "HASTA CAP. 9") or "not
 // started".
 function MyStamp({ book, mine, dict }: { book: ShelfRow; mine: Mine; dict: Dictionary }) {
   if (mine.finished) return <StampText>{dict.home.finished}</StampText>;
   if (mine.position === 0) return <>{dict.home.notStarted}</>;
-  return <StampText>{formatPosition(dict, book.anchorUnit, mine.position)}</StampText>;
+  return <StampText>{fmt(dict.units[book.anchorUnit].upTo, { n: mine.position })}</StampText>;
 }
 
 function readers(dict: Dictionary, book: ShelfRow) {

@@ -84,7 +84,7 @@ test("on a chapter, the crumb goes up to the notes, the ← by the title to Book
 
 test("characters have previous and next in the list's order, skipping what's ahead", async () => {
   const [antia, bieito, carme] = await Promise.all(["Antía", "Bieito", "Carme"].map((name) => characterId(bookId, name)));
-  const around = (page: Page) => page.getByRole("navigation", { name: "Personajes hasta donde vas" });
+  const around = (page: Page) => page.getByRole("navigation", { name: "Personajes hasta donde has leído" });
 
   // Brais, at chapter 6, hasn't met Bieito (chapter 8): Antía leads to Carme.
   await brais.goto(url(`/characters/${antia}`));
