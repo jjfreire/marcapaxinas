@@ -21,7 +21,7 @@ Planned for the first version:
 - Character cards with each member's take, which can change as the book goes on.
 - Saved quotes.
 - Votes to pick upcoming books.
-- What's new since your last visit, and push notifications, never past where you are.
+- What's new since your last visit, and push notifications, never past where you've read.
 - Blind ratings: hidden until everyone has rated (or the meetup starts).
 
 It is deliberately small: one club per deployment, no feeds, no chat (you already have a group chat), no book APIs.

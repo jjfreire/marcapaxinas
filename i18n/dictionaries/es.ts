@@ -107,8 +107,11 @@ export const es = {
     moreThisMonth: "Más libros de este mes",
     noBookThisMonth: "Este mes todavía no hay ningún libro.",
     youSeal: "TÚ",
-    timelineLabel: "Lectores: {list}",
+    timelineLabel: "Hasta dónde ha leído cada lector: {list}",
     timelineReader: "{name}, {position}",
+    // The same states inside the timeline's accessible name.
+    listNotStarted: "sin empezar",
+    listFinished: "terminado",
     timelineMe: "{name} (tú)",
     readersShow: "Ver los {count} lectores",
     readersHide: "Ocultar lectores",

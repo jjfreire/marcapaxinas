@@ -44,22 +44,26 @@ export function Timeline({
       readers={readers}
       me={me}
       copy={copy}
-      ariaLabel={ariaLabel ?? label(dict, unit, copy, length, readers, me)}
+      ariaLabel={ariaLabel ?? label(dict, unit, length, readers, me)}
       showDetails={showDetails}
     />
   );
 }
 
-// "Lectores: Uxía, leído hasta el cap. 4; Brais (tú), Sin empezar".
+// "Hasta dónde ha leído cada lector: Uxía, leído hasta el cap. 4; Brais
+// (tú), sin empezar".
 function label(
   dict: Dictionary,
   unit: AnchorUnit,
-  copy: TimelineCopy,
   length: number,
   readers: TimelineReader[],
   me: string,
 ) {
-  const readTo = { ...copy, position: dict.units[unit].readTo };
+  const readTo = {
+    position: dict.units[unit].readTo,
+    notStarted: dict.home.listNotStarted,
+    finished: dict.home.listFinished,
+  };
   const list = readers
     .map((r) =>
       fmt(dict.home.timelineReader, {

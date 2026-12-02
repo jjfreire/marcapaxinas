@@ -105,7 +105,7 @@ test("other members join, aren't admins, and mark their progress", async ({ brow
   await progress.selectOption("7");
   await ana.getByRole("button", { name: "Guardar" }).click();
   // The timeline lists the book's readers and where each one is.
-  await expect(ana.getByRole("img", { name: "Lectores: Ana (tú), leído hasta el cap. 7; Fabián, Sin empezar" })).toBeVisible();
+  await expect(ana.getByRole("img", { name: "Hasta dónde ha leído cada lector: Ana (tú), leído hasta el cap. 7; Fabián, sin empezar" })).toBeVisible();
 });
 
 test("a one-time link logs in on another device, only once", async ({ browser }) => {

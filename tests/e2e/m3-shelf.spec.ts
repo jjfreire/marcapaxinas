@@ -71,7 +71,7 @@ test("the Club screen shows where everyone is this month", async () => {
   await iria.getByRole("link", { name: "Club", exact: true }).click();
   // One block per book of the month, with home's timeline; Brais left it.
   const book = iria.getByRole("article").filter({ has: iria.getByRole("link", { name: "Made in Galiza" }) });
-  await expect(book.getByRole("img", { name: "Lectores: Iria (tú), leído hasta el cap. 4" })).toBeVisible();
+  await expect(book.getByRole("img", { name: "Hasta dónde ha leído cada lector: Iria (tú), leído hasta el cap. 4" })).toBeVisible();
   await expect(iria.getByText(/^Este mes no leen: .*Brais/)).toBeVisible();
 });
 

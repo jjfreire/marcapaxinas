@@ -35,7 +35,7 @@ test("last month's unfinished book stays on home, with a timeline of its readers
   const book = card(olalla, "A esmorga");
   await expect(reading).toContainText("A esmorga");
   // Only readers are on the timeline: Sabela reads nothing.
-  await expect(book.getByRole("img", { name: "Lectores: Olalla (tú), leído hasta el cap. 6; Roi, Terminado" })).toBeVisible();
+  await expect(book.getByRole("img", { name: "Hasta dónde ha leído cada lector: Olalla (tú), leído hasta el cap. 6; Roi, terminado" })).toBeVisible();
   await expect(book.getByText("TÚ", { exact: true })).toBeVisible();
 });
 
@@ -64,7 +64,7 @@ test("this month's book I don't read offers 'Me apunto'; joining moves it to my 
   await expect(reading.getByRole("heading", { name: "Sempre en Galiza" })).toBeVisible();
   const book = card(olalla, "Sempre en Galiza");
   await expect(book.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
-  await expect(book.getByRole("img", { name: "Lectores: Olalla (tú), Sin empezar; Roi, leído hasta el cap. 3" })).toBeVisible();
+  await expect(book.getByRole("img", { name: "Hasta dónde ha leído cada lector: Olalla (tú), sin empezar; Roi, leído hasta el cap. 3" })).toBeVisible();
 });
 
 test("a crowded chapter stacks three rows of seals, then '+N'; the label still lists everyone", async ({ browser }) => {
@@ -77,7 +77,7 @@ test("a crowded chapter stacks three rows of seals, then '+N'; the label still l
   await olalla.goto("/es");
   const timeline = card(olalla, "Cantares gallegos").getByRole("img");
   await expect(timeline).toHaveAccessibleName(
-    "Lectores: Antía, leído hasta el cap. 5; Bieito, leído hasta el cap. 5; Celso, leído hasta el cap. 5; Dores, leído hasta el cap. 5; Elvira, leído hasta el cap. 5; Olalla (tú), leído hasta el cap. 5",
+    "Hasta dónde ha leído cada lector: Antía, leído hasta el cap. 5; Bieito, leído hasta el cap. 5; Celso, leído hasta el cap. 5; Dores, leído hasta el cap. 5; Elvira, leído hasta el cap. 5; Olalla (tú), leído hasta el cap. 5",
   );
   // Overflow (> 3 readers): mine on the line and one "+5" seal above it
   // instead of picking one arbitrary other initial.
