@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" width="1100" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <!-- marcapaxinas, architecture at a glance: the essentials only.
        Solid: in the repo. Dashed: decided, not built yet (none right now).
        Amber numbers: open questions from PLAN.md (none right now).
-       Each club runs ONE setup: the two cards on the right are alternatives.
+       Every arrow says what travels along it. The club's server (app +
+       database) runs on ONE of the two setups at the bottom.
        Brand icons: Simple Icons (CC0), https://simpleicons.org -->
   <defs>
     <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -15,57 +16,71 @@
     <symbol id="i-vercel" viewBox="0 0 24 24"><path d="m12 1.608 12 20.784H0Z"/></symbol>
     <symbol id="i-docker" viewBox="0 0 24 24"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></symbol>
   </defs>
-  <rect width="1100" height="400" fill="#ffffff"/>
+  <rect width="1100" height="560" fill="#ffffff"/>
   <text x="40" y="44" font-size="22" font-weight="700" fill="#0F172A">marcapaxinas: how it fits together</text>
-  <text x="40" y="68" font-size="13" fill="#64748B">One app, one database, one club. Nothing else to sign up for.</text>
+  <text x="40" y="68" font-size="13" fill="#64748B">One server, one database, one club. Nothing else to sign up for.</text>
 
   <!-- Members' phones -->
-  <rect x="40" y="110" width="230" height="150" rx="24" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-  <use href="#i-pwa" x="62" y="128" width="30" height="30" fill="#5A0FC8"/>
-  <text x="62" y="190" font-size="18" font-weight="700" fill="#0F172A">Members' phones</text>
-  <text x="62" y="214" font-size="13" fill="#334155">In the browser, or installed.</text>
-  <text x="62" y="234" font-size="13" fill="#334155">They only get what you've read.</text>
-  <path d="M270,185 H386" fill="none" stroke="#64748B" stroke-width="1.8" marker-start="url(#head)" marker-end="url(#head)"/>
+  <rect x="40" y="120" width="220" height="140" rx="24" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-pwa" x="62" y="138" width="30" height="30" fill="#5A0FC8"/>
+  <text x="62" y="198" font-size="18" font-weight="700" fill="#0F172A">Members' phones</text>
+  <text x="62" y="222" font-size="13" fill="#334155">In the browser, or installed</text>
+  <text x="62" y="240" font-size="13" fill="#334155">as an app.</text>
 
   <!-- Notifications -->
-  <rect x="40" y="290" width="230" height="74" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="58" y="318" font-size="14" font-weight="600" fill="#0F172A">Notifications</text>
-  <text x="58" y="340" font-size="12" fill="#334155">Through the browser's own push.</text>
-  <text x="58" y="356" font-size="12" fill="#334155">A title, never what someone wrote.</text>
-  <path d="M390,327 H274" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-  <path d="M155,290 V264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <rect x="40" y="310" width="220" height="74" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="58" y="338" font-size="14" font-weight="600" fill="#0F172A">The browser's push service</text>
+  <text x="58" y="358" font-size="12" fill="#334155">Google, Apple or Mozilla: it delivers</text>
+  <text x="58" y="374" font-size="12" fill="#334155">the notification to the phone.</text>
+  <path d="M150,310 V264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
 
-  <!-- The app -->
-  <rect x="390" y="110" width="320" height="254" rx="14" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
-  <use href="#i-nextdotjs" x="410" y="128" width="28" height="28" fill="#000000"/>
-  <text x="448" y="149" font-size="18" font-weight="700" fill="#0F172A">marcapaxinas</text>
-  <rect x="408" y="176" width="284" height="46" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <text x="424" y="204" font-size="14" font-weight="600" fill="#0F172A">Join with an invite link</text>
-  <rect x="408" y="232" width="284" height="60" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
-  <text x="424" y="257" font-size="14" font-weight="700" fill="#0F172A">Spoiler filter, on the server</text>
-  <text x="424" y="279" font-size="12" fill="#475569">Hidden notes never leave it.</text>
-  <rect x="408" y="302" width="284" height="46" rx="8" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <use href="#i-sqlite" x="420" y="314" width="22" height="22" fill="#003B57"/>
-  <text x="452" y="330" font-size="14" font-weight="600" fill="#0F172A">One SQLite database</text>
+  <!-- The club's server: app + database -->
+  <rect x="330" y="96" width="740" height="306" rx="18" fill="#F1F5F9"/>
+  <text x="352" y="122" font-size="13" font-weight="700" fill="#475569" letter-spacing="0.5">THE CLUB'S SERVER</text>
 
-  <!-- One setup per club -->
-  <path d="M710,237 H776" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
-  <text x="743" y="228" font-size="12" fill="#475569" text-anchor="middle">runs on</text>
-  <text x="790" y="102" font-size="13" font-weight="700" fill="#0F172A">Pick one</text>
+  <rect x="352" y="138" width="300" height="246" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-nextdotjs" x="370" y="154" width="26" height="26" fill="#000000"/>
+  <text x="406" y="174" font-size="18" font-weight="700" fill="#0F172A">The app</text>
+  <rect x="370" y="196" width="264" height="44" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="386" y="223" font-size="14" font-weight="600" fill="#0F172A">Join with an invite link</text>
+  <rect x="370" y="252" width="264" height="58" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="386" y="276" font-size="14" font-weight="700" fill="#0F172A">Spoiler filter</text>
+  <text x="386" y="297" font-size="12" fill="#475569">Only what you've read leaves the server.</text>
 
-  <rect x="780" y="110" width="280" height="116" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <use href="#i-docker" x="798" y="128" width="22" height="22" fill="#2496ED"/>
-  <text x="830" y="145" font-size="15" font-weight="600" fill="#0F172A">Your own machine</text>
-  <text x="798" y="176" font-size="12" fill="#334155">A Raspberry Pi, an old PC or a VPS,</text>
-  <text x="798" y="194" font-size="12" fill="#334155">with Docker. The data is a file you own.</text>
+  <rect x="782" y="168" width="266" height="150" rx="14" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-sqlite" x="800" y="186" width="26" height="26" fill="#003B57"/>
+  <text x="836" y="206" font-size="18" font-weight="700" fill="#0F172A">The database</text>
+  <text x="800" y="238" font-size="13" fill="#334155">One SQLite database with</text>
+  <text x="800" y="257" font-size="13" fill="#334155">everything the club writes.</text>
 
-  <rect x="905" y="223" width="44" height="24" rx="12" fill="#ffffff" stroke="#CBD5E1" stroke-width="1.2"/>
-  <text x="927" y="239" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">or</text>
+  <!-- phones <-> app -->
+  <path d="M260,168 H348" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="304" y="158" font-size="12" fill="#475569" text-anchor="middle">what you write</text>
+  <path d="M352,218 H264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="304" y="238" font-size="12" fill="#475569" text-anchor="middle">pages, filtered</text>
+  <!-- app <-> database -->
+  <path d="M652,220 H778" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="715" y="194" font-size="12" fill="#475569" text-anchor="middle">asks only for what</text>
+  <text x="715" y="209" font-size="12" fill="#475569" text-anchor="middle">you've reached</text>
+  <path d="M782,262 H656" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="715" y="281" font-size="12" fill="#475569" text-anchor="middle">gets just that</text>
+  <!-- app -> push service -->
+  <path d="M352,347 H264" fill="none" stroke="#64748B" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="304" y="337" font-size="12" fill="#475569" text-anchor="middle">a title only</text>
 
-  <rect x="780" y="248" width="280" height="116" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
-  <use href="#i-vercel" x="798" y="266" width="22" height="22" fill="#000000"/>
-  <use href="#i-turso" x="826" y="266" width="22" height="22" fill="#1A9C80"/>
-  <text x="858" y="283" font-size="15" font-weight="600" fill="#0F172A">Free cloud</text>
-  <text x="798" y="314" font-size="12" fill="#334155">Vercel and Turso, on their free tiers.</text>
-  <text x="798" y="332" font-size="12" fill="#334155">No server to look after.</text>
+  <!-- Where the server runs -->
+  <text x="352" y="440" font-size="13" font-weight="700" fill="#0F172A">The server runs on one of these:</text>
+  <rect x="352" y="452" width="340" height="88" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-docker" x="370" y="468" width="22" height="22" fill="#2496ED"/>
+  <text x="402" y="485" font-size="15" font-weight="600" fill="#0F172A">Your own machine</text>
+  <text x="370" y="512" font-size="12" fill="#334155">Docker on a Raspberry Pi, an old PC or a VPS.</text>
+  <text x="370" y="529" font-size="12" fill="#334155">The app and the database file live together.</text>
+  <rect x="707" y="484" width="40" height="24" rx="12" fill="#ffffff" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="727" y="500" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">or</text>
+  <rect x="762" y="452" width="308" height="88" rx="12" fill="#ffffff" stroke="#94A3B8" stroke-width="1.5"/>
+  <use href="#i-vercel" x="780" y="468" width="22" height="22" fill="#000000"/>
+  <use href="#i-turso" x="808" y="468" width="22" height="22" fill="#1A9C80"/>
+  <text x="840" y="485" font-size="15" font-weight="600" fill="#0F172A">Free cloud</text>
+  <text x="780" y="512" font-size="12" fill="#334155">The app on Vercel, the database on Turso,</text>
+  <text x="780" y="529" font-size="12" fill="#334155">both on free tiers. No server to look after.</text>
 </svg>
