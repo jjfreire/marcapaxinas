@@ -1,5 +1,8 @@
 # marcapaxinas
 
+[![CI](https://github.com/jjfreire/marcapaxinas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jjfreire/marcapaxinas/actions/workflows/ci.yml)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+
 *Marcapáxinas* is Galician for bookmark.
 
 A tiny, self-hosted app for a book club of friends: **spoiler-free async discussion while you read**, plus the little rituals for the monthly meetup.
@@ -86,8 +89,12 @@ Stack: Next.js (App Router, Cache Components), TypeScript, Tailwind v4, shadcn/u
 
 This project is built with AI coding agents. Their instructions and working notes are kept public on purpose: [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), [docs/agents/](docs/agents/) and [PLAN.md](PLAN.md) (with its decision log).
 
-Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
 
-[AGPL-3.0](LICENSE). You can use, modify and host it freely; if you offer a modified version to others over a network, you must share your changes.
+`SPDX-License-Identifier: AGPL-3.0-or-later`
+
+marcapaxinas is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE) as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+You can use, modify and host it freely; if you offer a modified version to others over a network, you must offer them its source. The app links to its source code from Me and the public landing page: if you deploy a modified copy, point `SOURCE_URL` in [`lib/source.ts`](lib/source.ts) at your fork.

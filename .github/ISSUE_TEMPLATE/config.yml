@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability or spoiler leak
+    url: https://github.com/jjfreire/marcapaxinas/security/policy
+    about: Please report it privately, as SECURITY.md explains, not in a public issue.

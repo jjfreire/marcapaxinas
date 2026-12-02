@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Title } from "@/components/blocks";
 import { AheadMarker } from "@/components/discussion";
+import { SourceLink } from "@/components/source-link";
 import { Timeline } from "@/components/timeline";
 import { fmt, type Locale, localeNames, locales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
@@ -77,6 +78,7 @@ export function PublicLanding({ dict, locale }: { dict: Dictionary; locale: Loca
       <footer className="border-t border-rule pt-4 text-sm text-muted-foreground">
         <p>{copy.privateBody}</p>
         <p className="mt-2">{copy.madeFor}</p>
+        <SourceLink copy={dict.source} className="mt-1" />
       </footer>
     </main>
   );

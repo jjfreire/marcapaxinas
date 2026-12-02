@@ -38,6 +38,11 @@ export const es = {
     privateBody: "Club privado. Necesitas una invitación para entrar.",
     madeFor: "Software libre para clubes de lectura entre amigos.",
   },
+  // The source code link on Me and the public landing (lib/source.ts).
+  source: {
+    link: "Código fuente",
+    license: "Software libre (AGPL)",
+  },
   units: {
     chapter: {
       name: "Por capítulo",

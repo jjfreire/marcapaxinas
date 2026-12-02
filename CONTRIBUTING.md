@@ -29,4 +29,8 @@ Both must pass (CI runs them too). A change to a user-visible flow comes with an
 
 ## License
 
-marcapaxinas is [AGPL-3.0](LICENSE). By contributing you agree that your contribution is released under the same license.
+marcapaxinas is [AGPL-3.0-or-later](LICENSE). By contributing you agree that your contribution is released under the same license.
+
+The app links to its source code (Me and the public landing page) through `SOURCE_URL` in `lib/source.ts`. If you deploy a modified version, point it at your fork, so its users can get the code they're running.
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
