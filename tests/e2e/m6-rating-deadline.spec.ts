@@ -370,6 +370,7 @@ test("moving the meetup to the past reveals them; back to the future, blind agai
 });
 
 test("an admin reveals early, hides them again, and they reveal at the deadline", async () => {
+  test.setTimeout(60_000);
   await ana.goto(`/es/books/${book.hide}`);
   await rating(ana).getByText("Desvelar la valoración").click();
   await rating(ana).getByRole("button", { name: "Sí, desvelarla" }).click();
@@ -380,6 +381,11 @@ test("an admin reveals early, hides them again, and they reveal at the deadline"
   await rating(ana).getByRole("button", { name: "Sí, ocultarlas" }).click();
   await expectBlind(ana, "1 de 3 ha puntuado");
   expect(await revealedAt(book.hide)).toBeNull();
+  // Books (her own shelf), reached by a client navigation, has no
+  // revealed copy left.
+  await ana.getByRole("link", { name: "Libros", exact: true }).click();
+  await expect(ana.getByRole("button", { name: /^Ocultas,/ }).first()).toBeVisible();
+  await expect(ana.getByRole("button", { name: /^Ocultas,.*Nota del club/ })).toBeHidden();
   // Not an admin: no hiding. Bea's score is hers to change again.
   await bea.goto(`/es/books/${book.hide}`);
   await expectBlind(bea, "1 de 3 ha puntuado");

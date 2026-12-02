@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, isNull } from "drizzle-orm";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -79,6 +79,9 @@ export async function revealRatings(formData: FormData) {
     return done.length > 0;
   });
   if (revealed) await notifyRevealed(bookId, admin.id);
+  // Shelf, list and home show the rating too: drop their copies, also the
+  // ones Next keeps for pages just left.
+  revalidatePath("/[lang]", "layout");
   refresh();
 }
 
@@ -97,5 +100,7 @@ export async function hideRatingsAgain(formData: FormData) {
     if (!state?.canHide) return false;
     return hideRatings(tx, bookId, club.timeZone);
   });
+  // The shelf's bar, the card and the list must not keep a revealed copy.
+  revalidatePath("/[lang]", "layout");
   refresh();
 }
