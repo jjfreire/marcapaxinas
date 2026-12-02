@@ -21,6 +21,7 @@ export async function listBooksWithReaders() {
       length: books.length,
       anchorUnit: books.anchorUnit,
       pickedBy: books.pickedBy,
+      cloth: books.cloth,
       createdAt: books.createdAt,
       readers: count(members.id),
     })

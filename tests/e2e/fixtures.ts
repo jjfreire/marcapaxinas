@@ -258,6 +258,21 @@ export async function setPickedBy(bookId: string, memberId: string) {
   await db.execute({ sql: "UPDATE books SET picked_by = ? WHERE id = ?", args: [memberId, bookId] });
 }
 
+// A book's binding cloth, and its created_at (unix seconds) to order books
+// within a month.
+export async function setCloth(bookId: string, cloth: string, createdAt?: number) {
+  await ready;
+  await db.execute({ sql: "UPDATE books SET cloth = ? WHERE id = ?", args: [cloth, bookId] });
+  if (createdAt !== undefined)
+    await db.execute({ sql: "UPDATE books SET created_at = ? WHERE id = ?", args: [createdAt, bookId] });
+}
+
+export async function bookCloth(bookId: string): Promise<string> {
+  await ready;
+  const r = await db.execute({ sql: "SELECT cloth FROM books WHERE id = ?", args: [bookId] });
+  return String(r.rows[0]?.cloth);
+}
+
 // Ratings already revealed: `[memberId, score, later]` each.
 export async function revealedRatings(bookId: string, scores: [string, number, boolean?][]) {
   await ready;

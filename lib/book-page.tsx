@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BackLink, StampText } from "@/components/blocks";
+import { ClothStrip } from "@/components/cloth";
 import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { ProgressToggle } from "@/components/progress-toggle";
@@ -289,6 +290,8 @@ function BookHeader({
     // "←" left of the title, as on every screen below a section (decided
     // 2026-11-30); the lines under it start where the title does.
     <header className="flex flex-col gap-1">
+      {/* The book's binding cloth, as on its spine on the shelf. */}
+      <ClothStrip cloth={book.cloth} className="mt-1 mb-1 ml-[2.375rem]" />
       <div className="flex items-start gap-1">
         <BackLink {...back} />
         <h1 className="min-w-0 font-serif text-[1.75rem] leading-tight font-bold break-words">{book.title}</h1>

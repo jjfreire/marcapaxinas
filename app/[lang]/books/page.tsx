@@ -5,6 +5,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { Bookshelf, type Spine, type YearShelfView } from "@/components/bookshelf";
 import { Kicker, PageSkeleton, StampText, Title } from "@/components/blocks";
+import { ClothStrip } from "@/components/cloth";
 import { RememberShelf } from "@/components/remember-shelf";
 import { RatingBar } from "@/components/rating-bar";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -143,7 +144,7 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
             ) : (
               <Bookshelf
                 id={view}
-                shelves={shelves.map((s) => yearView(s, view, mine, cards, dict, locale))}
+                shelves={shelves.map((s) => yearView(s, view, mine, cards, dict, locale, month))}
                 cards={Object.fromEntries(
                   onShelf.map((b) => [
                     b.id,
@@ -209,8 +210,6 @@ function hash(id: string) {
   return h;
 }
 
-const TONES = ["paper", "card", "ink"] as const;
-
 // Thickness from the book's length, as pages (a chapter is about 15),
 // clamped: 44px (a touch target) to 76px.
 function thickness(book: ShelfRow) {
@@ -230,10 +229,23 @@ function yearView(
   cards: Map<string, ShelfCard>,
   dict: Dictionary,
   locale: Locale,
+  month: string,
 ): YearShelfView {
+  // The months to come (decided 2026-12-02): on the club's shelf, in this
+  // year's row only, an empty place for each month from this one to
+  // December with no book on the shelf, newest first like the spines.
+  const ghosts: string[] = [];
+  if (view === "club" && shelf.year === month.slice(0, 4)) {
+    const shelved = new Set(shelf.books.map((b) => b.month));
+    for (let m = 12; m >= Number(month.slice(5, 7)); m--) {
+      const key = `${shelf.year}-${String(m).padStart(2, "0")}`;
+      if (!shelved.has(key)) ghosts.push(shortMonth(locale, key));
+    }
+  }
   return {
     year: shelf.year,
     label: fmt(dict.shelves.shelfLabel, { year: shelf.year }),
+    ghosts,
     spines: shelf.books.map((book): Spine => {
       const h = hash(book.id);
       const club = cards.get(book.id)?.rating?.club;
@@ -261,7 +273,7 @@ function yearView(
         year: year === shelf.year ? undefined : year,
         width: thickness(book),
         height: 192 + (h % 3) * 12,
-        tone: TONES[(h >> 3) % 3],
+        cloth: book.cloth,
         quiet,
         rating: rating || undefined,
       };
@@ -296,6 +308,8 @@ function BookCard({
   return (
     <article aria-labelledby={titleId} className={cardClass}>
       <header className="flex flex-col gap-1">
+        {/* The book's cloth, as on its spine (and its page's header). */}
+        <ClothStrip cloth={book.cloth} className="mb-1" />
         <p className="flex flex-wrap justify-between gap-x-4">
           <Kicker>{formatMonth(locale, book.month)}</Kicker>
           {card.pickerName && <Kicker>{fmt(dict.home.pickedBy, { name: card.pickerName })}</Kicker>}

@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { books, progress } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canAddBooks, isMember } from "@/lib/books";
+import { newBookCloth } from "@/lib/cloth";
 import { currentMonth, getClub } from "@/lib/data";
 import { fieldErrors, formValues } from "@/lib/forms";
 import { everyoneBut, notify, quietly } from "@/lib/notify";
@@ -26,9 +27,11 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   if (!bookLength) return { error: "invalidForm", fields: { length: "required" } };
   if (pickedBy && !(await isMember(pickedBy))) return { error: "invalidForm", fields: { pickedBy: "invalid" } };
 
+  const id = crypto.randomUUID();
+  const cloth = await newBookCloth(db, id, book.month);
   const [created] = await db
     .insert(books)
-    .values({ ...book, pickedBy, createdBy: member.id, anchorUnit, length: bookLength })
+    .values({ ...book, id, cloth, pickedBy, createdBy: member.id, anchorUnit, length: bookLength })
     .returning({ id: books.id });
   // Whoever adds a book almost always reads it, so they join it; they can
   // leave it from the book page (decided 2026-11-25).
