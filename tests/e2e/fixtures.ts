@@ -63,6 +63,11 @@ export async function newBook(
   return id;
 }
 
+// When a book was added, `secondsAgo` before now.
+export async function backdateBook(bookId: string, secondsAgo: number) {
+  await db.execute({ sql: "UPDATE books SET created_at = unixepoch() - ? WHERE id = ?", args: [secondsAgo, bookId] });
+}
+
 export async function setProgress(memberId: string, bookId: string, position: number) {
   await db.execute({
     sql: "INSERT INTO progress (member_id, book_id, position) VALUES (?, ?, ?) ON CONFLICT (member_id, book_id) DO UPDATE SET position = excluded.position",

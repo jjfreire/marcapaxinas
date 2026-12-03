@@ -167,6 +167,10 @@ async function dailyReminders(now: Date, zone: string, today: string) {
   // progress doesn't count, or its absence from this notice would hint
   // at it.
   const since = new Date(now.getTime() - 7 * DAY);
+  // In seconds, as the columns store it: a Date in raw SQL binds as
+  // milliseconds, which no created_at ever passes, so every week looked
+  // quiet (seen 2026-12-03).
+  const sinceS = Math.floor(since.getTime() / 1000);
   for (const book of await db
     .select()
     .from(books)
@@ -180,14 +184,14 @@ async function dailyReminders(now: Date, zone: string, today: string) {
       const recent = await db.get<{ n: number }>(sql`
         SELECT
           (SELECT count(*) FROM ${notes} WHERE ${notes.bookId} = ${book.id} AND ${notes.deletedAt} IS NULL
-            AND ${notes.position} <= ${upTo} AND ${notes.createdAt} > ${since}) +
+            AND ${notes.position} <= ${upTo} AND ${notes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${characters} WHERE ${characters.bookId} = ${book.id}
-            AND ${characters.position} <= ${upTo} AND ${characters.createdAt} > ${since}) +
+            AND ${characters.position} <= ${upTo} AND ${characters.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${characterTakes} JOIN ${characters} ON ${characters.id} = ${characterTakes.characterId}
             WHERE ${characters.bookId} = ${book.id} AND ${characters.position} <= ${upTo}
-            AND ${characterTakes.position} <= ${upTo} AND ${characterTakes.createdAt} > ${since}) +
+            AND ${characterTakes.position} <= ${upTo} AND ${characterTakes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${quotes} WHERE ${quotes.bookId} = ${book.id}
-            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${since}) AS n`);
+            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${sinceS}) AS n`);
       if (Number(recent?.n ?? 0) > 0) continue;
       await notify([reader.id], {
         kind: "clubQuiet",

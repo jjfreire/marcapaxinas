@@ -9,10 +9,12 @@ import { createServer, type Server } from "node:https";
 import { expect, type Page, test } from "@playwright/test";
 
 import {
+  backdateBook,
   BASE_URL,
   ensureClub,
   newBook,
   newMember,
+  newNote,
   newPushSubscription,
   newVotingVote,
   cancelVote,
@@ -189,6 +191,24 @@ test("the clock: a vote moving to voting and a meetup today, sent once", async (
   await expect(panel.getByText("Hoy es la quedada de «O lapis do carpinteiro», a las 23:30 (A Alameda)")).toHaveCount(1);
   // Out of the way of later specs, which expect no running vote of theirs.
   await cancelVote(voteId);
+});
+
+test("a quiet week reaches only the readers who saw nothing new in this month's book", async ({ browser }) => {
+  // This month's book, added over a week ago, with yesterday's note at
+  // chapter 5. Lois is at 6 and sees it; Mera is at 3, so her week was quiet.
+  const quietBook = await newBook("A semana calada", 10);
+  await backdateBook(quietBook, 8 * 24 * 3600);
+  const lois = await newMember(browser, "Lois");
+  const mera = await newMember(browser, "Mera");
+  await setProgress(lois.id, quietBook, 6);
+  await setProgress(mera.id, quietBook, 3);
+  await newNote(quietBook, rosaId, 5, "Onte no capítulo cinco", 24 * 3600);
+  await resetDailyReminders();
+  expect((await fetch(`${BASE_URL}/api/cron`)).status).toBe(200);
+
+  const quiet = "Una semana sin nada nuevo en «A semana calada». ¿Qué te está pareciendo?";
+  await expect((await openBell(mera.page)).getByText(quiet)).toHaveCount(1);
+  await expect((await openBell(lois.page)).getByText("No tienes avisos de los últimos 30 días.")).toBeVisible();
 });
 
 test("Me shows this device's state and the test button only once it's on", async () => {
