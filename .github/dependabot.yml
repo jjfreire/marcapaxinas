@@ -14,6 +14,16 @@ updates:
       development:
         dependency-type: development
         patterns: ["*"]
+    # Held back until the tools that depend on them catch up (2026-12-03):
+    # typescript-eslint doesn't support TypeScript 6+, eslint-config-next
+    # is on eslint 9, and @types/node follows the Node we run (22).
+    ignore:
+      - dependency-name: typescript
+        versions: [">=6"]
+      - dependency-name: eslint
+        versions: [">=10"]
+      - dependency-name: "@types/node"
+        versions: [">=23"]
 
   - package-ecosystem: github-actions
     directory: /

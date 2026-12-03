@@ -3,7 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { eq, inArray, isNull } from "drizzle-orm";
-import webpush from "web-push";
+import * as webpush from "web-push";
 
 import { db } from "@/db";
 import { club, members, pushSubscriptions } from "@/db/schema";
