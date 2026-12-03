@@ -32,6 +32,8 @@ let rosalia: Page;
 let curros: Page;
 let pondal: Page;
 let arraianos: string;
+// Rosalía's and Curros's member ids.
+let readers: [string, string];
 
 const shelf = (page: Page, year: string) => page.getByRole("region", { name: `Estante de ${year}` });
 const spine = (scope: Page | Locator, title: string) => scope.getByRole("button", { name: new RegExp(`^${title},`) });
@@ -43,6 +45,7 @@ test.beforeAll(async ({ browser }) => {
   const p = await newMember(browser, "Pondal");
   const o = await newMember(browser, "Otero");
   [rosalia, curros, pondal] = [r.page, c.page, p.page];
+  readers = [r.id, c.id];
   const now = Date.now();
 
   // Last month's club reading: Rosalía and Curros joined in its month.
@@ -120,6 +123,26 @@ test("a spine shows the rating as ten boxes, without the number", async () => {
   expect(authors.every(Boolean)).toBe(true);
   // No sticker without a revealed rating.
   await expect(spine(shelf(rosalia, lastYear), "Vello libro").locator("[data-rating-sticker]")).toHaveCount(0);
+});
+
+test("a long title stands vertical in two columns at most, then an ellipsis", async () => {
+  // Not `line-clamp`: WebKit (every browser on iOS) lays `-webkit-box`
+  // out horizontally, so the spine's title was cut across, not down.
+  const title = "Memorias dun home de acción en tempos difíciles e revoltos";
+  const id = await newBook(title, 10, { monthOffset: -2 });
+  await setReading(readers[0], id, 10, { joinedAt: inMonth(-2), finishedAt: inMonth(-2, 20) });
+  await setReading(readers[1], id, 10, { joinedAt: inMonth(-2) });
+  await rosalia.goto("/es/books?tab=club");
+  const text = spine(shelf(rosalia, yearOf(-2)), title).locator("[data-spine-title]");
+  await expect(text).toHaveText(/^Memorias dun home .*…$/);
+  const box = await text.evaluate((e) => ({
+    mode: getComputedStyle(e).writingMode,
+    columns: e.getBoundingClientRect().width / parseFloat(getComputedStyle(e).lineHeight),
+    over: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1,
+  }));
+  expect(box.mode).toBe("vertical-rl");
+  expect(box.columns).toBeLessThanOrEqual(2.01);
+  expect(box.over).toBe(false);
 });
 
 test("my shelf holds what I finished, by when I finished it", async () => {

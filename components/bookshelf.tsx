@@ -8,7 +8,7 @@
 // which one shows.
 
 import { cn } from "cn";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { type Cloth, clothClass, clothEdge } from "@/components/cloth";
 import { RatingBar, SpineRatingBar } from "@/components/rating-bar";
@@ -285,19 +285,7 @@ function SpineButton({
           No padding across: the clip is at the padding edge. */}
       <span aria-hidden className="flex min-h-0 w-full flex-1 flex-col flex-wrap items-center gap-x-1.5 overflow-hidden py-1">
         <span className="h-0 w-full shrink-0" />
-        <span
-          className={cn(
-            // Up to two columns, then an ellipsis: `line-clamp` cuts the
-            // block axis, which runs across the spine here, and `2lh` keeps
-            // a third column from peeking out.
-            "line-clamp-2 h-max max-h-full max-w-[2lh] shrink-0 font-serif leading-[1.15] [writing-mode:vertical-rl]",
-            spine.quiet ? "font-normal" : "font-bold",
-            // Long titles a step smaller before they're cut (12px at least).
-            spine.title.length > 24 ? "text-xs" : "text-sm",
-          )}
-        >
-          {spine.title}
-        </span>
+        <SpineTitle title={spine.title} quiet={spine.quiet} />
         <span
           data-spine-author
           className="mt-auto shrink-0 pt-1.5 text-xs leading-none whitespace-nowrap italic [writing-mode:vertical-rl]"
@@ -321,6 +309,78 @@ function SpineButton({
       </span>
     </button>
   );
+}
+
+// The title, vertical, in up to two columns, then an ellipsis. Not with
+// `line-clamp`: it needs `display: -webkit-box`, which WebKit (every
+// browser on iOS) always lays out horizontally, whatever `writing-mode`
+// says. So the box is two lines wide (`2lh`) and clips the rest (a third
+// column, or a word longer than the spine), and once the fonts are in,
+// the title is shortened word by word until it fits with "…" (before
+// that, or without script, it's only clipped).
+function SpineTitle({ title, quiet }: { title: string; quiet: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [shown, setShown] = useState(title);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let live = true;
+    const fit = () => {
+      if (!live) return;
+      // Measure on the text node React rendered, then hand React the result.
+      const text = el.firstChild;
+      if (!(text instanceof Text)) return;
+      const fits = (s: string) => {
+        text.nodeValue = s;
+        // 1px for rounding: Chrome can report a scrollHeight a pixel over
+        // a box that holds its text.
+        return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+      };
+      const result = fits(title) ? title : ellipsize(title, fits);
+      text.nodeValue = result;
+      setShown(result);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    return () => {
+      live = false;
+    };
+  }, [title]);
+  return (
+    <span
+      ref={ref}
+      data-spine-title
+      className={cn(
+        // `2lh` across the spine: the third column is clipped.
+        "h-max max-h-full max-w-[2lh] shrink-0 overflow-hidden font-serif leading-[1.15] [writing-mode:vertical-rl]",
+        quiet ? "font-normal" : "font-bold",
+        // Long titles a step smaller before they're cut (12px at least).
+        title.length > 24 ? "text-xs" : "text-sm",
+      )}
+    >
+      {shown}
+    </span>
+  );
+}
+
+// The longest start of `title` that `fits` with "…": whole words when at
+// least one fits, else letters.
+function ellipsize(title: string, fits: (s: string) => boolean): string {
+  const longest = (parts: string[], join: string) => {
+    let lo = 0;
+    let hi = parts.length - 1;
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2);
+      if (fits(`${parts.slice(0, mid).join(join).trimEnd()}…`)) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+  const words = title.split(/\s+/);
+  const n = longest(words, " ");
+  if (n > 0) return `${words.slice(0, n).join(" ")}…`;
+  const letters = Array.from(title);
+  return `${letters.slice(0, Math.max(1, longest(letters, ""))).join("")}…`;
 }
 
 // A cloth binding's raised band, drawn flat: a 1.5px rule and a 1px rule
