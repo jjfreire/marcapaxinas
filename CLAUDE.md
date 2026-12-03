@@ -21,6 +21,7 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 - The same code must run on a local SQLite file (Docker) and on Turso (Vercel). Don't use anything that works on only one of them.
 - UI copy in Galician, Spanish and English, never hardcoded: every string goes through i18n, in all three languages. Code, identifiers, comments, docs and commits in English.
 - Validate every server action input with Zod.
+- Dependencies wait 7 days after release (`minimumReleaseAge` and `trustPolicy` in `pnpm-workspace.yaml`, `cooldown` in `.github/dependabot.yml`). A version that can't wait, usually a security fix, goes in `minimumReleaseAgeExclude` as `name@version` only after checking its publisher, repository, dependencies, install scripts and diff, with a comment saying why.
 - Schema changes: edit `db/schema.ts`, then `pnpm db:generate`. Never edit a migration once it has been deployed anywhere; add a new one.
 - `pnpm check` must pass before committing, and `pnpm test:e2e` too when a user-visible flow changes. Each milestone adds an e2e test that walks its flows (`tests/e2e/`).
 

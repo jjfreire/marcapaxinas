@@ -1,3 +1,17 @@
+# Supply chain (2026-12-03). Only versions published at least 7 days ago,
+# when most hijacked releases have been caught and pulled; and none
+# published with less trust than earlier ones (say, by hand instead of
+# from the project's CI), checked for the last 30 days' releases. A fix
+# that can't wait goes in minimumReleaseAgeExclude as name@version, once
+# vetted by hand (publisher, repository, dependencies, install scripts).
+minimumReleaseAge: 10080 # minutes
+minimumReleaseAgeExclude:
+  # Dependabot alert (command injection on Windows, via eslint); same
+  # maintainer, repository and dependencies, diff is the escaping fix.
+  - cross-spawn@7.1.2
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 43200 # minutes
+
 allowBuilds:
   sharp: false
   unrs-resolver: false
