@@ -24,7 +24,14 @@ export function VoteForm({
   currentYear,
   zone,
 }: {
-  dict: Pick<Dictionary, "votes" | "book" | "common">;
+  dict: {
+    votes: Pick<
+      Dictionary["votes"],
+      "alreadyOpen" | "month" | "submitOpen" | "suggestUntil" | "tooFewMembers" | "voteUntil" | "zoneNote"
+    >;
+    book: Pick<Dictionary["book"], "year">;
+    common: Dictionary["common"];
+  };
   locale: Locale;
   initial: { month: string; suggestUntil: string; voteUntil: string };
   monthNames: string[];

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Kicker } from "@/components/blocks";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
-import { formatMonth } from "@/lib/format";
+import { formatMonth, plural } from "@/lib/format";
 
 // A book's checkout card (DESIGN.md), on Home and on a pulled-out spine
 // in Books: a 1px edge and a stacked-cards edge under it, as if more
@@ -46,7 +46,5 @@ export function BookCardHeader({
 
 // "No readers yet", "1 reader", "3 readers".
 export function readerCount(dict: Dictionary, count: number) {
-  if (count === 0) return dict.shelf.readersNone;
-  if (count === 1) return dict.shelf.readersOne;
-  return fmt(dict.shelf.readersOther, { count });
+  return count === 0 ? dict.shelf.readersNone : plural(dict.shelf.readers, count);
 }

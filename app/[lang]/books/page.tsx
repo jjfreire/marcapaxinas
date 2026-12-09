@@ -304,9 +304,7 @@ function BookCard({
           )}
           {later && (
             <p className="text-sm text-muted-foreground">
-              {later.count === 1
-                ? fmt(dict.ratings.laterOne, { score: formatScore(locale, later.average) })
-                : fmt(dict.ratings.laterOther, { count: later.count, score: formatScore(locale, later.average) })}
+              {plural(dict.ratings.later, later.count, { score: formatScore(locale, later.average) })}
             </p>
           )}
         </div>

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 
 import { PageSkeleton, StampText } from "@/components/blocks";
 import { AheadMarker, NewMark, positionLabel } from "@/components/discussion";
-import { fmt } from "@/i18n/config";
 import { plural } from "@/lib/format";
 import { bookPage } from "@/lib/book-page";
 import { IndexRow } from "@/components/book/nav";
@@ -59,9 +58,9 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
         {(ahead.notes > 0 || reflections > 0) && (
           <AheadMarker heading={dict.notes.aheadHeading}>
             {[
-              ahead.notes > 0 && plural({ one: dict.notes.aheadOne, other: dict.notes.aheadOther }, ahead.notes),
+              ahead.notes > 0 && plural(dict.notes.ahead, ahead.notes),
               reflections > 0 &&
-                plural({ one: dict.reflections.aheadOne, other: dict.reflections.aheadOther }, reflections),
+                plural(dict.reflections.ahead, reflections),
             ]
               .filter(Boolean)
               .join(" ")}
@@ -92,9 +91,8 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
                       }
                       // Commas, like the byline ("4 notas, 2 respuestas").
                       detail={[
-                        p.notes === 1 ? dict.notes.countOne : fmt(dict.notes.countOther, { count: p.notes }),
-                        p.replies > 0 &&
-                          (p.replies === 1 ? dict.notes.repliesOne : fmt(dict.notes.repliesOther, { count: p.replies })),
+                        plural(dict.notes.count, p.notes),
+                        p.replies > 0 && plural(dict.notes.replies, p.replies),
                       ]
                         .filter(Boolean)
                         .join(", ")}

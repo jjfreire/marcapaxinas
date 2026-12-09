@@ -108,7 +108,7 @@ async function Character({ params }: Pick<Props, "params">) {
             )}
           </Panel>
         ))}
-        <Ahead count={hidden} one={dict.characters.takesAheadOne} other={dict.characters.takesAheadOther} />
+        <Ahead count={hidden} copy={dict.characters.takesAhead} />
 
         {ctx.isReader && (
           <ComposeReveal label={dict.characters.writeTake}>

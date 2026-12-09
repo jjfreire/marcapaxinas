@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
+import { pick } from "@/i18n/config";
 import { countMembers, currentMonth, renderNow } from "@/lib/data";
 import { MIN_VOTE_MEMBERS } from "@/lib/votes";
 import { meetingFormat, monthNames, nextMonth } from "@/lib/format";
@@ -40,7 +41,19 @@ function NewVote() {
           <p className="text-muted-foreground">{dict.votes.newHelp}</p>
           <Panel>
             <VoteForm
-              dict={{ votes: dict.votes, book: dict.book, common: dict.common }}
+              dict={{
+                votes: pick(dict.votes, [
+                  "alreadyOpen",
+                  "month",
+                  "submitOpen",
+                  "suggestUntil",
+                  "tooFewMembers",
+                  "voteUntil",
+                  "zoneNote",
+                ]),
+                book: pick(dict.book, ["year"]),
+                common: dict.common,
+              }}
               locale={locale}
               initial={{
                 month: next,

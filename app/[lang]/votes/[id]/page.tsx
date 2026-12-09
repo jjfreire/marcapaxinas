@@ -90,7 +90,7 @@ function Voting(ctx: Ctx) {
       <Candidates {...ctx} />
       <Panel className="flex flex-col gap-4">
         <h2 className="font-serif text-lg font-bold">{v.stampsTitle}</h2>
-        <p className="text-muted-foreground">{view.values.length === 1 ? v.stampsHelpOne : v.stampsHelpOther}</p>
+        <p className="text-muted-foreground">{plural(v.stampsHelp, view.values.length)}</p>
         {voted && <p className="text-sm">{v.castSaved}</p>}
         <ComposeForm
           action={castStamps}

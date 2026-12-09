@@ -18,9 +18,14 @@ export function positionText(copy: PositionCopy, length: number, n: number) {
   return n === 0 ? copy.notStarted : n >= length ? copy.finished : fmt(copy.position, { n });
 }
 
-// { one: "1 punto", other: "{count} puntos" } -> the right one, filled in.
-export function plural(copy: { one: string; other: string }, count: number) {
-  return count === 1 ? copy.one : fmt(copy.other, { count });
+// Every count in the dictionaries is { one, other } (Galician, Spanish
+// and English only need those two forms).
+export type Plural = { one: string; other: string };
+
+// { one: "1 punto", other: "{count} puntos" } -> the right one, filled in
+// with the count and any other `params`.
+export function plural(copy: Plural, count: number, params: Record<string, string | number> = {}) {
+  return fmt(count === 1 ? copy.one : copy.other, { count, ...params });
 }
 
 // "2026-12" -> "2027-01".

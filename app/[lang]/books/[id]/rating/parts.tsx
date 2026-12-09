@@ -7,7 +7,7 @@ import { RatingBar } from "@/components/rating-bar";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
-import { byName, formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
+import { byName, formatDayMonth, formatScore, formatWeekday, plural } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
 import { ScrollToHash } from "@/components/focus";
@@ -40,7 +40,7 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
           <p>
             {state.rated === 0
               ? r.ratedNone
-              : fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
+              : plural(r.rated, state.rated, { total: state.raters })}
           </p>
           {/* When it reveals by itself (decided 2026-12-02): how many have
               rated, never who is missing. */}
@@ -59,16 +59,13 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
                 label={fmt(r.clubScore, { score: formatScore(locale, summary.club.average) })}
               />
               <span className="text-sm text-muted-foreground">
-                {fmt(summary.club.count === 1 ? r.clubCountOne : r.clubCountOther, { count: summary.club.count })}
+                {plural(r.clubCount, summary.club.count)}
               </span>
             </p>
           )}
           {summary?.later && (
             <p className="text-muted-foreground">
-              {fmt(summary.later.count === 1 ? r.laterOne : r.laterOther, {
-                count: summary.later.count,
-                score: formatScore(locale, summary.later.average),
-              })}
+              {plural(r.later, summary.later.count, { score: formatScore(locale, summary.later.average) })}
             </p>
           )}
           <Who title={r.whoClub} rows={state.club} locale={locale} />

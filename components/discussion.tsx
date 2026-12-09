@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Author } from "@/lib/discussion";
-import { type AnchorUnit, formatPosition } from "@/lib/format";
+import { type AnchorUnit, formatPosition, type Plural, plural } from "@/lib/format";
 import { fieldLimits } from "@/lib/limits";
 
 export function positionLabel(dict: Dictionary, unit: AnchorUnit, n: number) {
@@ -161,19 +161,9 @@ export function NewMark({ dict }: { dict: Dictionary }) {
 // "There are 3 more notes ahead": only a number, never what they are.
 // `one` and `other` are the strings for that kind of thing; `heading`
 // adds the stamped "not there yet" label (DESIGN.md, ahead marker).
-export function Ahead({
-  count,
-  one,
-  other,
-  heading,
-}: {
-  count: number;
-  one: string;
-  other: string;
-  heading?: string;
-}) {
+export function Ahead({ count, copy, heading }: { count: number; copy: Plural; heading?: string }) {
   if (count === 0) return null;
-  return <AheadMarker heading={heading}>{count === 1 ? one : fmt(other, { count })}</AheadMarker>;
+  return <AheadMarker heading={heading}>{plural(copy, count)}</AheadMarker>;
 }
 
 export function AheadMarker({ heading, children }: { heading?: string; children: ReactNode }) {

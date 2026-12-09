@@ -65,7 +65,7 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
             )}
           </Panel>
         ))}
-        <Ahead count={ahead.quotes} one={dict.quotes.aheadOne} other={dict.quotes.aheadOther} />
+        <Ahead count={ahead.quotes} copy={dict.quotes.ahead} />
         {isReader && (
           <ComposeReveal label={dict.quotes.add}>
           <Panel>

@@ -11,12 +11,27 @@ import { notifyCategories, type Prefs } from "@/lib/notify-text";
 import { deletePushSubscription, pushPublicKey, savePrefs, savePushSubscription, sendTestPush } from "./push-actions";
 
 type State = "checking" | "on" | "off" | "denied" | "install" | "unsupported" | "error";
-type Copy = Dictionary["notify"];
+// The keys of `notify` each part uses (the page picks them).
+export type DeviceCopy = Pick<Dictionary["notify"], DeviceKey>;
+type DeviceKey =
+  | "disable"
+  | "enable"
+  | "sendTest"
+  | "settingsHelp"
+  | "stateDenied"
+  | "stateError"
+  | "stateInstall"
+  | "stateOff"
+  | "stateOn"
+  | "stateUnsupported"
+  | "testFailed"
+  | "testSent";
+export type TypesCopy = Pick<Dictionary["notify"], "types" | "typesHelp" | "typesSave">;
 
 // This device's push notifications (M5): what state it's in and what to
 // do about it, on/off, and a test that sends a real notification here
 // (the only way to know the whole chain works).
-export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
+export function PushDevice({ copy, locale }: { copy: DeviceCopy; locale: Locale }) {
   const [state, setState] = useState<State>("checking");
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -178,7 +193,7 @@ export function NotificationTypes({
   failed,
   initial,
 }: {
-  copy: Copy;
+  copy: TypesCopy;
   saved: string;
   failed: string;
   initial: Prefs;
