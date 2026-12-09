@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { type Db, db } from "@/db";
@@ -48,14 +48,38 @@ export async function minBookLength(bookId: string, tx: Db = db): Promise<number
 // What deleting a book takes with it, as counts only (never content):
 // notes and replies that still have text, characters (their takes go
 // with them) and quotes. Numbers, like the "more ahead" counts.
-export async function countBookContent(bookId: string) {
-  const [noteCount, characterCount, quoteCount, reflectionCount] = await Promise.all([
-    db.$count(notes, and(eq(notes.bookId, bookId), isNull(notes.deletedAt))),
-    db.$count(characters, eq(characters.bookId, bookId)),
-    db.$count(quotes, eq(quotes.bookId, bookId)),
-    db.$count(reflections, eq(reflections.bookId, bookId)),
+export type ContentCount = { notes: number; characters: number; quotes: number; reflections: number };
+
+export async function countBookContent(bookId: string): Promise<ContentCount> {
+  return (await countBooksContent([bookId])).get(bookId)!;
+}
+
+// The same for many books, in four queries whatever their number.
+export async function countBooksContent(bookIds: string[]): Promise<Map<string, ContentCount>> {
+  const out = new Map(bookIds.map((id): [string, ContentCount] => [id, { notes: 0, characters: 0, quotes: 0, reflections: 0 }]));
+  if (bookIds.length === 0) return out;
+  const per = (rows: { bookId: string; n: number }[], key: keyof ContentCount) => {
+    for (const r of rows) out.get(r.bookId)![key] = r.n;
+  };
+  const [noteRows, characterRows, quoteRows, reflectionRows] = await Promise.all([
+    db
+      .select({ bookId: notes.bookId, n: count() })
+      .from(notes)
+      .where(and(inArray(notes.bookId, bookIds), isNull(notes.deletedAt)))
+      .groupBy(notes.bookId),
+    db.select({ bookId: characters.bookId, n: count() }).from(characters).where(inArray(characters.bookId, bookIds)).groupBy(characters.bookId),
+    db.select({ bookId: quotes.bookId, n: count() }).from(quotes).where(inArray(quotes.bookId, bookIds)).groupBy(quotes.bookId),
+    db
+      .select({ bookId: reflections.bookId, n: count() })
+      .from(reflections)
+      .where(inArray(reflections.bookId, bookIds))
+      .groupBy(reflections.bookId),
   ]);
-  return { notes: noteCount, characters: characterCount, quotes: quoteCount, reflections: reflectionCount };
+  per(noteRows, "notes");
+  per(characterRows, "characters");
+  per(quoteRows, "quotes");
+  per(reflectionRows, "reflections");
+  return out;
 }
 
 // The fields of the book form, shared by adding and editing a book.

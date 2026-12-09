@@ -1,10 +1,10 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, lte, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { books, members, progress, quotes, spoilerPeeks } from "@/db/schema";
-import { countBookContent } from "@/lib/books";
+import { type ContentCount, countBooksContent } from "@/lib/books";
 import { clubReadings } from "@/lib/club-reading";
 import { namesOf, readersByBook } from "@/lib/data";
 import { byName } from "@/lib/format";
@@ -142,7 +142,7 @@ export type ShelfCard = {
   quotes: { id: string; text: string; author: string }[];
   visibleQuotes: number;
   totalQuotes: number;
-  waiting: Awaited<ReturnType<typeof countBookContent>> | null;
+  waiting: ContentCount | null;
 };
 
 const CARD_QUOTES = 3;
@@ -151,43 +151,46 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
   const out = new Map<string, ShelfCard>();
   if (list.length === 0) return out;
   const ids = list.map((b) => b.id);
-  const [summaries, people, totals] = await Promise.all([
+  // How far the viewer sees in each book; only those with something seen
+  // show quotes, each book filtered by its own reach.
+  const sees = new Map(list.map((book) => [book.id, effectiveProgress(book, mine.get(book.id) ?? { position: 0, peeking: false })]));
+  const seen = list.filter((b) => sees.get(b.id)! > 0);
+  const visible = seen.length ? or(...seen.map((b) => and(eq(quotes.bookId, b.id), visibleAt(quotes.position, sees.get(b.id)!)))) : null;
+  // The first CARD_QUOTES of each book, by position then age.
+  const ranked = db
+    .select({
+      bookId: quotes.bookId,
+      id: quotes.id,
+      text: quotes.text,
+      author: sql<string>`${members.name}`.as("author"),
+      rank: sql<number>`row_number() OVER (PARTITION BY ${quotes.bookId} ORDER BY ${quotes.position}, ${quotes.createdAt})`.as("rank"),
+    })
+    .from(quotes)
+    .innerJoin(members, eq(members.id, quotes.memberId))
+    .where(visible ?? sql`0`)
+    .as("ranked");
+  const [summaries, people, content, visibleCounts, shown] = await Promise.all([
     ratingSummaries(ids),
     namesOf(list.map((b) => b.pickedBy)),
-    db
-      .select({ bookId: quotes.bookId, n: count() })
-      .from(quotes)
-      .where(inArray(quotes.bookId, ids))
-      .groupBy(quotes.bookId),
+    // Totals for every book (the quotes' "N more" and, for books not
+    // read, what's waiting).
+    countBooksContent(ids),
+    visible
+      ? db.select({ bookId: quotes.bookId, n: count() }).from(quotes).where(visible).groupBy(quotes.bookId)
+      : [],
+    visible ? db.select().from(ranked).where(lte(ranked.rank, CARD_QUOTES)).orderBy(asc(ranked.rank)) : [],
   ]);
-  await Promise.all(
-    list.map(async (book) => {
-      const m = mine.get(book.id);
-      const sees = m ? effectiveProgress(book, m) : 0;
-      const visible = and(eq(quotes.bookId, book.id), visibleAt(quotes.position, sees));
-      const [shown, visibleQuotes, waiting] = await Promise.all([
-        sees > 0
-          ? db
-              .select({ id: quotes.id, text: quotes.text, author: members.name })
-              .from(quotes)
-              .innerJoin(members, eq(members.id, quotes.memberId))
-              .where(visible)
-              .orderBy(asc(quotes.position), asc(quotes.createdAt))
-              .limit(CARD_QUOTES)
-          : [],
-        sees > 0 ? db.$count(quotes, visible) : 0,
-        hasRead(m) ? null : countBookContent(book.id),
-      ]);
-      out.set(book.id, {
-        pickerName: book.pickedBy ? (people.get(book.pickedBy) ?? null) : null,
-        rating: summaries.get(book.id) ?? null,
-        quotes: shown,
-        visibleQuotes,
-        totalQuotes: totals.find((t) => t.bookId === book.id)?.n ?? 0,
-        waiting,
-      });
-    }),
-  );
+  for (const book of list) {
+    const total = content.get(book.id)!;
+    out.set(book.id, {
+      pickerName: book.pickedBy ? (people.get(book.pickedBy) ?? null) : null,
+      rating: summaries.get(book.id) ?? null,
+      quotes: shown.filter((q) => q.bookId === book.id).map(({ id, text, author }) => ({ id, text, author })),
+      visibleQuotes: visibleCounts.find((v) => v.bookId === book.id)?.n ?? 0,
+      totalQuotes: total.quotes,
+      waiting: hasRead(mine.get(book.id)) ? null : total,
+    });
+  }
   return out;
 }
 

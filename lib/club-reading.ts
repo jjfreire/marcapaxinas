@@ -32,6 +32,15 @@ export function monthEndsAt(month: string, zone: string): Date {
 }
 
 type BookRef = { id: string; month: string };
+
+// The two rules on a progress row already read, for callers that read
+// many books at once. `end`: monthEndsAt(book.month, zone).
+// A club reader: joined by the end of the month and didn't leave before.
+export const readWithClub = (r: { joinedAt: Date; leftAt: Date | null }, end: Date) =>
+  r.joinedAt < end && (!r.leftAt || r.leftAt >= end);
+// A club rater: a club reader who still reads it and is still a member.
+export const ratesWithClub = (r: { joinedAt: Date; leftAt: Date | null; removedAt: Date | null }, end: Date) =>
+  r.joinedAt < end && r.leftAt === null && r.removedAt === null;
 // Helpers take a `Db`: the rating actions re-check the club's readers
 // inside their write transaction.
 
@@ -45,10 +54,9 @@ export async function clubReadersOf(list: BookRef[], zone: string, conn: Db = db
     .select({ bookId: progress.bookId, memberId: progress.memberId, joinedAt: progress.joinedAt, leftAt: progress.leftAt })
     .from(progress)
     .where(inArray(progress.bookId, list.map((b) => b.id)));
-  const ends = new Map(list.map((b) => [b.id, monthEndsAt(b.month, zone).getTime()]));
+  const ends = new Map(list.map((b) => [b.id, monthEndsAt(b.month, zone)]));
   for (const r of rows) {
-    const end = ends.get(r.bookId)!;
-    if (r.joinedAt.getTime() < end && (!r.leftAt || r.leftAt.getTime() >= end)) out.get(r.bookId)!.push(r.memberId);
+    if (readWithClub(r, ends.get(r.bookId)!)) out.get(r.bookId)!.push(r.memberId);
   }
   return out;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isLonely } from "@/lib/club-reading";
+import { isLonely, ratesWithClub, readWithClub } from "@/lib/club-reading";
 import { minutesLeftToEdit, withinEditWindow } from "@/lib/discussion";
 import { mayWithdraw } from "@/lib/votes";
 
@@ -23,5 +23,23 @@ describe("club rules", () => {
     expect(mayWithdraw(true, false)).toBe(true);
     expect(mayWithdraw(false, true)).toBe(true);
     expect(mayWithdraw(false, false)).toBe(false);
+  });
+});
+
+describe("reading with the club", () => {
+  const end = new Date("2026-12-01T00:00:00Z"); // November's end
+  const before = new Date("2026-11-20T00:00:00Z");
+  const after = new Date("2026-12-05T00:00:00Z");
+  it("counts who joined in the month and didn't leave before it ended", () => {
+    expect(readWithClub({ joinedAt: before, leftAt: null }, end)).toBe(true);
+    expect(readWithClub({ joinedAt: before, leftAt: after }, end)).toBe(true);
+    expect(readWithClub({ joinedAt: before, leftAt: new Date("2026-11-25T00:00:00Z") }, end)).toBe(false);
+    expect(readWithClub({ joinedAt: after, leftAt: null }, end)).toBe(false);
+  });
+  it("waits for the ratings of club readers who still read it and are members", () => {
+    expect(ratesWithClub({ joinedAt: before, leftAt: null, removedAt: null }, end)).toBe(true);
+    expect(ratesWithClub({ joinedAt: before, leftAt: after, removedAt: null }, end)).toBe(false);
+    expect(ratesWithClub({ joinedAt: before, leftAt: null, removedAt: after }, end)).toBe(false);
+    expect(ratesWithClub({ joinedAt: after, leftAt: null, removedAt: null }, end)).toBe(false);
   });
 });
