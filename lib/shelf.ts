@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, count, desc, eq, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { db } from "@/db";
 import { books, members, progress, quotes, spoilerPeeks } from "@/db/schema";
@@ -8,6 +8,7 @@ import { countBookContent } from "@/lib/books";
 import { clubReadings } from "@/lib/club-reading";
 import { ratingSummaries, type RatingSummary } from "@/lib/ratings";
 import { instantToWall } from "@/lib/zoned";
+import { effectiveProgress, visibleAt } from "@/lib/spoilers";
 
 // Books with how many readers each (joined, not left, still in the club),
 // newest month first.
@@ -169,8 +170,8 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
   await Promise.all(
     list.map(async (book) => {
       const m = mine.get(book.id);
-      const sees = m?.peeking ? book.length : (m?.position ?? 0);
-      const visible = and(eq(quotes.bookId, book.id), lte(quotes.position, sees));
+      const sees = m ? effectiveProgress(book, m) : 0;
+      const visible = and(eq(quotes.bookId, book.id), visibleAt(quotes.position, sees));
       const [shown, visibleQuotes, waiting] = await Promise.all([
         sees > 0
           ? db

@@ -10,6 +10,7 @@ import { locales } from "@/i18n/config";
 import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
+import { canSee } from "@/lib/spoilers";
 
 const createSchema = z.object({
   lang: z.enum(locales),
@@ -46,7 +47,7 @@ export async function createNote(_prev: FormState<CreateNoteError>, formData: Fo
           isNull(notes.deletedAt),
         ),
       );
-    if (!parent || parent.position > reader.progress) return { error: "notAllowed" };
+    if (!parent || !canSee(parent.position, reader.progress)) return { error: "notAllowed" };
     min = parent.position;
     parentAuthor = parent.memberId;
   }

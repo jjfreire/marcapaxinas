@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, lte } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { nameKey } from "@/lib/discussion";
 import { canStillEdit, idSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues, parseForm } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
+import { canSee, visibleAt } from "@/lib/spoilers";
 
 const createSchema = z.object({
   lang: z.enum(locales),
@@ -39,7 +40,7 @@ export async function createCharacter(_prev: FormState<CreateCharacterError>, fo
   const key = nameKey(name);
   const visibleTwin = await db.$count(
     characters,
-    and(eq(characters.bookId, bookId), eq(characters.nameKey, key), lte(characters.position, reader.progress)),
+    and(eq(characters.bookId, bookId), eq(characters.nameKey, key), visibleAt(characters.position, reader.progress)),
   );
   if (visibleTwin) return { error: "duplicate" };
   const [created] = await db
@@ -59,7 +60,7 @@ async function visibleCharacter(bookId: string, characterId: string, progress: n
     .select({ id: characters.id, position: characters.position })
     .from(characters)
     .where(and(eq(characters.id, characterId), eq(characters.bookId, bookId)));
-  return row && row.position <= progress ? row : null;
+  return row && canSee(row.position, progress) ? row : null;
 }
 
 const takeSchema = z.object({
@@ -153,7 +154,7 @@ export async function deleteCharacter(formData: FormData) {
       and(
         eq(characters.id, characterId),
         eq(characters.bookId, bookId),
-        lte(characters.position, admin.progress),
+        visibleAt(characters.position, admin.progress),
       ),
     );
   revalidatePath(`/${lang}`, "layout");
@@ -177,7 +178,7 @@ export async function mergeCharacter(formData: FormData) {
       and(
         eq(characters.bookId, bookId),
         inArray(characters.id, [characterId, targetId]),
-        lte(characters.position, admin.progress),
+        visibleAt(characters.position, admin.progress),
       ),
     );
   if (rows.length !== 2) return;

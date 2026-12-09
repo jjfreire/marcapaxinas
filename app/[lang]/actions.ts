@@ -11,6 +11,7 @@ import { defaultLocale, locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
 import { rejoinedAt } from "@/lib/club-reading";
 import { countUnlocked, unlockNotice, type UnlockNotice } from "@/lib/unlock";
+import { effectiveProgress } from "@/lib/spoilers";
 
 const schema = z.object({
   bookId: z.uuid(),
@@ -43,7 +44,7 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
   // What they saw until now: their progress, or the whole book if they
   // weren't reading it and chose to see it all (as getReading()).
   const peeking = peeks > 0 && (!before || before.leftAt !== null);
-  const sawUpTo = peeking ? book.length : (before?.position ?? 0);
+  const sawUpTo = effectiveProgress(book, { position: before?.position ?? 0, peeking });
 
   const now = new Date();
   // Reaching the end stamps when (my shelf orders by it); already there

@@ -1,10 +1,11 @@
 import "server-only";
 
-import { and, eq, gt, inArray, isNull, lte, ne, or, type SQL } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import { db } from "@/db";
 import { books, characters, characterTakes, notes, quotes, reflections, tabVisits } from "@/db/schema";
+import { visibleAt } from "@/lib/spoilers";
 
 // M5 "new" marks (PLAN.md, 2026-11-27): what others wrote in a book's tab
 // since the member last opened it. Counts follow the spoiler rule like
@@ -69,7 +70,7 @@ export async function newNotesByPosition(bookId: string, me: string, progress: n
         eq(notes.bookId, bookId),
         ne(notes.memberId, me),
         isNull(notes.deletedAt),
-        lte(notes.position, progress),
+        visibleAt(notes.position, progress),
         after(notes.createdAt, since),
       ),
     );
@@ -91,7 +92,7 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
       .where(
         and(
           eq(characters.bookId, bookId),
-          lte(characters.position, progress),
+          visibleAt(characters.position, progress),
           or(isNull(characters.createdBy), ne(characters.createdBy, me)),
           after(characters.createdAt, since),
         ),
@@ -103,8 +104,8 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
       .where(
         and(
           eq(characters.bookId, bookId),
-          lte(characters.position, progress),
-          lte(characterTakes.position, progress),
+          visibleAt(characters.position, progress),
+          visibleAt(characterTakes.position, progress),
           ne(characterTakes.memberId, me),
           after(characterTakes.createdAt, since),
         ),
@@ -126,7 +127,7 @@ export async function countNewReflections(bookId: string, me: string, progress: 
       and(
         eq(reflections.bookId, bookId),
         ne(reflections.memberId, me),
-        lte(books.length, progress),
+        visibleAt(books.length, progress),
         after(reflections.createdAt, since),
       ),
     );
@@ -136,7 +137,7 @@ export async function countNewReflections(bookId: string, me: string, progress: 
 export async function countNewQuotes(bookId: string, me: string, progress: number, since: Date | null) {
   return db.$count(
     quotes,
-    and(eq(quotes.bookId, bookId), ne(quotes.memberId, me), lte(quotes.position, progress), after(quotes.createdAt, since)),
+    and(eq(quotes.bookId, bookId), ne(quotes.memberId, me), visibleAt(quotes.position, progress), after(quotes.createdAt, since)),
   );
 }
 

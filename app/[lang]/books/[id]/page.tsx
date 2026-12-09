@@ -16,6 +16,7 @@ import { Rating } from "./rating/parts";
 import { revealDue } from "@/lib/rating-reveal";
 import { ratingState } from "@/lib/rating-state";
 import { Reflections, reflectionsAhead } from "./reflections/parts";
+import { atEnd } from "@/lib/spoilers";
 
 export default function NotesPage({ params }: PageProps<"/[lang]/books/[id]">) {
   return (
@@ -46,7 +47,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
     // The reflections block shows (and the notes get their own heading
     // under it) for someone at the end who reads the book, or when there
     // are reflections to read. Under the rating block, too.
-    const withReflections = progress >= book.length && (ctx.isReader || (await countReflections(book.id)) > 0);
+    const withReflections = atEnd(progress, book.length) && (ctx.isReader || (await countReflections(book.id)) > 0);
 
     return (
       <>

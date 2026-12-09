@@ -24,6 +24,7 @@ import { everyoneBut, notify, notifyOrThrow, readersOf } from "@/lib/notify";
 import { waitingRaters } from "@/lib/ratings";
 import { listLiveVotes } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
+import { atEnd, visibleAt } from "@/lib/spoilers";
 
 // Notifications that come from the clock, not from someone doing
 // something (PLAN.md, 2026-11-27): a vote moving to voting or to its
@@ -187,16 +188,16 @@ async function dailyReminders(now: Date, zone: string, today: string) {
       const recent = await db.get<{ n: number }>(sql`
         SELECT
           (SELECT count(*) FROM ${notes} WHERE ${notes.bookId} = ${book.id} AND ${notes.deletedAt} IS NULL
-            AND ${notes.position} <= ${upTo} AND ${notes.createdAt} > ${sinceS}) +
+            AND ${visibleAt(notes.position, upTo)} AND ${notes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${characters} WHERE ${characters.bookId} = ${book.id}
-            AND ${characters.position} <= ${upTo} AND ${characters.createdAt} > ${sinceS}) +
+            AND ${visibleAt(characters.position, upTo)} AND ${characters.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${characterTakes} JOIN ${characters} ON ${characters.id} = ${characterTakes.characterId}
-            WHERE ${characters.bookId} = ${book.id} AND ${characters.position} <= ${upTo}
-            AND ${characterTakes.position} <= ${upTo} AND ${characterTakes.createdAt} > ${sinceS}) +
+            WHERE ${characters.bookId} = ${book.id} AND ${visibleAt(characters.position, upTo)}
+            AND ${visibleAt(characterTakes.position, upTo)} AND ${characterTakes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${quotes} WHERE ${quotes.bookId} = ${book.id}
-            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${sinceS}) +
+            AND ${visibleAt(quotes.position, upTo)} AND ${quotes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${reflections} WHERE ${reflections.bookId} = ${book.id}
-            AND ${upTo} >= ${book.length} AND ${reflections.createdAt} > ${sinceS}) AS n`);
+            AND ${atEnd(upTo, book.length) ? sql`1` : sql`0`} AND ${reflections.createdAt} > ${sinceS}) AS n`);
       if (Number(recent?.n ?? 0) > 0) continue;
       await notify([reader.id], {
         kind: "clubQuiet",

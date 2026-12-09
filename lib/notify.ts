@@ -1,12 +1,13 @@
 import "server-only";
 
-import { and, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { db } from "@/db";
 import { members, notificationPrefs, notifications, progress } from "@/db/schema";
 import type { Kind, Params } from "@/lib/notify-text";
 import { type Outgoing, sendPush } from "@/lib/push";
+import { reachedBy } from "@/lib/spoilers";
 
 // M5 notifications (PLAN.md, 2026-11-27). Each one is stored for the bell
 // and pushed to the member's devices, if the member wants that kind. What
@@ -143,7 +144,7 @@ export async function readersAt(bookId: string, position: number, except: string
   const rows = await db
     .select({ id: progress.memberId })
     .from(progress)
-    .where(and(eq(progress.bookId, bookId), isNull(progress.leftAt), gte(progress.position, position)));
+    .where(and(eq(progress.bookId, bookId), isNull(progress.leftAt), reachedBy(progress.position, position)));
   return rows.map((r) => r.id).filter((id) => !except.includes(id));
 }
 

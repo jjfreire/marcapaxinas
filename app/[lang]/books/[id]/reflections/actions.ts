@@ -9,6 +9,7 @@ import { limits, reflections } from "@/db/schema";
 import { idSchema, readerFor, writerFor } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
+import { atEnd } from "@/lib/spoilers";
 
 const bodySchema = z.string().trim().min(1).max(limits.reflection);
 
@@ -21,7 +22,7 @@ export async function createReflection(_prev: FormState<CreateReflectionError>, 
   const { bookId, body } = parsed.data;
   const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
-  if (reader.progress < reader.book.length) return { error: "notFinished" };
+  if (!atEnd(reader.progress, reader.book.length)) return { error: "notFinished" };
   const inserted = await db
     .insert(reflections)
     .values({ bookId, memberId: reader.member.id, body })

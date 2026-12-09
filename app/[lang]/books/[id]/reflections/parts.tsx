@@ -10,11 +10,12 @@ import { RichText } from "@/lib/rich-text";
 
 import { createReflection, deleteReflection, editReflection } from "./actions";
 import { FocusWhenMine, ScrollToHash } from "@/components/focus";
+import { atEnd } from "@/lib/spoilers";
 
 // How many reflections someone who hasn't finished will find at the end:
 // the notes tab says so in its ahead marker (only a number).
 export async function reflectionsAhead(ctx: BookContext) {
-  return ctx.progress >= ctx.book.length ? 0 : countReflections(ctx.book.id);
+  return atEnd(ctx.progress, ctx.book.length) ? 0 : countReflections(ctx.book.id);
 }
 
 // "Reflexiones finales", on top of a book's notes (decided 2026-11-27),
@@ -23,7 +24,7 @@ export async function reflectionsAhead(ctx: BookContext) {
 export async function Reflections({ ctx }: { ctx: BookContext }) {
   const { book, progress, dict, locale, member, isReader } = ctx;
   const r = dict.reflections;
-  if (progress < book.length) return null;
+  if (!atEnd(progress, book.length)) return null;
   const list = await listReflections(book, progress);
   const mine = list.some((x) => x.author.id === member.id);
   // Nothing to show and nothing to write (someone seeing it all, say).

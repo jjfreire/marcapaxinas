@@ -5,6 +5,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { members, reflections } from "@/db/schema";
 import type { Author } from "@/lib/discussion";
+import { atEnd } from "@/lib/spoilers";
 
 // Final reflections (decided 2026-11-27). They're about the whole book: a
 // member reads them only once their progress is at its end (finished, or
@@ -14,7 +15,7 @@ import type { Author } from "@/lib/discussion";
 export type ReflectionView = { id: string; author: Author; body: string; createdAt: Date; editedAt: Date | null };
 
 export async function listReflections(book: { id: string; length: number }, viewerProgress: number) {
-  if (viewerProgress < book.length) return [];
+  if (!atEnd(viewerProgress, book.length)) return [];
   return db
     .select({
       id: reflections.id,

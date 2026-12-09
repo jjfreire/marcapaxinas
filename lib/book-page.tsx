@@ -14,6 +14,7 @@ import { SeenMarker } from "@/components/seen-marker";
 import { memberPage } from "@/lib/page";
 import { BookHeader } from "@/components/book/header";
 import { BookBar } from "@/components/book/nav";
+import { effectiveProgress } from "@/lib/spoilers";
 
 export type Tab = "notes" | "characters" | "quotes";
 
@@ -69,7 +70,7 @@ export function bookPage(
       book,
       // Seeing it all is the same filter as having finished it, so every
       // query keeps its `position <= progress` rule unchanged.
-      progress: reading.peeking ? book.length : reading.position,
+      progress: effectiveProgress(book, reading),
       isReader: reading.isReader,
       peeking: reading.peeking,
       since: sinceForPage(

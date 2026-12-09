@@ -15,7 +15,7 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 ## Rules
 
 - **The app's name is `marcapaxinas`**: lowercase and without an accent, in every language and everywhere it names the app (UI, titles, README, repo, PWA manifest). The common noun keeps its correct spelling in each language: *marcapáxinas* (gl), *marcapáginas* (es), *bookmark* (en). E.g. "marcapaxinas é unha app que fai de marcapáxinas para o teu club".
-- **Spoiler filtering happens on the server**, in the query: `position <= viewer's progress` on that book. Never send hidden content (or a deleted note's text) to the client.
+- **Spoiler filtering happens on the server**, in the query: `position <= viewer's progress` on that book, always through `lib/spoilers.ts` (`visibleAt`, `aheadOf`, `unlockedBetween`, `canSee`, `atEnd`, `effectiveProgress`), never written by hand. Never send hidden content (or a deleted note's text) to the client.
 - **Keep it small.** Don't add features outside `PLAN.md`; propose them there instead.
 - **No required external services** (email, book APIs, storage). The only config is `DATABASE_URL` (+ `DATABASE_AUTH_TOKEN`) and `INVITE_CODE`.
 - The same code must run on a local SQLite file (Docker) and on Turso (Vercel). Don't use anything that works on only one of them.
