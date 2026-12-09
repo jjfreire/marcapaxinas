@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useState } from "react";
 
+import { cn } from "cn";
+
 import { FormField } from "@/components/blocks";
+import { confirmBoxClass, confirmButtonClass } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { FormState } from "@/lib/forms";
@@ -112,7 +115,10 @@ export function AuthorControls({
       {mode === "delete" && (
         <form
           onSubmit={submit(remove)}
-          className="flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-destructive p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
+          className={cn(
+            confirmBoxClass("danger"),
+            "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150",
+          )}
         >
           <p className="break-words">{copy.deleteHint ?? copy.deleteWarning}</p>
           {errorText(deleteState) && (
@@ -124,7 +130,7 @@ export function AuthorControls({
             <Button
               type="submit"
               disabled={deleting}
-              className="h-auto min-h-11 bg-destructive py-2 whitespace-normal text-background hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90"
+              className={confirmButtonClass("danger")}
             >
               {copy.confirmDelete}
             </Button>

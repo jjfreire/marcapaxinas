@@ -13,6 +13,20 @@ import { Button, buttonVariants } from "@/components/ui/button";
 // revealing ratings).
 export type Tone = "danger" | "neutral";
 
+// The box and the confirming button, also for the two-step actions that
+// run on the client (deleting your own note in AuthorControls).
+export const confirmBoxClass = (tone: Tone) =>
+  cn(
+    "flex flex-col items-start gap-3 rounded-md border-2 border-dashed p-3",
+    tone === "danger" ? "border-destructive" : "border-muted-foreground",
+  );
+export const confirmButtonClass = (tone: Tone) =>
+  cn(
+    "h-auto min-h-11 py-2 whitespace-normal",
+    tone === "danger" &&
+      "bg-destructive text-background hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90",
+  );
+
 export function Confirm({
   tone,
   trigger,
@@ -58,9 +72,9 @@ export function Confirm({
           applies while open, so it runs every time it opens. */}
       <div
         className={cn(
-          "mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed p-3",
+          "mt-3",
+          confirmBoxClass(tone),
           "group-open/confirm:motion-safe:animate-in group-open/confirm:motion-safe:fade-in group-open/confirm:motion-safe:slide-in-from-top-1 group-open/confirm:motion-safe:duration-150",
-          tone === "danger" ? "border-destructive" : "border-muted-foreground",
         )}
       >
         {typeof warning === "string" ? <p className="break-words">{warning}</p> : warning}
@@ -92,11 +106,7 @@ export function ConfirmButton({
       type="submit"
       form={form}
       aria-label={label}
-      className={cn(
-        "h-auto min-h-11 py-2 whitespace-normal",
-        tone === "danger" &&
-          "bg-destructive text-background hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90",
-      )}
+      className={confirmButtonClass(tone)}
     >
       {children}
     </Button>
