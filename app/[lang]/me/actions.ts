@@ -5,20 +5,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { loginLinks, members } from "@/db/schema";
+import { members } from "@/db/schema";
 import { defaultLocale, type Locale, locales } from "@/i18n/config";
-import {
-  endSession,
-  getCurrentMember,
-  hashToken,
-  newToken,
-  rememberLocale,
-} from "@/lib/auth";
+import { endSession, getCurrentMember, issueLoginLink, rememberLocale } from "@/lib/auth";
 import { leaveClub } from "@/lib/members";
 
 import { recheckReveals } from "@/lib/rating-reveal";
 
-const LINK_MINUTES = 15;
 const langSchema = z.enum(locales);
 // The form's language, or the default one for a forged form: these
 // actions still do their job (log out, leave) and redirect somewhere real.
@@ -44,13 +37,7 @@ export async function createLoginLink(lang: string): Promise<{ path: string } | 
   const locale = parsed.data;
   const member = await getCurrentMember();
   if (!member) return null;
-  const token = newToken();
-  await db.insert(loginLinks).values({
-    tokenHash: hashToken(token),
-    memberId: member.id,
-    expiresAt: new Date(Date.now() + LINK_MINUTES * 60_000),
-  });
-  return { path: `/${locale}/login/${token}` };
+  return { path: `/${locale}/login/${await issueLoginLink(member.id)}` };
 }
 
 export async function logout(formData: FormData) {

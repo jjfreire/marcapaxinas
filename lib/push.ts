@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { club, members, pushSubscriptions } from "@/db/schema";
 import { isLocale, type Locale } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
+import { getClub } from "@/lib/data";
 import { type Kind, notificationText, type Params } from "@/lib/notify-text";
 
 // Web Push (M5). The VAPID keys are generated the first time they're
@@ -67,11 +68,11 @@ export type Outgoing = {
 export async function sendPush(items: Outgoing[]) {
   if (items.length === 0) return;
   const ids = [...new Set(items.map((i) => i.memberId))];
-  const [subs, people, keys, [clubRow]] = await Promise.all([
+  const [subs, people, keys, clubRow] = await Promise.all([
     db.select().from(pushSubscriptions).where(inArray(pushSubscriptions.memberId, ids)),
     db.select({ id: members.id, locale: members.locale }).from(members).where(inArray(members.id, ids)),
     vapidKeys(),
-    db.select({ name: club.name }).from(club).limit(1),
+    getClub(),
   ]);
   if (!keys || subs.length === 0) return;
   await Promise.all(

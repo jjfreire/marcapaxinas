@@ -7,7 +7,6 @@ import {
   books,
   characters,
   characterTakes,
-  club,
   members,
   notes,
   notificationEvents,
@@ -18,6 +17,8 @@ import {
   stamps,
   suggestions,
 } from "@/db/schema";
+import { purgeLoginLinks } from "@/lib/auth";
+import { getClub } from "@/lib/data";
 import { revealDue } from "@/lib/rating-reveal";
 import { ratingDeadline } from "@/lib/club-reading";
 import { everyoneBut, notify, notifyOrThrow, readersOf } from "@/lib/notify";
@@ -41,7 +42,7 @@ export async function runDue(now = new Date(), { force = false } = {}) {
   // At most once a minute per server process, unless forced (cron).
   if (!force && now.getTime() - lastRun < 60_000) return;
   lastRun = now.getTime();
-  const [row] = await db.select({ timeZone: club.timeZone }).from(club).limit(1);
+  const row = await getClub();
   if (!row) return;
   await phaseEvents(now, row.timeZone);
   // Blind ratings whose deadline passed (the meetup, or the end of the
@@ -244,6 +245,7 @@ async function dailyReminders(now: Date, zone: string, today: string) {
     }
   }
 
+  await purgeLoginLinks(now);
   // Kept 30 days.
   await db.delete(notifications).where(lt(notifications.updatedAt, new Date(now.getTime() - 30 * DAY)));
   await claim(`daily:${today}`);

@@ -6,7 +6,7 @@ import { type Db, db } from "@/db";
 import { books, progress, ratings } from "@/db/schema";
 import { CLUB_MIN_READERS, clubRaters, clubReadersOf, ratingDeadline } from "@/lib/club-reading";
 import { getClub } from "@/lib/data";
-import { notify, quietly } from "@/lib/notify";
+import { notify, quietly, readersOf } from "@/lib/notify";
 
 
 
@@ -146,14 +146,11 @@ export async function notifyRevealed(bookId: string, except: string | null) {
   await quietly(async () => {
     const [book] = await db.select({ id: books.id, title: books.title }).from(books).where(eq(books.id, bookId));
     if (!book) return;
-    const rows = await db
-      .select({ id: progress.memberId })
-      .from(progress)
-      .where(and(eq(progress.bookId, book.id), isNull(progress.leftAt)));
-    await notify(
-      rows.map((r) => r.id).filter((id) => id !== except),
-      { kind: "ratingsRevealed", params: { title: book.title }, href: `/books/${book.id}` },
-    );
+    await notify(await readersOf(book.id, except ? [except] : []), {
+      kind: "ratingsRevealed",
+      params: { title: book.title },
+      href: `/books/${book.id}`,
+    });
   });
 }
 

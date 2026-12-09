@@ -10,6 +10,7 @@ import { club, notificationPrefs, pushSubscriptions } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
 import { currentSessionHash, getCurrentMember } from "@/lib/auth";
+import { getClub } from "@/lib/data";
 import { type FormState, formValues } from "@/lib/forms";
 import { type Category, notifyCategories, type Prefs } from "@/lib/notify-text";
 import { deliver, isPushEndpoint, vapidKeys } from "@/lib/push";
@@ -85,7 +86,7 @@ export async function sendTestPush(input: unknown): Promise<boolean> {
     .from(pushSubscriptions)
     .where(and(eq(pushSubscriptions.endpoint, endpoint), eq(pushSubscriptions.memberId, member.id)));
   const keys = await vapidKeys();
-  const [clubRow] = await db.select({ name: club.name }).from(club).limit(1);
+  const clubRow = await getClub();
   if (!sub || !keys) return false;
   const payload = JSON.stringify({
     title: clubRow?.name ?? "marcapaxinas",

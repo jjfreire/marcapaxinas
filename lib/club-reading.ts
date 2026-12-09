@@ -3,7 +3,8 @@ import "server-only";
 import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
 import { type Db, db } from "@/db";
-import { books, club, members, progress } from "@/db/schema";
+import { books, members, progress } from "@/db/schema";
+import { getClub } from "@/lib/data";
 import { nextMonth } from "@/lib/format";
 import { wallToInstant } from "@/lib/zoned";
 
@@ -77,13 +78,13 @@ export async function clubRaters(book: BookRef, zone: string, conn: Db = db): Pr
 // would count as an October reader. Someone who left after the month
 // ended had read it with the club, and keeps counting.
 export async function rejoinedAt(bookId: string, now: Date) {
-  const [[book], [row]] = await Promise.all([
+  const [[book], clubRow] = await Promise.all([
     db.select({ month: books.month }).from(books).where(eq(books.id, bookId)),
-    db.select({ zone: club.timeZone }).from(club).limit(1),
+    getClub(),
   ]);
   const seconds = (d: Date) => Math.floor(d.getTime() / 1000);
   if (!book) return sql`${progress.joinedAt}`;
-  const end = seconds(monthEndsAt(book.month, row?.zone ?? "UTC"));
+  const end = seconds(monthEndsAt(book.month, clubRow?.timeZone ?? "UTC"));
   return sql`CASE WHEN ${progress.leftAt} IS NOT NULL AND ${progress.leftAt} < ${end} THEN ${seconds(now)} ELSE ${progress.joinedAt} END`;
 }
 
