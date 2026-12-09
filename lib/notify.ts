@@ -84,55 +84,62 @@ export async function notifyOrThrow(memberIds: string[], notice: Notice): Promis
   return store(memberIds, notice);
 }
 
+// In a fixed number of queries whatever the audience (a whole club's
+// notice was three or four per member).
 async function store(memberIds: string[], notice: Notice) {
-  const ids = await audience([...new Set(memberIds)], categoryOf[notice.kind]);
+  let ids = await audience([...new Set(memberIds)], categoryOf[notice.kind]);
   const out: Outgoing[] = [];
   const now = new Date();
-  for (const memberId of ids) {
-    const params = JSON.stringify(notice.params);
-    if (notice.collapseKey) {
-      const [open] = await db
-        .select({ id: notifications.id, count: notifications.count })
-        .from(notifications)
-        .where(
-          and(
-            eq(notifications.memberId, memberId),
-            eq(notifications.collapseKey, notice.collapseKey),
-            isNull(notifications.readAt),
-          ),
-        );
-      if (open) {
-        await db
-          .update(notifications)
-          .set({ count: open.count + 1, params, updatedAt: now })
-          .where(eq(notifications.id, open.id));
-        out.push({ memberId, ...notice, collapseKey: notice.collapseKey, count: open.count + 1 });
-        continue;
-      }
+  const params = JSON.stringify(notice.params);
+  // Book news: whoever has one unread for this book gets it counted up.
+  if (notice.collapseKey && ids.length > 0) {
+    const bumped = await db
+      .update(notifications)
+      .set({ count: sql`${notifications.count} + 1`, params, updatedAt: now })
+      .where(
+        and(
+          inArray(notifications.memberId, ids),
+          eq(notifications.collapseKey, notice.collapseKey),
+          isNull(notifications.readAt),
+        ),
+      )
+      .returning({ memberId: notifications.memberId, count: notifications.count });
+    const done = new Set<string>();
+    for (const row of bumped) {
+      if (done.has(row.memberId)) continue;
+      done.add(row.memberId);
+      out.push({ memberId: row.memberId, ...notice, collapseKey: notice.collapseKey, count: row.count });
     }
-    const dedupeKey = notice.dedupeKey && `${notice.dedupeKey}:${memberId}`;
-    if (dedupeKey) {
-      const claimed = await db
-        .insert(notificationEvents)
-        .values({ key: `remind:${dedupeKey}` })
-        .onConflictDoNothing()
-        .returning();
-      if (claimed.length === 0) continue;
-    }
+    ids = ids.filter((id) => !done.has(id));
+  }
+  // Reminders: only those whose claim is new.
+  const dedupeKey = (memberId: string) => notice.dedupeKey && `${notice.dedupeKey}:${memberId}`;
+  if (notice.dedupeKey && ids.length > 0) {
+    const claimed = await db
+      .insert(notificationEvents)
+      .values(ids.map((id) => ({ key: `remind:${dedupeKey(id)}` })))
+      .onConflictDoNothing()
+      .returning({ key: notificationEvents.key });
+    const fresh = new Set(claimed.map((c) => c.key));
+    ids = ids.filter((id) => fresh.has(`remind:${dedupeKey(id)}`));
+  }
+  if (ids.length > 0) {
     const inserted = await db
       .insert(notifications)
-      .values({
-        memberId,
-        kind: notice.kind,
-        params,
-        href: notice.href,
-        collapseKey: notice.collapseKey,
-        dedupeKey,
-        updatedAt: now,
-      })
+      .values(
+        ids.map((memberId) => ({
+          memberId,
+          kind: notice.kind,
+          params,
+          href: notice.href,
+          collapseKey: notice.collapseKey,
+          dedupeKey: dedupeKey(memberId),
+          updatedAt: now,
+        })),
+      )
       .onConflictDoNothing()
-      .returning({ id: notifications.id });
-    if (inserted.length > 0) out.push({ memberId, ...notice, collapseKey: notice.collapseKey ?? null, count: 1 });
+      .returning({ memberId: notifications.memberId });
+    for (const row of inserted) out.push({ memberId: row.memberId, ...notice, collapseKey: notice.collapseKey ?? null, count: 1 });
   }
   later(() => sendPush(out).catch((error) => console.error("push failed", notice.kind, error)));
   return out.map((o) => o.memberId);

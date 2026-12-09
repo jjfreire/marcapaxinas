@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
@@ -50,9 +50,8 @@ export async function savePushSubscription(input: unknown): Promise<boolean> {
       .from(pushSubscriptions)
       .where(eq(pushSubscriptions.memberId, member.id))
       .orderBy(asc(pushSubscriptions.createdAt));
-    for (const old of mine.slice(0, Math.max(0, mine.length - MAX_DEVICES + 1))) {
-      await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, old.endpoint));
-    }
+    const old = mine.slice(0, Math.max(0, mine.length - MAX_DEVICES + 1)).map((o) => o.endpoint);
+    if (old.length > 0) await db.delete(pushSubscriptions).where(inArray(pushSubscriptions.endpoint, old));
   }
   await db
     .insert(pushSubscriptions)
