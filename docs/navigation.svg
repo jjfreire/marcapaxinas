@@ -164,10 +164,12 @@
 
   <!-- Side note: public pages, outside the sections -->
   <g>
-    <rect x="530" y="748" width="250" height="68" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <rect x="530" y="748" width="250" height="100" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
     <text x="544" y="768" font-size="12" font-weight="600" fill="#334155">Outside the sections</text>
     <text x="544" y="786" font-size="11" fill="#475569">Join (/join/[code]) and a login link</text>
     <text x="544" y="802" font-size="11" fill="#475569">(/login/[token]): no bottom nav, no ←.</text>
+    <text x="544" y="822" font-size="11" fill="#475569">A page that fails shows the error page:</text>
+    <text x="544" y="838" font-size="11" fill="#475569">Try again, or go to Home.</text>
   </g>
 
   <!-- Side panel: where things land -->
