@@ -8,6 +8,8 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@libsql/client";
 import type { Browser, Page } from "@playwright/test";
 
+import { E2E_CRON_SECRET } from "./cron-secret";
+
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 // The server writes to the same file; wait for its lock instead of
 // failing. `timeout` applies to every connection the client opens (a
@@ -115,6 +117,12 @@ export async function newNote(bookId: string, memberId: string, position: number
     args: [id, bookId, memberId, position, body, secondsAgo],
   });
   return id;
+}
+
+// What Vercel's daily cron does: one pass of the clock (lib/notify-due.ts).
+export async function runCron(): Promise<number> {
+  const res = await fetch(`${BASE_URL}/api/cron`, { headers: { authorization: `Bearer ${E2E_CRON_SECRET}` } });
+  return res.status;
 }
 
 export async function setClubTimeZone(zone: string) {

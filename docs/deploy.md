@@ -5,13 +5,14 @@ Each installation serves one club. There are two supported setups:
 - Docker with a SQLite file, on a machine you control: a Raspberry Pi or an old PC at home, or a VPS. The whole database is one file you can copy.
 - Vercel with Turso, both on their free plans. Vercel runs the app and Turso keeps the database, so there is no machine to look after.
 
-The app reads three environment variables and needs no other service, email server included:
+The app reads these environment variables and needs no other service, email server included:
 
 | Variable | Docker | Vercel + Turso |
 |---|---|---|
 | `INVITE_CODE` | in `.env`, required | in Vercel, required |
 | `DATABASE_URL` | set by the image to `file:/app/data/marcapaxinas.db` | the Turso URL, `libsql://…` |
 | `DATABASE_AUTH_TOKEN` | not used | the Turso token |
+| `CRON_SECRET` | not used | optional, recommended: see [Scheduled tasks](#scheduled-tasks-1) |
 
 Push notifications don't need keys from you. The app generates its VAPID keys the first time it sends one and stores them in the database.
 
@@ -103,7 +104,7 @@ With the Turso CLI the same steps are `turso db create marcapaxinas --location f
 In Vercel, choose Add New… → Project and import the repository. Before the first deploy:
 
 - Project name: it becomes the address, `<name>.vercel.app`. If you rename the project later, the old address stops working.
-- Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN` and `INVITE_CODE`. Keeping them out of Preview means a build of another branch or a pull request never sees the club's database.
+- Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `INVITE_CODE` and, recommended, `CRON_SECRET` (see Scheduled tasks below). Keeping them out of Preview means a build of another branch or a pull request never sees the club's database.
 - Build settings: leave them as they are. The repository's `vercel-build` script builds the app and then runs the migrations against the database.
 
 Deploy, then go to Settings → Functions → Function Region, pick the region of your Turso database and redeploy once. The Turso region appears in the database URL: `aws-eu-west-1` is Ireland, which matches Vercel's Dublin (`dub1`), and `aws-eu-central-1` is Frankfurt (`fra1`).
@@ -125,7 +126,14 @@ Each push to the main branch deploys again and applies new migrations (`vercel-b
 
 ### Scheduled tasks
 
-`vercel.json` declares a daily cron that calls `/api/cron`. Vercel registers it on deploy, so there's nothing to configure. See Notifications below for the timing.
+`vercel.json` declares a daily cron that calls `/api/cron`. Vercel registers it on deploy. See Notifications below for the timing.
+
+`/api/cron` sends the day's reminders and moves votes to their next phase. Running it more often than needed does no harm (nothing is sent twice), but anyone who knows the address can call it. Two ways to run it:
+
+- **With `CRON_SECRET` (recommended).** Add a `CRON_SECRET` environment variable in Vercel with a long random value, for example the output of `openssl rand -hex 32`. Vercel sends it with its own cron calls by itself, so there's nothing else to set up. Any other call gets `401 Unauthorized`.
+- **Without it.** Anyone can call `/api/cron`, but it runs at most once every 5 minutes; calls in between answer without doing anything.
+
+Outside Vercel the address answers `404 Not Found`, unless you set `CRON_SECRET` to call it from a scheduler of your own (with the header `Authorization: Bearer <CRON_SECRET>`). Docker doesn't need it: the server runs the same checks by itself.
 
 ### Backups
 
