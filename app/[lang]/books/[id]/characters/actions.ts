@@ -9,14 +9,7 @@ import { db } from "@/db";
 import { characters, characterTakes, limits } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { nameKey } from "@/lib/discussion";
-import {
-  canStillEdit,
-  idSchema,
-  positionError,
-  positionSchema,
-  readerFor,
-  writerFor,
-} from "@/lib/discussion-actions";
+import { canStillEdit, idSchema, positionError, positionSchema, readerFor, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
@@ -28,7 +21,9 @@ const createSchema = z.object({
   position: positionSchema,
 });
 
-export async function createCharacter(_prev: FormState, formData: FormData): Promise<FormState> {
+type CreateCharacterError = "duplicate" | "invalidForm" | "notAllowed" | PositionError;
+
+export async function createCharacter(_prev: FormState<CreateCharacterError>, formData: FormData): Promise<FormState<CreateCharacterError>> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { lang, bookId, characterName: name, position } = parsed.data;
@@ -74,7 +69,9 @@ const takeSchema = z.object({
   body: z.string().min(1).max(limits.take),
 });
 
-export async function createTake(_prev: FormState, formData: FormData): Promise<FormState> {
+type CreateTakeError = "invalidForm" | "notAllowed" | PositionError;
+
+export async function createTake(_prev: FormState<CreateTakeError>, formData: FormData): Promise<FormState<CreateTakeError>> {
   const parsed = takeSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, characterId, position, body } = parsed.data;

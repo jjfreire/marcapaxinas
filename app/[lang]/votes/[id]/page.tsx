@@ -264,7 +264,8 @@ function Candidates(ctx: Ctx) {
                             submitLabel={dict.common.save}
                             messages={{
                               invalidForm: dict.common.invalidForm,
-                              forbidden: dict.common.forbidden,
+                              notAllowed: dict.discussion.notAllowed,
+                              suggestionGone: v.suggestionGone,
                               editExpired: v.editExpired,
                               callClosed: v.callClosed,
                             }}

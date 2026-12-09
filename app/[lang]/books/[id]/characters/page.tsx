@@ -71,6 +71,8 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
                 invalidForm: dict.discussion.saveFailed,
                 notAllowed: dict.discussion.notAllowed,
                 positionTooFar: dict.discussion.positionTooFar,
+                // Only replies have a lower bound the form can miss.
+                positionBeforeParent: dict.common.invalidForm,
                 duplicate: dict.characters.duplicate,
               }}
             >

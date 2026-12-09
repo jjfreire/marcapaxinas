@@ -12,8 +12,10 @@ import { notifyBookNews } from "@/lib/notify";
 
 const bodySchema = z.string().trim().min(1).max(limits.reflection);
 
+type CreateReflectionError = "alreadyWritten" | "notAllowed" | "notFinished" | "saveFailed";
+
 // A reader who has finished the book leaves their final reflection (one).
-export async function createReflection(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function createReflection(_prev: FormState<CreateReflectionError>, formData: FormData): Promise<FormState<CreateReflectionError>> {
   const parsed = z.object({ bookId: idSchema, body: bodySchema }).safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const { bookId, body } = parsed.data;

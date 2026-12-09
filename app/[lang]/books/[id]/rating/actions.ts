@@ -24,7 +24,9 @@ import { ratingState } from "./state";
 
 const rateSchema = z.object({ bookId: idSchema, score: z.coerce.number().int().min(1).max(10) });
 
-export async function rateBook(_prev: FormState, formData: FormData): Promise<FormState> {
+type RateBookError = "invalidForm" | "notAllowed" | "notSaved" | "revealed";
+
+export async function rateBook(_prev: FormState<RateBookError>, formData: FormData): Promise<FormState<RateBookError>> {
   const member = await getCurrentMember();
   const club = await getClub();
   if (!member || !club) return { error: "notAllowed" };
@@ -32,7 +34,7 @@ export async function rateBook(_prev: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, score } = parsed.data;
 
-  let result: FormState & { revealed?: boolean };
+  let result: FormState<RateBookError> & { revealed?: boolean };
   try {
     result = await db.transaction(async (tx) => {
       const now = new Date();

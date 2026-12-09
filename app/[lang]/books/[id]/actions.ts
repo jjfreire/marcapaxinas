@@ -7,15 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { limits, notes } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import {
-  canStillEdit,
-  idSchema,
-  pageSchema,
-  positionError,
-  positionSchema,
-  readerFor,
-  writerFor,
-} from "@/lib/discussion-actions";
+import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 
@@ -28,8 +20,10 @@ const createSchema = z.object({
   body: z.string().min(1).max(limits.note),
 });
 
+type CreateNoteError = "invalidForm" | "notAllowed" | PositionError;
+
 // A note, or a reply when `parentId` is set.
-export async function createNote(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function createNote(_prev: FormState<CreateNoteError>, formData: FormData): Promise<FormState<CreateNoteError>> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { lang, bookId, parentId, position, page, body } = parsed.data;

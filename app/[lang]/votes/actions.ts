@@ -77,7 +77,9 @@ const suggestionSchema = z.object({
   anonymous: z.literal("on").optional(),
 });
 
-export async function suggestBook(_prev: FormState, formData: FormData): Promise<FormState> {
+type SuggestBookError = "alreadySuggested" | "callClosed" | "forbidden" | "invalidForm";
+
+export async function suggestBook(_prev: FormState<SuggestBookError>, formData: FormData): Promise<FormState<SuggestBookError>> {
   const member = await getCurrentMember();
   const club = await getClub();
   if (!member || !club) return { error: "forbidden" };
@@ -114,18 +116,23 @@ const fixSchema = z.object({
   author: z.string().min(1).max(200),
 });
 
+type FixSuggestionError = "callClosed" | "editExpired" | "invalidForm" | "notAllowed" | "suggestionGone";
+
 // Its author fixes a typo in the title or author, within the club's edit
 // window and while the vote hasn't closed.
-export async function fixSuggestion(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function fixSuggestion(_prev: FormState<FixSuggestionError>, formData: FormData): Promise<FormState<FixSuggestionError>> {
   const member = await getCurrentMember();
   const club = await getClub();
-  if (!member || !club) return { error: "forbidden" };
+  if (!member || !club) return { error: "notAllowed" };
   const parsed = fixSchema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { suggestionId, title, author } = parsed.data;
 
   const [row] = await db.select().from(suggestions).where(eq(suggestions.id, suggestionId));
-  if (!row || row.memberId !== member.id) return { error: "forbidden" };
+  // Withdrawn (by its author on another device, or by an admin) while
+  // this form was open: say so, not "only admins".
+  if (!row) return { error: "suggestionGone" };
+  if (row.memberId !== member.id) return { error: "notAllowed" };
   const now = new Date();
   if (now.getTime() - row.createdAt.getTime() > club.editWindowMinutes * 60_000) return { error: "editExpired" };
   const vote = await getVoteRow(row.voteId);
@@ -164,9 +171,11 @@ const stampSchema = z.object({
   p1: z.uuid().optional(),
 });
 
+type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampEvery" | "votingClosed";
+
 // Replaces the member's stamps: each value the vote has (3-2-1, or fewer
 // with few candidates) on a different candidate of this vote.
-export async function castStamps(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function castStamps(_prev: FormState<CastStampsError>, formData: FormData): Promise<FormState<CastStampsError>> {
   const member = await getCurrentMember();
   if (!member) return { error: "forbidden" };
   const parsed = stampSchema.safeParse(formValues(formData));
@@ -175,7 +184,7 @@ export async function castStamps(_prev: FormState, formData: FormData): Promise<
 
   // All inside one write transaction, phase included: a stamp can't land
   // after the deadline (or an admin closing it) has revealed the results.
-  let result: FormState;
+  let result: FormState<CastStampsError>;
   try {
     result = await db.transaction(async (tx) => {
       const [vote] = await tx.select().from(votes).where(eq(votes.id, id));
@@ -237,10 +246,12 @@ export async function cancelVote(formData: FormData) {
   redirect(`/${parsed.data.lang}/club`);
 }
 
+type ConfirmWinnerError = "forbidden" | "invalidForm" | "missingLength" | "notWinner";
+
 // Once it has closed, an admin confirms the winner: one of the candidates
 // with the most points (breaking a tie), or the only one. It becomes the
 // month's book, picked by whoever suggested it.
-export async function confirmWinner(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function confirmWinner(_prev: FormState<ConfirmWinnerError>, formData: FormData): Promise<FormState<ConfirmWinnerError>> {
   const admin = await requireAdmin();
   const club = await getClub();
   if (!admin || !club) return { error: "forbidden" };

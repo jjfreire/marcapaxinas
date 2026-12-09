@@ -419,6 +419,7 @@ export const es = {
     withdrawConfirmFor: "Sí, retirar «{title}»",
     alreadySuggested: "Ya propusiste un libro en esta votación.",
     callClosed: "El plazo de propuestas ya ha terminado.",
+    suggestionGone: "Esta sugerencia ya no está: la han retirado.",
     editExpired: "Ya no se puede corregir: ha pasado el tiempo para editar.",
     stampsTitle: "Tus sellos",
     stampsHelpOne: "Pon tu sello en el libro que prefieras.",

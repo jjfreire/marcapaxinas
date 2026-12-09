@@ -412,6 +412,7 @@ export const gl: Dictionary = {
     withdrawConfirmFor: "Si, retirar «{title}»",
     alreadySuggested: "Xa propuxeches un libro nesta votación.",
     callClosed: "O prazo de propostas xa rematou.",
+    suggestionGone: "Esta suxestión xa non está: retirárona.",
     editExpired: "Xa non se pode corrixir: pasou o tempo para editar.",
     stampsTitle: "Os teus selos",
     stampsHelpOne: "Pon o teu selo no libro que prefiras.",

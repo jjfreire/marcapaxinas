@@ -21,21 +21,22 @@ import type { FormState } from "@/lib/forms";
 // Fields are rendered on the server and passed as children. The text is
 // only cleared after a success: React would otherwise reset the form after
 // any action, losing what was typed when, say, a name is a duplicate.
-export function ComposeForm({
+export function ComposeForm<E extends string>({
   action,
   hidden,
   submitLabel,
   messages,
   children,
 }: {
-  action: (state: FormState, formData: FormData) => Promise<FormState>;
+  action: (state: FormState<E>, formData: FormData) => Promise<FormState<E>>;
   hidden: Record<string, string>;
   submitLabel: string;
-  // Error key -> translated message; `invalidForm` is the fallback.
-  messages: Record<string, string> & { invalidForm: string };
+  // Error key -> translated message, one for every error the action can
+  // return; `invalidForm` is also the fallback.
+  messages: Record<E | "invalidForm", string>;
   children: ReactNode;
 }) {
-  const [state, dispatch, pending] = useActionState<FormState, FormData>(action, {});
+  const [state, dispatch, pending] = useActionState<FormState<E>, FormData>(action, {});
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const close = useContext(CloseReveal);

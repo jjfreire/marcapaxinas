@@ -98,6 +98,7 @@ export async function Reflections({ ctx }: { ctx: BookContext }) {
                   notAllowed: dict.discussion.notAllowed,
                   notFinished: r.notFinished,
                   alreadyWritten: r.alreadyWritten,
+                  saveFailed: dict.discussion.saveFailed,
                 }}
               >
                 <TextField id="reflection-body" name="body" label={r.label} max={limits.reflection} dict={dict} locale={locale} />

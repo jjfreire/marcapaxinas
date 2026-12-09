@@ -6,15 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, quotes } from "@/db/schema";
-import {
-  canStillEdit,
-  idSchema,
-  pageSchema,
-  positionError,
-  positionSchema,
-  readerFor,
-  writerFor,
-} from "@/lib/discussion-actions";
+import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
@@ -25,7 +17,9 @@ const createSchema = z.object({
   position: positionSchema,
 });
 
-export async function createQuote(_prev: FormState, formData: FormData): Promise<FormState> {
+type CreateQuoteError = "invalidForm" | "notAllowed" | PositionError;
+
+export async function createQuote(_prev: FormState<CreateQuoteError>, formData: FormData): Promise<FormState<CreateQuoteError>> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, text, page, position } = parsed.data;

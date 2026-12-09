@@ -77,6 +77,8 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
                 invalidForm: dict.discussion.saveFailed,
                 notAllowed: dict.discussion.notAllowed,
                 positionTooFar: dict.discussion.positionTooFar,
+                // Only replies have a lower bound the form can miss.
+                positionBeforeParent: dict.common.invalidForm,
               }}
             >
               <TextField id="quote-text" name="text" label={dict.quotes.text} max={limits.quote} dict={dict} locale={locale} />

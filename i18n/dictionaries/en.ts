@@ -412,6 +412,7 @@ export const en: Dictionary = {
     withdrawConfirmFor: "Yes, withdraw “{title}”",
     alreadySuggested: "You already suggested a book in this vote.",
     callClosed: "Suggestions are closed.",
+    suggestionGone: "This suggestion is gone: it was withdrawn.",
     editExpired: "It can't be fixed any more: the editing time is over.",
     stampsTitle: "Your stamps",
     stampsHelpOne: "Put your stamp on the book you prefer.",

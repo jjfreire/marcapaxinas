@@ -2,11 +2,14 @@ import type { z } from "zod";
 
 // What a form's Server Action returns to `useActionState`. Errors are keys
 // into `dict.common` (or the form's own section), translated by the form.
-export type FormState = {
+// `E` lists the errors an action can return, so the form that shows them
+// must have a message for each (ComposeForm's `messages`): a misspelt or
+// new key fails to compile instead of falling back to a wrong message.
+export type FormState<E extends string = string> = {
   ok?: boolean;
   // Changes on every success, so a form can tell two successes apart.
   nonce?: number;
-  error?: string;
+  error?: E;
   fields?: Record<string, "required" | "tooLong" | "invalid">;
   // Where to go after a success, to show what was just written (a new
   // note on its position's page, a new character's page). Without it the
@@ -14,7 +17,7 @@ export type FormState = {
   href?: string;
 };
 
-export function fieldErrors(error: z.ZodError): FormState {
+export function fieldErrors(error: z.ZodError): FormState<"invalidForm"> {
   const fields: NonNullable<FormState["fields"]> = {};
   for (const issue of error.issues) {
     const key = String(issue.path[0] ?? "");

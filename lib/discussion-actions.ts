@@ -45,9 +45,11 @@ export const pageSchema = z.coerce.number().int().min(1).max(10_000).optional();
 
 // A position must be between `min` (0, or what it answers or describes)
 // and the author's own progress.
-export function positionError(position: number, min: number, progress: number) {
-  if (position > progress) return "positionTooFar" as const;
-  if (position < min) return "positionBeforeParent" as const;
+export type PositionError = "positionTooFar" | "positionBeforeParent";
+
+export function positionError(position: number, min: number, progress: number): PositionError | null {
+  if (position > progress) return "positionTooFar";
+  if (position < min) return "positionBeforeParent";
   return null;
 }
 
