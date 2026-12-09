@@ -472,7 +472,8 @@ export const tabVisits = sqliteTable(
 // viewer's language; nothing anyone wrote is ever in it (book titles and
 // names yes). Book news collapses: while unread, one row per book counts
 // up (`collapseKey`). Reminders carry a `dedupeKey`, so the daily job can
-// run any number of times. Kept 30 days.
+// run any number of times (claimed in notification_events, which outlives
+// the row). Kept 30 days.
 export const notificationKinds = [
   "bookNews",
   "reply",

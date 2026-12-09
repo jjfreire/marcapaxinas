@@ -4,7 +4,7 @@ import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { after } from "next/server";
 
 import { db } from "@/db";
-import { members, notificationPrefs, notifications, progress } from "@/db/schema";
+import { members, notificationEvents, notificationPrefs, notifications, progress } from "@/db/schema";
 import { type Category, type Kind, notifyCategories, type Params, type Prefs } from "@/lib/notify-text";
 import { type Outgoing, sendPush } from "@/lib/push";
 import { reachedBy } from "@/lib/spoilers";
@@ -39,7 +39,9 @@ export type Notice = {
   href: string; // without the language: "/books/…"
   // Book news: while unread, one row per book that counts up.
   collapseKey?: string;
-  // Reminders: at most once (the member's id is added to it).
+  // Reminders: at most once per member, claimed in notification_events
+  // ("remind:…", kept a year), not by the notification itself, which goes
+  // after 30 days while a reminder like "rate it" may still be due.
   dedupeKey?: string;
 };
 
@@ -108,6 +110,15 @@ async function store(memberIds: string[], notice: Notice) {
         continue;
       }
     }
+    const dedupeKey = notice.dedupeKey && `${notice.dedupeKey}:${memberId}`;
+    if (dedupeKey) {
+      const claimed = await db
+        .insert(notificationEvents)
+        .values({ key: `remind:${dedupeKey}` })
+        .onConflictDoNothing()
+        .returning();
+      if (claimed.length === 0) continue;
+    }
     const inserted = await db
       .insert(notifications)
       .values({
@@ -116,7 +127,7 @@ async function store(memberIds: string[], notice: Notice) {
         params,
         href: notice.href,
         collapseKey: notice.collapseKey,
-        dedupeKey: notice.dedupeKey && `${notice.dedupeKey}:${memberId}`,
+        dedupeKey,
         updatedAt: now,
       })
       .onConflictDoNothing()

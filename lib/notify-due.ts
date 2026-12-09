@@ -252,7 +252,12 @@ async function dailyReminders(now: Date, zone: string, today: string) {
   }
 
   await purgeLoginLinks(now);
-  // Kept 30 days.
+  // Kept 30 days; reminders' claims a year, longer than any stays due.
+  // The once-only events' claims stay: a closed vote nobody confirmed is
+  // still live, and would announce its results again.
   await db.delete(notifications).where(lt(notifications.updatedAt, new Date(now.getTime() - 30 * DAY)));
+  await db
+    .delete(notificationEvents)
+    .where(and(like(notificationEvents.key, "remind:%"), lt(notificationEvents.createdAt, new Date(now.getTime() - 365 * DAY))));
   await claim(`daily:${today}`);
 }
