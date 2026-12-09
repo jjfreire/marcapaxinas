@@ -5,7 +5,7 @@ import { type ReactNode, Suspense } from "react";
 import { PageSkeleton, Section, Title } from "@/components/blocks";
 import { Confirm, ConfirmButton } from "@/components/confirm";
 import { Timeline } from "@/components/timeline";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { VoteCard } from "@/components/vote-card";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
@@ -154,6 +154,20 @@ function Club() {
           </Section>
         )}
 
+        {member.isAdmin && !invite && (
+          // No code yet: INVITE_CODE unset or shorter than 16 characters
+          // (lib/invite.ts). Nothing to lose, so one step.
+          <Section id="club-invite" title={c.invite}>
+            <div className="flex flex-col items-start gap-3 pt-3">
+              <p className="text-muted-foreground">{c.noInviteLink}</p>
+              <form action={changeInviteLink}>
+                <Button type="submit" variant="outline">
+                  {c.createLink}
+                </Button>
+              </form>
+            </div>
+          </Section>
+        )}
         {invite && (
           <Section id="club-invite" title={c.invite}>
             <div className="flex flex-col gap-3 pt-3">

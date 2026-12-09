@@ -331,6 +331,8 @@ export const es = {
     invite: "Invitar",
     inviteLink: "Enlace de invitación",
     inviteHelp: "Cualquiera con este enlace puede entrar en el club.",
+    noInviteLink: "Ahora mismo no hay ningún enlace para entrar en el club.",
+    createLink: "Crear un enlace",
     copy: "Copiar",
     copied: "Copiado",
     share: "Compartir",

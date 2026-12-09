@@ -30,7 +30,7 @@ A shorter `INVITE_CODE` doesn't work as an invite: the join page says the link i
 
 `INVITE_CODE` is only the first code. The app replaces it with a new random one whenever an admin removes someone from the club (so they can't come back with the link they had), and when an admin chooses Change the link in Club → Invite. From then on the link shown there is the one that works, and `INVITE_CODE` no longer does. Members who already joined keep their sessions.
 
-> **Updating from a version before this one?** If your `INVITE_CODE` is shorter than 16 characters, new people can't join after the update. Set a longer one (and redeploy, or `docker compose up -d` on Docker), or open Club → Invite as an admin and choose Change the link.
+> **Updating from a version before this one?** If your `INVITE_CODE` is shorter than 16 characters, new people can't join after the update. Set a longer one (and redeploy, or `docker compose up -d` on Docker), or open Club → Invite as an admin and choose Create a link (it shows there while there is no valid code).
 
 ## Docker
 

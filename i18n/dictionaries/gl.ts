@@ -323,6 +323,8 @@ export const gl: Dictionary = {
     invite: "Invitar",
     inviteLink: "Ligazón de invitación",
     inviteHelp: "Calquera con esta ligazón pode entrar no club.",
+    noInviteLink: "Agora mesmo non hai ningunha ligazón para entrar no club.",
+    createLink: "Crear unha ligazón",
     copy: "Copiar",
     copied: "Copiado",
     share: "Compartir",

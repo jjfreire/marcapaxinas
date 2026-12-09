@@ -323,6 +323,8 @@ export const en: Dictionary = {
     invite: "Invite",
     inviteLink: "Invite link",
     inviteHelp: "Anyone with this link can join the club.",
+    noInviteLink: "Right now there's no link to join the club.",
+    createLink: "Create a link",
     copy: "Copy",
     copied: "Copied",
     share: "Share",
