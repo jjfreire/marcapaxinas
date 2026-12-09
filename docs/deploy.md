@@ -108,7 +108,7 @@ With the Turso CLI the same steps are `turso db create marcapaxinas --location f
 In Vercel, choose Add New… → Project and import the repository. Before the first deploy:
 
 - Project name: it becomes the address, `<name>.vercel.app`. If you rename the project later, the old address stops working.
-- Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `INVITE_CODE` and, recommended, `CRON_SECRET` (see Scheduled tasks below). Keeping them out of Preview means a build of another branch or a pull request never sees the club's database.
+- Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `INVITE_CODE` and, recommended, `CRON_SECRET` (see Scheduled tasks below). Keeping them out of Preview means a build of another branch or a pull request never sees the club's database. Later they're in Settings → Environment Variables; a change there takes effect with the next deployment (Deployments → ⋯ → Redeploy, or the next push).
 - Build settings: leave them as they are. The repository's `vercel-build` script builds the app and then runs the migrations against the database.
 
 Deploy, then go to Settings → Functions → Function Region, pick the region of your Turso database and redeploy once. The Turso region appears in the database URL: `aws-eu-west-1` is Ireland, which matches Vercel's Dublin (`dub1`), and `aws-eu-central-1` is Frankfurt (`fra1`).
@@ -122,7 +122,7 @@ Two settings worth checking once the project exists:
 
 Open `https://<name>.vercel.app/join/<INVITE_CODE>`. The first person to join names the club and becomes its admin. Everyone else joins with the same link.
 
-Deleting a book or a character relies on the database's foreign keys. They are expected to be on in Turso; `turso db shell marcapaxinas "PRAGMA foreign_keys"` should print `1`. The daily task checks too, and logs `PRAGMA foreign_keys is off` in Vercel's logs if not.
+Deleting a book or a character relies on the database's foreign keys. They are expected to be on in Turso; `turso db shell marcapaxinas "PRAGMA foreign_keys"` (or the same query in the database's SQL editor on the Turso website) should print `1`. The daily task checks too, and logs `PRAGMA foreign_keys is off` in Vercel's logs if not.
 
 ### Updating
 
@@ -130,11 +130,11 @@ Each push to the main branch deploys again and applies new migrations (`vercel-b
 
 ### Scheduled tasks
 
-`vercel.json` declares a daily cron that calls `/api/cron`. Vercel registers it on deploy. See Notifications below for the timing.
+`vercel.json` declares a daily cron that calls `/api/cron`. Vercel registers it on deploy; Settings → Cron Jobs shows it and can run it by hand. See Notifications below for the timing.
 
 `/api/cron` sends the day's reminders and moves votes to their next phase. Running it more often than needed does no harm (nothing is sent twice), but anyone who knows the address can call it. Two ways to run it:
 
-- **With `CRON_SECRET` (recommended).** Add a `CRON_SECRET` environment variable in Vercel with a long random value, for example the output of `openssl rand -hex 32`. Vercel sends it with its own cron calls by itself, so there's nothing else to set up. Any other call gets `401 Unauthorized`.
+- **With `CRON_SECRET` (recommended).** Add a `CRON_SECRET` environment variable in Vercel with a long random value, for example the output of `openssl rand -hex 32`. Vercel sends it with its own cron calls by itself (`Authorization: Bearer <CRON_SECRET>`) and the app reads the same variable to check it (`app/api/cron/route.ts`), so there's nothing else to set up and no need to keep a copy: if it's lost, set a new one. Any other call gets `401 Unauthorized`.
 - **Without it.** Anyone can call `/api/cron`, but it runs at most once every 5 minutes; calls in between answer without doing anything.
 
 Outside Vercel the address answers `404 Not Found`, unless you set `CRON_SECRET` to call it from a scheduler of your own (with the header `Authorization: Bearer <CRON_SECRET>`). Docker doesn't need it: the server runs the same checks by itself.
