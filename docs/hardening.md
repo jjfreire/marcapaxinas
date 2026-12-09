@@ -45,7 +45,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 - [x] **Service worker opens only same-origin URLs** (R2-08): another origin opens the home page.
 - [x] **Security headers** (R2-04): `frame-ancestors`/`X-Frame-Options`, `nosniff`, `Referrer-Policy`, no `X-Powered-By`. No nonce CSP (it would make every page dynamic). In `next.config.ts`, checked on a production build; `Referrer-Policy: same-origin`, since invite and login links carry their code in the path.
 - [ ] **Docker** (R2-03, R2-10, R2-11, R2-13): publish on `127.0.0.1:3000` behind the HTTPS proxy; `exec` so Node gets `SIGTERM`; log rotation; hot backup without `sqlite3` on the host and a restore procedure; base image pinned by digest, actions by SHA.
-- [ ] **Vercel migrates before building** (R2-12): document that a failed build leaves the database migrated, or reorder.
+- [x] **Vercel migrates before building** (R2-12): document that a failed build leaves the database migrated, or reorder. Reordered: `next build && node scripts/migrate.mjs` (a build against an empty database file passes and leaves it at 0 bytes, so the build reads nothing).
 - [ ] **Foreign keys** (R1-05): deletes rely on `ON DELETE CASCADE`; `PRAGMA foreign_keys` is on in local libSQL, unverified on Turso. Verify, and set it if needed. Done so far: the daily job logs loudly if it's off (`foreignKeysOn()` in `db/index.ts`), and `docs/deploy.md` says how to check. Still to do: run `PRAGMA foreign_keys` on a real Turso database (the libSQL client turns it back on after migrating, which suggests on is the default). A PRAGMA set per request couldn't fix it there: each request may get another connection.
 
 ## 4. Features (M7 slices, each with both reviews)

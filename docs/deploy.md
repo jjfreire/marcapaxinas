@@ -92,7 +92,7 @@ In Vercel, choose Add New… → Project and import the repository. Before the f
 
 - Project name: it becomes the address, `<name>.vercel.app`. If you rename the project later, the old address stops working.
 - Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN` and `INVITE_CODE`. Keeping them out of Preview means a build of another branch or a pull request never sees the club's database.
-- Build settings: leave them as they are. The repository's `vercel-build` script runs the migrations against the database and then builds the app.
+- Build settings: leave them as they are. The repository's `vercel-build` script builds the app and then runs the migrations against the database.
 
 Deploy, then go to Settings → Functions → Function Region, pick the region of your Turso database and redeploy once. The Turso region appears in the database URL: `aws-eu-west-1` is Ireland, which matches Vercel's Dublin (`dub1`), and `aws-eu-central-1` is Frankfurt (`fra1`).
 
@@ -109,7 +109,7 @@ Deleting a book or a character relies on the database's foreign keys. They are e
 
 ### Updating
 
-Each push to the main branch deploys again and applies new migrations (`vercel-build` runs `scripts/migrate.mjs` before `next build`). If you deploy a fork, use Sync fork on GitHub to bring in a new version.
+Each push to the main branch deploys again and applies new migrations (`vercel-build` runs `next build`, then `scripts/migrate.mjs`: the build never reads the database, so a build that fails leaves it as it was). The new deployment goes live once both are done. If you deploy a fork, use Sync fork on GitHub to bring in a new version.
 
 ### Scheduled tasks
 
