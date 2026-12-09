@@ -218,6 +218,7 @@ function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; 
       <p className={cn("text-sm", c.mine ? "font-bold text-stamp" : "text-muted-foreground")}>
         {c.by?.avatar && !c.mine && <span aria-hidden>{c.by.avatar} </span>}
         {by}
+        {c.edited && ` (${dict.discussion.edited})`}
       </p>
     </>
   );

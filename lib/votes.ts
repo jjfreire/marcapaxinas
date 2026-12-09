@@ -98,6 +98,8 @@ export type Candidate = {
   anonymous: boolean;
   mine: boolean;
   createdAt: Date;
+  // Its author fixed the title or author after suggesting it.
+  edited: boolean;
   // Null while the author is hidden (anonymous, before the vote closes).
   by: { id: string; name: string; avatar: string | null } | null;
   // Only once the vote has closed: the points and who stamped it.
@@ -117,6 +119,7 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
       reason: suggestions.reason,
       anonymous: suggestions.anonymous,
       createdAt: suggestions.createdAt,
+      editedAt: suggestions.editedAt,
       name: members.name,
       avatar: members.avatar,
     })
@@ -154,6 +157,7 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
       anonymous: r.anonymous,
       mine,
       createdAt: r.createdAt,
+      edited: r.editedAt !== null,
       by: !r.anonymous || revealed || mine ? { id: r.memberId, name: r.name, avatar: r.avatar } : null,
       points: revealed ? stampedBy.reduce((sum, s) => sum + s.points, 0) : null,
       stampedBy: stampedBy.map(({ name, avatar, points }) => ({ name, avatar, points })),

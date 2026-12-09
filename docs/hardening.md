@@ -15,7 +15,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 - [ ] **The other forms' error codes**: `AuthorControls` (edit and delete actions), and the book, club, vote, join, login and push forms still map codes by hand with a fallback; type their actions too.
 - [x] **Leaving a book doesn't reveal blind ratings for the leaver** (R1-03). If the only club reader left to rate leaves, the reveal happens at once and they see the scores without rating. Re-check the reveal on leaving only when the leaver had rated; otherwise the deadline or an admin reveals.
 - [x] **"Club is quiet" counts final reflections** (F02). `clubQuiet` in `lib/notify-due.ts` counts your own writing (kept) but not reflections.
-- [ ] **A suggestion shows "edited"** (R3-17): `suggestions.edited_at` is written and never read.
+- [x] **A suggestion shows "edited"** (R3-17): `suggestions.edited_at` is written and never read.
 - [ ] **Quotes store `page` only on chapter books**, like notes (R1-04).
 - [ ] **Docker first start** (R2-02). After `git clone`, `./data` doesn't exist; Docker creates it as root and the `node` user can't create the database. Create it in the image or document `mkdir data` (check it with a real `docker compose up`).
 

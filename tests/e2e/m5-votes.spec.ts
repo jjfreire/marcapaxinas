@@ -106,6 +106,8 @@ test("home shows the vote; everyone suggests one book, optionally without their 
   await candidate(carme, "Os Eoas").getByLabel("Título").fill("Os Eoas (edición completa)");
   await candidate(carme, "Os Eoas").getByRole("button", { name: "Guardar" }).click();
   await expect(carme.getByRole("heading", { name: "Os Eoas (edición completa)" })).toBeVisible();
+  // Everyone can tell it changed.
+  await expect(candidate(carme, "Os Eoas (edición completa)")).toContainText("(con cambios)");
 
   for (const [page, title] of [
     [dani, "Unha broma"],
