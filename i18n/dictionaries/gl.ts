@@ -325,6 +325,9 @@ export const gl: Dictionary = {
     copy: "Copiar",
     copied: "Copiado",
     share: "Compartir",
+    changeLink: "Cambiar a ligazón",
+    changeLinkWarning: "A ligazón actual deixará de funcionar e terás unha nova para compartir. Quen xa está no club segue dentro.",
+    changeLinkConfirm: "Si, cambiar a ligazón",
     administer: "Administrar",
     manageMembers: "Xestionar membros",
     backToClub: "Volver ao club",
@@ -340,7 +343,7 @@ export const gl: Dictionary = {
     remove: "Quitar do club",
     removeFor: "Quitar do club a {name}",
     removeWarning:
-      "{name} perderá o acceso desde todos os seus dispositivos. O que escribiu queda no club, co seu nome. Poderá volver coa ligazón de invitación, como alguén novo.",
+      "{name} perderá o acceso desde todos os seus dispositivos, e a ligazón de invitación cambiará para que non poida volver coa de antes. O que escribiu queda no club, co seu nome.",
     removeConfirm: "Si, quitar do club",
     removeConfirmFor: "Si, quitar do club a {name}",
     cancel: "Cancelar",

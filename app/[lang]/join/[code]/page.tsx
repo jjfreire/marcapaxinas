@@ -3,7 +3,8 @@ import { Suspense } from "react";
 
 import { Bare, PageSkeleton, Title } from "@/components/blocks";
 import { getDictionary, getLocale } from "@/i18n";
-import { getCurrentMember, isValidInviteCode } from "@/lib/auth";
+import { getCurrentMember } from "@/lib/auth";
+import { isValidInviteCode } from "@/lib/invite";
 import { countMembers } from "@/lib/data";
 
 import { JoinForm } from "./join-form";
@@ -25,7 +26,7 @@ async function Join({ params }: Pick<PageProps<"/[lang]/join/[code]">, "params">
   ]);
   if (member) redirect(`/${locale}`);
 
-  if (!isValidInviteCode(code)) {
+  if (!(await isValidInviteCode(code))) {
     return (
       <Bare>
         <Title>{dict.join.title}</Title>

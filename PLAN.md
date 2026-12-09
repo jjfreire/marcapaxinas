@@ -118,7 +118,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [x] When moving my progress forward unlocks something, a short notice says what and where ("You unlocked 4 notes and 1 quote in ch. 3–5"), with a link to it.
 
 ### M7: Hardening (from the architecture review, 2026-12-09)
-- [ ] The invite code lives in the database and rotates: on every removal, and on demand from "Change the link" next to Copy and Share (a neutral `Confirm`). `INVITE_CODE` only seeds it and stops working once rotated; codes are random, 16+ characters, and an `INVITE_CODE` shorter than 16 doesn't work as an invite.
+- [x] The invite code lives in the database and rotates: on every removal, and on demand from "Change the link" next to Copy and Share (a neutral `Confirm`). `INVITE_CODE` only seeds it and stops working once rotated; codes are random, 16+ characters, and an `INVITE_CODE` shorter than 16 doesn't work as an invite.
 - [x] Member names are unique among active members (case and accents ignored), on joining and on renaming. There is no renaming yet, so joining is the only place: `memberNameKey` (`lib/names.ts`) inside the join transaction.
 - [ ] Former members listed in Club → Manage → Members, with "Delete for good" (red `Confirm`): the name becomes "Former member" and the avatar goes; their texts, and others' mentions of them, stay.
 - [x] A branded error page (`app/[lang]/error.tsx`) in three languages, with "Try again" and "Back home".
@@ -162,7 +162,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - Milestone order: the shelf (M3), then ship it (M4) so the club uses it in January, then votes (M5), then the meetup (M6). (2026-11-25)
 - Repo layout stays as it is: the root holds what each tool expects there; no move to `src/`. (2026-11-25)
 - Editing a book's length: the minimum (highest position used by live notes, replies, characters, takes, quotes or anyone's progress) is shown as a number only when it is within the editor's own progress; otherwise the error just says the book has been read or discussed past that point. Known limit: a manager can still find the highest used position by trying lengths (never what is there); removing it would mean dropping the floor and orphaning positions. (2026-11-25, after the M3 spoiler review)
-- Member management stays minimal: admins can promote another member to admin and remove a member; rotating the invite means changing `INVITE_CODE`. (2026-11-25)
+- Member management stays minimal: admins can promote another member to admin and remove a member; rotating the invite means changing `INVITE_CODE`. (2026-11-25; the invite now rotates in the app, see M7 and 2026-12-09)
 - Removing a member keeps everything they wrote, under their name: they lose access (sessions and login links go), and they leave the Club screen, progress boards, timelines and "who picked it" choices. Conversations never break. Admins can make another member admin and turn an admin back into a member, as long as one admin remains. Anyone can leave the club from "Me", after confirming; if the last admin leaves, a random remaining member becomes admin; the only member can't leave. (2026-11-26)
 - Our club deploys to a free `*.vercel.app` address (the maintainer will be walked through setting it up). The PWA icon is a stamp-red bookmark ribbon on paper. (2026-11-26)
 - Deploy accounts (Vercel, Turso) in the maintainer's name. The domain is decided later; ideally no extra cost. (2026-11-25)

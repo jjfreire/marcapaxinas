@@ -7,7 +7,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { club, members } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import { getCurrentMember, isValidInviteCode, startSession } from "@/lib/auth";
+import { getCurrentMember, startSession } from "@/lib/auth";
+import { isValidInviteCode } from "@/lib/invite";
 import { avatars } from "@/lib/avatars";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 import { isTimeZone } from "@/lib/zoned";
@@ -32,7 +33,7 @@ export async function join(_prev: FormState<JoinError>, formData: FormData): Pro
   const { lang, code, name, avatar, clubName } = parsed.data;
   const timeZone = parsed.data.timeZone && isTimeZone(parsed.data.timeZone) ? parsed.data.timeZone : undefined;
 
-  if (!isValidInviteCode(code)) return { error: "invalidInvite" };
+  if (!(await isValidInviteCode(code))) return { error: "invalidInvite" };
   if (await getCurrentMember()) redirect(`/${lang}`);
 
   // The first member creates the club and becomes its admin.

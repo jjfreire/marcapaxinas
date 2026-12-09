@@ -74,6 +74,10 @@ export const club = sqliteTable(
     vapidPublicKey: text("vapid_public_key"),
     vapidPrivateKey: text("vapid_private_key"),
     pushSubject: text("push_subject"),
+    // The invite link's code once it has changed (M7, decided 2026-12-09):
+    // on every removal and on an admin's demand. Until then, INVITE_CODE.
+    // Stored as is: admins see and copy the link (lib/invite.ts).
+    inviteCode: text("invite_code"),
     createdAt: createdAt(),
   },
   (t) => [check("club_single_row", sql`${t.id} = 1`)],

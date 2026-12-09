@@ -4,6 +4,7 @@ import { and, eq, isNull, ne, sql } from "drizzle-orm";
 
 import { db, type Tx } from "@/db";
 import { loginLinks, members, sessions } from "@/db/schema";
+import { rotateInviteCode } from "@/lib/invite";
 
 // Member management (decided 2026-11-26). Removing a member is soft: the
 // row stays with `removedAt` set, so everything they wrote keeps their
@@ -63,6 +64,8 @@ export async function removeMember(actorId: string, targetId: string): Promise<b
       const [target] = await tx.select({ id: members.id }).from(members).where(and(eq(members.id, targetId), active));
       if (!target) return false;
       await softRemove(tx, targetId);
+      // So they can't come back with the link they had.
+      await rotateInviteCode(tx);
       if ((await activeAdmins(tx)) === 0) throw new Refused();
       return true;
     })

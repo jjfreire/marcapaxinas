@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import { and, eq, gt, isNotNull, isNull, lt, or } from "drizzle-orm";
 import { cookies } from "next/headers";
@@ -18,16 +18,6 @@ export type Member = typeof members.$inferSelect;
 export const newToken = () => randomBytes(32).toString("base64url");
 export const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
-
-export function isValidInviteCode(code: string): boolean {
-  const expected = process.env.INVITE_CODE;
-  if (!expected) return false;
-  // Hash both sides so the comparison is constant-time whatever the length.
-  return timingSafeEqual(
-    createHash("sha256").update(code).digest(),
-    createHash("sha256").update(expected).digest(),
-  );
-}
 
 const cookieOptions = {
   httpOnly: true,

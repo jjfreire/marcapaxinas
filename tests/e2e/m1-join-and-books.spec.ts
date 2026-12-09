@@ -3,9 +3,11 @@
 
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
+import { E2E_INVITE_CODE } from "./server-env";
+
 test.describe.configure({ mode: "serial" });
 
-const INVITE = "/es/join/test-invite";
+const INVITE = `/es/join/${E2E_INVITE_CODE}`;
 
 async function joinAs(browser: Browser, name: string, avatarIndex = 0): Promise<Page> {
   const page = await (await browser.newContext()).newPage();

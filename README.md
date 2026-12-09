@@ -50,7 +50,7 @@ You need a place to run it and an address with HTTPS, because phones only allow 
 [docs/deploy.md](docs/deploy.md) walks through both, including backups and updates. With Docker, the short version is:
 
 ```sh
-cp .env.example .env   # write an invite code in INVITE_CODE
+cp .env.example .env   # write an invite code (16+ characters) in INVITE_CODE
 docker compose up -d
 ```
 

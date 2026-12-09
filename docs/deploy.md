@@ -20,13 +20,17 @@ You need HTTPS in both setups. The session cookie is marked `Secure`, so over pl
 
 ## The invite code
 
-Anyone who has the link `https://<your address>/join/<INVITE_CODE>` can join the club, so use a long random code:
+Anyone who has the link `https://<your address>/join/<INVITE_CODE>` can join the club, so use a long random code, **at least 16 characters**:
 
 ```sh
 openssl rand -hex 16
 ```
 
-To stop new people from joining, change the code and redeploy. On Docker, edit `.env` and run `docker compose up -d` again. Members who already joined keep their sessions.
+A shorter `INVITE_CODE` doesn't work as an invite: the join page says the link isn't valid.
+
+`INVITE_CODE` is only the first code. The app replaces it with a new random one whenever an admin removes someone from the club (so they can't come back with the link they had), and when an admin chooses Change the link in Club → Invite. From then on the link shown there is the one that works, and `INVITE_CODE` no longer does. Members who already joined keep their sessions.
+
+> **Updating from a version before this one?** If your `INVITE_CODE` is shorter than 16 characters, new people can't join after the update. Set a longer one (and redeploy, or `docker compose up -d` on Docker), or open Club → Invite as an admin and choose Change the link.
 
 ## Docker
 

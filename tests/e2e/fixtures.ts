@@ -8,7 +8,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@libsql/client";
 import type { Browser, Page } from "@playwright/test";
 
-import { E2E_CRON_SECRET } from "./cron-secret";
+import { E2E_CRON_SECRET, E2E_INVITE_CODE } from "./server-env";
 
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 // The server writes to the same file; wait for its lock instead of
@@ -117,6 +117,12 @@ export async function newNote(bookId: string, memberId: string, position: number
     args: [id, bookId, memberId, position, body, secondsAgo],
   });
   return id;
+}
+
+// The join link in force: the seed until a removal or "Change the link".
+export async function invitePath(lang = "es"): Promise<string> {
+  const { rows } = await db.execute("SELECT invite_code FROM club WHERE id = 1");
+  return `/${lang}/join/${rows[0]?.invite_code ?? E2E_INVITE_CODE}`;
 }
 
 // What Vercel's daily cron does: one pass of the clock (lib/notify-due.ts).

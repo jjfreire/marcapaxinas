@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-import { E2E_CRON_SECRET } from "./tests/e2e/cron-secret";
+import { E2E_CRON_SECRET, E2E_INVITE_CODE } from "./tests/e2e/server-env";
 
 // E2E_PORT lets several worktrees run the suite at once.
 const PORT = Number(process.env.E2E_PORT ?? 3100);
@@ -35,7 +35,7 @@ export default defineConfig({
     // runs on every call that carries it (fixtures.ts, runCron).
     env: {
       DATABASE_URL: "file:./data/e2e.db",
-      INVITE_CODE: "test-invite",
+      INVITE_CODE: E2E_INVITE_CODE,
       NODE_TLS_REJECT_UNAUTHORIZED: "0",
       PUSH_TEST_HOSTS: "localhost",
       CRON_SECRET: E2E_CRON_SECRET,

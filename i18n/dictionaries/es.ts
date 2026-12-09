@@ -332,6 +332,9 @@ export const es = {
     copy: "Copiar",
     copied: "Copiado",
     share: "Compartir",
+    changeLink: "Cambiar el enlace",
+    changeLinkWarning: "El enlace actual dejará de funcionar y tendrás uno nuevo para compartir. Quien ya está en el club sigue dentro.",
+    changeLinkConfirm: "Sí, cambiar el enlace",
     administer: "Administrar",
     manageMembers: "Gestionar miembros",
     backToClub: "Volver al club",
@@ -347,7 +350,7 @@ export const es = {
     remove: "Quitar del club",
     removeFor: "Quitar del club a {name}",
     removeWarning:
-      "{name} perderá el acceso desde todos sus dispositivos. Lo que ha escrito se queda en el club, con su nombre. Podrá volver con el enlace de invitación, como alguien nuevo.",
+      "{name} perderá el acceso desde todos sus dispositivos, y el enlace de invitación cambiará para que no pueda volver con el de antes. Lo que ha escrito se queda en el club, con su nombre.",
     removeConfirm: "Sí, quitar del club",
     removeConfirmFor: "Sí, quitar del club a {name}",
     cancel: "Cancelar",

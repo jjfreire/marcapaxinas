@@ -50,7 +50,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 
 ## 4. Features (M7 slices, each with both reviews)
 
-- [ ] **Rotating invite code** (R1-01, R2-05): see M7.
+- [x] **Rotating invite code** (R1-01, R2-05): see M7. `club.invite_code` (migration 0013), `lib/invite.ts`; rotated in `removeMember`'s transaction (not when someone leaves on their own) and by `changeInviteLink`. deploy.md warns about a short `INVITE_CODE` on update. `tests/e2e/m7-invite.spec.ts`; specs that join after a removal use `invitePath()`.
 - [x] **Unique member names** (R2-06): see M7. Checked in the join transaction against active members (writes take turns, so no schema change); `tests/e2e/m7-names.spec.ts`.
 - [ ] **Former members and "Delete for good"** (R2-14): see M7.
 - [x] **Error page** (F11): see M7. `app/[lang]/error.tsx` gets its words from the `[lang]` layout through `ErrorCopyProvider` (it must be a Client Component); `Bare` moved to `components/blocks.tsx` so it can render there. `tests/e2e/m7-errors.spec.ts` breaks the club's time zone to make Home throw.

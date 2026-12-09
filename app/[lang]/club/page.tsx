@@ -3,6 +3,7 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
 import { PageSkeleton, Section, Title } from "@/components/blocks";
+import { Confirm, ConfirmButton } from "@/components/confirm";
 import { Timeline } from "@/components/timeline";
 import { buttonVariants } from "@/components/ui/button";
 import { VoteCard } from "@/components/vote-card";
@@ -12,12 +13,14 @@ import type { Member } from "@/lib/auth";
 import { canAddBooks } from "@/lib/books";
 import { renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, plural } from "@/lib/format";
+import { currentInviteCode } from "@/lib/invite";
 import { requestOrigin } from "@/lib/origin";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
 import { listLiveVotes, listPastVotes, MIN_VOTE_MEMBERS } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
 
+import { changeInviteLink } from "./actions";
 import { InviteLink } from "./invite-link";
 import { MemberSeal, RoleMarks } from "./parts";
 
@@ -158,7 +161,14 @@ function Club() {
                 url={invite}
                 clubName={club.name}
                 copy={{ inviteLink: c.inviteLink, copy: c.copy, copied: c.copied, share: c.share }}
-              />
+              >
+                {/* After Copy and Share: neutral, it removes nobody. */}
+                <Confirm tone="neutral" trigger={c.changeLink} warning={c.changeLinkWarning} cancel={c.cancel} className="open:w-full">
+                  <form action={changeInviteLink}>
+                    <ConfirmButton tone="neutral">{c.changeLinkConfirm}</ConfirmButton>
+                  </form>
+                </Confirm>
+              </InviteLink>
               <p className="text-sm text-muted-foreground">{c.inviteHelp}</p>
             </div>
           </Section>
@@ -227,7 +237,7 @@ function RowLink({ href, children }: { href: string; children: ReactNode }) {
 // else), on the origin this request came in on; without one, just the
 // path.
 async function inviteUrl(locale: Locale) {
-  const code = process.env.INVITE_CODE;
+  const code = await currentInviteCode();
   if (!code) return null;
   return `${(await requestOrigin()) ?? ""}/${locale}/join/${encodeURIComponent(code)}`;
 }

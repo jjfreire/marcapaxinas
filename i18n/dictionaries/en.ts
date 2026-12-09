@@ -325,6 +325,9 @@ export const en: Dictionary = {
     copy: "Copy",
     copied: "Copied",
     share: "Share",
+    changeLink: "Change the link",
+    changeLinkWarning: "The current link will stop working, and you'll get a new one to share. Everyone already in the club stays in.",
+    changeLinkConfirm: "Yes, change the link",
     administer: "Manage",
     manageMembers: "Manage members",
     backToClub: "Back to the club",
@@ -340,7 +343,7 @@ export const en: Dictionary = {
     remove: "Remove from the club",
     removeFor: "Remove from the club: {name}",
     removeWarning:
-      "{name} will lose access on all their devices. What they wrote stays in the club, under their name. They can come back through the invite link, as someone new.",
+      "{name} will lose access on all their devices, and the invite link will change so they can't come back with the old one. What they wrote stays in the club, under their name.",
     removeConfirm: "Yes, remove from the club",
     removeConfirmFor: "Yes, remove from the club: {name}",
     cancel: "Cancel",

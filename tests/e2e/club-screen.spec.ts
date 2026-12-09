@@ -23,6 +23,7 @@ import {
   purge,
   setProgress,
 } from "./fixtures";
+import { E2E_INVITE_CODE } from "./server-env";
 
 test.describe.configure({ mode: "serial" });
 
@@ -134,9 +135,9 @@ test("only admins get the invite link and the admin rows; the code never reaches
   await expect(section(brais, "Miembros")).toBeVisible();
   await expect(section(brais, "Invitar")).toHaveCount(0);
   await expect(section(brais, "Administrar")).toHaveCount(0);
-  expect(await brais.content()).not.toContain("test-invite");
+  expect(await brais.content()).not.toContain(E2E_INVITE_CODE);
   const html = await (await brais.request.get("/es/club")).text();
-  expect(html).not.toContain("test-invite");
+  expect(html).not.toContain(E2E_INVITE_CODE);
 
   await brais.goto("/es/club/members");
   await expect(brais.getByText("Solo quien administra el club puede hacer esto.")).toBeVisible();
@@ -150,7 +151,7 @@ test("only admins get the invite link and the admin rows; the code never reaches
   await expect(members.getByRole("button")).toHaveCount(0);
 
   const invite = section(uxia, "Invitar");
-  await expect(invite.getByLabel("Enlace de invitación")).toHaveValue(`${BASE_URL}/es/join/test-invite`);
+  await expect(invite.getByLabel("Enlace de invitación")).toHaveValue(`${BASE_URL}/es/join/${E2E_INVITE_CODE}`);
   await expect(invite.getByText("Cualquiera con este enlace puede entrar en el club.")).toBeVisible();
   await invite.getByRole("button", { name: "Copiar" }).click();
   await expect(invite.getByRole("button", { name: "Copiado" })).toBeVisible();

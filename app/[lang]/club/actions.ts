@@ -3,7 +3,9 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 
+import { db } from "@/db";
 import { requireAdmin } from "@/lib/admin";
+import { rotateInviteCode } from "@/lib/invite";
 import { removeMember, setAdmin } from "@/lib/members";
 
 import { recheckReveals } from "@/lib/rating-reveal";
@@ -31,5 +33,12 @@ export async function removeFromClub(formData: FormData) {
     // Their scores may have been the only ones missing.
     await recheckReveals({ memberId: parsed.data.memberId });
   }
+  refresh();
+}
+
+// "Change the link" (decided 2026-12-09): a new invite code; the old link
+// stops working, and nobody already in the club is affected.
+export async function changeInviteLink() {
+  if (await requireAdmin()) await rotateInviteCode(db);
   refresh();
 }

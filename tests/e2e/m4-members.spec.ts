@@ -129,8 +129,8 @@ test("removing a member logs them out and hides them, but keeps what they wrote"
 
   await ana.getByLabel("Quitar del club a Carlos", { exact: true }).click();
   await expect(
-    ana.getByText("Carlos perderá el acceso desde todos sus dispositivos.", { exact: false }),
-  ).toContainText("Podrá volver con el enlace de invitación, como alguien nuevo.");
+    ana.getByText("Carlos perderá el acceso desde todos sus dispositivos", { exact: false }),
+  ).toContainText("el enlace de invitación cambiará para que no pueda volver con el de antes.");
   await confirm.click();
   await expect(row(ana, "Carlos")).toHaveCount(0);
   await expect(row(ana, "Bea")).toBeVisible();
