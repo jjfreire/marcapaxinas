@@ -14,6 +14,7 @@ import {
   notifications,
   progress,
   quotes,
+  reflections,
   stamps,
   suggestions,
 } from "@/db/schema";
@@ -165,7 +166,9 @@ async function dailyReminders(now: Date, zone: string, today: string) {
   // A week with nothing new in this month's book (added over a week ago),
   // for each reader by what they can see: something written past their
   // progress doesn't count, or its absence from this notice would hint
-  // at it.
+  // at it. What they wrote themselves counts (if you wrote, the club
+  // isn't quiet), and so do final reflections, only for readers at the
+  // end, who can read them (2026-12-09).
   const since = new Date(now.getTime() - 7 * DAY);
   // In seconds, as the columns store it: a Date in raw SQL binds as
   // milliseconds, which no created_at ever passes, so every week looked
@@ -191,7 +194,9 @@ async function dailyReminders(now: Date, zone: string, today: string) {
             WHERE ${characters.bookId} = ${book.id} AND ${characters.position} <= ${upTo}
             AND ${characterTakes.position} <= ${upTo} AND ${characterTakes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${quotes} WHERE ${quotes.bookId} = ${book.id}
-            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${sinceS}) AS n`);
+            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${sinceS}) +
+          (SELECT count(*) FROM ${reflections} WHERE ${reflections.bookId} = ${book.id}
+            AND ${upTo} >= ${book.length} AND ${reflections.createdAt} > ${sinceS}) AS n`);
       if (Number(recent?.n ?? 0) > 0) continue;
       await notify([reader.id], {
         kind: "clubQuiet",
