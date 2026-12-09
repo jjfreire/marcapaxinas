@@ -12,6 +12,8 @@ export const es = {
     required: "Obligatorio.",
     tooLong: "Demasiado largo.",
     invalid: "No es válido.",
+    // A member deleted for good, wherever their name was (lib/names.ts).
+    formerMember: "Antiguo miembro",
   },
   nav: {
     kicker: "Club de lectura",
@@ -353,6 +355,14 @@ export const es = {
       "{name} perderá el acceso desde todos sus dispositivos, y el enlace de invitación cambiará para que no pueda volver con el de antes. Lo que ha escrito se queda en el club, con su nombre.",
     removeConfirm: "Sí, quitar del club",
     removeConfirmFor: "Sí, quitar del club a {name}",
+    formerMembers: "Antiguos miembros",
+    formerMembersHelp: "Ya no están en el club. Lo que escribieron sigue con su nombre hasta que lo borres de verdad.",
+    forget: "Borrar de verdad",
+    forgetFor: "Borrar de verdad a {name}",
+    forgetWarning:
+      "Lo que escribió {name} se queda, pero firmado como «Antiguo miembro», sin nombre ni avatar. No se puede deshacer.",
+    forgetConfirm: "Sí, borrar de verdad",
+    forgetConfirmFor: "Sí, borrar de verdad a {name}",
     cancel: "Cancelar",
   },
   shelf: {

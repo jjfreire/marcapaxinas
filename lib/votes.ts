@@ -111,7 +111,7 @@ export type Candidate = {
   by: { id: string; name: string; avatar: string | null } | null;
   // Only once the vote has closed: the points and who stamped it.
   points: number | null;
-  stampedBy: { name: string; avatar: string | null; points: number }[];
+  stampedBy: { memberId: string; name: string; avatar: string | null; points: number }[];
 };
 
 // Everything the vote's page shows to `viewerId`, already filtered.
@@ -167,7 +167,7 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
       edited: r.editedAt !== null,
       by: !r.anonymous || revealed || mine ? { id: r.memberId, name: r.name, avatar: r.avatar } : null,
       points: revealed ? stampedBy.reduce((sum, s) => sum + s.points, 0) : null,
-      stampedBy: stampedBy.map(({ name, avatar, points }) => ({ name, avatar, points })),
+      stampedBy: stampedBy.map(({ memberId, name, avatar, points }) => ({ memberId, name, avatar, points })),
     };
   });
 

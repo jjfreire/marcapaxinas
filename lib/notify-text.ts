@@ -5,6 +5,7 @@
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { formatDeadline, formatMeeting, formatMonthInText } from "@/lib/format";
+import { shownName } from "@/lib/names";
 
 import type { notificationKinds } from "@/db/schema";
 
@@ -33,7 +34,7 @@ export function notificationText(
     case "bookNews":
       return fmt(count === 1 ? n.bookNews.one : n.bookNews.other, { title, count });
     case "reply":
-      return fmt(n.reply, { name: str("name"), title });
+      return fmt(n.reply, { name: shownName(str("name"), dict.common.formerMember), title });
     case "voteOpened":
       return fmt(n.voteOpened, { month: month(), date: until() });
     case "votingStarted":

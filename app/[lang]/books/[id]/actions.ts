@@ -76,7 +76,8 @@ export async function createNote(_prev: FormState<CreateNoteError>, formData: Fo
       if (!canSee) return;
       replied = await notify([author], {
         kind: "reply",
-        params: { name: reader.member.name, title: reader.book.title },
+        // `by` finds it again if the replier is deleted for good.
+        params: { name: reader.member.name, by: reader.member.id, title: reader.book.title },
         // Straight to the thread, also past the first page of notes:
         // only ids, never what was written.
         href: `/books/${bookId}/notes/${min}?note=${parentId}`,

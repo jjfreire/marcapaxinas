@@ -17,6 +17,7 @@ import { canAddBooks } from "@/lib/books";
 import { idHash } from "@/lib/cloth";
 import { currentMonth, renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, formatScore, plural } from "@/lib/format";
+import { shownName } from "@/lib/names";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
 import { monthsToCome } from "@/lib/shelf-ghosts";
@@ -317,7 +318,7 @@ function BookCard({
               <blockquote className="border-l-2 border-primary pl-4 font-serif leading-relaxed">
                 <RichText text={q.text} />
               </blockquote>
-              <figcaption className="pl-4 text-sm text-muted-foreground">{q.author}</figcaption>
+              <figcaption className="pl-4 text-sm text-muted-foreground">{shownName(q.author, dict.common.formerMember)}</figcaption>
             </figure>
           ))}
           {card.visibleQuotes > card.quotes.length && (

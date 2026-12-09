@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 
-import { PageSkeleton, Title } from "@/components/blocks";
+import { PageSkeleton, Section, Title } from "@/components/blocks";
 import { Confirm, ConfirmButton } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { listMembers } from "@/lib/data";
+import { listFormerMembers } from "@/lib/members";
 import { memberPage } from "@/lib/page";
 
-import { changeRole, removeFromClub } from "../actions";
+import { changeRole, forgetFormerMember, removeFromClub } from "../actions";
 import { MemberSeal, RoleMarks } from "../parts";
 
 export default function MembersPage() {
@@ -25,12 +26,13 @@ export default function MembersPage() {
 // role, confirmed too since only another admin can give it back, and only
 // while another admin remains; leaving is in "Me". Every control names the
 // member for screen readers. The server re-checks all of it
-// (club/actions.ts, lib/members.ts).
+// (club/actions.ts, lib/members.ts). Below, whoever was removed or left,
+// each with "Delete for good" (decided 2026-12-09).
 function ManageMembers() {
   return memberPage(
     async ({ member, dict, locale }) => {
       const c = dict.clubPage;
-      const people = await listMembers(locale);
+      const [people, former] = await Promise.all([listMembers(locale), listFormerMembers(locale)]);
       const admins = people.filter((m) => m.isAdmin).length;
       const listed = [...people.filter((p) => p.id === member.id), ...people.filter((p) => p.id !== member.id)];
       return (
@@ -50,6 +52,22 @@ function ManageMembers() {
               </li>
             ))}
           </ul>
+          {former.length > 0 && (
+            <Section id="former-members" title={c.formerMembers}>
+              <p className="mt-2 text-muted-foreground">{c.formerMembersHelp}</p>
+              <ul>
+                {former.map((m) => (
+                  <li key={m.id} className="flex flex-col gap-3 border-b border-rule py-3">
+                    <p className="flex min-h-10 items-center gap-3">
+                      <MemberSeal member={m} />
+                      <span className="min-w-0 font-semibold break-words">{m.name}</span>
+                    </p>
+                    <ForgetControl target={m} dict={c} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
         </>
       );
     },
@@ -113,5 +131,27 @@ function AdminControls({ target, self, dict }: { target: Member; self: boolean; 
         </Confirm>
       )}
     </div>
+  );
+}
+
+// Red: the name can't be brought back.
+function ForgetControl({ target, dict }: { target: { id: string; name: string }; dict: Dictionary["clubPage"] }) {
+  const name = { name: target.name };
+  return (
+    <Confirm
+      tone="danger"
+      trigger={dict.forget}
+      triggerLabel={fmt(dict.forgetFor, name)}
+      warning={fmt(dict.forgetWarning, name)}
+      cancel={dict.cancel}
+      className="open:w-full"
+    >
+      <form action={forgetFormerMember}>
+        <input type="hidden" name="memberId" value={target.id} />
+        <ConfirmButton tone="danger" label={fmt(dict.forgetConfirmFor, name)}>
+          {dict.forgetConfirm}
+        </ConfirmButton>
+      </form>
+    </Confirm>
   );
 }

@@ -95,7 +95,8 @@ export const members = sqliteTable("members", {
   // Set when an admin removes them or they leave (decided 2026-11-26). The
   // row stays, so what they wrote keeps their name; they lose access and
   // drop out of every list of members and readers. Never delete a member
-  // row: notes, takes, quotes and progress cascade with it.
+  // row: notes, takes, quotes and progress cascade with it. "Delete for
+  // good" (2026-12-09) empties the name and avatar instead (lib/names.ts).
   removedAt: timestamp("removed_at"),
 });
 

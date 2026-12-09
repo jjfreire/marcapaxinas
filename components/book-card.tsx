@@ -4,6 +4,7 @@ import { Kicker } from "@/components/blocks";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { formatMonth, plural } from "@/lib/format";
+import { shownName } from "@/lib/names";
 
 // A book's checkout card (DESIGN.md), on Home and on a pulled-out spine
 // in Books: a 1px edge and a stacked-cards edge under it, as if more
@@ -33,7 +34,9 @@ export function BookCardHeader({
       {strip}
       <p className="flex flex-wrap justify-between gap-x-4">
         <Kicker>{formatMonth(locale, book.month)}</Kicker>
-        {pickerName && <Kicker>{fmt(dict.home.pickedBy, { name: pickerName })}</Kicker>}
+        {pickerName !== null && (
+          <Kicker>{fmt(dict.home.pickedBy, { name: shownName(pickerName, dict.common.formerMember) })}</Kicker>
+        )}
       </p>
       <h3 id={titleId} className="font-serif text-2xl leading-tight font-bold">
         {book.title}

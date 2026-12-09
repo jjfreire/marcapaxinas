@@ -11,6 +11,7 @@ export const en: Dictionary = {
     required: "Required.",
     tooLong: "Too long.",
     invalid: "Not valid.",
+    formerMember: "Former member",
   },
   nav: {
     kicker: "Book club",
@@ -346,6 +347,14 @@ export const en: Dictionary = {
       "{name} will lose access on all their devices, and the invite link will change so they can't come back with the old one. What they wrote stays in the club, under their name.",
     removeConfirm: "Yes, remove from the club",
     removeConfirmFor: "Yes, remove from the club: {name}",
+    formerMembers: "Former members",
+    formerMembersHelp: "No longer in the club. What they wrote keeps their name until you delete them for good.",
+    forget: "Delete for good",
+    forgetFor: "Delete {name} for good",
+    forgetWarning:
+      "What {name} wrote stays, but signed “Former member”, with no name or avatar. This can't be undone.",
+    forgetConfirm: "Yes, delete for good",
+    forgetConfirmFor: "Yes, delete {name} for good",
     cancel: "Cancel",
   },
   shelf: {

@@ -11,6 +11,7 @@ export const gl: Dictionary = {
     required: "Obrigatorio.",
     tooLong: "Demasiado longo.",
     invalid: "Non é válido.",
+    formerMember: "Antigo membro",
   },
   nav: {
     kicker: "Club de lectura",
@@ -346,6 +347,14 @@ export const gl: Dictionary = {
       "{name} perderá o acceso desde todos os seus dispositivos, e a ligazón de invitación cambiará para que non poida volver coa de antes. O que escribiu queda no club, co seu nome.",
     removeConfirm: "Si, quitar do club",
     removeConfirmFor: "Si, quitar do club a {name}",
+    formerMembers: "Antigos membros",
+    formerMembersHelp: "Xa non están no club. O que escribiron segue co seu nome ata que o borres de verdade.",
+    forget: "Borrar de verdade",
+    forgetFor: "Borrar de verdade a {name}",
+    forgetWarning:
+      "O que escribiu {name} queda, pero asinado como «Antigo membro», sen nome nin avatar. Non se pode desfacer.",
+    forgetConfirm: "Si, borrar de verdade",
+    forgetConfirmFor: "Si, borrar de verdade a {name}",
     cancel: "Cancelar",
   },
   shelf: {

@@ -8,6 +8,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
 import { byName, formatDayMonth, formatScore, formatWeekday, plural } from "@/lib/format";
+import { shownName } from "@/lib/names";
 import { ratingSummaries } from "@/lib/ratings";
 
 import { ScrollToHash } from "@/components/focus";
@@ -68,8 +69,8 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
               {plural(r.later, summary.later.count, { score: formatScore(locale, summary.later.average) })}
             </p>
           )}
-          <Who title={r.whoClub} rows={state.club} locale={locale} />
-          <Who title={r.whoLater} rows={state.later} locale={locale} />
+          <Who title={r.whoClub} rows={state.club} former={dict.common.formerMember} locale={locale} />
+          <Who title={r.whoLater} rows={state.later} former={dict.common.formerMember} locale={locale} />
         </>
       )}
       <Mine state={state} dict={dict} />
@@ -140,13 +141,13 @@ function Mine({ state, dict }: { state: RatingState; dict: Dictionary }) {
 
 // After the reveal, who gave what (like a vote's stamps): ruled lines,
 // your own name in stamp.
-function Who({ title, rows, locale }: { title: string; rows: RatingRow[]; locale: Locale }) {
+function Who({ title, rows, former, locale }: { title: string; rows: RatingRow[]; former: string; locale: Locale }) {
   if (rows.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{title}</h3>
       <ul className="border-y border-rule">
-        {[...rows].sort(byName(locale)).map((row) => (
+        {rows.map((row) => ({ ...row, name: shownName(row.name, former) })).sort(byName(locale)).map((row) => (
           <li key={row.id} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 last:border-b-0">
             <span className={cn(row.mine && "font-bold text-stamp")}>
               {row.avatar && <span aria-hidden>{row.avatar} </span>}

@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Author } from "@/lib/discussion";
+import { shownName } from "@/lib/names";
 import { type AnchorUnit, formatPosition, type Plural, plural } from "@/lib/format";
 import { fieldLimits } from "@/lib/limits";
 
@@ -134,7 +135,7 @@ export function Byline({
   return (
     <p id={id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
       <span className="font-bold text-foreground">
-        {author.avatar} {author.name}
+        {author.avatar} {shownName(author.name, dict.common.formerMember)}
       </span>
       {/* Commas, not "·": DESIGN.md. */}
       <span>

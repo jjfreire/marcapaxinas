@@ -17,6 +17,7 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { type Club, renderNow } from "@/lib/data";
 import { formatDeadline, formatMonthInText, plural } from "@/lib/format";
+import { shownName } from "@/lib/names";
 import { memberPage } from "@/lib/page";
 import { withinEditWindow } from "@/lib/discussion";
 import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
@@ -163,10 +164,10 @@ function Results(ctx: Ctx) {
               {c.stampedBy.length > 0 && (
                 <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
                   {c.stampedBy.map((s) => (
-                    <li key={`${s.name}-${s.points}`} className="inline-flex items-center gap-1">
+                    <li key={s.memberId} className="inline-flex items-center gap-1">
                       {s.avatar && <span aria-hidden>{s.avatar}</span>}
                       <span>
-                        {s.name} ({plural(v.points, s.points)})
+                        {shownName(s.name, dict.common.formerMember)} ({plural(v.points, s.points)})
                       </span>
                     </li>
                   ))}
@@ -205,7 +206,7 @@ function Results(ctx: Ctx) {
 
 function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; children?: ReactNode }) {
   const v = dict.votes;
-  const by = c.mine ? (c.anonymous ? v.yoursAnonymous : v.yours) : c.by ? fmt(v.by, { name: c.by.name }) : v.byAnonymous;
+  const by = c.mine ? (c.anonymous ? v.yoursAnonymous : v.yours) : c.by ? fmt(v.by, { name: shownName(c.by.name, dict.common.formerMember) }) : v.byAnonymous;
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">

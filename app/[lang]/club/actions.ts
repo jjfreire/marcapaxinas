@@ -1,12 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { requireAdmin } from "@/lib/admin";
 import { rotateInviteCode } from "@/lib/invite";
-import { removeMember, setAdmin } from "@/lib/members";
+import { forgetMember, removeMember, setAdmin } from "@/lib/members";
 
 import { recheckReveals } from "@/lib/rating-reveal";
 import { idSchema } from "@/lib/forms";
@@ -33,6 +33,16 @@ export async function removeFromClub(formData: FormData) {
     // Their scores may have been the only ones missing.
     await recheckReveals({ memberId: parsed.data.memberId });
   }
+  refresh();
+}
+
+// "Delete for good" on a former member (decided 2026-12-09).
+export async function forgetFormerMember(formData: FormData) {
+  const admin = await requireAdmin();
+  const parsed = removeSchema.safeParse(Object.fromEntries(formData));
+  if (admin && parsed.success) await forgetMember(admin.id, parsed.data.memberId);
+  // Their name was on pages all over the club, in every language.
+  revalidatePath("/[lang]", "layout");
   refresh();
 }
 

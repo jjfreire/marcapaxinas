@@ -13,6 +13,7 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookFormState } from "@/lib/books";
 import type { AnchorUnit, MeetingFormat } from "@/lib/format";
 import { fieldLimits } from "@/lib/limits";
+import { shownName } from "@/lib/names";
 
 
 
@@ -132,7 +133,7 @@ export function BookForm({
           <NativeSelectOption value="">{dict.book.nobody}</NativeSelectOption>
           {members.map((m) => (
             <NativeSelectOption key={m.id} value={m.id}>
-              {m.avatar} {m.name}
+              {m.avatar} {shownName(m.name, dict.common.formerMember)}
             </NativeSelectOption>
           ))}
         </NativeSelect>

@@ -41,6 +41,7 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 - No `line-clamp` on vertical text: it needs `display: -webkit-box`, which WebKit (every browser on iOS) always lays out horizontally, whatever `writing-mode` says. Spine titles clip at `2lh` and get their ellipsis from `SpineTitle` in `components/bookshelf.tsx`.
 - If a production build looks stale (old styles after a CSS change), delete `.next` and build again: Turbopack's build cache has served outdated CSS here. The e2e run always builds from scratch.
 - Server Actions re-check the session (and `requireAdmin()` where it applies) and parse input with Zod; forms show errors with `useActionState` and `FormState` (`lib/forms.ts`).
+- A member deleted for good keeps their row with an empty name and no avatar: show any name that may be a former member's through `shownName()` (`lib/names.ts`), which says "Former member" in the viewer's language.
 - Sessions and one-time login links store only SHA-256 hashes of their tokens (`lib/auth.ts`). One-time links are used by a POST from a button, never by the GET of the link, because chat apps fetch links for previews.
 
 ## Diagrams

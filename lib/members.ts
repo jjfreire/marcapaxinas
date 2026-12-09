@@ -1,10 +1,12 @@
 import "server-only";
 
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 import { db, type Tx } from "@/db";
-import { loginLinks, members, sessions } from "@/db/schema";
+import { loginLinks, members, notificationPrefs, notifications, sessions } from "@/db/schema";
+import { byName } from "@/lib/format";
 import { rotateInviteCode } from "@/lib/invite";
+import { FORGOTTEN_NAME } from "@/lib/names";
 
 // Member management (decided 2026-11-26). Removing a member is soft: the
 // row stays with `removedAt` set, so everything they wrote keeps their
@@ -70,6 +72,54 @@ export async function removeMember(actorId: string, targetId: string): Promise<b
       return true;
     })
     .catch(refusedToFalse);
+}
+
+// Former members (decided 2026-12-09): removed or gone, still named on
+// what they wrote, until an admin deletes them for good.
+export async function listFormerMembers(locale: string) {
+  const rows = await db
+    .select({ id: members.id, name: members.name, avatar: members.avatar })
+    .from(members)
+    .where(and(isNotNull(members.removedAt), ne(members.name, FORGOTTEN_NAME)));
+  return rows.sort(byName(locale));
+}
+
+// "Delete for good": the name and avatar go, so their texts read "Former
+// member"; the texts, and others' words about them, stay. Replies they
+// sent leave the name in other people's bells too (`by`, or the name on
+// notifications older than `by`). What was only theirs goes: their own
+// notifications and settings. Only for someone already out of the club.
+export async function forgetMember(actorId: string, targetId: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    if (!(await actorIsAdmin(tx, actorId))) return false;
+    const [target] = await tx
+      .select({ name: members.name })
+      .from(members)
+      .where(and(eq(members.id, targetId), isNotNull(members.removedAt), ne(members.name, FORGOTTEN_NAME)));
+    if (!target) return false;
+    await tx
+      .update(members)
+      .set({ name: FORGOTTEN_NAME, avatar: null, locale: null })
+      .where(eq(members.id, targetId));
+    await tx
+      .update(notifications)
+      .set({ params: sql`json_set(${notifications.params}, '$.name', ${FORGOTTEN_NAME})` })
+      .where(
+        and(
+          eq(notifications.kind, "reply"),
+          or(
+            sql`json_extract(${notifications.params}, '$.by') = ${targetId}`,
+            and(
+              sql`json_extract(${notifications.params}, '$.by') is null`,
+              sql`json_extract(${notifications.params}, '$.name') = ${target.name}`,
+            ),
+          ),
+        ),
+      );
+    await tx.delete(notifications).where(eq(notifications.memberId, targetId));
+    await tx.delete(notificationPrefs).where(eq(notificationPrefs.memberId, targetId));
+    return true;
+  });
 }
 
 // The member leaves the club. The only member left can't. If they were the

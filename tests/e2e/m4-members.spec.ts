@@ -18,9 +18,13 @@ let beaId: string;
 let carlosId: string;
 let bookId: string;
 
-// A member's row on the Club screen or on "Gestionar miembros".
+// A member's row on the Club screen or on "Gestionar miembros", not one
+// under "Antiguos miembros" (earlier specs leave plenty of those).
 const row = (page: Page, name: string) =>
-  page.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+  page
+    .getByRole("listitem")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .filter({ hasNot: page.getByLabel(/^Borrar de verdad a /) });
 const adminLabel = (page: Page, name: string) => row(page, name).getByText("admin", { exact: true });
 const forbidden = (page: Page) => page.getByText("Solo quien administra el club puede hacer esto.");
 
