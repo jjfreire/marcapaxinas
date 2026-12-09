@@ -352,7 +352,7 @@ export const gl: Dictionary = {
     forget: "Borrar de verdade",
     forgetFor: "Borrar de verdade a {name}",
     forgetWarning:
-      "O que escribiu {name} queda, pero asinado como «Antigo membro», sen nome nin avatar. Non se pode desfacer.",
+      "O que escribiu {name} queda, pero asinado como «Antigo membro», sen nome nin avatar. O que outros escribiron sobre {name} non cambia. Non se pode desfacer.",
     forgetConfirm: "Si, borrar de verdade",
     forgetConfirmFor: "Si, borrar de verdade a {name}",
     cancel: "Cancelar",

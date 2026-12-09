@@ -157,7 +157,10 @@ function Club() {
         {invite && (
           <Section id="club-invite" title={c.invite}>
             <div className="flex flex-col gap-3 pt-3">
+              {/* Keyed on the link: a new one starts with "Copiar" again
+                  and its confirmation closed. */}
               <InviteLink
+                key={invite}
                 url={invite}
                 clubName={club.name}
                 copy={{ inviteLink: c.inviteLink, copy: c.copy, copied: c.copied, share: c.share }}

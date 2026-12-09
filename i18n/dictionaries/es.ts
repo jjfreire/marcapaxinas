@@ -360,7 +360,7 @@ export const es = {
     forget: "Borrar de verdad",
     forgetFor: "Borrar de verdad a {name}",
     forgetWarning:
-      "Lo que escribió {name} se queda, pero firmado como «Antiguo miembro», sin nombre ni avatar. No se puede deshacer.",
+      "Lo que escribió {name} se queda, pero firmado como «Antiguo miembro», sin nombre ni avatar. Lo que otros escribieron sobre {name} no cambia. No se puede deshacer.",
     forgetConfirm: "Sí, borrar de verdad",
     forgetConfirmFor: "Sí, borrar de verdad a {name}",
     cancel: "Cancelar",

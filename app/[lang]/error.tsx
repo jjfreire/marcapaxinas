@@ -20,7 +20,10 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   return (
     <Bare>
       <Title>{copy.title}</Title>
-      <p className="text-muted-foreground">{copy.body}</p>
+      {/* Announced: focus may still be on whatever was tapped. */}
+      <p role="alert" className="text-muted-foreground">
+        {copy.body}
+      </p>
       <div className="flex flex-wrap gap-3">
         <Button type="button" onClick={() => retry()}>
           {copy.retry}

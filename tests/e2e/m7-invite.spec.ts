@@ -17,6 +17,8 @@ test("an admin changes the link: the old one stops working, the new one lets peo
   const { page } = await newMember(browser, "Sabela admin", { admin: true });
   await page.goto("/es/club");
   const before = await codeOf(page);
+  await page.getByRole("button", { name: "Copiar" }).click();
+  await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
 
   await page.getByText("Cambiar el enlace", { exact: true }).click();
   await expect(
@@ -26,6 +28,9 @@ test("an admin changes the link: the old one stops working, the new one lets peo
   await expect(link(page)).not.toHaveValue(new RegExp(`/join/${before}$`));
   const after = await codeOf(page);
   expect(after.length).toBeGreaterThanOrEqual(16);
+  // A new link: its confirmation closed, and not yet copied.
+  await expect(page.getByRole("button", { name: "Sí, cambiar el enlace" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Copiar" })).toBeVisible();
 
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(`/es/join/${before}`);

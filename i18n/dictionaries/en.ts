@@ -352,7 +352,7 @@ export const en: Dictionary = {
     forget: "Delete for good",
     forgetFor: "Delete {name} for good",
     forgetWarning:
-      "What {name} wrote stays, but signed “Former member”, with no name or avatar. This can't be undone.",
+      "What {name} wrote stays, but signed “Former member”, with no name or avatar. What others wrote about {name} doesn't change. This can't be undone.",
     forgetConfirm: "Yes, delete for good",
     forgetConfirmFor: "Yes, delete {name} for good",
     cancel: "Cancel",
