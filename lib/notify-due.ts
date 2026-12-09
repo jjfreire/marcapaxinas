@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, isNull, like, lt, lte, sql } from "drizzle-orm";
 
-import { db } from "@/db";
+import { db, foreignKeysOn } from "@/db";
 import {
   books,
   characters,
@@ -252,6 +252,9 @@ async function dailyReminders(now: Date, zone: string, today: string) {
   }
 
   await purgeLoginLinks(now);
+  if (!(await foreignKeysOn())) {
+    console.error("PRAGMA foreign_keys is off: deleting a book or a character would leave its rows behind (docs/deploy.md)");
+  }
   // Kept 30 days; reminders' claims a year, longer than any stays due.
   // The once-only events' claims stay: a closed vote nobody confirmed is
   // still live, and would announce its results again.

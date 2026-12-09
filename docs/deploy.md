@@ -105,6 +105,8 @@ Two settings worth checking once the project exists:
 
 Open `https://<name>.vercel.app/join/<INVITE_CODE>`. The first person to join names the club and becomes its admin. Everyone else joins with the same link.
 
+Deleting a book or a character relies on the database's foreign keys. They are expected to be on in Turso; `turso db shell marcapaxinas "PRAGMA foreign_keys"` should print `1`. The daily task checks too, and logs `PRAGMA foreign_keys is off` in Vercel's logs if not.
+
 ### Updating
 
 Each push to the main branch deploys again and applies new migrations (`vercel-build` runs `scripts/migrate.mjs` before `next build`). If you deploy a fork, use Sync fork on GitHub to bring in a new version.
