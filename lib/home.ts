@@ -4,14 +4,15 @@ import { and, asc, desc, eq, gt, gte, inArray, isNull, lt } from "drizzle-orm";
 
 import { db } from "@/db";
 import { books, members, progress } from "@/db/schema";
+import type { TimelineReader } from "@/components/timeline-view";
 import type { Book } from "@/lib/data";
 
 // Queries for home. Everything here is progress (who reads what and where
 // they are), never content: no spoiler rule applies, and nothing a member
 // wrote is read.
 
-export type Reader = { id: string; name: string; avatar?: string | null; position: number };
-export type HomeBook = Book & { pickerName: string | null; readers: Reader[] };
+// Each card's readers, as its timeline draws them.
+export type HomeBook = Book & { pickerName: string | null; readers: TimelineReader[] };
 
 // `now` is the club's wall time ("YYYY-MM-DDTHH:mm", see currentWallTime).
 export async function getHome(memberId: string, now: string) {
