@@ -9,7 +9,8 @@ import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PositionField, positionLabel, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import { bookPage, Crumb, isNewFor, Neighbours } from "@/lib/book-page";
+import { bookPage, isNewFor } from "@/lib/book-page";
+import { Crumb, Neighbours } from "@/components/book/nav";
 import { renderNow } from "@/lib/data";
 import {
   characterNeighbours,

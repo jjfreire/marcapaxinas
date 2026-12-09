@@ -6,7 +6,8 @@ import { Ahead, NewMark, PositionField, positionLabel } from "@/components/discu
 import { Input } from "@/components/ui/input";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import { bookPage, IndexRow } from "@/lib/book-page";
+import { bookPage } from "@/lib/book-page";
+import { IndexRow } from "@/components/book/nav";
 import { countAhead, listCharacters } from "@/lib/discussion";
 import { newByCharacter } from "@/lib/news";
 

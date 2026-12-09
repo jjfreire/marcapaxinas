@@ -7,7 +7,8 @@ import { PageSkeleton } from "@/components/blocks";
 import { AheadMarker, positionLabel } from "@/components/discussion";
 import { buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
-import { bookPage, Crumb, Neighbours } from "@/lib/book-page";
+import { bookPage } from "@/lib/book-page";
+import { Crumb, Neighbours } from "@/components/book/nav";
 import { renderNow } from "@/lib/data";
 import { listThreadsAt, neighbourPositions, threadRank } from "@/lib/discussion";
 
