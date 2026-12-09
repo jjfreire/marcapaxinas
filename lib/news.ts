@@ -4,7 +4,7 @@ import { and, eq, gt, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import { db } from "@/db";
-import { books, characters, characterTakes, notes, quotes, reflections, tabVisits } from "@/db/schema";
+import { type BookTab, books, characters, characterTakes, notes, quotes, reflections, tabVisits } from "@/db/schema";
 import { visibleAt } from "@/lib/spoilers";
 
 // M5 "new" marks (PLAN.md, 2026-11-27): what others wrote in a book's tab
@@ -12,13 +12,11 @@ import { visibleAt } from "@/lib/spoilers";
 // every listing: only what is at or before the viewer's progress, never
 // a deleted note. The viewer's own writing is never news.
 
-export type NewsTab = "notes" | "characters" | "quotes";
-export const newsTabs: NewsTab[] = ["notes", "characters", "quotes"];
 
 // A visit more than this after the last one starts a new sitting.
 const SITTING_MS = 30 * 60_000;
 
-type Visit = { tab: NewsTab; seenAt: Date; prevSeenAt: Date | null };
+type Visit = { tab: BookTab; seenAt: Date; prevSeenAt: Date | null };
 
 export async function getVisits(memberId: string, bookId: string): Promise<Visit[]> {
   return db
@@ -35,7 +33,7 @@ export function sinceForPage(visit: Visit | undefined, now: Date): Date | null {
 }
 
 // Called when a tab is shown (from the client, after it rendered).
-export async function recordVisit(memberId: string, bookId: string, tab: NewsTab, now: Date) {
+export async function recordVisit(memberId: string, bookId: string, tab: BookTab, now: Date) {
   const [visit] = await db
     .select()
     .from(tabVisits)
@@ -145,7 +143,7 @@ export async function countNewQuotes(bookId: string, me: string, progress: numbe
 // visit, so what they just looked at no longer counts): the dots on the
 // book's tabs and the count on its home card.
 export async function countNews(bookId: string, me: string, progress: number, visits: Visit[]) {
-  const since = (tab: NewsTab) => visits.find((v) => v.tab === tab)?.seenAt ?? null;
+  const since = (tab: BookTab) => visits.find((v) => v.tab === tab)?.seenAt ?? null;
   const [byPosition, byCharacter, quoteCount, reflectionCount] = await Promise.all([
     newNotesByPosition(bookId, me, progress, since("notes")),
     newByCharacter(bookId, me, progress, since("characters")),

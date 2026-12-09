@@ -5,7 +5,7 @@ import { after } from "next/server";
 
 import { db } from "@/db";
 import { members, notificationPrefs, notifications, progress } from "@/db/schema";
-import type { Kind, Params } from "@/lib/notify-text";
+import { type Category, type Kind, notifyCategories, type Params, type Prefs } from "@/lib/notify-text";
 import { type Outgoing, sendPush } from "@/lib/push";
 import { reachedBy } from "@/lib/spoilers";
 
@@ -13,8 +13,6 @@ import { reachedBy } from "@/lib/spoilers";
 // and pushed to the member's devices, if the member wants that kind. What
 // a notification says follows the spoiler rule (the callers below pick
 // who may hear about what) and never includes anything anyone wrote.
-
-export type Category = "news" | "replies" | "votes" | "books" | "meetups" | "reminders";
 
 export const categoryOf: Record<Kind, Category> = {
   bookNews: "news",
@@ -185,14 +183,7 @@ export async function notifyBookNews(
 }
 
 // What a member wants to hear about (no row: everything).
-export async function getPrefs(memberId: string) {
+export async function getPrefs(memberId: string): Promise<Prefs> {
   const [row] = await db.select().from(notificationPrefs).where(eq(notificationPrefs.memberId, memberId));
-  return {
-    news: row?.news ?? true,
-    replies: row?.replies ?? true,
-    votes: row?.votes ?? true,
-    books: row?.books ?? true,
-    meetups: row?.meetups ?? true,
-    reminders: row?.reminders ?? true,
-  };
+  return Object.fromEntries(notifyCategories.map((c) => [c, row?.[c] ?? true])) as Prefs;
 }

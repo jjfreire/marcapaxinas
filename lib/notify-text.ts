@@ -11,6 +11,12 @@ import type { notificationKinds } from "@/db/schema";
 export type Kind = (typeof notificationKinds)[number];
 export type Params = Record<string, string | number | null | undefined>;
 
+// What a member can turn off (Me, "What we tell you"), in the order shown:
+// one column each in `notification_prefs`, one checkbox, one label.
+export const notifyCategories = ["news", "replies", "votes", "books", "meetups", "reminders"] as const;
+export type Category = (typeof notifyCategories)[number];
+export type Prefs = Record<Category, boolean>;
+
 export function notificationText(
   dict: Dictionary,
   locale: Locale,

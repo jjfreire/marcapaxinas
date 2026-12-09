@@ -11,6 +11,7 @@ import { locales } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
 import { currentSessionHash, getCurrentMember } from "@/lib/auth";
 import { type FormState, formValues } from "@/lib/forms";
+import { type Category, notifyCategories, type Prefs } from "@/lib/notify-text";
 import { deliver, isPushEndpoint, vapidKeys } from "@/lib/push";
 
 const MAX_DEVICES = 10;
@@ -95,14 +96,12 @@ export async function sendTestPush(input: unknown): Promise<boolean> {
   return deliver(sub, payload, keys, null);
 }
 
-const prefsSchema = z.object({
-  news: z.literal("on").optional(),
-  replies: z.literal("on").optional(),
-  votes: z.literal("on").optional(),
-  books: z.literal("on").optional(),
-  meetups: z.literal("on").optional(),
-  reminders: z.literal("on").optional(),
-});
+const prefsSchema = z.object(
+  Object.fromEntries(notifyCategories.map((c) => [c, z.literal("on").optional()])) as Record<
+    Category,
+    z.ZodOptional<z.ZodLiteral<"on">>
+  >,
+);
 
 // Which kinds a member wants, for the bell and every device.
 export async function savePrefs(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -110,15 +109,7 @@ export async function savePrefs(_prev: FormState, formData: FormData): Promise<F
   if (!member) return { error: "forbidden" };
   const parsed = prefsSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
-  const on = (key: keyof typeof parsed.data) => parsed.data[key] === "on";
-  const values = {
-    news: on("news"),
-    replies: on("replies"),
-    votes: on("votes"),
-    books: on("books"),
-    meetups: on("meetups"),
-    reminders: on("reminders"),
-  };
+  const values = Object.fromEntries(notifyCategories.map((c) => [c, parsed.data[c] === "on"])) as Prefs;
   try {
     await db
       .insert(notificationPrefs)

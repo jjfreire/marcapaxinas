@@ -18,7 +18,14 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+// Relative: drizzle-kit reads this file without the app's path aliases.
+import { locales } from "../i18n/config";
+
 export const anchorUnits = ["chapter", "page", "percent"] as const;
+// A book's tabs, in the order shown: news dots, visits and the unlock
+// notice's link are per tab.
+export const bookTabs = ["notes", "characters", "quotes"] as const;
+export type BookTab = (typeof bookTabs)[number];
 export const revealCauses = ["all", "deadline", "admin"] as const;
 // A book's binding cloth on the shelf (2026-12-02), in this order: the
 // backfill of migration 0012 deals them out cyclically in it.
@@ -29,7 +36,6 @@ export const bookAdders = ["everyone", "admins"] as const;
 // Length limits for what members write (decided 2026-11-25). Enforced by
 // Zod in the Server Actions and by CHECKs here.
 export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80, suggestionReason: 500, reflection: 3000 } as const;
-export const locales = ["gl", "es", "en"] as const;
 
 const id = () =>
   text("id")
@@ -453,7 +459,7 @@ export const tabVisits = sqliteTable(
     bookId: text("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    tab: text("tab", { enum: ["notes", "characters", "quotes"] }).notNull(),
+    tab: text("tab", { enum: bookTabs }).notNull(),
     seenAt: timestamp("seen_at").notNull(),
     prevSeenAt: timestamp("prev_seen_at"),
   },

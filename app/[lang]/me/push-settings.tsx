@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
+import { notifyCategories, type Prefs } from "@/lib/notify-text";
 
 import { deletePushSubscription, pushPublicKey, savePrefs, savePushSubscription, sendTestPush } from "./push-actions";
 
@@ -170,8 +171,6 @@ function urlBase64ToBytes(base64: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-type Prefs = Record<"news" | "replies" | "votes" | "books" | "meetups" | "reminders", boolean>;
-
 // Which kinds of notification I get, in the bell and on every device.
 export function NotificationTypes({
   copy,
@@ -185,11 +184,10 @@ export function NotificationTypes({
   initial: Prefs;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(savePrefs, {});
-  const keys = Object.keys(copy.types) as (keyof Prefs)[];
   return (
     <form action={action} className="flex flex-col gap-1">
       <p className="mb-2 text-sm text-muted-foreground">{copy.typesHelp}</p>
-      {keys.map((key) => (
+      {notifyCategories.map((key) => (
         <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3">
           <input
             type="checkbox"

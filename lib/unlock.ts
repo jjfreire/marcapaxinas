@@ -4,7 +4,7 @@ import { and, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import { db } from "@/db";
-import { characters, characterTakes, notes, quotes, reflections } from "@/db/schema";
+import { type BookTab, bookTabs, characters, characterTakes, notes, quotes, reflections } from "@/db/schema";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { AnchorUnit } from "@/lib/format";
@@ -17,7 +17,6 @@ import { unlockedBetween, visibleAt } from "@/lib/spoilers";
 // keeps `from < position <= to`, the spoiler rule's own boundary.
 
 export type UnlockKind = "notes" | "replies" | "characters" | "takes" | "quotes" | "reflections";
-export type UnlockTab = "notes" | "characters" | "quotes";
 
 export type Unlocked = {
   counts: Record<UnlockKind, number>;
@@ -104,13 +103,13 @@ export async function countUnlocked(
 
 // The tab that holds the most of it (notes first on a tie): where the
 // notice's link goes.
-export function unlockTab({ counts }: Unlocked): UnlockTab {
-  const by: Record<UnlockTab, number> = {
+export function unlockTab({ counts }: Unlocked): BookTab {
+  const by: Record<BookTab, number> = {
     notes: counts.notes + counts.replies + counts.reflections,
     characters: counts.characters + counts.takes,
     quotes: counts.quotes,
   };
-  return (["notes", "characters", "quotes"] as const).reduce((best, tab) => (by[tab] > by[best] ? tab : best));
+  return bookTabs.reduce((best, tab) => (by[tab] > by[best] ? tab : best));
 }
 
 export type UnlockNotice = { text: string; href: string; link: string; close: string };

@@ -9,7 +9,8 @@ import type { ReactNode } from "react";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Book } from "@/lib/data";
-import type { Level, Tab } from "@/lib/book-page";
+import type { BookTab } from "@/db/schema";
+import type { Level } from "@/lib/book-page";
 
 // One 44px row that sticks to the top: the tabs, on the ink line (the
 // way back is next to the title, 2026-11-30). Paper behind it so the page doesn't show through. Its height
@@ -24,9 +25,9 @@ export function BookBar({
   locale,
 }: {
   book: Book;
-  tab: Tab;
+  tab: BookTab;
   level: Level;
-  news: Record<Tab, number>;
+  news: Record<BookTab, number>;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -148,14 +149,14 @@ function Tabs({
   locale,
 }: {
   book: Book;
-  tab: Tab;
+  tab: BookTab;
   level: Level;
-  news: Record<Tab, number>;
+  news: Record<BookTab, number>;
   dict: Dictionary;
   locale: Locale;
 }) {
   const base = `/${locale}/books/${book.id}`;
-  const tabs: { id: Tab; href: string }[] = [
+  const tabs: { id: BookTab; href: string }[] = [
     { id: "notes", href: base },
     { id: "characters", href: `${base}/characters` },
     { id: "quotes", href: `${base}/quotes` },

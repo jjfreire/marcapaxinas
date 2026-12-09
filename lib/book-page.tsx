@@ -3,6 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
+import type { BookTab } from "@/db/schema";
 import { type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
@@ -15,8 +16,6 @@ import { memberPage } from "@/lib/page";
 import { BookHeader } from "@/components/book/header";
 import { BookBar } from "@/components/book/nav";
 import { effectiveProgress } from "@/lib/spoilers";
-
-export type Tab = "notes" | "characters" | "quotes";
 
 export type BookContext = {
   member: Member;
@@ -53,7 +52,7 @@ export type Level = "tab" | "item";
 // tabs, then `render`. Call it inside <Suspense>, like memberPage.
 export function bookPage(
   bookId: string,
-  tab: Tab,
+  tab: BookTab,
   render: (ctx: BookContext) => Promise<ReactNode> | ReactNode,
   { level = "tab" }: { level?: Level } = {},
 ) {
