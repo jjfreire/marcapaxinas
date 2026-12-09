@@ -97,6 +97,8 @@ test("home shows the vote; everyone suggests one book, optionally without their 
   await expect(candidate(carme, "Os Eoas")).toContainText("Tu propuesta");
   // Breixo's stays anonymous, and his name isn't even in the page.
   await expect(candidate(carme, "Longa noite de pedra")).toContainText("Propuesta anónima");
+  // The reason says what it is, so it doesn't read as the book's details.
+  await expect(candidate(carme, "Longa noite de pedra")).toContainText("Por qué: Poesía para variar");
   expect(await carme.locator("main").innerHTML()).not.toContain("Breixo");
 
   // Within the edit window, Carme fixes a typo in hers.

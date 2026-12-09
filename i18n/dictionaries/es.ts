@@ -393,6 +393,8 @@ export const es = {
     suggestTitle: "Propón tu libro",
     suggestHelp: "Uno por persona. Entra directamente en la votación.",
     reason: "Por qué lo propones",
+    // Before the reason on a suggestion, so it doesn't read as the book's details.
+    reasonLabel: "Por qué:",
     anonymous: "No mostrar mi nombre",
     anonymousWarning: "Ojo: tu nombre se verá igualmente cuando se cierre la votación.",
     submitSuggestion: "Proponer",

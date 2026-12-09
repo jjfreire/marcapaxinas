@@ -212,7 +212,11 @@ function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; 
         {children}
       </div>
       <p className="-mt-1 italic">{c.author}</p>
-      {c.reason && <p className="text-muted-foreground">{c.reason}</p>}
+      {c.reason && (
+        <p className="text-muted-foreground">
+          <span className="font-bold text-foreground">{v.reasonLabel}</span> {c.reason}
+        </p>
+      )}
       <p className={cn("text-sm", c.mine ? "font-bold text-stamp" : "text-muted-foreground")}>
         {c.by?.avatar && !c.mine && <span aria-hidden>{c.by.avatar} </span>}
         {by}

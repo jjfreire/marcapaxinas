@@ -386,6 +386,8 @@ export const gl: Dictionary = {
     suggestTitle: "Propón o teu libro",
     suggestHelp: "Un por persoa. Entra directamente na votación.",
     reason: "Por que o propós",
+    // Before the reason on a suggestion, so it doesn't read as the book's details.
+    reasonLabel: "Por que:",
     anonymous: "Non amosar o meu nome",
     anonymousWarning: "Ollo: o teu nome verase igualmente cando se peche a votación.",
     submitSuggestion: "Propoñer",

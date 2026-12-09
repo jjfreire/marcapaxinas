@@ -386,6 +386,8 @@ export const en: Dictionary = {
     suggestTitle: "Suggest your book",
     suggestHelp: "One each. It goes straight into the vote.",
     reason: "Why you suggest it",
+    // Before the reason on a suggestion, so it doesn't read as the book's details.
+    reasonLabel: "Why:",
     anonymous: "Don't show my name",
     anonymousWarning: "Heads up: your name will show anyway once the vote closes.",
     submitSuggestion: "Suggest",
