@@ -156,6 +156,7 @@ export async function deleteCharacter(formData: FormData) {
         lte(characters.position, admin.progress),
       ),
     );
+  revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books/${bookId}/characters`);
 }
 
@@ -184,5 +185,6 @@ export async function mergeCharacter(formData: FormData) {
     await tx.update(characterTakes).set({ characterId: targetId }).where(eq(characterTakes.characterId, characterId));
     await tx.delete(characters).where(eq(characters.id, characterId));
   });
+  revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books/${bookId}/characters/${targetId}`);
 }
