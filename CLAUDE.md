@@ -8,7 +8,7 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 
 - **Start with the Status section of `PLAN.md`**: where things stand, what's next, and which open questions block it.
 - **Ask the maintainer for requirements whenever something isn't settled** in `PLAN.md` (behaviour, copy, scope, look). Don't guess: propose a default with a one-line reason, ask, then record the answer under Decisions with the date. The maintainer writes in Spanish; answer in Spanish.
-- **Every commit leaves the repo ready for another session**: `pnpm check` and `pnpm test:e2e` green, the Status section of `PLAN.md` updated, milestone checkboxes ticked, `docs/architecture.svg` current. Push after committing.
+- **Every commit leaves the repo ready for another session**: `pnpm check` green (the e2e suite runs on GitHub, see Rules), the Status section of `PLAN.md` updated, milestone checkboxes ticked, `docs/architecture.svg` current. Push after committing.
 - **Splitting work between agents**: roles in `docs/agents/` (implementer, reviewer-spoilers, reviewer-ux), also available as project subagents (`marcapaxinas-*`). Foundation first, then one slice per implementer, and both reviews before merging; see `docs/agents/README.md`.
 - Design tooling: impeccable is pinned in devDependencies and installed for this project only with `pnpm setup:agent` (skill in `.claude/skills/`, hooks in the untracked `.claude/settings.local.json`; both gitignored). Use `/impeccable critique` and `/impeccable audit` when a milestone's screens are done, and `pnpm lint:design` (static) or `pnpm exec impeccable detect http://localhost:3000/...` (rendered pages). Its live mode stays off: `.claude/settings.json` sets `IMPECCABLE_LIVE_COPY_AGENT=off`, so it never launches an agent without permission prompts. Extra components can come from coss ui through the shadcn CLI (`pnpm dlx shadcn@latest add @coss/<name>`) when shadcn lacks one; anti-slop was considered and not adopted.
 
@@ -23,7 +23,7 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 - Validate every server action input with Zod.
 - Dependencies wait 7 days after release (`minimumReleaseAge` and `trustPolicy` in `pnpm-workspace.yaml`, `cooldown` in `.github/dependabot.yml`). A version that can't wait, usually a security fix, goes in `minimumReleaseAgeExclude` as `name@version` only after checking its publisher, repository, dependencies, install scripts and diff, with a comment saying why.
 - Schema changes: edit `db/schema.ts`, then `pnpm db:generate`. Never edit a migration once it has been deployed anywhere; add a new one.
-- `pnpm check` must pass before committing, and `pnpm test:e2e` too when a user-visible flow changes. Each milestone adds an e2e test that walks its flows (`tests/e2e/`).
+- `pnpm check` must pass before committing. The e2e suite runs in CI on every push to `main` and to an open pull request: work on a branch with a draft PR, and merge only with CI green. Run `pnpm test:e2e` locally only to write a test or debug a failure. Each milestone adds an e2e test that walks its flows (`tests/e2e/`).
 
 ## How the app is put together
 

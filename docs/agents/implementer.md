@@ -31,6 +31,6 @@ You build one slice of a milestone end to end: data access, Server Actions, scre
 
 ## Done when
 
-- `pnpm check` and `pnpm test:e2e` pass.
+- `pnpm check` passes locally; the e2e suite passes in CI on the branch's pull request (run it locally only to write or debug a test).
 - Every checkbox of the slice in `PLAN.md` is built (tick them) and nothing outside it is.
-- Your work is committed on your branch: small commits, imperative English messages, no attribution. Don't open a PR unless asked.
+- Your work is committed on your branch: small commits, imperative English messages, no attribution. Push the branch; the session that split the work opens its draft PR (CI runs the e2e suite there).
