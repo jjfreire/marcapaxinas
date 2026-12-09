@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { getCurrentMember } from "@/lib/auth";
 import { markInboxRead } from "@/lib/inbox";
-import { runDue } from "@/lib/notify-due";
+import { runDueLogged } from "@/lib/notify-due";
 
 // Opening the bell marks everything in it as read (decided 2026-11-27).
 export async function markAllRead(upTo: unknown) {
@@ -21,5 +21,5 @@ export async function markAllRead(upTo: unknown) {
 // this response, never while a page renders.
 export async function tick() {
   if (!(await getCurrentMember())) return;
-  after(() => runDue().catch(() => {}));
+  after(() => runDueLogged());
 }

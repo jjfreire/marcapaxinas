@@ -123,16 +123,17 @@ async function store(memberIds: string[], notice: Notice) {
       .returning({ id: notifications.id });
     if (inserted.length > 0) out.push({ memberId, ...notice, collapseKey: notice.collapseKey ?? null, count: 1 });
   }
-  later(() => sendPush(out));
+  later(() => sendPush(out).catch((error) => console.error("push failed", notice.kind, error)));
   return out.map((o) => o.memberId);
 }
 
-// after() needs a request; the daily timer (Docker) has none.
+// after() needs a request; the daily timer (Docker) has none. `task`
+// logs its own failure.
 function later(task: () => Promise<void>) {
   try {
     after(task);
   } catch {
-    void task().catch(() => {});
+    void task();
   }
 }
 

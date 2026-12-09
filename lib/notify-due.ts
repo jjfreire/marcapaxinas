@@ -38,6 +38,12 @@ const DAY = 24 * 3600 * 1000;
 const REMINDER_HOUR = 10;
 let lastRun = 0;
 
+// For callers that can't wait for it (the timer, after a response): a
+// failure is logged, and the next run retries what wasn't claimed.
+export function runDueLogged(now = new Date(), options: { force?: boolean } = {}) {
+  return runDue(now, options).catch((error) => console.error("clock run failed", error));
+}
+
 export async function runDue(now = new Date(), { force = false } = {}) {
   // At most once a minute per server process, unless forced (cron).
   if (!force && now.getTime() - lastRun < 60_000) return;

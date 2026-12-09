@@ -3,6 +3,6 @@
 // changes (see lib/notify-due.ts). Vercel runs /api/cron instead.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.VERCEL) return;
-  const { runDue } = await import("@/lib/notify-due");
-  setInterval(() => void runDue(new Date(), { force: true }).catch(() => {}), 10 * 60_000).unref();
+  const { runDueLogged } = await import("@/lib/notify-due");
+  setInterval(() => void runDueLogged(new Date(), { force: true }), 10 * 60_000).unref();
 }

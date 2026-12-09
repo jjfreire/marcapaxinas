@@ -113,6 +113,9 @@ export async function deliver(
     const status = (error as { statusCode?: number }).statusCode;
     if (status === 404 || status === 410) {
       await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, sub.endpoint));
+    } else {
+      // Not the endpoint: it's the device's secret address.
+      console.error("push delivery failed", status ?? error);
     }
     return false;
   }

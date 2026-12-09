@@ -38,7 +38,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 
 ## 3. Operations
 
-- [ ] **Clock errors are logged** (R2-09): `runDue` and push failures are swallowed by `.catch(() => {})` (`instrumentation.ts`, `notifications/actions.ts`, `lib/notify.ts`, `components/due-tick.tsx`); `notifyOrThrow` exists but every caller swallows it.
+- [x] **Clock errors are logged** (R2-09): `runDue` and push failures are swallowed by `.catch(() => {})` (`instrumentation.ts`, `notifications/actions.ts`, `lib/notify.ts`, `components/due-tick.tsx`); `notifyOrThrow` exists but every caller swallows it. Now `runDueLogged()` for the timer and `tick`, push failures logged with their kind, and a delivery that fails for another reason than a gone subscription logs its status (never the endpoint). The service worker's update check in `DueTick` still ignores failures (offline).
 - [ ] **N+1 queries** (F17): `clubQuiet` (one query per book and per reader), `waitingRaters` (three per book on every Home render), `shelfCards`, `store()` per recipient, `savePushSubscription`. Each is a network round trip on Turso.
 - [x] **Login links** (F16): delete a link when it's used (`DELETE … RETURNING` instead of `UPDATE used_at`) and purge expired ones in the daily job.
 - [ ] **Reminder deduplication survives the 30-day purge** (R2-07): today a "rate it" reminder can repeat.
