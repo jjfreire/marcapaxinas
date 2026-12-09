@@ -9,8 +9,8 @@ import { db } from "@/db";
 import { characters, characterTakes, limits } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { nameKey } from "@/lib/discussion";
-import { canStillEdit, idSchema, positionError, positionSchema, readerFor, writerFor, type PositionError } from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { canStillEdit, idSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { type FormState, formValues, parseForm } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
 const createSchema = z.object({
@@ -92,13 +92,14 @@ export async function createTake(_prev: FormState<CreateTakeError>, formData: Fo
 const editSchema = z.object({ text: z.string().trim().min(1).max(limits.take) });
 
 async function ownTake(bookId: string, takeId: string) {
-  const reader = await readerFor(idSchema.parse(bookId));
+  if (!validIds({ bookId, takeId })) return null;
+  const reader = await readerFor(bookId);
   if (!reader) return null;
   const [take] = await db
     .select({ id: characterTakes.id, memberId: characterTakes.memberId, createdAt: characterTakes.createdAt })
     .from(characterTakes)
     .innerJoin(characters, eq(characterTakes.characterId, characters.id))
-    .where(and(eq(characterTakes.id, idSchema.parse(takeId)), eq(characters.bookId, bookId)));
+    .where(and(eq(characterTakes.id, takeId), eq(characters.bookId, bookId)));
   return take && take.memberId === reader.member.id ? { reader, take } : null;
 }
 
@@ -140,7 +141,9 @@ async function adminReader(bookId: string) {
 }
 
 export async function deleteCharacter(formData: FormData) {
-  const { lang, bookId, characterId } = adminSchema.parse(Object.fromEntries(formData));
+  const form = parseForm(adminSchema, formData);
+  if (!form) return;
+  const { lang, bookId, characterId } = form;
   const admin = await adminReader(bookId);
   if (!admin) return;
   // Only characters the admin has reached, like everything else.
@@ -162,9 +165,9 @@ export async function deleteCharacter(formData: FormData) {
 // stranger from ch. 1 who turns out to be someone from ch. 9). Both must be
 // characters the admin has reached.
 export async function mergeCharacter(formData: FormData) {
-  const { lang, bookId, characterId, targetId } = adminSchema
-    .extend({ targetId: idSchema })
-    .parse(Object.fromEntries(formData));
+  const form = parseForm(adminSchema.extend({ targetId: idSchema }), formData);
+  if (!form) return;
+  const { lang, bookId, characterId, targetId } = form;
   const admin = await adminReader(bookId);
   if (characterId === targetId || !admin) return;
   const rows = await db

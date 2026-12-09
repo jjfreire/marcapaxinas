@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { limits, notes } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 
@@ -106,12 +106,13 @@ export async function editNote(
 ): Promise<FormState> {
   const parsed = editSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
-  const reader = await readerFor(idSchema.parse(bookId));
+  if (!validIds({ bookId, noteId })) return { error: "notAllowed" };
+  const reader = await readerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   const [note] = await db
     .select({ memberId: notes.memberId, createdAt: notes.createdAt })
     .from(notes)
-    .where(and(eq(notes.id, idSchema.parse(noteId)), eq(notes.bookId, bookId), isNull(notes.deletedAt)));
+    .where(and(eq(notes.id, noteId), eq(notes.bookId, bookId), isNull(notes.deletedAt)));
   if (!note || note.memberId !== reader.member.id) return { error: "notAllowed" };
   if (!canStillEdit(note.createdAt, reader.club)) return { error: "editExpired" };
   await db.update(notes).set({ body: parsed.data.text, editedAt: new Date() }).where(eq(notes.id, noteId));
@@ -121,14 +122,15 @@ export async function editNote(
 
 // Soft delete: the text is overwritten with NULL; replies stay.
 export async function deleteNote(bookId: string, noteId: string): Promise<FormState> {
-  const reader = await readerFor(idSchema.parse(bookId));
+  if (!validIds({ bookId, noteId })) return { error: "notAllowed" };
+  const reader = await readerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   await db
     .update(notes)
     .set({ body: null, deletedAt: new Date() })
     .where(
       and(
-        eq(notes.id, idSchema.parse(noteId)),
+        eq(notes.id, noteId),
         eq(notes.bookId, bookId),
         eq(notes.memberId, reader.member.id),
         isNull(notes.deletedAt),

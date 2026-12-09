@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, quotes } from "@/db/schema";
-import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
@@ -42,12 +42,13 @@ export async function createQuote(_prev: FormState<CreateQuoteError>, formData: 
 }
 
 async function ownQuote(bookId: string, quoteId: string) {
-  const reader = await readerFor(idSchema.parse(bookId));
+  if (!validIds({ bookId, quoteId })) return null;
+  const reader = await readerFor(bookId);
   if (!reader) return null;
   const [quote] = await db
     .select({ id: quotes.id, memberId: quotes.memberId, createdAt: quotes.createdAt })
     .from(quotes)
-    .where(and(eq(quotes.id, idSchema.parse(quoteId)), eq(quotes.bookId, bookId)));
+    .where(and(eq(quotes.id, quoteId), eq(quotes.bookId, bookId)));
   return quote && quote.memberId === reader.member.id ? { reader, quote } : null;
 }
 

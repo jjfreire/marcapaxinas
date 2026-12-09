@@ -41,6 +41,13 @@ export async function writerFor(bookId: string): Promise<BookViewer | null> {
 }
 
 export const idSchema = z.uuid();
+
+// Ids bound into an action on the page (`editNote.bind(null, bookId,
+// noteId)`): all valid, or null, so a forged one is "not allowed" rather
+// than a thrown error (a 500).
+export function validIds<K extends string>(ids: Record<K, string>): Record<K, string> | null {
+  return Object.values<string>(ids).every((id) => idSchema.safeParse(id).success) ? ids : null;
+}
 export const positionSchema = z.coerce.number().int().min(0);
 export const pageSchema = z.coerce.number().int().min(1).max(10_000).optional();
 

@@ -32,6 +32,14 @@ export function fieldErrors(error: z.ZodError): FormState<"invalidForm"> {
   return { error: "invalidForm", fields };
 }
 
+// A form's fields through its schema, or null: for actions that return
+// nothing to show (a forged or stale form just does nothing). The ones
+// that answer a form use `safeParse(formValues(…))` and `fieldErrors`.
+export function parseForm<S extends z.ZodType>(schema: S, formData: FormData): z.infer<S> | null {
+  const parsed = schema.safeParse(formValues(formData));
+  return parsed.success ? parsed.data : null;
+}
+
 // FormData -> plain object, with empty strings as undefined so optional
 // fields validate as missing.
 export function formValues(formData: FormData): Record<string, string | undefined> {
