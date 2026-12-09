@@ -113,6 +113,20 @@ export function FormField({
 
 // Static placeholder for <Suspense> boundaries: no text, so it needs no
 // dictionary and can be prerendered.
+// A section of a screen (Books, Club): a kicker for a heading and a rule
+// that fills the row.
+export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col">
+      <h2 id={id} className="flex items-center gap-3">
+        <Kicker>{title}</Kicker>
+        <span className="h-px flex-1 bg-rule" aria-hidden />
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export function PageSkeleton() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 p-4" aria-hidden>

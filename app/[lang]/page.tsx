@@ -5,6 +5,7 @@ import { type ReactNode, Suspense } from "react";
 import { revealDue } from "@/lib/rating-reveal";
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
+import { BookCardHeader, checkoutCardClass, readerCount } from "@/components/book-card";
 import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { PublicLanding } from "@/components/public-landing";
@@ -194,11 +195,6 @@ function HomeSection({
   );
 }
 
-// The checkout card (DESIGN.md): a 1px edge and a stacked-cards edge under
-// it, as if more cards were in the drawer.
-const cardClass =
-  "flex flex-col gap-3 rounded-md border border-border bg-card p-4 text-card-foreground shadow-[0_3px_0_-1px_var(--card),0_3px_0_0_var(--border),0_6px_0_-1px_var(--card),0_6px_0_0_var(--border)]";
-
 function BookCard({
   book,
   me,
@@ -217,18 +213,8 @@ function BookCard({
   locale: Locale;
 }) {
   return (
-    <article aria-labelledby={`book-${book.id}`} className={cardClass}>
-      <header className="flex flex-col gap-1">
-        <p className="flex flex-wrap justify-between gap-x-4">
-          <Kicker>{formatMonth(locale, book.month)}</Kicker>
-          {book.pickerName && <Kicker>{fmt(dict.home.pickedBy, { name: book.pickerName })}</Kicker>}
-        </p>
-        <h3 id={`book-${book.id}`} className="font-serif text-2xl leading-tight font-bold">
-          {book.title}
-        </h3>
-        <p className="italic">{book.author}</p>
-        <div className="mt-1 h-0.5 bg-stamp" aria-hidden />
-      </header>
+    <article aria-labelledby={`book-${book.id}`} className={checkoutCardClass}>
+      <BookCardHeader book={book} titleId={`book-${book.id}`} pickerName={book.pickerName} dict={dict} locale={locale} />
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
       <LonelyLine lonely={lonely} dict={dict} />
       <MeetingLine book={book} timeZone={zone} dict={dict} locale={locale} />
@@ -334,7 +320,7 @@ function JoinCard({ book, lonely, dict, locale }: { book: HomeBook; lonely: bool
             ))}
           </span>
         )}
-        <span className="text-sm text-muted-foreground">{readers(dict, book.readers.length)}</span>
+        <span className="text-sm text-muted-foreground">{readerCount(dict, book.readers.length)}</span>
       </div>
       <LonelyLine lonely={lonely} dict={dict} />
       <form action={joinBook} className="mt-1">
@@ -358,8 +344,3 @@ function LonelyLine({ lonely, dict }: { lonely: boolean; dict: Dictionary }) {
   return <p className="text-sm text-muted-foreground">{dict.shelves.needsAnotherReader}</p>;
 }
 
-function readers(dict: Dictionary, count: number) {
-  if (count === 0) return dict.shelf.readersNone;
-  if (count === 1) return dict.shelf.readersOne;
-  return fmt(dict.shelf.readersOther, { count });
-}

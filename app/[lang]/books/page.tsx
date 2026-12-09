@@ -1,10 +1,12 @@
 import { cn } from "cn";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 
 import { Bookshelf, type Spine, type YearShelfView } from "@/components/bookshelf";
-import { Kicker, PageSkeleton, StampText, Title } from "@/components/blocks";
+import { Kicker, PageSkeleton, Section, StampText, Title } from "@/components/blocks";
+import { BookCardHeader, checkoutCardClass, readerCount } from "@/components/book-card";
+import { indexTabClass } from "@/components/book/nav";
 import { ClothStrip } from "@/components/cloth";
 import { RememberShelf } from "@/components/remember-shelf";
 import { RatingBar } from "@/components/rating-bar";
@@ -12,6 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
+import { idHash } from "@/lib/cloth";
 import { currentMonth, renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
@@ -108,7 +111,7 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
           </p>
         )}
         {lists.map((section) => (
-          <ShelfSection key={section.id} id={`shelf-${section.id}`} title={section.title}>
+          <Section key={section.id} id={`shelf-${section.id}`} title={section.title}>
             <ul>
               {section.books.map((book) => (
                 <li key={book.id} className="border-b border-rule">
@@ -117,7 +120,7 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
                     <span className="font-serif text-lg leading-snug font-bold">{book.title}</span>
                     <span className="italic">{book.author}</span>
                     <span className="mt-0.5 text-sm text-muted-foreground">
-                      {isMine(book) ? <MyStamp book={book} mine={mine.get(book.id)!} dict={dict} /> : readers(dict, book)}
+                      {isMine(book) ? <MyStamp book={book} mine={mine.get(book.id)!} dict={dict} /> : readerCount(dict, book.readers)}
                     </span>
                   </Link>
                 </li>
@@ -135,10 +138,10 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
                 </Link>
               </>
             )}
-          </ShelfSection>
+          </Section>
         ))}
         {(view === "club" || lists.length > 0 || shelves.length > 0) && (
-          <ShelfSection id="shelf-read" title={view === "club" ? dict.shelves.clubRead : dict.shelves.mineRead}>
+          <Section id="shelf-read" title={view === "club" ? dict.shelves.clubRead : dict.shelves.mineRead}>
             {shelves.length === 0 ? (
               <p className="text-muted-foreground">{view === "club" ? dict.shelves.clubEmpty : dict.shelves.mineShelfEmpty}</p>
             ) : (
@@ -154,26 +157,14 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
                 copy={{ listView: dict.shelves.listView, shelfView: dict.shelves.shelfView, close: dict.shelves.close }}
               />
             )}
-          </ShelfSection>
+          </Section>
         )}
       </>
     );
   });
 }
 
-function ShelfSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col">
-      <h2 id={id} className="flex items-center gap-3">
-        <Kicker>{title}</Kicker>
-        <span className="h-px flex-1 bg-rule" aria-hidden />
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-// Same card-index tabs as a book's page (lib/book-page.tsx).
+// The two shelves, as card-index tabs like a book's (components/book/nav.tsx).
 function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; locale: Locale }) {
   const tabs: { id: View; label: string }[] = [
     { id: "club", label: dict.shelves.club },
@@ -186,12 +177,7 @@ function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; local
           key={t.id}
           href={`/${locale}/books?tab=${t.id}`}
           aria-current={t.id === view ? "page" : undefined}
-          className={cn(
-            "inline-flex h-11 items-center rounded-t-md border-[1.5px] border-b-0 border-border px-3 text-sm font-bold text-muted-foreground uppercase hover:text-foreground",
-            // Only the open tab drops over the base line and hides it, like an
-            // open card; the others stop above it so their edges never cross it.
-            "aria-[current=page]:-mb-[1.5px] aria-[current=page]:border-foreground aria-[current=page]:bg-card aria-[current=page]:text-foreground",
-          )}
+          className={indexTabClass}
         >
           {t.label}
         </Link>
@@ -201,14 +187,6 @@ function ShelfTabs({ view, dict, locale }: { view: View; dict: Dictionary; local
 }
 
 // --- Spines ------------------------------------------------------------------
-
-// A small stable number from a book's id, so a spine keeps its tone and
-// height when books are added around it.
-function hash(id: string) {
-  let h = 0;
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return h;
-}
 
 // Thickness from the book's length, as pages (a chapter is about 15),
 // clamped: 44px (a touch target) to 76px.
@@ -247,7 +225,9 @@ function yearView(
     label: fmt(dict.shelves.shelfLabel, { year: shelf.year }),
     ghosts,
     spines: shelf.books.map((book): Spine => {
-      const h = hash(book.id);
+      // Stable from its id: a spine keeps its tone and height when books
+      // are added around it.
+      const h = idHash(book.id);
       const club = cards.get(book.id)?.rating?.club;
       const rating = club && {
         score: club.average,
@@ -283,10 +263,6 @@ function yearView(
 
 // --- A pulled-out spine's card -------------------------------------------------
 
-// The checkout card (DESIGN.md), as on home.
-const cardClass =
-  "flex flex-col gap-3 rounded-md border border-border bg-card p-4 text-card-foreground shadow-[0_3px_0_-1px_var(--card),0_3px_0_0_var(--border),0_6px_0_-1px_var(--card),0_6px_0_0_var(--border)]";
-
 function BookCard({
   book,
   card,
@@ -306,21 +282,17 @@ function BookCard({
   const { club, later } = card.rating ?? { club: null, later: null };
   const hidden = card.totalQuotes - card.visibleQuotes;
   return (
-    <article aria-labelledby={titleId} className={cardClass}>
-      <header className="flex flex-col gap-1">
-        {/* The book's cloth, as on its spine (and its page's header); none
-            while the spine is quiet (a book I haven't read). */}
-        {read && <ClothStrip cloth={book.cloth} className="mb-1 h-2 w-12" />}
-        <p className="flex flex-wrap justify-between gap-x-4">
-          <Kicker>{formatMonth(locale, book.month)}</Kicker>
-          {card.pickerName && <Kicker>{fmt(dict.home.pickedBy, { name: card.pickerName })}</Kicker>}
-        </p>
-        <h3 id={titleId} className="font-serif text-2xl leading-tight font-bold">
-          {book.title}
-        </h3>
-        <p className="italic">{book.author}</p>
-        <div className="mt-1 h-0.5 bg-stamp" aria-hidden />
-      </header>
+    <article aria-labelledby={titleId} className={checkoutCardClass}>
+      <BookCardHeader
+        book={book}
+        titleId={titleId}
+        pickerName={card.pickerName}
+        // The book's cloth, as on its spine (and its page's header); none
+        // while the spine is quiet (a book I haven't read).
+        strip={read && <ClothStrip cloth={book.cloth} className="mb-1 h-2 w-12" />}
+        dict={dict}
+        locale={locale}
+      />
       {(club || later) && (
         <div className="flex flex-col gap-1">
           {club && (
@@ -424,8 +396,3 @@ function MyStamp({ book, mine, dict }: { book: ShelfRow; mine: Mine; dict: Dicti
   return <StampText>{fmt(dict.units[book.anchorUnit].upTo, { n: mine.position })}</StampText>;
 }
 
-function readers(dict: Dictionary, book: ShelfRow) {
-  if (book.readers === 0) return dict.shelf.readersNone;
-  if (book.readers === 1) return dict.shelf.readersOne;
-  return fmt(dict.shelf.readersOther, { count: book.readers });
-}

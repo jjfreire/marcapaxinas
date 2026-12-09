@@ -138,6 +138,13 @@ export function Neighbours({
   );
 }
 
+// A card-index tab (a book's tabs, the shelves): the open one drops over
+// the base line and hides it, like an open card; the others stop above
+// it so their edges never cross it. `aria-current` marks the open one
+// ("page", or "true" on a page under it).
+export const indexTabClass =
+  "inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground [&[aria-current]]:-mb-[1.5px] [&[aria-current]]:border-foreground [&[aria-current]]:bg-card [&[aria-current]]:text-foreground";
+
 // Card-index tabs (DESIGN.md): the current one is the open card, sitting on
 // the ink line below.
 function Tabs({
@@ -170,7 +177,7 @@ function Tabs({
           // On an item's page its tab is an ancestor, not this page:
           // "true", styled the same as the open tab.
           aria-current={t.id === tab ? (level === "tab" ? "page" : "true") : undefined}
-          className="inline-flex h-11 shrink-0 items-center rounded-t-md whitespace-nowrap border-[1.5px] border-b-0 border-border px-2 text-sm font-bold min-[360px]:px-3 text-muted-foreground uppercase hover:text-foreground [&[aria-current]]:-mb-[1.5px] [&[aria-current]]:border-foreground [&[aria-current]]:bg-card [&[aria-current]]:text-foreground"
+          className={indexTabClass}
         >
           {dict.bookPage.tabs[t.id]}
           {/* Something new in another tab: a stamp dot, named for screen

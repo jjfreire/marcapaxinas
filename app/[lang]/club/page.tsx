@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
-import { PageSkeleton, Title } from "@/components/blocks";
+import { PageSkeleton, Section, Title } from "@/components/blocks";
 import { Timeline } from "@/components/timeline";
 import { buttonVariants } from "@/components/ui/button";
 import { VoteCard } from "@/components/vote-card";
@@ -19,7 +19,7 @@ import { listLiveVotes, listPastVotes, MIN_VOTE_MEMBERS } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
 
 import { InviteLink } from "./invite-link";
-import { MemberSeal, RoleMarks, Section } from "./parts";
+import { MemberSeal, RoleMarks } from "./parts";
 
 export default function ClubPage() {
   return (
