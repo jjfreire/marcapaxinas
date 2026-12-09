@@ -2,13 +2,13 @@ import "server-only";
 
 import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { books, progress, ratings } from "@/db/schema";
 import { CLUB_MIN_READERS, clubRaters, clubReadersOf, ratingDeadline } from "@/lib/club-reading";
 import { getClub } from "@/lib/data";
 import { notify, quietly } from "@/lib/notify";
 
-import type { Db } from "./state";
+
 
 // The automatic reveal (decided 2026-11-27, with a deadline since
 // 2026-12-02), with at least one club score: as soon as every club rater

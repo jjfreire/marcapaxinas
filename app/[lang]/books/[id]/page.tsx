@@ -12,8 +12,8 @@ import { countReflections } from "@/lib/reflections";
 
 import { NoteComposer } from "./notes/parts";
 import { Rating } from "./rating/parts";
-import { revealDue } from "./rating/reveal";
-import { ratingState } from "./rating/state";
+import { revealDue } from "@/lib/rating-reveal";
+import { ratingState } from "@/lib/rating-state";
 import { Reflections, reflectionsAhead } from "./reflections/parts";
 
 export default function NotesPage({ params }: PageProps<"/[lang]/books/[id]">) {

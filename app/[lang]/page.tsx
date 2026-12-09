@@ -2,7 +2,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
-import { revealDue } from "@/app/[lang]/books/[id]/rating/reveal";
+import { revealDue } from "@/lib/rating-reveal";
 import { joinBook } from "@/app/[lang]/books/reading";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
 import { MeetingLine } from "@/components/meeting-line";

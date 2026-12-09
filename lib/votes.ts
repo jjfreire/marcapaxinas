@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { books, members, stamps, suggestions, votes } from "@/db/schema";
 
 // M5 votes (PLAN.md, decided 2026-11-25 and 2026-11-27). What stays
@@ -10,7 +10,6 @@ import { books, members, stamps, suggestions, votes } from "@/db/schema";
 // and everyone else's stamps never leave it before the vote closes.
 
 export type Vote = typeof votes.$inferSelect;
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // "call": members put forward their book; "voting": 3-2-1 stamps;
 // "closed": results are out, waiting for an admin to confirm the winner;

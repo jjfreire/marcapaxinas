@@ -6,7 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { removeMember, setAdmin } from "@/lib/members";
 
-import { recheckReveals } from "../books/[id]/rating/reveal";
+import { recheckReveals } from "@/lib/rating-reveal";
 
 // Admin controls on the Club screen. Each one re-checks the session and
 // the admin role; lib/members.ts re-checks the invariants (one admin

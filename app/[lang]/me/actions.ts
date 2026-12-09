@@ -16,7 +16,7 @@ import {
 } from "@/lib/auth";
 import { leaveClub } from "@/lib/members";
 
-import { recheckReveals } from "../books/[id]/rating/reveal";
+import { recheckReveals } from "@/lib/rating-reveal";
 
 const LINK_MINUTES = 15;
 const langSchema = z.enum(locales);

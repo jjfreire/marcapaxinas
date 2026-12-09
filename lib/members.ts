@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
 
-import { db } from "@/db";
+import { db, type Tx } from "@/db";
 import { loginLinks, members, sessions } from "@/db/schema";
 
 // Member management (decided 2026-11-26). Removing a member is soft: the
@@ -13,7 +13,6 @@ import { loginLinks, members, sessions } from "@/db/schema";
 // transaction (BEGIN IMMEDIATE), so two admins acting at once can't both
 // pass the "one admin remains" check.
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const active = isNull(members.removedAt);
 

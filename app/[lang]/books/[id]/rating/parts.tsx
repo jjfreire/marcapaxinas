@@ -12,7 +12,7 @@ import { ratingSummaries } from "@/lib/ratings";
 
 import { ScrollToHash } from "../reflections/focus";
 import { hideRatingsAgain, rateBook, revealRatings } from "./actions";
-import type { RatingRow, RatingState } from "./state";
+import type { RatingRow, RatingState } from "@/lib/rating-state";
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 

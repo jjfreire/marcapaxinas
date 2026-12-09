@@ -3,14 +3,12 @@ import "server-only";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { characters, characterTakes, members, notes, progress, quotes, reflections } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import type { Member } from "@/lib/auth";
 import type { Book, Club } from "@/lib/data";
 import type { FormState } from "@/lib/forms";
-
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // Who may do what with books (decided 2026-11-25). Server Actions call
 // these after re-reading the session; pages call them to decide what to

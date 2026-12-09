@@ -31,7 +31,7 @@ import {
   type YearShelf,
 } from "@/lib/shelf";
 
-import { revealDue } from "./[id]/rating/reveal";
+import { revealDue } from "@/lib/rating-reveal";
 import { readNow } from "./shelf-actions";
 
 type View = "club" | "mine";

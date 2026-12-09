@@ -2,12 +2,10 @@ import "server-only";
 
 import { and, asc, eq } from "drizzle-orm";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { books, members, progress, ratings } from "@/db/schema";
-import { CLUB_MIN_READERS, clubRaters, clubReadersOf, ratingDeadline } from "@/lib/club-reading";
-import { wallToInstant } from "@/lib/zoned";
+import { CLUB_MIN_READERS, clubRaters, clubReadersOf, monthStartsAt, ratingDeadline } from "@/lib/club-reading";
 
-export type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // Who gave which score: shown once the rating is revealed (decided
 // 2026-11-27, like a vote's stamps), never before.
@@ -42,11 +40,6 @@ export type RatingState = {
   // After the reveal, for admins: whether "hide them again" applies.
   canHide: boolean;
 };
-
-// The first instant of `month` ("YYYY-MM") in `zone`.
-function monthStartsAt(month: string, zone: string): Date {
-  return wallToInstant(`${month}-01T00:00`, zone) ?? new Date(`${month}-01T00:00:00Z`);
-}
 
 // Null when there is no rating block: a book not revealed yet that isn't
 // a club reading (fewer than 2 readers joined by the end of its month),

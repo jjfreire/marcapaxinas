@@ -12,8 +12,8 @@ import { getClub } from "@/lib/data";
 import { idSchema } from "@/lib/discussion-actions";
 import { type FormState, formValues } from "@/lib/forms";
 
-import { hideRatings, notifyRevealed, revealIfReady } from "./reveal";
-import { ratingState } from "./state";
+import { hideRatings, notifyRevealed, revealIfReady } from "@/lib/rating-reveal";
+import { ratingState } from "@/lib/rating-state";
 
 // Every action re-reads the session (and the admin role for the reveal)
 // and decides the phase inside one write transaction (libsql's are BEGIN

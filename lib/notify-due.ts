@@ -18,7 +18,7 @@ import {
   stamps,
   suggestions,
 } from "@/db/schema";
-import { revealDue } from "@/app/[lang]/books/[id]/rating/reveal";
+import { revealDue } from "@/lib/rating-reveal";
 import { ratingDeadline } from "@/lib/club-reading";
 import { everyoneBut, notify, notifyOrThrow, readersOf } from "@/lib/notify";
 import { waitingRaters } from "@/lib/ratings";

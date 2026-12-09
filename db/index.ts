@@ -31,3 +31,11 @@ const client = serialiseWrites(
 );
 
 export const db = drizzle(client, { schema });
+
+// A write transaction, as `db.transaction()` hands it to its callback.
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+// The database or a transaction: helpers that run in both (a page's read,
+// an action's re-check inside its write transaction).
+export type Db = typeof db | Tx;
+// Only reads: a helper that takes it can't write, even when handed `tx`.
+export type ReadDb = Pick<Db, "select">;

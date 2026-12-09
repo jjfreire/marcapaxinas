@@ -14,7 +14,7 @@ import { getBook, getProgress } from "@/lib/discussion";
 import { fieldErrors, formValues } from "@/lib/forms";
 import { notify, quietly, readersOf } from "@/lib/notify";
 
-import { recheckDeadline } from "../rating/reveal";
+import { recheckDeadline } from "@/lib/rating-reveal";
 
 const bookId = z.uuid();
 

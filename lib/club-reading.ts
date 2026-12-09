@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { books, club, members, progress } from "@/db/schema";
 import { nextMonth } from "@/lib/format";
 import { wallToInstant } from "@/lib/zoned";
@@ -15,6 +15,11 @@ import { wallToInstant } from "@/lib/zoned";
 
 export const CLUB_MIN_READERS = 2;
 
+// The first instant of `month` ("YYYY-MM") in `zone`.
+export function monthStartsAt(month: string, zone: string): Date {
+  return wallToInstant(`${month}-01T00:00`, zone) ?? new Date(`${month}-01T00:00:00Z`);
+}
+
 // The first instant after `month` ("YYYY-MM") in `zone`.
 export function monthEndsAt(month: string, zone: string): Date {
   const next = nextMonth(month);
@@ -22,9 +27,8 @@ export function monthEndsAt(month: string, zone: string): Date {
 }
 
 type BookRef = { id: string; month: string };
-// The database, or a transaction: the rating actions re-check the club's
-// readers inside their write transaction.
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+// Helpers take a `Db`: the rating actions re-check the club's readers
+// inside their write transaction.
 
 // Who read each book with the club: joined by the end of its month and
 // didn't leave before it ended (removed members included: they read it
