@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, reflections } from "@/db/schema";
-import { readerFor, writerFor } from "@/lib/discussion-actions";
+import { type DeleteError, type EditError, readerFor, writerFor } from "@/lib/discussion-actions";
 import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 import { atEnd } from "@/lib/spoilers";
@@ -52,9 +52,9 @@ async function own(bookId: string, reflectionId: string) {
 export async function editReflection(
   bookId: string,
   reflectionId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = z.object({ text: bodySchema }).safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const row = await own(bookId, reflectionId);
@@ -64,7 +64,7 @@ export async function editReflection(
   return { ok: true, nonce: Date.now() };
 }
 
-export async function deleteReflection(bookId: string, reflectionId: string): Promise<FormState> {
+export async function deleteReflection(bookId: string, reflectionId: string): Promise<FormState<DeleteError>> {
   const row = await own(bookId, reflectionId);
   if (!row) return { error: "notAllowed" };
   await db.delete(reflections).where(eq(reflections.id, row.id));

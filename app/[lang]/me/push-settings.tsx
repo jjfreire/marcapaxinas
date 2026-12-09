@@ -3,12 +3,19 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
+import { type Locale, messageFor } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
 import { notifyCategories, type Prefs } from "@/lib/notify-text";
 
-import { deletePushSubscription, pushPublicKey, savePrefs, savePushSubscription, sendTestPush } from "./push-actions";
+import {
+  deletePushSubscription,
+  pushPublicKey,
+  savePrefs,
+  type SavePrefsError,
+  savePushSubscription,
+  sendTestPush,
+} from "./push-actions";
 
 type State = "checking" | "on" | "off" | "denied" | "install" | "unsupported" | "error";
 // The keys of `notify` each part uses (the page picks them).
@@ -198,7 +205,7 @@ export function NotificationTypes({
   failed: string;
   initial: Prefs;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(savePrefs, {});
+  const [state, action, pending] = useActionState<FormState<SavePrefsError>, FormData>(savePrefs, {});
   return (
     <form action={action} className="flex flex-col gap-1">
       <p className="mb-2 text-sm text-muted-foreground">{copy.typesHelp}</p>
@@ -221,7 +228,8 @@ export function NotificationTypes({
           {state.ok ? saved : ""}
         </p>
         <p role="alert" className="text-sm text-destructive empty:hidden">
-          {state.error ? failed : ""}
+          {/* Whatever went wrong, the same words: try again. */}
+          {messageFor(state.error, { failed, forbidden: failed, invalidForm: failed }) ?? ""}
         </p>
       </div>
     </form>

@@ -22,7 +22,9 @@ const schema = z.object({
   timeZone: z.string().max(64).optional(),
 });
 
-export async function join(_prev: FormState, formData: FormData): Promise<FormState> {
+export type JoinError = "invalidForm" | "invalidInvite";
+
+export async function join(_prev: FormState<JoinError>, formData: FormData): Promise<FormState<JoinError>> {
   const parsed = schema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { lang, code, name, avatar, clubName } = parsed.data;

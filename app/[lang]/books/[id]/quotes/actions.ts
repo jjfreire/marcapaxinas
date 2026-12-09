@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, quotes } from "@/db/schema";
-import { canStillEdit, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { canStillEdit, type DeleteError, type EditError, pageSchema, type PositionError, positionError, positionSchema, readerFor, validIds, writerFor } from "@/lib/discussion-actions";
 import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
@@ -57,9 +57,9 @@ const editSchema = z.object({ text: z.string().trim().min(1).max(limits.quote) }
 export async function editQuote(
   bookId: string,
   quoteId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = editSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const own = await ownQuote(bookId, quoteId);
@@ -71,7 +71,7 @@ export async function editQuote(
 }
 
 // Nobody replies to quotes, so deleting removes the row.
-export async function deleteQuote(bookId: string, quoteId: string): Promise<FormState> {
+export async function deleteQuote(bookId: string, quoteId: string): Promise<FormState<DeleteError>> {
   const own = await ownQuote(bookId, quoteId);
   if (!own) return { error: "notAllowed" };
   await db.delete(quotes).where(eq(quotes.id, own.quote.id));

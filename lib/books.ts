@@ -73,7 +73,8 @@ export const bookFields = z.object({
 // What the book form's actions return: `minLength` comes with the
 // "lengthTooShort" error, so the form can say how short it may be, only
 // when the editor has read that far ("lengthTooShortAhead" otherwise).
-export type BookFormState = FormState & { minLength?: number };
+export type BookFormError = "forbidden" | "invalidForm" | "lengthTooShort" | "lengthTooShortAhead" | "notManager";
+export type BookFormState = FormState<BookFormError> & { minLength?: number };
 
 // Who picked it must be a member of the club (not removed).
 export async function isMember(memberId: string) {

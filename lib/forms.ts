@@ -9,7 +9,7 @@ export const idSchema = z.uuid();
 // `E` lists the errors an action can return, so the form that shows them
 // must have a message for each (ComposeForm's `messages`): a misspelt or
 // new key fails to compile instead of falling back to a wrong message.
-export type FormState<E extends string = string> = {
+export type FormState<E extends string> = {
   ok?: boolean;
   // Changes on every success, so a form can tell two successes apart.
   nonce?: number;
@@ -22,7 +22,7 @@ export type FormState<E extends string = string> = {
 };
 
 export function fieldErrors(error: z.ZodError): FormState<"invalidForm"> {
-  const fields: NonNullable<FormState["fields"]> = {};
+  const fields: NonNullable<FormState<"invalidForm">["fields"]> = {};
   for (const issue of error.issues) {
     const key = String(issue.path[0] ?? "");
     if (fields[key]) continue;

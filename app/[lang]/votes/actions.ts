@@ -42,7 +42,9 @@ const openSchema = z.object({
   voteUntil: wallTimeSchema,
 });
 
-export async function openVote(_prev: FormState, formData: FormData): Promise<FormState> {
+export type OpenVoteError = "alreadyOpen" | "forbidden" | "invalidForm" | "tooFewMembers";
+
+export async function openVote(_prev: FormState<OpenVoteError>, formData: FormData): Promise<FormState<OpenVoteError>> {
   const admin = await requireAdmin();
   const club = await getClub();
   if (!admin || !club) return { error: "forbidden" };

@@ -9,9 +9,9 @@ import { FormField } from "@/components/blocks";
 import { confirmBoxClass, confirmButtonClass } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { messageFor } from "@/i18n/config";
+import type { DeleteError, EditError } from "@/lib/discussion-actions";
 import type { FormState } from "@/lib/forms";
-
-type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
 export type AuthorControlsCopy = {
   edit: string; // "Editar (7 min)" when there is time left
@@ -26,7 +26,7 @@ export type AuthorControlsCopy = {
   deleteHint?: string;
   deleteWarning: string;
   cancel: string;
-  errors: Record<string, string> & { saveFailed: string };
+  errors: Record<EditError | DeleteError, string>;
 };
 
 // Edit (while the window lasts) and delete, for the author. Both report
@@ -45,13 +45,13 @@ export function AuthorControls({
   text: string;
   max: number;
   canEdit: boolean;
-  editAction: Action;
-  deleteAction: Action;
+  editAction: (state: FormState<EditError>, formData: FormData) => Promise<FormState<EditError>>;
+  deleteAction: (state: FormState<DeleteError>, formData: FormData) => Promise<FormState<DeleteError>>;
   copy: AuthorControlsCopy;
 }) {
   const [mode, setMode] = useState<"edit" | "delete" | null>(null);
-  const [editState, edit, editing] = useActionState<FormState, FormData>(editAction, {});
-  const [deleteState, remove, deleting] = useActionState<FormState, FormData>(deleteAction, {});
+  const [editState, edit, editing] = useActionState<FormState<EditError>, FormData>(editAction, {});
+  const [deleteState, remove, deleting] = useActionState<FormState<DeleteError>, FormData>(deleteAction, {});
   const router = useRouter();
 
   useEffect(() => {
@@ -65,8 +65,7 @@ export function AuthorControls({
     startTransition(() => dispatch(data));
   };
   const toggle = (next: "edit" | "delete") => setMode((current) => (current === next ? null : next));
-  const errorText = (state: FormState) =>
-    state.error ? (copy.errors[state.error] ?? copy.errors.saveFailed) : null;
+  const errorText = (state: FormState<EditError | DeleteError>) => messageFor(state.error, copy.errors) ?? null;
 
   return (
     <div className="flex flex-col gap-2">

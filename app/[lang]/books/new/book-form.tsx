@@ -8,7 +8,7 @@ import { MonthField } from "@/components/month-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { fmt, type Locale } from "@/i18n/config";
+import { fmt, type Locale, messageFor } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookFormState } from "@/lib/books";
 import type { AnchorUnit, MeetingFormat } from "@/lib/format";
@@ -65,12 +65,14 @@ export function BookForm({
     return key ? dict.common[key] : undefined;
   };
   const optional = (label: string) => `${label} (${dict.book.optional})`;
-  const formError =
-    state.error === "forbidden"
-      ? dict.common.forbidden
-      : state.error === "notManager"
-        ? dict.book.notManager
-        : state.error && dict.common.invalidForm;
+  // A length too short is told by its field; the form says to look there.
+  const formError = messageFor(state.error, {
+    forbidden: dict.common.forbidden,
+    notManager: dict.book.notManager,
+    invalidForm: dict.common.invalidForm,
+    lengthTooShort: dict.common.invalidForm,
+    lengthTooShortAhead: dict.common.invalidForm,
+  });
 
   return (
     <form

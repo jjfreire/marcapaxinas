@@ -102,7 +102,9 @@ const prefsSchema = z.object(
 );
 
 // Which kinds a member wants, for the bell and every device.
-export async function savePrefs(_prev: FormState, formData: FormData): Promise<FormState> {
+export type SavePrefsError = "failed" | "forbidden" | "invalidForm";
+
+export async function savePrefs(_prev: FormState<SavePrefsError>, formData: FormData): Promise<FormState<SavePrefsError>> {
   const member = await getCurrentMember();
   if (!member) return { error: "forbidden" };
   const parsed = prefsSchema.safeParse(formValues(formData));

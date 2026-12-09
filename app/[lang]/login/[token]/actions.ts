@@ -12,7 +12,7 @@ const schema = z.object({ lang: z.enum(locales), token: z.string().min(1).max(10
 // Consumes the one-time link. A POST from a button, not a GET on the
 // link itself: chat apps fetch links to build previews, which would
 // otherwise use them up.
-export async function consumeLoginLink(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function consumeLoginLink(_prev: FormState<"invalid">, formData: FormData): Promise<FormState<"invalid">> {
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid" };
   const { lang, token } = parsed.data;

@@ -55,6 +55,11 @@ export const pageSchema = z.coerce.number().int().min(1).max(fieldLimits.bookLen
 // and the author's own progress.
 export type PositionError = "positionTooFar" | "positionBeforeParent";
 
+// What editing or deleting your own note, take, quote or reflection can
+// answer (AuthorControls has a message for each).
+export type EditError = "editExpired" | "notAllowed" | "saveFailed";
+export type DeleteError = "notAllowed";
+
 export function positionError(position: number, min: number, progress: number): PositionError | null {
   if (position > progress) return "positionTooFar";
   if (position < min) return "positionBeforeParent";

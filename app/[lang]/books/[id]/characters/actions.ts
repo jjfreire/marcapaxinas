@@ -9,7 +9,7 @@ import { db } from "@/db";
 import { characters, characterTakes, limits } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { getCharacter, nameKey } from "@/lib/discussion";
-import { canStillEdit, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { canStillEdit, type DeleteError, type EditError, type PositionError, positionError, positionSchema, readerFor, validIds, writerFor } from "@/lib/discussion-actions";
 import { type FormState, formValues, idSchema, parseForm } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 import { visibleAt } from "@/lib/spoilers";
@@ -98,9 +98,9 @@ async function ownTake(bookId: string, takeId: string) {
 export async function editTake(
   bookId: string,
   takeId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = editSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const own = await ownTake(bookId, takeId);
@@ -115,7 +115,7 @@ export async function editTake(
 }
 
 // Nobody replies to takes, so deleting removes the row.
-export async function deleteTake(bookId: string, takeId: string): Promise<FormState> {
+export async function deleteTake(bookId: string, takeId: string): Promise<FormState<DeleteError>> {
   const own = await ownTake(bookId, takeId);
   if (!own) return { error: "notAllowed" };
   await db.delete(characterTakes).where(eq(characterTakes.id, own.take.id));

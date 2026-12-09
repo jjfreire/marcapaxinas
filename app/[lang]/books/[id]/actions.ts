@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { limits, notes } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import { canStillEdit, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { canStillEdit, type DeleteError, type EditError, pageSchema, type PositionError, positionError, positionSchema, readerFor, validIds, writerFor } from "@/lib/discussion-actions";
 import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 import { canSee } from "@/lib/spoilers";
@@ -102,9 +102,9 @@ const editSchema = z.object({ text: z.string().trim().min(1).max(limits.note) })
 export async function editNote(
   bookId: string,
   noteId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = editSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   if (!validIds({ bookId, noteId })) return { error: "notAllowed" };
@@ -122,7 +122,7 @@ export async function editNote(
 }
 
 // Soft delete: the text is overwritten with NULL; replies stay.
-export async function deleteNote(bookId: string, noteId: string): Promise<FormState> {
+export async function deleteNote(bookId: string, noteId: string): Promise<FormState<DeleteError>> {
   if (!validIds({ bookId, noteId })) return { error: "notAllowed" };
   const reader = await readerFor(bookId);
   if (!reader) return { error: "notAllowed" };

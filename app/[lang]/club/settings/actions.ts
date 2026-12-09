@@ -18,7 +18,9 @@ const schema = z.object({
   timeZone: z.string().max(64).refine(isTimeZone),
 });
 
-export async function saveClub(_prev: FormState, formData: FormData): Promise<FormState> {
+export type SaveClubError = "forbidden" | "invalidForm";
+
+export async function saveClub(_prev: FormState<SaveClubError>, formData: FormData): Promise<FormState<SaveClubError>> {
   if (!(await requireAdmin())) return { error: "forbidden" };
   const parsed = schema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);

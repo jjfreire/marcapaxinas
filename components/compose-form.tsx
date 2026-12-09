@@ -16,6 +16,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/forms";
+import { messageFor } from "@/i18n/config";
 
 // A form for writing something (note, reply, character, take, quote).
 // Fields are rendered on the server and passed as children. The text is
@@ -83,7 +84,7 @@ export function ComposeForm<E extends string>({
       {children}
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
-          {messages[state.error] ?? messages.invalidForm}
+          {messageFor(state.error, messages)}
         </p>
       )}
       <Button type="submit" disabled={pending} className="self-start">

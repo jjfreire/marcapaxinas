@@ -42,6 +42,13 @@ export function pick<T extends object, K extends keyof T>(section: T, keys: read
   return Object.fromEntries(keys.map((k) => [k, section[k]])) as Pick<T, K>;
 }
 
+// The message for a form's error: its action lists the codes it returns
+// (`FormState<E>`, lib/forms.ts) and the form gives one for each, so a
+// missing one fails to compile.
+export function messageFor<E extends string>(error: E | undefined, messages: Record<E, string>): string | undefined {
+  return error === undefined ? undefined : messages[error];
+}
+
 // Replaces {name} placeholders.
 export function fmt(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
