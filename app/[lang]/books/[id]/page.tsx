@@ -5,7 +5,8 @@ import { AheadMarker, NewMark, positionLabel } from "@/components/discussion";
 import { fmt } from "@/i18n/config";
 import { plural } from "@/lib/format";
 import { bookPage, IndexRow } from "@/lib/book-page";
-import { countAhead, listNotePositions, renderNow } from "@/lib/discussion";
+import { renderNow } from "@/lib/data";
+import { countAhead, listNotePositions } from "@/lib/discussion";
 import { newNotesByPosition } from "@/lib/news";
 import { countReflections } from "@/lib/reflections";
 

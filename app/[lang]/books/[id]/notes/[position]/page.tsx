@@ -8,7 +8,8 @@ import { AheadMarker, positionLabel } from "@/components/discussion";
 import { buttonVariants } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import { bookPage, Crumb, Neighbours } from "@/lib/book-page";
-import { listThreadsAt, neighbourPositions, renderNow, threadRank } from "@/lib/discussion";
+import { renderNow } from "@/lib/data";
+import { listThreadsAt, neighbourPositions, threadRank } from "@/lib/discussion";
 
 import { FocusHash } from "../focus-hash";
 import { NoteComposer, ThreadItem } from "../parts";

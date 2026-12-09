@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
 import { FormField, PageSkeleton, Panel, StampText, Title } from "@/components/blocks";
@@ -16,7 +15,7 @@ import { limits } from "@/db/schema";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
-import type { Club } from "@/lib/data";
+import { type Club, renderNow } from "@/lib/data";
 import { formatDeadline, formatMonthInText, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { type Candidate, getVoteRow, getVoteView, type Vote } from "@/lib/votes";
@@ -42,8 +41,7 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
   return memberPage(async ({ member, club, dict, locale }) => {
     const vote = /^[0-9a-f-]{36}$/.test(id) ? await getVoteRow(id) : null;
     if (!vote) notFound();
-    await connection();
-    const now = new Date();
+    const now = await renderNow();
     const view = await getVoteView(vote, member.id, now);
     const ctx: Ctx = { vote, view, member, club, dict, locale, now };
     const v = dict.votes;

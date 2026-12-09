@@ -42,7 +42,7 @@ export async function createBook(_prev: BookFormState, formData: FormData): Prom
   // leave it from the book page (decided 2026-11-25).
   await db.insert(progress).values({ memberId: member.id, bookId: created.id });
   // Everyone hears of a book for this month or the next, to join it.
-  const thisMonth = await currentMonth();
+  const thisMonth = await currentMonth(club.timeZone);
   if (book.month >= thisMonth && book.month <= nextMonth(thisMonth)) {
     await quietly(async () =>
       notify(await everyoneBut(member.id), {

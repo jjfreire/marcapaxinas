@@ -12,8 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
-import { currentMonth } from "@/lib/data";
-import { renderNow } from "@/lib/discussion";
+import { currentMonth, renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, formatScore, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { RichText } from "@/lib/rich-text";
@@ -62,7 +61,7 @@ function Shelves({ searchParams }: Pick<PageProps<"/[lang]/books">, "searchParam
       cookies(),
       listBooksWithReaders(),
       getMine(member.id),
-      currentMonth(),
+      currentMonth(club.timeZone),
     ]);
     const readsAny = [...mine.values()].some((m) => m.isReader);
     const tab = asked ?? jar.get(SHELF_COOKIE)?.value;

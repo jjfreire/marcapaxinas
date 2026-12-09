@@ -15,16 +15,18 @@ export async function MeetingLine({
   book,
   dict,
   locale,
+  timeZone,
   className = "text-sm",
 }: {
   book: Pick<Book, "meetingAt" | "meetingPlace">;
+  timeZone: string;
   dict: Dictionary;
   locale: Locale;
   className?: string;
 }) {
   if (!book.meetingAt) return null;
   // Both wall-clock "YYYY-MM-DDTHH:mm", so they compare as strings.
-  const now = await currentWallTime();
+  const now = await currentWallTime(timeZone);
   const past = book.meetingAt < now;
   const withYear = book.meetingAt.slice(0, 4) !== now.slice(0, 4);
   return (

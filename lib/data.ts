@@ -5,6 +5,7 @@ import { connection } from "next/server";
 
 import { db } from "@/db";
 import { books, club, members } from "@/db/schema";
+import { instantToWall } from "@/lib/zoned";
 
 // Everything but the push keys, which only lib/push.ts reads: the club
 // row goes into every page's context.
@@ -42,18 +43,24 @@ export async function listMembers(keep?: string | null) {
     .orderBy(asc(members.name));
 }
 
-// "YYYY-MM" for today, in the server's time zone. Reads the clock, so it
-// marks the render as request-time.
-export async function currentMonth(): Promise<string> {
-  return (await currentWallTime()).slice(0, 7);
+// "Now" in a render or an action: the one way to read the clock. Reading
+// it makes a render request-time (Cache Components), hence connection()
+// first.
+export async function renderNow(): Promise<Date> {
+  await connection();
+  return new Date();
 }
 
-// "YYYY-MM-DDTHH:mm" now, in the server's time zone: the same shape as a
-// book's meetingAt (local wall time), so the two compare as strings.
-export async function currentWallTime(): Promise<string> {
-  await connection();
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+// "YYYY-MM-DDTHH:mm" now, in the club's time zone: the same shape as a
+// book's meetingAt (the club's wall time), so the two compare as strings.
+// Never the server's zone: that is UTC on Vercel and in Docker, so on the
+// 1st "this month" was still last month until 01:00 in Madrid.
+export async function currentWallTime(timeZone: string): Promise<string> {
+  return instantToWall(await renderNow(), timeZone);
+}
+
+// "YYYY-MM" for today, in the club's time zone.
+export async function currentMonth(timeZone: string): Promise<string> {
+  return (await currentWallTime(timeZone)).slice(0, 7);
 }
 

@@ -13,7 +13,7 @@ import type { Book } from "@/lib/data";
 export type Reader = { id: string; name: string; avatar?: string | null; position: number };
 export type HomeBook = Book & { pickerName: string | null; readers: Reader[] };
 
-// `now` is the server's wall time ("YYYY-MM-DDTHH:mm", see currentWallTime).
+// `now` is the club's wall time ("YYYY-MM-DDTHH:mm", see currentWallTime).
 export async function getHome(memberId: string, now: string) {
   const month = now.slice(0, 7);
   const [total, mine, done, monthBooks, [next]] = await Promise.all([
@@ -75,9 +75,8 @@ export async function getHome(memberId: string, now: string) {
     reading: mine.map((r) => ({ ...withReaders(r.book), position: r.position })),
     finished: done
       .map((r) => r.book)
-      // Compared by day, not minute: meetingAt is the club's wall time and
-      // `now` the server's (UTC on Vercel), so the card stays through the
-      // meetup's whole day in any time zone.
+      // Compared by day, not minute: the card stays through the meetup's
+      // whole day (both are the club's wall time).
       .filter((b) => (b.meetingAt ? b.meetingAt.slice(0, 10) >= now.slice(0, 10) : b.month >= month)),
     // This month's books I don't read (never joined, or left).
     toJoin: monthBooks.filter((b) => !rows.some((r) => r.bookId === b.id && r.id === memberId)).map(withReaders),

@@ -18,7 +18,8 @@ import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { canManageBook } from "@/lib/books";
 import type { Book, Club } from "@/lib/data";
-import { getBook, getReading, renderNow } from "@/lib/discussion";
+import { renderNow } from "@/lib/data";
+import { getBook, getReading } from "@/lib/discussion";
 import { countNews, getVisits, sinceForPage } from "@/lib/news";
 import { SeenMarker } from "@/components/seen-marker";
 import { memberPage } from "@/lib/page";
@@ -252,6 +253,7 @@ function BookHeader({
   isReader,
   peeking,
   member,
+  club,
   dict,
   locale,
   back,
@@ -306,7 +308,7 @@ function BookHeader({
           (2.375rem), the edge and its gap. */}
       <div className="flex flex-col gap-1 pl-[3.375rem]">
       {/* The meetup, where its notifications lead (2026-11-30). */}
-      <MeetingLine book={book} dict={dict} locale={locale} />
+      <MeetingLine book={book} timeZone={club.timeZone} dict={dict} locale={locale} />
       {/* Two rows by topic: my progress (and, here too, the way to change
           it: a finished book leaves home, and one marked finished by
           mistake has to be able to go back), then what I can do with the

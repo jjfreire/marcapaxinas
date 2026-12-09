@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
 import { bookPage, Crumb, isNewFor, Neighbours } from "@/lib/book-page";
+import { renderNow } from "@/lib/data";
 import {
   characterNeighbours,
   countHiddenTakes,
@@ -18,7 +19,6 @@ import {
   listCharacters,
   listTakes,
   minutesLeftToEdit,
-  renderNow,
 } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
 

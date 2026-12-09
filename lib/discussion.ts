@@ -2,7 +2,6 @@ import "server-only";
 
 import { and, asc, count, desc, eq, exists, gt, inArray, isNull, lt, lte, max, min, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { connection } from "next/server";
 
 import { db } from "@/db";
 import { books, characters, characterTakes, members, notes, progress, quotes, spoilerPeeks } from "@/db/schema";
@@ -52,13 +51,6 @@ export async function getReading(memberId: string, bookId: string) {
     // who doesn't read it: joining removes the choice anyway.
     peeking: !isReader && peeks > 0,
   };
-}
-
-// "Now", for edit windows in a render. Reading the clock makes the render
-// request-time (Cache Components), hence connection() first.
-export async function renderNow(): Promise<Date> {
-  await connection();
-  return new Date();
 }
 
 export function editableUntil(createdAt: Date, editWindowMinutes: number) {

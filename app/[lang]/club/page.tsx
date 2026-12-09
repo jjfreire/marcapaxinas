@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
 import { PageSkeleton, Title } from "@/components/blocks";
@@ -12,7 +11,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { canAddBooks } from "@/lib/books";
-import { currentMonth } from "@/lib/data";
+import { renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
@@ -36,9 +35,8 @@ export default function ClubPage() {
 // admins the invite link and the way to run the club.
 function Club() {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const month = await currentMonth();
-    await connection();
-    const now = new Date();
+    const now = await renderNow();
+    const month = instantToWall(now, club.timeZone).slice(0, 7);
     const [board, live, past] = await Promise.all([getClubBoard(month, locale), listLiveVotes(now), listPastVotes(now)]);
     const c = dict.clubPage;
     const { people } = board;

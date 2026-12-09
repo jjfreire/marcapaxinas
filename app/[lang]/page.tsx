@@ -14,7 +14,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
-import { currentWallTime } from "@/lib/data";
+import { renderNow } from "@/lib/data";
+import { instantToWall } from "@/lib/zoned";
 import { formatMonth, plural } from "@/lib/format";
 import type { Book } from "@/lib/data";
 import { getHome, type HomeBook } from "@/lib/home";
@@ -37,9 +38,9 @@ export default function HomePage() {
 // Everything else is on the Books screen.
 function Home() {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const now = await currentWallTime();
+    const instant = await renderNow();
+    const now = instantToWall(instant, club.timeZone);
     const month = now.slice(0, 7);
-    const instant = new Date();
     // Ratings whose deadline passed are revealed first: no invite to rate
     // a book that is no longer blind.
     await revealDue(instant);
@@ -104,6 +105,7 @@ function Home() {
                 me={member.id}
                 news={news.get(book.id) ?? 0}
                 lonely={isLonely(book, month)}
+                zone={club.timeZone}
                 dict={dict}
                 locale={locale}
               />
@@ -119,6 +121,7 @@ function Home() {
                 news={news.get(book.id) ?? 0}
                 reflected={reflected.has(book.id)}
                 toRate={toRate(book.id)}
+                zone={club.timeZone}
                 dict={dict}
                 locale={locale}
               />
@@ -200,6 +203,7 @@ function BookCard({
   me,
   news,
   lonely,
+  zone,
   dict,
   locale,
 }: {
@@ -207,6 +211,7 @@ function BookCard({
   me: string;
   news: number;
   lonely: boolean;
+  zone: string;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -225,7 +230,7 @@ function BookCard({
       </header>
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
       <LonelyLine lonely={lonely} dict={dict} />
-      <MeetingLine book={book} dict={dict} locale={locale} />
+      <MeetingLine book={book} timeZone={zone} dict={dict} locale={locale} />
       <ProgressForm book={book} mine={book.position} dict={dict} locale={locale} memberId={me} />
       <NewsLine count={news} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>
@@ -251,6 +256,7 @@ function FinishedCard({
   news,
   reflected,
   toRate,
+  zone,
   dict,
   locale,
 }: {
@@ -258,6 +264,7 @@ function FinishedCard({
   news: number;
   reflected: boolean;
   toRate: boolean;
+  zone: string;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -271,7 +278,7 @@ function FinishedCard({
         {book.title}
       </h3>
       <p className="-mt-1 text-sm text-muted-foreground italic">{book.author}</p>
-      {book.meetingAt && <MeetingLine book={book} dict={dict} locale={locale} />}
+      {book.meetingAt && <MeetingLine book={book} timeZone={zone} dict={dict} locale={locale} />}
       <NewsLine count={news} dict={dict} />
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
         <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ variant: "outline" })}>

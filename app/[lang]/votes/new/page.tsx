@@ -1,8 +1,7 @@
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
-import { countMembers, currentMonth } from "@/lib/data";
+import { countMembers, currentMonth, renderNow } from "@/lib/data";
 import { meetingFormat, monthNames, nextMonth } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { wallDaysAhead } from "@/lib/zoned";
@@ -20,7 +19,7 @@ export default function NewVotePage() {
 function NewVote() {
   return memberPage(
     async ({ club, dict, locale }) => {
-      const [members, month] = await Promise.all([countMembers(), currentMonth()]);
+      const [members, month] = await Promise.all([countMembers(), currentMonth(club.timeZone)]);
       if (members < 3) {
         return (
           <>
@@ -31,8 +30,7 @@ function NewVote() {
           </>
         );
       }
-      await connection();
-      const now = new Date();
+      const now = await renderNow();
       // The winner is usually read next month.
       const next = nextMonth(month);
       return (

@@ -6,7 +6,8 @@ import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { bookPage, isNewFor } from "@/lib/book-page";
-import { countAhead, listQuotes, minutesLeftToEdit, renderNow } from "@/lib/discussion";
+import { renderNow } from "@/lib/data";
+import { countAhead, listQuotes, minutesLeftToEdit } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
 
 import { createQuote, deleteQuote, editQuote } from "./actions";
