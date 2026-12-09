@@ -7,12 +7,13 @@ import { RatingBar } from "@/components/rating-bar";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
-import { formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
+import { byName, formatDayMonth, formatScore, formatWeekday, plural } from "@/lib/format";
+import { shownName } from "@/lib/names";
 import { ratingSummaries } from "@/lib/ratings";
 
-import { ScrollToHash } from "../reflections/focus";
+import { ScrollToHash } from "@/components/focus";
 import { hideRatingsAgain, rateBook, revealRatings } from "./actions";
-import type { RatingRow, RatingState } from "./state";
+import type { RatingRow, RatingState } from "@/lib/rating-state";
 
 const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -40,7 +41,7 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
           <p>
             {state.rated === 0
               ? r.ratedNone
-              : fmt(state.rated === 1 ? r.ratedOne : r.ratedOther, { count: state.rated, total: state.raters })}
+              : plural(r.rated, state.rated, { total: state.raters })}
           </p>
           {/* When it reveals by itself (decided 2026-12-02): how many have
               rated, never who is missing. */}
@@ -59,20 +60,17 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
                 label={fmt(r.clubScore, { score: formatScore(locale, summary.club.average) })}
               />
               <span className="text-sm text-muted-foreground">
-                {fmt(summary.club.count === 1 ? r.clubCountOne : r.clubCountOther, { count: summary.club.count })}
+                {plural(r.clubCount, summary.club.count)}
               </span>
             </p>
           )}
           {summary?.later && (
             <p className="text-muted-foreground">
-              {fmt(summary.later.count === 1 ? r.laterOne : r.laterOther, {
-                count: summary.later.count,
-                score: formatScore(locale, summary.later.average),
-              })}
+              {plural(r.later, summary.later.count, { score: formatScore(locale, summary.later.average) })}
             </p>
           )}
-          <Who title={r.whoClub} rows={state.club} />
-          <Who title={r.whoLater} rows={state.later} />
+          <Who title={r.whoClub} rows={state.club} former={dict.common.formerMember} locale={locale} />
+          <Who title={r.whoLater} rows={state.later} former={dict.common.formerMember} locale={locale} />
         </>
       )}
       <Mine state={state} dict={dict} />
@@ -143,13 +141,13 @@ function Mine({ state, dict }: { state: RatingState; dict: Dictionary }) {
 
 // After the reveal, who gave what (like a vote's stamps): ruled lines,
 // your own name in stamp.
-function Who({ title, rows }: { title: string; rows: RatingRow[] }) {
+function Who({ title, rows, former, locale }: { title: string; rows: RatingRow[]; former: string; locale: Locale }) {
   if (rows.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{title}</h3>
       <ul className="border-y border-rule">
-        {rows.map((row) => (
+        {rows.map((row) => ({ ...row, name: shownName(row.name, former) })).sort(byName(locale)).map((row) => (
           <li key={row.id} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 last:border-b-0">
             <span className={cn(row.mine && "font-bold text-stamp")}>
               {row.avatar && <span aria-hidden>{row.avatar} </span>}

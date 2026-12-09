@@ -1,8 +1,9 @@
-import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
-import { countMembers, currentMonth } from "@/lib/data";
+import { pick } from "@/i18n/config";
+import { countMembers, currentMonth, renderNow } from "@/lib/data";
+import { MIN_VOTE_MEMBERS } from "@/lib/votes";
 import { meetingFormat, monthNames, nextMonth } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { wallDaysAhead } from "@/lib/zoned";
@@ -20,8 +21,8 @@ export default function NewVotePage() {
 function NewVote() {
   return memberPage(
     async ({ club, dict, locale }) => {
-      const [members, month] = await Promise.all([countMembers(), currentMonth()]);
-      if (members < 3) {
+      const [members, month] = await Promise.all([countMembers(), currentMonth(club.timeZone)]);
+      if (members < MIN_VOTE_MEMBERS) {
         return (
           <>
             <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }}>{dict.votes.newTitle}</Title>
@@ -31,8 +32,7 @@ function NewVote() {
           </>
         );
       }
-      await connection();
-      const now = new Date();
+      const now = await renderNow();
       // The winner is usually read next month.
       const next = nextMonth(month);
       return (
@@ -41,7 +41,19 @@ function NewVote() {
           <p className="text-muted-foreground">{dict.votes.newHelp}</p>
           <Panel>
             <VoteForm
-              dict={{ votes: dict.votes, book: dict.book, common: dict.common }}
+              dict={{
+                votes: pick(dict.votes, [
+                  "alreadyOpen",
+                  "month",
+                  "submitOpen",
+                  "suggestUntil",
+                  "tooFewMembers",
+                  "voteUntil",
+                  "zoneNote",
+                ]),
+                book: pick(dict.book, ["year"]),
+                common: dict.common,
+              }}
               locale={locale}
               initial={{
                 month: next,

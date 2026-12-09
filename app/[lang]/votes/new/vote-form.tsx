@@ -2,15 +2,15 @@
 
 import { useActionState } from "react";
 
-import { MonthField } from "@/app/[lang]/books/new/book-form";
-import { MeetingAtField } from "@/app/[lang]/books/new/meeting-at-field";
+import { MeetingAtField } from "@/components/meeting-at-field";
+import { MonthField } from "@/components/month-field";
 import { Button } from "@/components/ui/button";
-import { fmt, type Locale } from "@/i18n/config";
+import { fmt, type Locale, messageFor } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
 import type { MeetingFormat } from "@/lib/format";
 
-import { openVote } from "../actions";
+import { openVote, type OpenVoteError } from "../actions";
 
 // Opening a vote: the month its winner is read, and the two deadlines as
 // a day and a time in the club's zone (7 and 14 days ahead at 22:00 by
@@ -24,7 +24,14 @@ export function VoteForm({
   currentYear,
   zone,
 }: {
-  dict: Pick<Dictionary, "votes" | "book" | "common">;
+  dict: {
+    votes: Pick<
+      Dictionary["votes"],
+      "alreadyOpen" | "month" | "submitOpen" | "suggestUntil" | "tooFewMembers" | "voteUntil" | "zoneNote"
+    >;
+    book: Pick<Dictionary["book"], "year">;
+    common: Dictionary["common"];
+  };
   locale: Locale;
   initial: { month: string; suggestUntil: string; voteUntil: string };
   monthNames: string[];
@@ -32,19 +39,17 @@ export function VoteForm({
   currentYear: number;
   zone: string;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(openVote, {});
+  const [state, action, pending] = useActionState<FormState<OpenVoteError>, FormData>(openVote, {});
   const fieldError = (name: string) => {
     const key = state.fields?.[name];
     return key ? dict.common[key] : undefined;
   };
-  const formError =
-    state.error === "forbidden"
-      ? dict.common.forbidden
-      : state.error === "tooFewMembers"
-        ? dict.votes.tooFewMembers
-        : state.error === "alreadyOpen"
-          ? dict.votes.alreadyOpen
-          : state.error && dict.common.invalidForm;
+  const formError = messageFor(state.error, {
+    forbidden: dict.common.forbidden,
+    tooFewMembers: dict.votes.tooFewMembers,
+    alreadyOpen: dict.votes.alreadyOpen,
+    invalidForm: dict.common.invalidForm,
+  });
 
   return (
     <form action={action} className="flex flex-col gap-5">

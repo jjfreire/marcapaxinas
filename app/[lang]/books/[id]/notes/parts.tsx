@@ -6,7 +6,7 @@ import { Panel } from "@/components/blocks";
 import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
-import { fmt } from "@/i18n/config";
+import { plural } from "@/lib/format";
 import { type BookContext, isNewFor } from "@/lib/book-page";
 import { minutesLeftToEdit, type NoteView, type Thread } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
@@ -126,9 +126,7 @@ export function ThreadItem({ thread, ctx, now, anchor }: { thread: Thread; ctx: 
           ))}
           {thread.hiddenReplies > 0 && (
             <li className="text-sm text-muted-foreground">
-              {thread.hiddenReplies === 1
-                ? dict.notes.repliesAheadOne
-                : fmt(dict.notes.repliesAheadOther, { count: thread.hiddenReplies })}
+              {plural(dict.notes.repliesAhead, thread.hiddenReplies)}
             </li>
           )}
         </ul>

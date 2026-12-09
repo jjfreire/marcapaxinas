@@ -1,18 +1,21 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState } from "react";
 
 import { FormField } from "@/components/blocks";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { MeetingAtField } from "@/components/meeting-at-field";
+import { MonthField } from "@/components/month-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { fmt, type Locale } from "@/i18n/config";
+import { fmt, type Locale, messageFor } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookFormState } from "@/lib/books";
 import type { AnchorUnit, MeetingFormat } from "@/lib/format";
+import { fieldLimits } from "@/lib/limits";
+import { shownName } from "@/lib/names";
 
-import { MeetingAtField } from "./meeting-at-field";
+
 
 export type BookFormValues = {
   title: string;
@@ -63,12 +66,14 @@ export function BookForm({
     return key ? dict.common[key] : undefined;
   };
   const optional = (label: string) => `${label} (${dict.book.optional})`;
-  const formError =
-    state.error === "forbidden"
-      ? dict.common.forbidden
-      : state.error === "notManager"
-        ? dict.book.notManager
-        : state.error && dict.common.invalidForm;
+  // A length too short is told by its field; the form says to look there.
+  const formError = messageFor(state.error, {
+    forbidden: dict.common.forbidden,
+    notManager: dict.book.notManager,
+    invalidForm: dict.common.invalidForm,
+    lengthTooShort: dict.common.invalidForm,
+    lengthTooShortAhead: dict.common.invalidForm,
+  });
 
   return (
     <form
@@ -84,10 +89,10 @@ export function BookForm({
     >
       <input type="hidden" name="lang" value={locale} />
       <FormField id="title" label={dict.book.title} error={fieldError("title")}>
-        <Input id="title" name="title" required maxLength={200} defaultValue={initial.title} />
+        <Input id="title" name="title" required maxLength={fieldLimits.title} defaultValue={initial.title} />
       </FormField>
       <FormField id="author" label={dict.book.author} error={fieldError("author")}>
-        <Input id="author" name="author" required maxLength={200} defaultValue={initial.author} />
+        <Input id="author" name="author" required maxLength={fieldLimits.author} defaultValue={initial.author} />
       </FormField>
       <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
         <MonthField
@@ -107,7 +112,7 @@ export function BookForm({
               type="number"
               inputMode="numeric"
               min={1}
-              max={10000}
+              max={fieldLimits.bookLength}
               required
               // MonthField's month/year selects + a Spanish "Número…" label match
               // Chromium's credit-card heuristic, which ignores `autocomplete="off"`.
@@ -128,7 +133,7 @@ export function BookForm({
           <NativeSelectOption value="">{dict.book.nobody}</NativeSelectOption>
           {members.map((m) => (
             <NativeSelectOption key={m.id} value={m.id}>
-              {m.avatar} {m.name}
+              {m.avatar} {shownName(m.name, dict.common.formerMember)}
             </NativeSelectOption>
           ))}
         </NativeSelect>
@@ -145,7 +150,7 @@ export function BookForm({
         label={optional(dict.book.meetingPlace)}
         error={fieldError("meetingPlace")}
       >
-        <Input id="meetingPlace" name="meetingPlace" maxLength={200} defaultValue={initial.meetingPlace ?? undefined} />
+        <Input id="meetingPlace" name="meetingPlace" maxLength={fieldLimits.place} defaultValue={initial.meetingPlace ?? undefined} />
       </FormField>
       {formError && (
         <p role="alert" className="text-sm text-destructive">
@@ -156,70 +161,5 @@ export function BookForm({
         {submitLabel}
       </Button>
     </form>
-  );
-}
-
-// Month and year as two selects in the app's language (the native month
-// input speaks the phone's language and overflows on iOS). They post one
-// `month=YYYY-MM`, the shape the actions validate.
-export function MonthField({
-  initial,
-  names,
-  currentYear,
-  labels,
-  error,
-}: {
-  initial: string;
-  names: string[];
-  currentYear: number;
-  labels: { month: string; year: string };
-  error?: string;
-}) {
-  const [year, setYear] = useState(initial.slice(0, 4));
-  const [month, setMonth] = useState(initial.slice(5, 7));
-  // Last year to two years ahead, plus the book's own year when editing.
-  const bookYear = Number(initial.slice(0, 4));
-  const years = [...new Set([currentYear - 1, currentYear, currentYear + 1, currentYear + 2, bookYear])].sort(
-    (a, b) => a - b,
-  );
-  const invalid = error ? true : undefined;
-  const describedBy = error ? "month-error" : undefined;
-  return (
-    <Field data-invalid={invalid}>
-      <FieldLabel htmlFor="month">{labels.month}</FieldLabel>
-      <div className="grid grid-cols-[3fr_2fr] gap-2">
-        <NativeSelect
-          id="month"
-          value={month}
-          onChange={(event) => setMonth(event.currentTarget.value)}
-          aria-invalid={invalid}
-          aria-describedby={describedBy}
-        >
-          {names.map((name, i) => {
-            const value = String(i + 1).padStart(2, "0");
-            return (
-              <NativeSelectOption key={value} value={value}>
-                {name}
-              </NativeSelectOption>
-            );
-          })}
-        </NativeSelect>
-        <NativeSelect
-          aria-label={labels.year}
-          value={year}
-          onChange={(event) => setYear(event.currentTarget.value)}
-          aria-invalid={invalid}
-          aria-describedby={describedBy}
-        >
-          {years.map((y) => (
-            <NativeSelectOption key={y} value={String(y)}>
-              {y}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      <input type="hidden" name="month" value={`${year}-${month}`} />
-      {error && <FieldError id="month-error">{error}</FieldError>}
-    </Field>
   );
 }

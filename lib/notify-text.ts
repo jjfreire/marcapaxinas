@@ -5,11 +5,18 @@
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { formatDeadline, formatMeeting, formatMonthInText } from "@/lib/format";
+import { shownName } from "@/lib/names";
 
 import type { notificationKinds } from "@/db/schema";
 
 export type Kind = (typeof notificationKinds)[number];
 export type Params = Record<string, string | number | null | undefined>;
+
+// What a member can turn off (Me, "What we tell you"), in the order shown:
+// one column each in `notification_prefs`, one checkbox, one label.
+export const notifyCategories = ["news", "replies", "votes", "books", "meetups", "reminders"] as const;
+export type Category = (typeof notifyCategories)[number];
+export type Prefs = Record<Category, boolean>;
 
 export function notificationText(
   dict: Dictionary,
@@ -27,7 +34,7 @@ export function notificationText(
     case "bookNews":
       return fmt(count === 1 ? n.bookNews.one : n.bookNews.other, { title, count });
     case "reply":
-      return fmt(n.reply, { name: str("name"), title });
+      return fmt(n.reply, { name: shownName(str("name"), dict.common.formerMember), title });
     case "voteOpened":
       return fmt(n.voteOpened, { month: month(), date: until() });
     case "votingStarted":

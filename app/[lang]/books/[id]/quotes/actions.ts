@@ -6,16 +6,8 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, quotes } from "@/db/schema";
-import {
-  canStillEdit,
-  idSchema,
-  pageSchema,
-  positionError,
-  positionSchema,
-  readerFor,
-  writerFor,
-} from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { canStillEdit, type DeleteError, type EditError, pageSchema, type PositionError, positionError, positionSchema, readerFor, validIds, writerFor } from "@/lib/discussion-actions";
+import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 
 const createSchema = z.object({
@@ -25,7 +17,9 @@ const createSchema = z.object({
   position: positionSchema,
 });
 
-export async function createQuote(_prev: FormState, formData: FormData): Promise<FormState> {
+type CreateQuoteError = "invalidForm" | "notAllowed" | PositionError;
+
+export async function createQuote(_prev: FormState<CreateQuoteError>, formData: FormData): Promise<FormState<CreateQuoteError>> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, text, page, position } = parsed.data;
@@ -33,19 +27,28 @@ export async function createQuote(_prev: FormState, formData: FormData): Promise
   if (!reader) return { error: "notAllowed" };
   const error = positionError(position, 0, reader.progress);
   if (error) return { error };
-  await db.insert(quotes).values({ bookId, memberId: reader.member.id, text, page, position });
+  // The page in your edition only means something on a book anchored by
+  // chapter (the form only asks then), as for notes.
+  await db.insert(quotes).values({
+    bookId,
+    memberId: reader.member.id,
+    text,
+    page: reader.book.anchorUnit === "chapter" ? page : undefined,
+    position,
+  });
   await notifyBookNews(reader.book, reader.member.id, position);
   refresh();
   return { ok: true, nonce: Date.now() };
 }
 
 async function ownQuote(bookId: string, quoteId: string) {
-  const reader = await readerFor(idSchema.parse(bookId));
+  if (!validIds({ bookId, quoteId })) return null;
+  const reader = await readerFor(bookId);
   if (!reader) return null;
   const [quote] = await db
     .select({ id: quotes.id, memberId: quotes.memberId, createdAt: quotes.createdAt })
     .from(quotes)
-    .where(and(eq(quotes.id, idSchema.parse(quoteId)), eq(quotes.bookId, bookId)));
+    .where(and(eq(quotes.id, quoteId), eq(quotes.bookId, bookId)));
   return quote && quote.memberId === reader.member.id ? { reader, quote } : null;
 }
 
@@ -54,9 +57,9 @@ const editSchema = z.object({ text: z.string().trim().min(1).max(limits.quote) }
 export async function editQuote(
   bookId: string,
   quoteId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = editSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const own = await ownQuote(bookId, quoteId);
@@ -68,7 +71,7 @@ export async function editQuote(
 }
 
 // Nobody replies to quotes, so deleting removes the row.
-export async function deleteQuote(bookId: string, quoteId: string): Promise<FormState> {
+export async function deleteQuote(bookId: string, quoteId: string): Promise<FormState<DeleteError>> {
   const own = await ownQuote(bookId, quoteId);
   if (!own) return { error: "notAllowed" };
   await db.delete(quotes).where(eq(quotes.id, own.quote.id));

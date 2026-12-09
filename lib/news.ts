@@ -1,23 +1,22 @@
 import "server-only";
 
-import { and, eq, gt, inArray, isNull, lte, ne, or, type SQL } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import { db } from "@/db";
-import { books, characters, characterTakes, notes, quotes, reflections, tabVisits } from "@/db/schema";
+import { type BookTab, books, characters, characterTakes, notes, quotes, reflections, tabVisits } from "@/db/schema";
+import { visibleAt } from "@/lib/spoilers";
 
 // M5 "new" marks (PLAN.md, 2026-11-27): what others wrote in a book's tab
 // since the member last opened it. Counts follow the spoiler rule like
 // every listing: only what is at or before the viewer's progress, never
 // a deleted note. The viewer's own writing is never news.
 
-export type NewsTab = "notes" | "characters" | "quotes";
-export const newsTabs: NewsTab[] = ["notes", "characters", "quotes"];
 
 // A visit more than this after the last one starts a new sitting.
 const SITTING_MS = 30 * 60_000;
 
-type Visit = { tab: NewsTab; seenAt: Date; prevSeenAt: Date | null };
+type Visit = { tab: BookTab; seenAt: Date; prevSeenAt: Date | null };
 
 export async function getVisits(memberId: string, bookId: string): Promise<Visit[]> {
   return db
@@ -34,7 +33,7 @@ export function sinceForPage(visit: Visit | undefined, now: Date): Date | null {
 }
 
 // Called when a tab is shown (from the client, after it rendered).
-export async function recordVisit(memberId: string, bookId: string, tab: NewsTab, now: Date) {
+export async function recordVisit(memberId: string, bookId: string, tab: BookTab, now: Date) {
   const [visit] = await db
     .select()
     .from(tabVisits)
@@ -69,7 +68,7 @@ export async function newNotesByPosition(bookId: string, me: string, progress: n
         eq(notes.bookId, bookId),
         ne(notes.memberId, me),
         isNull(notes.deletedAt),
-        lte(notes.position, progress),
+        visibleAt(notes.position, progress),
         after(notes.createdAt, since),
       ),
     );
@@ -91,7 +90,7 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
       .where(
         and(
           eq(characters.bookId, bookId),
-          lte(characters.position, progress),
+          visibleAt(characters.position, progress),
           or(isNull(characters.createdBy), ne(characters.createdBy, me)),
           after(characters.createdAt, since),
         ),
@@ -103,8 +102,8 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
       .where(
         and(
           eq(characters.bookId, bookId),
-          lte(characters.position, progress),
-          lte(characterTakes.position, progress),
+          visibleAt(characters.position, progress),
+          visibleAt(characterTakes.position, progress),
           ne(characterTakes.memberId, me),
           after(characterTakes.createdAt, since),
         ),
@@ -117,7 +116,7 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
 
 // Final reflections others left after `since`: only for a viewer at the
 // book's end (they're about the whole book).
-export async function countNewReflections(bookId: string, me: string, progress: number, since: Date | null) {
+async function countNewReflections(bookId: string, me: string, progress: number, since: Date | null) {
   const rows = await db
     .select({ id: reflections.id })
     .from(reflections)
@@ -126,17 +125,17 @@ export async function countNewReflections(bookId: string, me: string, progress: 
       and(
         eq(reflections.bookId, bookId),
         ne(reflections.memberId, me),
-        lte(books.length, progress),
+        visibleAt(books.length, progress),
         after(reflections.createdAt, since),
       ),
     );
   return rows.length;
 }
 
-export async function countNewQuotes(bookId: string, me: string, progress: number, since: Date | null) {
+async function countNewQuotes(bookId: string, me: string, progress: number, since: Date | null) {
   return db.$count(
     quotes,
-    and(eq(quotes.bookId, bookId), ne(quotes.memberId, me), lte(quotes.position, progress), after(quotes.createdAt, since)),
+    and(eq(quotes.bookId, bookId), ne(quotes.memberId, me), visibleAt(quotes.position, progress), after(quotes.createdAt, since)),
   );
 }
 
@@ -144,7 +143,7 @@ export async function countNewQuotes(bookId: string, me: string, progress: numbe
 // visit, so what they just looked at no longer counts): the dots on the
 // book's tabs and the count on its home card.
 export async function countNews(bookId: string, me: string, progress: number, visits: Visit[]) {
-  const since = (tab: NewsTab) => visits.find((v) => v.tab === tab)?.seenAt ?? null;
+  const since = (tab: BookTab) => visits.find((v) => v.tab === tab)?.seenAt ?? null;
   const [byPosition, byCharacter, quoteCount, reflectionCount] = await Promise.all([
     newNotesByPosition(bookId, me, progress, since("notes")),
     newByCharacter(bookId, me, progress, since("characters")),

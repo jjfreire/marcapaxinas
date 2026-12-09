@@ -1,10 +1,10 @@
 import "server-only";
 
-import { and, avg, count, eq, gte, inArray, isNotNull, isNull, lte } from "drizzle-orm";
+import { and, avg, count, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 
 import { db } from "@/db";
-import { books, progress, ratings } from "@/db/schema";
-import { CLUB_MIN_READERS, clubRaters, clubReadersOf } from "@/lib/club-reading";
+import { books, members, progress, ratings } from "@/db/schema";
+import { CLUB_MIN_READERS, monthEndsAt, ratesWithClub, readWithClub } from "@/lib/club-reading";
 import { instantToWall } from "@/lib/zoned";
 
 // M6 ratings (decided 2026-11-27): the club's rating is the blind 1–10 of
@@ -51,19 +51,34 @@ export async function waitingRaters(bookIds: string[], zone: string, now: Date):
     .select({ id: books.id, month: books.month, length: books.length })
     .from(books)
     .where(and(inArray(books.id, bookIds), isNull(books.ratingsRevealedAt), lte(books.month, month)));
-  const readers = await clubReadersOf(list, zone);
+  if (list.length === 0) return out;
+  // Every book's readers and ratings in two queries, not three per book
+  // (Home runs this on every visit).
+  const ids = list.map((b) => b.id);
+  const [rows, rated] = await Promise.all([
+    db
+      .select({
+        bookId: progress.bookId,
+        memberId: progress.memberId,
+        joinedAt: progress.joinedAt,
+        leftAt: progress.leftAt,
+        position: progress.position,
+        finishedAt: progress.finishedAt,
+        removedAt: members.removedAt,
+      })
+      .from(progress)
+      .innerJoin(members, eq(members.id, progress.memberId))
+      .where(inArray(progress.bookId, ids)),
+    db.select({ bookId: ratings.bookId, memberId: ratings.memberId }).from(ratings).where(inArray(ratings.bookId, ids)),
+  ]);
   for (const book of list) {
-    if ((readers.get(book.id) ?? []).length < CLUB_MIN_READERS) continue;
-    const [raters, rated, rows] = await Promise.all([
-      clubRaters(book, zone),
-      db.select({ id: ratings.memberId }).from(ratings).where(eq(ratings.bookId, book.id)),
-      db
-        .select({ memberId: progress.memberId, finishedAt: progress.finishedAt })
-        .from(progress)
-        .where(and(eq(progress.bookId, book.id), isNull(progress.leftAt), gte(progress.position, book.length))),
-    ]);
-    const done = new Set(rated.map((r) => r.id));
-    const waiting = rows.filter((r) => raters.includes(r.memberId) && !done.has(r.memberId));
+    const end = monthEndsAt(book.month, zone);
+    const mine = rows.filter((r) => r.bookId === book.id);
+    if (mine.filter((r) => readWithClub(r, end)).length < CLUB_MIN_READERS) continue;
+    const done = new Set(rated.filter((r) => r.bookId === book.id).map((r) => r.memberId));
+    const waiting = mine
+      .filter((r) => ratesWithClub(r, end) && r.position >= book.length && !done.has(r.memberId))
+      .map(({ memberId, finishedAt }) => ({ memberId, finishedAt }));
     if (waiting.length > 0) out.set(book.id, waiting);
   }
   return out;

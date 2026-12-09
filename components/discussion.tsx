@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Author } from "@/lib/discussion";
-import { type AnchorUnit, formatPosition } from "@/lib/format";
+import { shownName } from "@/lib/names";
+import { type AnchorUnit, formatPosition, type Plural, plural } from "@/lib/format";
+import { fieldLimits } from "@/lib/limits";
 
 export function positionLabel(dict: Dictionary, unit: AnchorUnit, n: number) {
   return n === 0 ? dict.discussion.beforeStart : formatPosition(dict, unit, n);
@@ -67,7 +69,7 @@ export function PositionField({
 export function PageField({ id, dict }: { id: string; dict: Dictionary }) {
   return (
     <FormField id={id} label={dict.discussion.pageInEdition} hint={dict.discussion.pageHint}>
-      <Input id={id} name="page" type="number" inputMode="numeric" min={1} max={10000} className="w-32" />
+      <Input id={id} name="page" type="number" inputMode="numeric" min={1} max={fieldLimits.bookLength} className="w-32" />
     </FormField>
   );
 }
@@ -133,7 +135,7 @@ export function Byline({
   return (
     <p id={id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
       <span className="font-bold text-foreground">
-        {author.avatar} {author.name}
+        {author.avatar} {shownName(author.name, dict.common.formerMember)}
       </span>
       {/* Commas, not "·": DESIGN.md. */}
       <span>
@@ -160,19 +162,9 @@ export function NewMark({ dict }: { dict: Dictionary }) {
 // "There are 3 more notes ahead": only a number, never what they are.
 // `one` and `other` are the strings for that kind of thing; `heading`
 // adds the stamped "not there yet" label (DESIGN.md, ahead marker).
-export function Ahead({
-  count,
-  one,
-  other,
-  heading,
-}: {
-  count: number;
-  one: string;
-  other: string;
-  heading?: string;
-}) {
+export function Ahead({ count, copy, heading }: { count: number; copy: Plural; heading?: string }) {
   if (count === 0) return null;
-  return <AheadMarker heading={heading}>{count === 1 ? one : fmt(other, { count })}</AheadMarker>;
+  return <AheadMarker heading={heading}>{plural(copy, count)}</AheadMarker>;
 }
 
 export function AheadMarker({ heading, children }: { heading?: string; children: ReactNode }) {

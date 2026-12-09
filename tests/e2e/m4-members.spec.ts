@@ -18,9 +18,13 @@ let beaId: string;
 let carlosId: string;
 let bookId: string;
 
-// A member's row on the Club screen or on "Gestionar miembros".
+// A member's row on the Club screen or on "Gestionar miembros", not one
+// under "Antiguos miembros" (earlier specs leave plenty of those).
 const row = (page: Page, name: string) =>
-  page.getByRole("listitem").filter({ has: page.getByText(name, { exact: true }) });
+  page
+    .getByRole("listitem")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    .filter({ hasNot: page.getByLabel(/^Borrar de verdad a /) });
 const adminLabel = (page: Page, name: string) => row(page, name).getByText("admin", { exact: true });
 const forbidden = (page: Page) => page.getByText("Solo quien administra el club puede hacer esto.");
 
@@ -129,8 +133,8 @@ test("removing a member logs them out and hides them, but keeps what they wrote"
 
   await ana.getByLabel("Quitar del club a Carlos", { exact: true }).click();
   await expect(
-    ana.getByText("Carlos perderá el acceso desde todos sus dispositivos.", { exact: false }),
-  ).toContainText("Podrá volver con el enlace de invitación, como alguien nuevo.");
+    ana.getByText("Carlos perderá el acceso desde todos sus dispositivos", { exact: false }),
+  ).toContainText("el enlace de invitación cambiará para que no pueda volver con el de antes.");
   await confirm.click();
   await expect(row(ana, "Carlos")).toHaveCount(0);
   await expect(row(ana, "Bea")).toBeVisible();

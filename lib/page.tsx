@@ -2,8 +2,8 @@ import "server-only";
 
 import type { ReactNode } from "react";
 
-import { Bare, Shell } from "@/components/shell";
-import { Panel, Title } from "@/components/blocks";
+import { Shell } from "@/components/shell";
+import { Bare, Panel, Title } from "@/components/blocks";
 import { getDictionary, getLocale } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";

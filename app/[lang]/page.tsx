@@ -2,9 +2,10 @@ import { cn } from "cn";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
-import { revealDue } from "@/app/[lang]/books/[id]/rating/reveal";
-import { joinBook } from "@/app/[lang]/books/reading";
+import { revealDue } from "@/lib/rating-reveal";
+import { joinBook } from "@/app/[lang]/books/reading-actions";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
+import { BookCardHeader, checkoutCardClass, readerCount } from "@/components/book-card";
 import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { PublicLanding } from "@/components/public-landing";
@@ -14,13 +15,15 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canAddBooks } from "@/lib/books";
-import { currentWallTime } from "@/lib/data";
+import { renderNow } from "@/lib/data";
+import { instantToWall } from "@/lib/zoned";
 import { formatMonth, plural } from "@/lib/format";
 import type { Book } from "@/lib/data";
 import { getHome, type HomeBook } from "@/lib/home";
 import { countNewsForBooks } from "@/lib/news";
 import { waitingRaters } from "@/lib/ratings";
 import { reflectedBooks } from "@/lib/reflections";
+import { isLonely } from "@/lib/club-reading";
 import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
 
@@ -37,13 +40,13 @@ export default function HomePage() {
 // Everything else is on the Books screen.
 function Home() {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const now = await currentWallTime();
+    const instant = await renderNow();
+    const now = instantToWall(instant, club.timeZone);
     const month = now.slice(0, 7);
-    const instant = new Date();
     // Ratings whose deadline passed are revealed first: no invite to rate
     // a book that is no longer blind.
     await revealDue(instant);
-    const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(instant)]);
+    const [home, liveVotes] = await Promise.all([getHome(member.id, now, locale), listLiveVotes(instant)]);
     // What others wrote since my last visit to each book's tabs (M5), and
     // the finished books I'm still to rate with the club (2026-12-02).
     const [news, reflected, waiting] = await Promise.all([
@@ -103,7 +106,8 @@ function Home() {
                 book={book}
                 me={member.id}
                 news={news.get(book.id) ?? 0}
-                lonely={isLonely(book, month)}
+                lonely={lonelyThisMonth(book, month)}
+                zone={club.timeZone}
                 dict={dict}
                 locale={locale}
               />
@@ -119,6 +123,7 @@ function Home() {
                 news={news.get(book.id) ?? 0}
                 reflected={reflected.has(book.id)}
                 toRate={toRate(book.id)}
+                zone={club.timeZone}
                 dict={dict}
                 locale={locale}
               />
@@ -133,7 +138,7 @@ function Home() {
             dict={dict}
           >
             {home.toJoin.map((book) => (
-              <JoinCard key={book.id} book={book} lonely={isLonely(book, month)} dict={dict} locale={locale} />
+              <JoinCard key={book.id} book={book} lonely={lonelyThisMonth(book, month)} dict={dict} locale={locale} />
             ))}
           </HomeSection>
         )}
@@ -190,16 +195,12 @@ function HomeSection({
   );
 }
 
-// The checkout card (DESIGN.md): a 1px edge and a stacked-cards edge under
-// it, as if more cards were in the drawer.
-const cardClass =
-  "flex flex-col gap-3 rounded-md border border-border bg-card p-4 text-card-foreground shadow-[0_3px_0_-1px_var(--card),0_3px_0_0_var(--border),0_6px_0_-1px_var(--card),0_6px_0_0_var(--border)]";
-
 function BookCard({
   book,
   me,
   news,
   lonely,
+  zone,
   dict,
   locale,
 }: {
@@ -207,25 +208,16 @@ function BookCard({
   me: string;
   news: number;
   lonely: boolean;
+  zone: string;
   dict: Dictionary;
   locale: Locale;
 }) {
   return (
-    <article aria-labelledby={`book-${book.id}`} className={cardClass}>
-      <header className="flex flex-col gap-1">
-        <p className="flex flex-wrap justify-between gap-x-4">
-          <Kicker>{formatMonth(locale, book.month)}</Kicker>
-          {book.pickerName && <Kicker>{fmt(dict.home.pickedBy, { name: book.pickerName })}</Kicker>}
-        </p>
-        <h3 id={`book-${book.id}`} className="font-serif text-2xl leading-tight font-bold">
-          {book.title}
-        </h3>
-        <p className="italic">{book.author}</p>
-        <div className="mt-1 h-0.5 bg-stamp" aria-hidden />
-      </header>
+    <article aria-labelledby={`book-${book.id}`} className={checkoutCardClass}>
+      <BookCardHeader book={book} titleId={`book-${book.id}`} pickerName={book.pickerName} dict={dict} locale={locale} />
       <Timeline unit={book.anchorUnit} length={book.length} readers={book.readers} me={me} dict={dict} showDetails />
       <LonelyLine lonely={lonely} dict={dict} />
-      <MeetingLine book={book} dict={dict} locale={locale} />
+      <MeetingLine book={book} timeZone={zone} dict={dict} locale={locale} />
       <ProgressForm book={book} mine={book.position} dict={dict} locale={locale} memberId={me} />
       <NewsLine count={news} dict={dict} />
       <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ size: "lg" })}>
@@ -251,6 +243,7 @@ function FinishedCard({
   news,
   reflected,
   toRate,
+  zone,
   dict,
   locale,
 }: {
@@ -258,6 +251,7 @@ function FinishedCard({
   news: number;
   reflected: boolean;
   toRate: boolean;
+  zone: string;
   dict: Dictionary;
   locale: Locale;
 }) {
@@ -271,7 +265,7 @@ function FinishedCard({
         {book.title}
       </h3>
       <p className="-mt-1 text-sm text-muted-foreground italic">{book.author}</p>
-      {book.meetingAt && <MeetingLine book={book} dict={dict} locale={locale} />}
+      {book.meetingAt && <MeetingLine book={book} timeZone={zone} dict={dict} locale={locale} />}
       <NewsLine count={news} dict={dict} />
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
         <Link href={`/${locale}/books/${book.id}`} className={buttonVariants({ variant: "outline" })}>
@@ -326,7 +320,7 @@ function JoinCard({ book, lonely, dict, locale }: { book: HomeBook; lonely: bool
             ))}
           </span>
         )}
-        <span className="text-sm text-muted-foreground">{readers(dict, book.readers.length)}</span>
+        <span className="text-sm text-muted-foreground">{readerCount(dict, book.readers.length)}</span>
       </div>
       <LonelyLine lonely={lonely} dict={dict} />
       <form action={joinBook} className="mt-1">
@@ -341,8 +335,8 @@ function JoinCard({ book, lonely, dict, locale }: { book: HomeBook; lonely: bool
 
 // A book of this month with a single reader isn't a club reading yet: it
 // needs another one by the end of its month (M6, decided 2026-11-27).
-function isLonely(book: HomeBook, month: string) {
-  return book.month === month && book.readers.length === 1;
+function lonelyThisMonth(book: HomeBook, month: string) {
+  return book.month === month && isLonely(book.readers.length);
 }
 
 function LonelyLine({ lonely, dict }: { lonely: boolean; dict: Dictionary }) {
@@ -350,8 +344,3 @@ function LonelyLine({ lonely, dict }: { lonely: boolean; dict: Dictionary }) {
   return <p className="text-sm text-muted-foreground">{dict.shelves.needsAnotherReader}</p>;
 }
 
-function readers(dict: Dictionary, count: number) {
-  if (count === 0) return dict.shelf.readersNone;
-  if (count === 1) return dict.shelf.readersOne;
-  return fmt(dict.shelf.readersOther, { count });
-}

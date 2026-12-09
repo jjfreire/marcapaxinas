@@ -18,7 +18,14 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+// Relative: drizzle-kit reads this file without the app's path aliases.
+import { locales } from "../i18n/config";
+
 export const anchorUnits = ["chapter", "page", "percent"] as const;
+// A book's tabs, in the order shown: news dots, visits and the unlock
+// notice's link are per tab.
+export const bookTabs = ["notes", "characters", "quotes"] as const;
+export type BookTab = (typeof bookTabs)[number];
 export const revealCauses = ["all", "deadline", "admin"] as const;
 // A book's binding cloth on the shelf (2026-12-02), in this order: the
 // backfill of migration 0012 deals them out cyclically in it.
@@ -29,7 +36,6 @@ export const bookAdders = ["everyone", "admins"] as const;
 // Length limits for what members write (decided 2026-11-25). Enforced by
 // Zod in the Server Actions and by CHECKs here.
 export const limits = { note: 2000, take: 1000, quote: 600, characterName: 80, suggestionReason: 500, reflection: 3000 } as const;
-export const locales = ["gl", "es", "en"] as const;
 
 const id = () =>
   text("id")
@@ -68,6 +74,10 @@ export const club = sqliteTable(
     vapidPublicKey: text("vapid_public_key"),
     vapidPrivateKey: text("vapid_private_key"),
     pushSubject: text("push_subject"),
+    // The invite link's code once it has changed (M7, decided 2026-12-09):
+    // on every removal and on an admin's demand. Until then, INVITE_CODE.
+    // Stored as is: admins see and copy the link (lib/invite.ts).
+    inviteCode: text("invite_code"),
     createdAt: createdAt(),
   },
   (t) => [check("club_single_row", sql`${t.id} = 1`)],
@@ -85,7 +95,8 @@ export const members = sqliteTable("members", {
   // Set when an admin removes them or they leave (decided 2026-11-26). The
   // row stays, so what they wrote keeps their name; they lose access and
   // drop out of every list of members and readers. Never delete a member
-  // row: notes, takes, quotes and progress cascade with it.
+  // row: notes, takes, quotes and progress cascade with it. "Delete for
+  // good" (2026-12-09) empties the name and avatar instead (lib/names.ts).
   removedAt: timestamp("removed_at"),
 });
 
@@ -453,7 +464,7 @@ export const tabVisits = sqliteTable(
     bookId: text("book_id")
       .notNull()
       .references(() => books.id, { onDelete: "cascade" }),
-    tab: text("tab", { enum: ["notes", "characters", "quotes"] }).notNull(),
+    tab: text("tab", { enum: bookTabs }).notNull(),
     seenAt: timestamp("seen_at").notNull(),
     prevSeenAt: timestamp("prev_seen_at"),
   },
@@ -466,7 +477,8 @@ export const tabVisits = sqliteTable(
 // viewer's language; nothing anyone wrote is ever in it (book titles and
 // names yes). Book news collapses: while unread, one row per book counts
 // up (`collapseKey`). Reminders carry a `dedupeKey`, so the daily job can
-// run any number of times. Kept 30 days.
+// run any number of times (claimed in notification_events, which outlives
+// the row). Kept 30 days.
 export const notificationKinds = [
   "bookNews",
   "reply",

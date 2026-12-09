@@ -10,7 +10,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import {
   backdateBook,
-  BASE_URL,
+  runCron,
   ensureClub,
   newBook,
   newMember,
@@ -183,8 +183,7 @@ test("the clock: a vote moving to voting and a meetup today, sent once", async (
   await resetDailyReminders();
 
   for (let i = 0; i < 2; i++) {
-    const res = await fetch(`${BASE_URL}/api/cron`);
-    expect(res.status).toBe(200);
+    expect(await runCron()).toBe(200);
   }
   const panel = await openBell(uxia);
   await expect(panel.getByText(/^Ya se puede votar el libro de mayo de 2031, hasta el /)).toHaveCount(1);
@@ -204,7 +203,7 @@ test("a quiet week reaches only the readers who saw nothing new in this month's 
   await setProgress(mera.id, quietBook, 3);
   await newNote(quietBook, rosaId, 5, "Onte no capítulo cinco", 24 * 3600);
   await resetDailyReminders();
-  expect((await fetch(`${BASE_URL}/api/cron`)).status).toBe(200);
+  expect(await runCron()).toBe(200);
 
   const quiet = "Una semana sin nada nuevo en «A semana calada». ¿Qué te está pareciendo?";
   await expect((await openBell(mera.page)).getByText(quiet)).toHaveCount(1);

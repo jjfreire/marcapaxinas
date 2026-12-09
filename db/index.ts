@@ -31,3 +31,21 @@ const client = serialiseWrites(
 );
 
 export const db = drizzle(client, { schema });
+
+// A write transaction, as `db.transaction()` hands it to its callback.
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+// The database or a transaction: helpers that run in both (a page's read,
+// an action's re-check inside its write transaction).
+export type Db = typeof db | Tx;
+// Only reads: a helper that takes it can't write, even when handed `tx`.
+export type ReadDb = Pick<Db, "select">;
+
+// Deleting a book, a character or a suggestion relies on ON DELETE
+// CASCADE, which SQLite enforces only with `PRAGMA foreign_keys` on, per
+// connection. Local libSQL turns it on; Turso is expected to (its client
+// restores it to on after migrating) but that isn't verified here, so the
+// daily job asks and logs loudly if it's off.
+export async function foreignKeysOn(): Promise<boolean> {
+  const result = await client.execute("PRAGMA foreign_keys");
+  return Number(result.rows[0]?.[0] ?? 0) === 1;
+}

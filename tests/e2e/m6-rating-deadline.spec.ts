@@ -11,7 +11,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import {
-  BASE_URL,
+  runCron,
   ensureClub,
   inMonth,
   newBook,
@@ -113,7 +113,7 @@ async function bell(page: Page) {
 }
 
 async function cron() {
-  for (let i = 0; i < 2; i++) expect((await fetch(`${BASE_URL}/api/cron`)).status).toBe(200);
+  for (let i = 0; i < 2; i++) expect(await runCron()).toBe(200);
 }
 
 test.beforeAll(async ({ browser }) => {

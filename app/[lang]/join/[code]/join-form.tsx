@@ -6,12 +6,13 @@ import { FormField } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { Locale } from "@/i18n/config";
+import { type Locale, messageFor } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { avatars } from "@/lib/avatars";
 import type { FormState } from "@/lib/forms";
 
-import { join } from "./actions";
+import { join, type JoinError } from "./actions";
+import { fieldLimits } from "@/lib/limits";
 
 export function JoinForm({
   dict,
@@ -24,7 +25,7 @@ export function JoinForm({
   code: string;
   isFirst: boolean;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(join, {});
+  const [state, action, pending] = useActionState<FormState<JoinError>, FormData>(join, {});
   // A new club takes its creator's time zone (the club setting). Empty
   // while server-rendering, whose zone may differ; the action then keeps
   // the default.
@@ -34,11 +35,16 @@ export function JoinForm({
     () => "",
   );
   const fieldError = (name: string) => {
+    if (name === "name" && state.error === "nameTaken") return dict.join.nameTaken;
     const key = state.fields?.[name];
     return key ? dict.common[key] : undefined;
   };
-  const formError =
-    state.error === "invalidInvite" ? dict.join.invalidInvite : state.error && dict.common.invalidForm;
+  const formError = messageFor(state.error, {
+    invalidInvite: dict.join.invalidInvite,
+    invalidForm: dict.common.invalidForm,
+    // Said by the name field.
+    nameTaken: dict.common.invalidForm,
+  });
 
   return (
     <form action={action} className="flex flex-col gap-5">
@@ -47,11 +53,11 @@ export function JoinForm({
       {isFirst && <input type="hidden" name="timeZone" value={timeZone} />}
       {isFirst && (
         <FormField id="clubName" label={dict.join.clubName} error={fieldError("clubName")}>
-          <Input id="clubName" name="clubName" required maxLength={60} />
+          <Input id="clubName" name="clubName" required maxLength={fieldLimits.clubName} />
         </FormField>
       )}
       <FormField id="name" label={dict.join.name} error={fieldError("name")}>
-        <Input id="name" name="name" required maxLength={40} autoComplete="given-name" />
+        <Input id="name" name="name" required maxLength={fieldLimits.memberName} autoComplete="given-name" />
       </FormField>
       <FieldSet>
         <FieldLegend variant="label">{dict.join.avatar}</FieldLegend>

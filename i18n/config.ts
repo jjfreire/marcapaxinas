@@ -35,6 +35,20 @@ export function negotiateLocale(acceptLanguage: string | null): Locale {
   return ranked.find((entry) => isLocale(entry.lang))?.lang as Locale ?? defaultLocale;
 }
 
+// The keys of a dictionary section a Client Component uses, so only those
+// travel to the browser. The component's prop type names them
+// (`Pick<Dictionary["votes"], ...>`), so a missing one fails to compile.
+export function pick<T extends object, K extends keyof T>(section: T, keys: readonly K[]): Pick<T, K> {
+  return Object.fromEntries(keys.map((k) => [k, section[k]])) as Pick<T, K>;
+}
+
+// The message for a form's error: its action lists the codes it returns
+// (`FormState<E>`, lib/forms.ts) and the form gives one for each, so a
+// missing one fails to compile.
+export function messageFor<E extends string>(error: E | undefined, messages: Record<E, string>): string | undefined {
+  return error === undefined ? undefined : messages[error];
+}
+
 // Replaces {name} placeholders.
 export function fmt(template: string, values: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>

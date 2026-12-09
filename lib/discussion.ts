@@ -2,12 +2,12 @@ import "server-only";
 
 import { and, asc, count, desc, eq, exists, gt, inArray, isNull, lt, lte, max, min, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
-import { connection } from "next/server";
 
 import { db } from "@/db";
 import { books, characters, characterTakes, members, notes, progress, quotes, spoilerPeeks } from "@/db/schema";
 
 import type { Book } from "./data";
+import { aheadOf, visibleAt } from "@/lib/spoilers";
 
 // The spoiler rule lives here: every read below takes the viewer's
 // progress and filters `position <= progress` in SQL. Nothing hidden is
@@ -54,18 +54,17 @@ export async function getReading(memberId: string, bookId: string) {
   };
 }
 
-// "Now", for edit windows in a render. Reading the clock makes the render
-// request-time (Cache Components), hence connection() first.
-export async function renderNow(): Promise<Date> {
-  await connection();
-  return new Date();
-}
-
 export function editableUntil(createdAt: Date, editWindowMinutes: number) {
   return new Date(createdAt.getTime() + editWindowMinutes * 60_000);
 }
 
 // Minutes left to edit, or 0 if the window is over.
+// Still inside the club's edit window at `now`: the one comparison, for
+// notes, takes, quotes and vote suggestions, on the page and in actions.
+export function withinEditWindow(createdAt: Date, editWindowMinutes: number, now: Date) {
+  return now.getTime() < editableUntil(createdAt, editWindowMinutes).getTime();
+}
+
 export function minutesLeftToEdit(createdAt: Date, editWindowMinutes: number, now: Date) {
   const left = editableUntil(createdAt, editWindowMinutes).getTime() - now.getTime();
   return left > 0 ? Math.ceil(left / 60_000) : 0;
@@ -106,7 +105,7 @@ const shownThread = (viewerProgress: number) =>
         .select({ one: sql`1` })
         .from(replies)
         .where(
-          and(eq(replies.parentId, notes.id), isNull(replies.deletedAt), lte(replies.position, viewerProgress)),
+          and(eq(replies.parentId, notes.id), isNull(replies.deletedAt), visibleAt(replies.position, viewerProgress)),
         ),
     ),
   );
@@ -117,7 +116,7 @@ const threadsAt = (bookId: string, position: number, viewerProgress: number) =>
     eq(notes.bookId, bookId),
     isNull(notes.parentId),
     eq(notes.position, position),
-    lte(notes.position, viewerProgress),
+    visibleAt(notes.position, viewerProgress),
     shownThread(viewerProgress),
   );
 
@@ -133,7 +132,7 @@ export async function listNotePositions(bookId: string, viewerProgress: number):
       .select({ position: notes.position, n: count() })
       .from(notes)
       .where(
-        and(eq(notes.bookId, bookId), isNull(notes.parentId), lte(notes.position, viewerProgress), shownThread(viewerProgress)),
+        and(eq(notes.bookId, bookId), isNull(notes.parentId), visibleAt(notes.position, viewerProgress), shownThread(viewerProgress)),
       )
       .groupBy(notes.position)
       .orderBy(desc(notes.position)),
@@ -144,8 +143,8 @@ export async function listNotePositions(bookId: string, viewerProgress: number):
       .where(
         and(
           eq(parents.bookId, bookId),
-          lte(parents.position, viewerProgress),
-          lte(notes.position, viewerProgress),
+          visibleAt(parents.position, viewerProgress),
+          visibleAt(notes.position, viewerProgress),
           isNull(notes.deletedAt),
         ),
       )
@@ -186,12 +185,12 @@ export async function listThreadsAt(
       .select({ ...noteFields, parentId: notes.parentId })
       .from(notes)
       .innerJoin(members, eq(notes.memberId, members.id))
-      .where(and(inArray(notes.parentId, ids), lte(notes.position, viewerProgress), isNull(notes.deletedAt)))
+      .where(and(inArray(notes.parentId, ids), visibleAt(notes.position, viewerProgress), isNull(notes.deletedAt)))
       .orderBy(asc(notes.createdAt), asc(notes.id)),
     db
       .select({ parentId: notes.parentId, n: count() })
       .from(notes)
-      .where(and(inArray(notes.parentId, ids), gt(notes.position, viewerProgress), isNull(notes.deletedAt)))
+      .where(and(inArray(notes.parentId, ids), aheadOf(notes.position, viewerProgress), isNull(notes.deletedAt)))
       .groupBy(notes.parentId),
   ]);
   const hiddenBy = new Map(hidden.map((h) => [h.parentId, h.n]));
@@ -219,7 +218,7 @@ export async function neighbourPositions(bookId: string, position: number, viewe
   const visible = and(
     eq(notes.bookId, bookId),
     isNull(notes.parentId),
-    lte(notes.position, viewerProgress),
+    visibleAt(notes.position, viewerProgress),
     shownThread(viewerProgress),
   );
   const [[before], [after]] = await Promise.all([
@@ -278,7 +277,7 @@ export async function listCharacters(bookId: string, viewerProgress: number): Pr
   const rows = await db
     .select({ id: characters.id, name: characters.name, position: characters.position })
     .from(characters)
-    .where(and(eq(characters.bookId, bookId), lte(characters.position, viewerProgress)))
+    .where(and(eq(characters.bookId, bookId), visibleAt(characters.position, viewerProgress)))
     .orderBy(asc(characters.name), asc(characters.id));
   if (rows.length === 0) return [];
   const counts = await db
@@ -290,7 +289,7 @@ export async function listCharacters(bookId: string, viewerProgress: number): Pr
           characterTakes.characterId,
           rows.map((r) => r.id),
         ),
-        lte(characterTakes.position, viewerProgress),
+        visibleAt(characterTakes.position, viewerProgress),
       ),
     )
     .groupBy(characterTakes.characterId);
@@ -305,7 +304,7 @@ export async function characterNeighbours(bookId: string, characterId: string, v
   const rows = await db
     .select({ id: characters.id, name: characters.name })
     .from(characters)
-    .where(and(eq(characters.bookId, bookId), lte(characters.position, viewerProgress)))
+    .where(and(eq(characters.bookId, bookId), visibleAt(characters.position, viewerProgress)))
     .orderBy(asc(characters.name), asc(characters.id));
   const i = rows.findIndex((r) => r.id === characterId);
   if (i < 0) return { previous: null, next: null };
@@ -321,7 +320,7 @@ export async function getCharacter(bookId: string, characterId: string, viewerPr
       and(
         eq(characters.id, characterId),
         eq(characters.bookId, bookId),
-        lte(characters.position, viewerProgress),
+        visibleAt(characters.position, viewerProgress),
       ),
     );
   return row ?? null;
@@ -348,14 +347,14 @@ export async function listTakes(characterId: string, viewerProgress: number): Pr
     })
     .from(characterTakes)
     .innerJoin(members, eq(characterTakes.memberId, members.id))
-    .where(and(eq(characterTakes.characterId, characterId), lte(characterTakes.position, viewerProgress)))
+    .where(and(eq(characterTakes.characterId, characterId), visibleAt(characterTakes.position, viewerProgress)))
     .orderBy(asc(characterTakes.position), asc(characterTakes.createdAt));
 }
 
 export async function countHiddenTakes(characterId: string, viewerProgress: number) {
   return db.$count(
     characterTakes,
-    and(eq(characterTakes.characterId, characterId), gt(characterTakes.position, viewerProgress)),
+    and(eq(characterTakes.characterId, characterId), aheadOf(characterTakes.position, viewerProgress)),
   );
 }
 
@@ -384,7 +383,7 @@ export async function listQuotes(bookId: string, viewerProgress: number): Promis
     })
     .from(quotes)
     .innerJoin(members, eq(quotes.memberId, members.id))
-    .where(and(eq(quotes.bookId, bookId), lte(quotes.position, viewerProgress)))
+    .where(and(eq(quotes.bookId, bookId), visibleAt(quotes.position, viewerProgress)))
     .orderBy(asc(quotes.position), asc(quotes.createdAt));
 }
 
@@ -400,12 +399,12 @@ export async function countAhead(bookId: string, viewerProgress: number) {
       and(
         eq(notes.bookId, bookId),
         isNull(notes.parentId),
-        gt(notes.position, viewerProgress),
+        aheadOf(notes.position, viewerProgress),
         isNull(notes.deletedAt),
       ),
     ),
-    db.$count(characters, and(eq(characters.bookId, bookId), gt(characters.position, viewerProgress))),
-    db.$count(quotes, and(eq(quotes.bookId, bookId), gt(quotes.position, viewerProgress))),
+    db.$count(characters, and(eq(characters.bookId, bookId), aheadOf(characters.position, viewerProgress))),
+    db.$count(quotes, and(eq(quotes.bookId, bookId), aheadOf(quotes.position, viewerProgress))),
   ]);
   return { notes: notesAhead, characters: charactersAhead, quotes: quotesAhead };
 }

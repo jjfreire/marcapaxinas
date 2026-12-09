@@ -1,0 +1,1 @@
+ALTER TABLE `club` ADD `invite_code` text;

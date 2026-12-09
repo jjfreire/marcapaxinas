@@ -11,12 +11,12 @@ import { locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
 import { bookFields, type BookFormState, canManageBook, isMember, minBookLength } from "@/lib/books";
 import { getBook, getProgress } from "@/lib/discussion";
-import { fieldErrors, formValues } from "@/lib/forms";
+import { fieldErrors, formValues, idSchema } from "@/lib/forms";
 import { notify, quietly, readersOf } from "@/lib/notify";
 
-import { recheckDeadline } from "../rating/reveal";
+import { recheckDeadline } from "@/lib/rating-reveal";
 
-const bookId = z.uuid();
+const bookId = idSchema;
 
 // The book's creator and admins edit it. The anchor unit never changes
 // (it would reinterpret every position), and the length can't drop below

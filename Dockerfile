@@ -1,5 +1,6 @@
 # One container, one SQLite file in /app/data. Mount a volume there.
-FROM node:22-slim AS base
+# Pinned by digest (Dependabot proposes newer ones after 7 days).
+FROM node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
 WORKDIR /app
 RUN corepack enable
 
@@ -25,7 +26,8 @@ COPY package.json next.config.ts ./
 COPY db/migrations ./db/migrations
 COPY scripts ./scripts
 RUN mkdir -p /app/data && chown node:node /app/data
-USER node
 VOLUME /app/data
 EXPOSE 3000
-CMD ["sh", "-c", "node scripts/migrate.mjs && node_modules/.bin/next start"]
+# Starts as root to hand /app/data to `node`, then runs as `node`
+# (scripts/docker-start.sh).
+CMD ["sh", "scripts/docker-start.sh"]

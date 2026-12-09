@@ -3,19 +3,42 @@
 import { useActionState, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
+import { type Locale, messageFor } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { FormState } from "@/lib/forms";
+import { notifyCategories, type Prefs } from "@/lib/notify-text";
 
-import { deletePushSubscription, pushPublicKey, savePrefs, savePushSubscription, sendTestPush } from "./push-actions";
+import {
+  deletePushSubscription,
+  pushPublicKey,
+  savePrefs,
+  type SavePrefsError,
+  savePushSubscription,
+  sendTestPush,
+} from "./push-actions";
 
 type State = "checking" | "on" | "off" | "denied" | "install" | "unsupported" | "error";
-type Copy = Dictionary["notify"];
+// The keys of `notify` each part uses (the page picks them).
+export type DeviceCopy = Pick<Dictionary["notify"], DeviceKey>;
+type DeviceKey =
+  | "disable"
+  | "enable"
+  | "sendTest"
+  | "settingsHelp"
+  | "stateDenied"
+  | "stateError"
+  | "stateInstall"
+  | "stateOff"
+  | "stateOn"
+  | "stateUnsupported"
+  | "testFailed"
+  | "testSent";
+export type TypesCopy = Pick<Dictionary["notify"], "types" | "typesHelp" | "typesSave">;
 
 // This device's push notifications (M5): what state it's in and what to
 // do about it, on/off, and a test that sends a real notification here
 // (the only way to know the whole chain works).
-export function PushDevice({ copy, locale }: { copy: Copy; locale: Locale }) {
+export function PushDevice({ copy, locale }: { copy: DeviceCopy; locale: Locale }) {
   const [state, setState] = useState<State>("checking");
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,8 +193,6 @@ function urlBase64ToBytes(base64: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
-type Prefs = Record<"news" | "replies" | "votes" | "books" | "meetups" | "reminders", boolean>;
-
 // Which kinds of notification I get, in the bell and on every device.
 export function NotificationTypes({
   copy,
@@ -179,17 +200,16 @@ export function NotificationTypes({
   failed,
   initial,
 }: {
-  copy: Copy;
+  copy: TypesCopy;
   saved: string;
   failed: string;
   initial: Prefs;
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(savePrefs, {});
-  const keys = Object.keys(copy.types) as (keyof Prefs)[];
+  const [state, action, pending] = useActionState<FormState<SavePrefsError>, FormData>(savePrefs, {});
   return (
     <form action={action} className="flex flex-col gap-1">
       <p className="mb-2 text-sm text-muted-foreground">{copy.typesHelp}</p>
-      {keys.map((key) => (
+      {notifyCategories.map((key) => (
         <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3">
           <input
             type="checkbox"
@@ -208,7 +228,8 @@ export function NotificationTypes({
           {state.ok ? saved : ""}
         </p>
         <p role="alert" className="text-sm text-destructive empty:hidden">
-          {state.error ? failed : ""}
+          {/* Whatever went wrong, the same words: try again. */}
+          {messageFor(state.error, { failed, forbidden: failed, invalidForm: failed }) ?? ""}
         </p>
       </div>
     </form>

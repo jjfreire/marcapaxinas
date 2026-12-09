@@ -4,7 +4,7 @@ import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { SourceLink } from "@/components/source-link";
 import { Confirm, ConfirmButton } from "@/components/confirm";
 import { Button } from "@/components/ui/button";
-import { localeNames, locales } from "@/i18n/config";
+import { localeNames, locales, pick } from "@/i18n/config";
 import { leaveContext } from "@/lib/members";
 import { getPrefs } from "@/lib/notify";
 import { memberPage } from "@/lib/page";
@@ -58,12 +58,33 @@ function Me() {
 
         <Panel className="flex flex-col gap-3">
           <h2 className="font-medium">{dict.notify.settingsTitle}</h2>
-          <PushDevice copy={dict.notify} locale={locale} />
+          <PushDevice
+            copy={pick(dict.notify, [
+              "disable",
+              "enable",
+              "sendTest",
+              "settingsHelp",
+              "stateDenied",
+              "stateError",
+              "stateInstall",
+              "stateOff",
+              "stateOn",
+              "stateUnsupported",
+              "testFailed",
+              "testSent",
+            ])}
+            locale={locale}
+          />
         </Panel>
 
         <Panel className="flex flex-col gap-3">
           <h2 className="font-medium">{dict.notify.typesTitle}</h2>
-          <NotificationTypes copy={dict.notify} saved={dict.common.saved} failed={dict.notify.typesFailed} initial={prefs} />
+          <NotificationTypes
+            copy={pick(dict.notify, ["types", "typesHelp", "typesSave"])}
+            saved={dict.common.saved}
+            failed={dict.notify.typesFailed}
+            initial={prefs}
+          />
         </Panel>
 
         {/* Last, in red, each saying what it does before it's done:

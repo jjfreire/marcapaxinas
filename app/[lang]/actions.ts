@@ -10,10 +10,13 @@ import { dictionaries } from "@/i18n/all";
 import { defaultLocale, locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
 import { rejoinedAt } from "@/lib/club-reading";
+import { getReading } from "@/lib/discussion";
 import { countUnlocked, unlockNotice, type UnlockNotice } from "@/lib/unlock";
+import { effectiveProgress } from "@/lib/spoilers";
+import { idSchema } from "@/lib/forms";
 
 const schema = z.object({
-  bookId: z.uuid(),
+  bookId: idSchema,
   position: z.coerce.number().int().min(0),
   // Only for the notice's language: a form without it still saves.
   lang: z.enum(locales).catch(defaultLocale),
@@ -33,17 +36,10 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
     .from(books)
     .where(eq(books.id, bookId));
   if (!book || position > book.length) return null;
-  const [[before], peeks] = await Promise.all([
-    db
-      .select({ position: progress.position, leftAt: progress.leftAt })
-      .from(progress)
-      .where(and(eq(progress.memberId, member.id), eq(progress.bookId, bookId))),
-    db.$count(spoilerPeeks, and(eq(spoilerPeeks.memberId, member.id), eq(spoilerPeeks.bookId, bookId))),
-  ]);
   // What they saw until now: their progress, or the whole book if they
-  // weren't reading it and chose to see it all (as getReading()).
-  const peeking = peeks > 0 && (!before || before.leftAt !== null);
-  const sawUpTo = peeking ? book.length : (before?.position ?? 0);
+  // weren't reading it and chose to see it all. No row: position 0.
+  const before = await getReading(member.id, bookId);
+  const sawUpTo = effectiveProgress(book, before);
 
   const now = new Date();
   // Reaching the end stamps when (my shelf orders by it); already there
@@ -51,7 +47,7 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
   const finishedAt =
     position < book.length
       ? null
-      : before && before.position >= book.length
+      : before.position >= book.length
         ? sql`coalesce(${progress.finishedAt}, ${Math.floor(now.getTime() / 1000)})`
         : now;
   await db
@@ -64,7 +60,7 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
     });
   // Moving back: an unread "N new in X" may count things now ahead of
   // the reader, so it goes (the "new" marks on the book still show).
-  if (before && position < before.position) {
+  if (position < before.position) {
     await db
       .delete(notifications)
       .where(
@@ -75,7 +71,7 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
         ),
       );
   }
-  // A reader is behind their own progress again (see books/reading.ts).
+  // A reader is behind their own progress again (see books/reading-actions.ts).
   await db
     .delete(spoilerPeeks)
     .where(and(eq(spoilerPeeks.memberId, member.id), eq(spoilerPeeks.bookId, bookId)));

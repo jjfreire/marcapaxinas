@@ -1,7 +1,6 @@
 "use server";
 
-import { and, asc, eq } from "drizzle-orm";
-import { headers } from "next/headers";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
@@ -10,7 +9,10 @@ import { club, notificationPrefs, pushSubscriptions } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
 import { currentSessionHash, getCurrentMember } from "@/lib/auth";
+import { getClub } from "@/lib/data";
+import { requestOrigin } from "@/lib/origin";
 import { type FormState, formValues } from "@/lib/forms";
+import { type Category, notifyCategories, type Prefs } from "@/lib/notify-text";
 import { deliver, isPushEndpoint, vapidKeys } from "@/lib/push";
 
 const MAX_DEVICES = 10;
@@ -48,19 +50,15 @@ export async function savePushSubscription(input: unknown): Promise<boolean> {
       .from(pushSubscriptions)
       .where(eq(pushSubscriptions.memberId, member.id))
       .orderBy(asc(pushSubscriptions.createdAt));
-    for (const old of mine.slice(0, Math.max(0, mine.length - MAX_DEVICES + 1))) {
-      await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, old.endpoint));
-    }
+    const old = mine.slice(0, Math.max(0, mine.length - MAX_DEVICES + 1)).map((o) => o.endpoint);
+    if (old.length > 0) await db.delete(pushSubscriptions).where(inArray(pushSubscriptions.endpoint, old));
   }
   await db
     .insert(pushSubscriptions)
     .values({ endpoint, p256dh, auth, memberId: member.id, sessionHash })
     .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: { p256dh, auth, sessionHash, memberId: member.id } });
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host && /^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) && (h.get("x-forwarded-proto") ?? "http") === "https") {
-    await db.update(club).set({ pushSubject: `https://${host}` });
-  }
+  const origin = await requestOrigin();
+  if (origin?.startsWith("https://")) await db.update(club).set({ pushSubject: origin });
   return true;
 }
 
@@ -84,7 +82,7 @@ export async function sendTestPush(input: unknown): Promise<boolean> {
     .from(pushSubscriptions)
     .where(and(eq(pushSubscriptions.endpoint, endpoint), eq(pushSubscriptions.memberId, member.id)));
   const keys = await vapidKeys();
-  const [clubRow] = await db.select({ name: club.name }).from(club).limit(1);
+  const clubRow = await getClub();
   if (!sub || !keys) return false;
   const payload = JSON.stringify({
     title: clubRow?.name ?? "marcapaxinas",
@@ -95,30 +93,22 @@ export async function sendTestPush(input: unknown): Promise<boolean> {
   return deliver(sub, payload, keys, null);
 }
 
-const prefsSchema = z.object({
-  news: z.literal("on").optional(),
-  replies: z.literal("on").optional(),
-  votes: z.literal("on").optional(),
-  books: z.literal("on").optional(),
-  meetups: z.literal("on").optional(),
-  reminders: z.literal("on").optional(),
-});
+const prefsSchema = z.object(
+  Object.fromEntries(notifyCategories.map((c) => [c, z.literal("on").optional()])) as Record<
+    Category,
+    z.ZodOptional<z.ZodLiteral<"on">>
+  >,
+);
 
 // Which kinds a member wants, for the bell and every device.
-export async function savePrefs(_prev: FormState, formData: FormData): Promise<FormState> {
+export type SavePrefsError = "failed" | "forbidden" | "invalidForm";
+
+export async function savePrefs(_prev: FormState<SavePrefsError>, formData: FormData): Promise<FormState<SavePrefsError>> {
   const member = await getCurrentMember();
   if (!member) return { error: "forbidden" };
   const parsed = prefsSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
-  const on = (key: keyof typeof parsed.data) => parsed.data[key] === "on";
-  const values = {
-    news: on("news"),
-    replies: on("replies"),
-    votes: on("votes"),
-    books: on("books"),
-    meetups: on("meetups"),
-    reminders: on("reminders"),
-  };
+  const values = Object.fromEntries(notifyCategories.map((c) => [c, parsed.data[c] === "on"])) as Prefs;
   try {
     await db
       .insert(notificationPrefs)

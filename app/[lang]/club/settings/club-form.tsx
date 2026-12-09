@@ -11,7 +11,9 @@ import type { Club } from "@/lib/data";
 import type { FormState } from "@/lib/forms";
 import type { AnchorUnit } from "@/lib/format";
 
-import { saveClub } from "./actions";
+import { saveClub, type SaveClubError } from "./actions";
+import { fieldLimits } from "@/lib/limits";
+import { messageFor } from "@/i18n/config";
 
 const units: AnchorUnit[] = ["chapter", "page", "percent"];
 const bookAdders: Club["booksAddedBy"][] = ["everyone", "admins"];
@@ -31,21 +33,19 @@ export function ClubForm({
   };
   timeZones: string[];
 }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveClub, {});
+  const [state, action, pending] = useActionState<FormState<SaveClubError>, FormData>(saveClub, {});
   const fieldError = (name: string) => {
     const key = state.fields?.[name];
     return key ? dict.common[key] : undefined;
   };
   const message = state.ok
     ? dict.common.saved
-    : state.error === "forbidden"
-      ? dict.common.forbidden
-      : state.error && dict.common.invalidForm;
+    : messageFor(state.error, { forbidden: dict.common.forbidden, invalidForm: dict.common.invalidForm });
 
   return (
     <form action={action} className="flex flex-col gap-5">
       <FormField id="name" label={dict.club.name} error={fieldError("name")}>
-        <Input id="name" name="name" required maxLength={60} defaultValue={initial.name} />
+        <Input id="name" name="name" required maxLength={fieldLimits.clubName} defaultValue={initial.name} />
       </FormField>
       <FormField
         id="anchorUnit"

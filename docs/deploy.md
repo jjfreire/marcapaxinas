@@ -5,13 +5,14 @@ Each installation serves one club. There are two supported setups:
 - Docker with a SQLite file, on a machine you control: a Raspberry Pi or an old PC at home, or a VPS. The whole database is one file you can copy.
 - Vercel with Turso, both on their free plans. Vercel runs the app and Turso keeps the database, so there is no machine to look after.
 
-The app reads three environment variables and needs no other service, email server included:
+The app reads these environment variables and needs no other service, email server included:
 
 | Variable | Docker | Vercel + Turso |
 |---|---|---|
 | `INVITE_CODE` | in `.env`, required | in Vercel, required |
 | `DATABASE_URL` | set by the image to `file:/app/data/marcapaxinas.db` | the Turso URL, `libsql://…` |
 | `DATABASE_AUTH_TOKEN` | not used | the Turso token |
+| `CRON_SECRET` | not used | optional, recommended: see [Scheduled tasks](#scheduled-tasks-1) |
 
 Push notifications don't need keys from you. The app generates its VAPID keys the first time it sends one and stores them in the database.
 
@@ -19,13 +20,17 @@ You need HTTPS in both setups. The session cookie is marked `Secure`, so over pl
 
 ## The invite code
 
-Anyone who has the link `https://<your address>/join/<INVITE_CODE>` can join the club, so use a long random code:
+Anyone who has the link `https://<your address>/join/<INVITE_CODE>` can join the club, so use a long random code, **at least 16 characters**:
 
 ```sh
 openssl rand -hex 16
 ```
 
-To stop new people from joining, change the code and redeploy. On Docker, edit `.env` and run `docker compose up -d` again. Members who already joined keep their sessions.
+A shorter `INVITE_CODE` doesn't work as an invite: the join page says the link isn't valid.
+
+`INVITE_CODE` is only the first code. The app replaces it with a new random one whenever an admin removes someone from the club (so they can't come back with the link they had), and when an admin chooses Change the link in Club → Invite. From then on the link shown there is the one that works, and `INVITE_CODE` no longer does. Members who already joined keep their sessions.
+
+> **Updating from a version before this one?** If your `INVITE_CODE` is shorter than 16 characters, new people can't join after the update. Set a longer one (and redeploy, or `docker compose up -d` on Docker), or open Club → Invite as an admin and choose Create a link (it shows there while there is no valid code).
 
 ## Docker
 
@@ -36,7 +41,7 @@ cp .env.example .env      # set INVITE_CODE
 docker compose up -d
 ```
 
-The app listens on port 3000. The database lives in `./data/marcapaxinas.db`, in the `data/` folder next to `docker-compose.yml`, which is mounted into the container. Migrations run every time the container starts.
+The app listens on port 3000 of this machine only (`127.0.0.1`): the HTTPS proxy or tunnel below reaches it there. To open it to your network without one, change the port in `docker-compose.yml` to `"3000:3000"`. Docker keeps at most 30 MB of its logs. The database lives in `./data/marcapaxinas.db`, in the `data/` folder next to `docker-compose.yml`, which is mounted into the container (Docker creates it on the first start, and the container makes it its own). Migrations run every time the container starts. The app runs as the image's `node` user (uid 1000), so on the host the database files belong to uid 1000.
 
 To create the club, open `https://<your address>/join/<INVITE_CODE>`. The first person to join names the club and becomes its admin. Everyone else joins with the same link.
 
@@ -48,10 +53,22 @@ On a VPS, put Caddy or another reverse proxy with a certificate in front of port
 
 ### Backups
 
-Back up the whole `data/` folder. The database runs in write-ahead logging mode, so while it's running the `-wal` and `-shm` files next to it hold recent changes. Either stop the container and copy the folder, or take a consistent copy while it runs:
+The database runs in write-ahead logging mode, so while it's running the `-wal` and `-shm` files next to it hold recent changes: copying `marcapaxinas.db` alone can miss them. Take a consistent copy while it runs (no `sqlite3` needed on the host):
 
 ```sh
-sqlite3 data/marcapaxinas.db ".backup backup.db"
+docker compose exec -u node marcapaxinas node scripts/backup.mjs
+```
+
+It writes `data/backup-<date>.db`, a single file with everything. Copy it somewhere else (another disk, another machine). Or stop the container and copy the whole `data/` folder.
+
+To restore a backup:
+
+```sh
+docker compose down
+mv data/marcapaxinas.db data/marcapaxinas.db.old
+rm -f data/marcapaxinas.db-wal data/marcapaxinas.db-shm
+cp backup-<date>.db data/marcapaxinas.db
+docker compose up -d
 ```
 
 ### Scheduled tasks
@@ -91,8 +108,8 @@ With the Turso CLI the same steps are `turso db create marcapaxinas --location f
 In Vercel, choose Add New… → Project and import the repository. Before the first deploy:
 
 - Project name: it becomes the address, `<name>.vercel.app`. If you rename the project later, the old address stops working.
-- Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN` and `INVITE_CODE`. Keeping them out of Preview means a build of another branch or a pull request never sees the club's database.
-- Build settings: leave them as they are. The repository's `vercel-build` script runs the migrations against the database and then builds the app.
+- Environment variables, for the Production environment only: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `INVITE_CODE` and, recommended, `CRON_SECRET` (see Scheduled tasks below). Keeping them out of Preview means a build of another branch or a pull request never sees the club's database. Later they're in Settings → Environment Variables; a change there takes effect with the next deployment (Deployments → ⋯ → Redeploy, or the next push).
+- Build settings: leave them as they are. The repository's `vercel-build` script builds the app and then runs the migrations against the database.
 
 Deploy, then go to Settings → Functions → Function Region, pick the region of your Turso database and redeploy once. The Turso region appears in the database URL: `aws-eu-west-1` is Ireland, which matches Vercel's Dublin (`dub1`), and `aws-eu-central-1` is Frankfurt (`fra1`).
 
@@ -105,13 +122,22 @@ Two settings worth checking once the project exists:
 
 Open `https://<name>.vercel.app/join/<INVITE_CODE>`. The first person to join names the club and becomes its admin. Everyone else joins with the same link.
 
+Deleting a book or a character relies on the database's foreign keys. They are expected to be on in Turso; `turso db shell marcapaxinas "PRAGMA foreign_keys"` (or the same query in the database's SQL editor on the Turso website) should print `1`. The daily task checks too, and logs `PRAGMA foreign_keys is off` in Vercel's logs if not.
+
 ### Updating
 
-Each push to the main branch deploys again and applies new migrations (`vercel-build` runs `scripts/migrate.mjs` before `next build`). If you deploy a fork, use Sync fork on GitHub to bring in a new version.
+Each push to the main branch deploys again and applies new migrations (`vercel-build` runs `next build`, then `scripts/migrate.mjs`: the build never reads the database, so a build that fails leaves it as it was). The new deployment goes live once both are done. If you deploy a fork, use Sync fork on GitHub to bring in a new version.
 
 ### Scheduled tasks
 
-`vercel.json` declares a daily cron that calls `/api/cron`. Vercel registers it on deploy, so there's nothing to configure. See Notifications below for the timing.
+`vercel.json` declares a daily cron that calls `/api/cron`. Vercel registers it on deploy; Settings → Cron Jobs shows it and can run it by hand. See Notifications below for the timing.
+
+`/api/cron` sends the day's reminders and moves votes to their next phase. Running it more often than needed does no harm (nothing is sent twice), but anyone who knows the address can call it. Two ways to run it:
+
+- **With `CRON_SECRET` (recommended).** Add a `CRON_SECRET` environment variable in Vercel with a long random value, for example the output of `openssl rand -hex 32`. Vercel sends it with its own cron calls by itself (`Authorization: Bearer <CRON_SECRET>`) and the app reads the same variable to check it (`app/api/cron/route.ts`), so there's nothing else to set up and no need to keep a copy: if it's lost, set a new one. Any other call gets `401 Unauthorized`.
+- **Without it.** Anyone can call `/api/cron`, but it runs at most once every 5 minutes; calls in between answer without doing anything.
+
+Outside Vercel the address answers `404 Not Found`, unless you set `CRON_SECRET` to call it from a scheduler of your own (with the header `Authorization: Bearer <CRON_SECRET>`). Docker doesn't need it: the server runs the same checks by itself.
 
 ### Backups
 
@@ -138,7 +164,7 @@ If someone clears their browser data on their only device, or the club's only ad
 - Docker:
 
   ```sh
-  docker compose exec marcapaxinas node scripts/login-link.mjs "Name"
+  docker compose exec -u node marcapaxinas node scripts/login-link.mjs "Name"
   ```
 
 - Vercel + Turso, from a local clone with the production database credentials:

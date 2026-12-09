@@ -1,16 +1,15 @@
 import "server-only";
 
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { characters, characterTakes, members, notes, progress, quotes, reflections } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import type { Member } from "@/lib/auth";
 import type { Book, Club } from "@/lib/data";
-import type { FormState } from "@/lib/forms";
-
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+import { type FormState, idSchema, monthSchema, wallTimeSchema } from "@/lib/forms";
+import { fieldLimits } from "@/lib/limits";
 
 // Who may do what with books (decided 2026-11-25). Server Actions call
 // these after re-reading the session; pages call them to decide what to
@@ -49,35 +48,57 @@ export async function minBookLength(bookId: string, tx: Db = db): Promise<number
 // What deleting a book takes with it, as counts only (never content):
 // notes and replies that still have text, characters (their takes go
 // with them) and quotes. Numbers, like the "more ahead" counts.
-export async function countBookContent(bookId: string) {
-  const [noteCount, characterCount, quoteCount, reflectionCount] = await Promise.all([
-    db.$count(notes, and(eq(notes.bookId, bookId), isNull(notes.deletedAt))),
-    db.$count(characters, eq(characters.bookId, bookId)),
-    db.$count(quotes, eq(quotes.bookId, bookId)),
-    db.$count(reflections, eq(reflections.bookId, bookId)),
+export type ContentCount = { notes: number; characters: number; quotes: number; reflections: number };
+
+export async function countBookContent(bookId: string): Promise<ContentCount> {
+  return (await countBooksContent([bookId])).get(bookId)!;
+}
+
+// The same for many books, in four queries whatever their number.
+export async function countBooksContent(bookIds: string[]): Promise<Map<string, ContentCount>> {
+  const out = new Map(bookIds.map((id): [string, ContentCount] => [id, { notes: 0, characters: 0, quotes: 0, reflections: 0 }]));
+  if (bookIds.length === 0) return out;
+  const per = (rows: { bookId: string; n: number }[], key: keyof ContentCount) => {
+    for (const r of rows) out.get(r.bookId)![key] = r.n;
+  };
+  const [noteRows, characterRows, quoteRows, reflectionRows] = await Promise.all([
+    db
+      .select({ bookId: notes.bookId, n: count() })
+      .from(notes)
+      .where(and(inArray(notes.bookId, bookIds), isNull(notes.deletedAt)))
+      .groupBy(notes.bookId),
+    db.select({ bookId: characters.bookId, n: count() }).from(characters).where(inArray(characters.bookId, bookIds)).groupBy(characters.bookId),
+    db.select({ bookId: quotes.bookId, n: count() }).from(quotes).where(inArray(quotes.bookId, bookIds)).groupBy(quotes.bookId),
+    db
+      .select({ bookId: reflections.bookId, n: count() })
+      .from(reflections)
+      .where(inArray(reflections.bookId, bookIds))
+      .groupBy(reflections.bookId),
   ]);
-  return { notes: noteCount, characters: characterCount, quotes: quoteCount, reflections: reflectionCount };
+  per(noteRows, "notes");
+  per(characterRows, "characters");
+  per(quoteRows, "quotes");
+  per(reflectionRows, "reflections");
+  return out;
 }
 
 // The fields of the book form, shared by adding and editing a book.
 export const bookFields = z.object({
   lang: z.enum(locales),
-  title: z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-  pickedBy: z.uuid().optional(),
-  length: z.coerce.number().int().min(1).max(10_000).optional(),
-  meetingAt: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-    .optional(),
-  meetingPlace: z.string().max(200).optional(),
+  title: z.string().min(1).max(fieldLimits.title),
+  author: z.string().min(1).max(fieldLimits.author),
+  month: monthSchema,
+  pickedBy: idSchema.optional(),
+  length: z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional(),
+  meetingAt: wallTimeSchema.optional(),
+  meetingPlace: z.string().max(fieldLimits.place).optional(),
 });
 
 // What the book form's actions return: `minLength` comes with the
 // "lengthTooShort" error, so the form can say how short it may be, only
 // when the editor has read that far ("lengthTooShortAhead" otherwise).
-export type BookFormState = FormState & { minLength?: number };
+export type BookFormError = "forbidden" | "invalidForm" | "lengthTooShort" | "lengthTooShortAhead" | "notManager";
+export type BookFormState = FormState<BookFormError> & { minLength?: number };
 
 // Who picked it must be a member of the club (not removed).
 export async function isMember(memberId: string) {

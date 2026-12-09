@@ -6,7 +6,9 @@ import { Ahead, NewMark, PositionField, positionLabel } from "@/components/discu
 import { Input } from "@/components/ui/input";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import { bookPage, IndexRow } from "@/lib/book-page";
+import { plural } from "@/lib/format";
+import { bookPage } from "@/lib/book-page";
+import { IndexRow } from "@/components/book/nav";
 import { countAhead, listCharacters } from "@/lib/discussion";
 import { newByCharacter } from "@/lib/news";
 
@@ -50,7 +52,7 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
                         {fmt(dict.characters.appearsAt, { position: positionLabel(dict, book.anchorUnit, c.position) })}
                       </span>
                       <span>
-                        {c.takes === 1 ? dict.characters.takesOne : fmt(dict.characters.takesOther, { count: c.takes })}
+                        {plural(dict.characters.takes, c.takes)}
                       </span>
                     </span>
                   }
@@ -59,7 +61,7 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
             ))}
           </ul>
         )}
-        <Ahead count={ahead.characters} one={dict.characters.aheadOne} other={dict.characters.aheadOther} />
+        <Ahead count={ahead.characters} copy={dict.characters.ahead} />
         {isReader && (
           <ComposeReveal label={dict.characters.add}>
           <Panel>
@@ -71,6 +73,8 @@ async function Characters({ params }: Pick<PageProps<"/[lang]/books/[id]/charact
                 invalidForm: dict.discussion.saveFailed,
                 notAllowed: dict.discussion.notAllowed,
                 positionTooFar: dict.discussion.positionTooFar,
+                // Only replies have a lower bound the form can miss.
+                positionBeforeParent: dict.common.invalidForm,
                 duplicate: dict.characters.duplicate,
               }}
             >

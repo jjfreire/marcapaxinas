@@ -179,6 +179,10 @@ test("admins merge a twin into the one that appears first; it keeps its position
   await uxia.goto(url(`/characters/${later}`));
   await uxia.locator("summary", { hasText: "Fusionar" }).click();
   await uxia.getByLabel("Fusionar con").selectOption({ label: "pedro" });
+  // It asks once more, naming both: merging can't be undone.
+  await expect(
+    uxia.getByText("Las opiniones de «Pedro» pasan a «pedro» y «Pedro» desaparece. No se puede deshacer."),
+  ).toBeVisible();
   await uxia.getByRole("button", { name: "Sí, fusionar" }).click();
 
   await expect(uxia).toHaveURL(new RegExp(`/characters/${earlier}$`));

@@ -2,18 +2,20 @@ import { Suspense } from "react";
 
 import { PageSkeleton, StampText } from "@/components/blocks";
 import { AheadMarker, NewMark, positionLabel } from "@/components/discussion";
-import { fmt } from "@/i18n/config";
 import { plural } from "@/lib/format";
-import { bookPage, IndexRow } from "@/lib/book-page";
-import { countAhead, listNotePositions, renderNow } from "@/lib/discussion";
+import { bookPage } from "@/lib/book-page";
+import { IndexRow } from "@/components/book/nav";
+import { renderNow } from "@/lib/data";
+import { countAhead, listNotePositions } from "@/lib/discussion";
 import { newNotesByPosition } from "@/lib/news";
 import { countReflections } from "@/lib/reflections";
 
 import { NoteComposer } from "./notes/parts";
 import { Rating } from "./rating/parts";
-import { revealDue } from "./rating/reveal";
-import { ratingState } from "./rating/state";
+import { revealDue } from "@/lib/rating-reveal";
+import { ratingState } from "@/lib/rating-state";
 import { Reflections, reflectionsAhead } from "./reflections/parts";
+import { atEnd } from "@/lib/spoilers";
 
 export default function NotesPage({ params }: PageProps<"/[lang]/books/[id]">) {
   return (
@@ -44,7 +46,7 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
     // The reflections block shows (and the notes get their own heading
     // under it) for someone at the end who reads the book, or when there
     // are reflections to read. Under the rating block, too.
-    const withReflections = progress >= book.length && (ctx.isReader || (await countReflections(book.id)) > 0);
+    const withReflections = atEnd(progress, book.length) && (ctx.isReader || (await countReflections(book.id)) > 0);
 
     return (
       <>
@@ -56,9 +58,9 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
         {(ahead.notes > 0 || reflections > 0) && (
           <AheadMarker heading={dict.notes.aheadHeading}>
             {[
-              ahead.notes > 0 && plural({ one: dict.notes.aheadOne, other: dict.notes.aheadOther }, ahead.notes),
+              ahead.notes > 0 && plural(dict.notes.ahead, ahead.notes),
               reflections > 0 &&
-                plural({ one: dict.reflections.aheadOne, other: dict.reflections.aheadOther }, reflections),
+                plural(dict.reflections.ahead, reflections),
             ]
               .filter(Boolean)
               .join(" ")}
@@ -89,9 +91,8 @@ async function Notes({ params }: Pick<PageProps<"/[lang]/books/[id]">, "params">
                       }
                       // Commas, like the byline ("4 notas, 2 respuestas").
                       detail={[
-                        p.notes === 1 ? dict.notes.countOne : fmt(dict.notes.countOther, { count: p.notes }),
-                        p.replies > 0 &&
-                          (p.replies === 1 ? dict.notes.repliesOne : fmt(dict.notes.repliesOther, { count: p.replies })),
+                        plural(dict.notes.count, p.notes),
+                        p.replies > 0 && plural(dict.notes.replies, p.replies),
                       ]
                         .filter(Boolean)
                         .join(", ")}

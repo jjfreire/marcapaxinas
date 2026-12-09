@@ -6,20 +6,23 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { limits, reflections } from "@/db/schema";
-import { idSchema, readerFor, writerFor } from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { type DeleteError, type EditError, readerFor, writerFor } from "@/lib/discussion-actions";
+import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
+import { atEnd } from "@/lib/spoilers";
 
 const bodySchema = z.string().trim().min(1).max(limits.reflection);
 
+type CreateReflectionError = "alreadyWritten" | "notAllowed" | "notFinished" | "saveFailed";
+
 // A reader who has finished the book leaves their final reflection (one).
-export async function createReflection(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function createReflection(_prev: FormState<CreateReflectionError>, formData: FormData): Promise<FormState<CreateReflectionError>> {
   const parsed = z.object({ bookId: idSchema, body: bodySchema }).safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const { bookId, body } = parsed.data;
   const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
-  if (reader.progress < reader.book.length) return { error: "notFinished" };
+  if (!atEnd(reader.progress, reader.book.length)) return { error: "notFinished" };
   const inserted = await db
     .insert(reflections)
     .values({ bookId, memberId: reader.member.id, body })
@@ -49,9 +52,9 @@ async function own(bookId: string, reflectionId: string) {
 export async function editReflection(
   bookId: string,
   reflectionId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = z.object({ text: bodySchema }).safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
   const row = await own(bookId, reflectionId);
@@ -61,7 +64,7 @@ export async function editReflection(
   return { ok: true, nonce: Date.now() };
 }
 
-export async function deleteReflection(bookId: string, reflectionId: string): Promise<FormState> {
+export async function deleteReflection(bookId: string, reflectionId: string): Promise<FormState<DeleteError>> {
   const row = await own(bookId, reflectionId);
   if (!row) return { error: "notAllowed" };
   await db.delete(reflections).where(eq(reflections.id, row.id));

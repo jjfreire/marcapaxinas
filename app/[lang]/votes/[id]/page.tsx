@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
 import { FormField, PageSkeleton, Panel, StampText, Title } from "@/components/blocks";
@@ -16,12 +15,16 @@ import { limits } from "@/db/schema";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
-import type { Club } from "@/lib/data";
+import { type Club, renderNow } from "@/lib/data";
 import { formatDeadline, formatMonthInText, plural } from "@/lib/format";
+import { shownName } from "@/lib/names";
 import { memberPage } from "@/lib/page";
-import { type Candidate, getVoteRow, getVoteView, type Vote } from "@/lib/votes";
+import { withinEditWindow } from "@/lib/discussion";
+import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
 
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
+import { fieldLimits } from "@/lib/limits";
+import { idSchema } from "@/lib/forms";
 
 export default function VotePage({ params }: PageProps<"/[lang]/votes/[id]">) {
   return (
@@ -40,10 +43,9 @@ type Ctx = { vote: Vote; view: View; member: Member; club: Club; dict: Dictionar
 async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "params">) {
   const { id } = await params;
   return memberPage(async ({ member, club, dict, locale }) => {
-    const vote = /^[0-9a-f-]{36}$/.test(id) ? await getVoteRow(id) : null;
+    const vote = idSchema.safeParse(id).success ? await getVoteRow(id) : null;
     if (!vote) notFound();
-    await connection();
-    const now = new Date();
+    const now = await renderNow();
     const view = await getVoteView(vote, member.id, now);
     const ctx: Ctx = { vote, view, member, club, dict, locale, now };
     const v = dict.votes;
@@ -90,7 +92,7 @@ function Voting(ctx: Ctx) {
       <Candidates {...ctx} />
       <Panel className="flex flex-col gap-4">
         <h2 className="font-serif text-lg font-bold">{v.stampsTitle}</h2>
-        <p className="text-muted-foreground">{view.values.length === 1 ? v.stampsHelpOne : v.stampsHelpOther}</p>
+        <p className="text-muted-foreground">{plural(v.stampsHelp, view.values.length)}</p>
         {voted && <p className="text-sm">{v.castSaved}</p>}
         <ComposeForm
           action={castStamps}
@@ -162,10 +164,10 @@ function Results(ctx: Ctx) {
               {c.stampedBy.length > 0 && (
                 <ul className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
                   {c.stampedBy.map((s) => (
-                    <li key={`${s.name}-${s.points}`} className="inline-flex items-center gap-1">
+                    <li key={s.memberId} className="inline-flex items-center gap-1">
                       {s.avatar && <span aria-hidden>{s.avatar}</span>}
                       <span>
-                        {s.name} ({plural(v.points, s.points)})
+                        {shownName(s.name, dict.common.formerMember)} ({plural(v.points, s.points)})
                       </span>
                     </li>
                   ))}
@@ -204,7 +206,7 @@ function Results(ctx: Ctx) {
 
 function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; children?: ReactNode }) {
   const v = dict.votes;
-  const by = c.mine ? (c.anonymous ? v.yoursAnonymous : v.yours) : c.by ? fmt(v.by, { name: c.by.name }) : v.byAnonymous;
+  const by = c.mine ? (c.anonymous ? v.yoursAnonymous : v.yours) : c.by ? fmt(v.by, { name: shownName(c.by.name, dict.common.formerMember) }) : v.byAnonymous;
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">
@@ -220,6 +222,7 @@ function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; 
       <p className={cn("text-sm", c.mine ? "font-bold text-stamp" : "text-muted-foreground")}>
         {c.by?.avatar && !c.mine && <span aria-hidden>{c.by.avatar} </span>}
         {by}
+        {c.edited && ` (${dict.discussion.edited})`}
       </p>
     </>
   );
@@ -228,7 +231,6 @@ function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; 
 function Candidates(ctx: Ctx) {
   const { view, dict, member, club, now } = ctx;
   const v = dict.votes;
-  const windowMs = club.editWindowMinutes * 60_000;
   return (
     <section aria-labelledby="candidates-title" className="flex flex-col gap-3">
       <h2 id="candidates-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
@@ -239,8 +241,8 @@ function Candidates(ctx: Ctx) {
       ) : (
         <ul className="border-b border-rule">
           {view.candidates.map((c) => {
-            const canFix = c.mine && now.getTime() - c.createdAt.getTime() < windowMs;
-            const canWithdraw = view.phase === "call" && (c.mine || member.isAdmin);
+            const canFix = c.mine && withinEditWindow(c.createdAt, club.editWindowMinutes, now);
+            const canWithdraw = view.phase === "call" && mayWithdraw(c.mine, member.isAdmin);
             return (
               <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
                 <CandidateHead c={c} dict={dict} />
@@ -266,16 +268,17 @@ function Candidates(ctx: Ctx) {
                             submitLabel={dict.common.save}
                             messages={{
                               invalidForm: dict.common.invalidForm,
-                              forbidden: dict.common.forbidden,
+                              notAllowed: dict.discussion.notAllowed,
+                              suggestionGone: v.suggestionGone,
                               editExpired: v.editExpired,
                               callClosed: v.callClosed,
                             }}
                           >
                             <FormField id={`fix-title-${c.id}`} label={dict.book.title}>
-                              <Input id={`fix-title-${c.id}`} name="title" required maxLength={200} defaultValue={c.title} />
+                              <Input id={`fix-title-${c.id}`} name="title" required maxLength={fieldLimits.title} defaultValue={c.title} />
                             </FormField>
                             <FormField id={`fix-author-${c.id}`} label={dict.book.author}>
-                              <Input id={`fix-author-${c.id}`} name="author" required maxLength={200} defaultValue={c.author} />
+                              <Input id={`fix-author-${c.id}`} name="author" required maxLength={fieldLimits.author} defaultValue={c.author} />
                             </FormField>
                           </ComposeForm>
                         </div>
@@ -329,10 +332,10 @@ function SuggestForm({ vote, club, dict }: Ctx) {
         }}
       >
         <FormField id="title" label={dict.book.title}>
-          <Input id="title" name="title" required maxLength={200} autoComplete="off" />
+          <Input id="title" name="title" required maxLength={fieldLimits.title} autoComplete="off" />
         </FormField>
         <FormField id="author" label={dict.book.author}>
-          <Input id="author" name="author" required maxLength={200} autoComplete="off" />
+          <Input id="author" name="author" required maxLength={fieldLimits.author} autoComplete="off" />
         </FormField>
         {club.anchorUnit !== "percent" && (
           <FormField id="length" label={dict.units[club.anchorUnit].length}>
@@ -342,7 +345,7 @@ function SuggestForm({ vote, club, dict }: Ctx) {
               type="number"
               inputMode="numeric"
               min={1}
-              max={10000}
+              max={fieldLimits.bookLength}
               required
               autoComplete="transaction-amount"
             />

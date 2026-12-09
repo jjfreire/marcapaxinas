@@ -8,6 +8,8 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@libsql/client";
 import type { Browser, Page } from "@playwright/test";
 
+import { E2E_CRON_SECRET, E2E_INVITE_CODE } from "./server-env";
+
 export const BASE_URL = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 // The server writes to the same file; wait for its lock instead of
 // failing. `timeout` applies to every connection the client opens (a
@@ -117,8 +119,25 @@ export async function newNote(bookId: string, memberId: string, position: number
   return id;
 }
 
+// The join link in force: the seed until a removal or "Change the link".
+export async function invitePath(lang = "es"): Promise<string> {
+  const { rows } = await db.execute("SELECT invite_code FROM club WHERE id = 1");
+  return `/${lang}/join/${rows[0]?.invite_code ?? E2E_INVITE_CODE}`;
+}
+
+// What Vercel's daily cron does: one pass of the clock (lib/notify-due.ts).
+export async function runCron(): Promise<number> {
+  const res = await fetch(`${BASE_URL}/api/cron`, { headers: { authorization: `Bearer ${E2E_CRON_SECRET}` } });
+  return res.status;
+}
+
 export async function setClubTimeZone(zone: string) {
   await db.execute({ sql: "UPDATE club SET time_zone = ? WHERE id = 1", args: [zone] });
+}
+
+export async function clubTimeZone(): Promise<string> {
+  const { rows } = await db.execute("SELECT time_zone FROM club WHERE id = 1");
+  return String(rows[0].time_zone);
 }
 
 // A vote's deadlines as stored (instants).

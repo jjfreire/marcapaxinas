@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 
 import { createClient } from "@libsql/client";
 
-const LINK_MINUTES = 15;
+const LINK_MINUTES = 15; // As lib/auth.ts.
 const LOCALES = new Set(["gl", "es", "en"]);
 
 const arg = process.argv.slice(2).join(" ").trim();

@@ -1,13 +1,13 @@
 import "server-only";
 
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, lt, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
 import { db } from "@/db";
-import { members, sessions } from "@/db/schema";
+import { loginLinks, members, sessions } from "@/db/schema";
 import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 
 const SESSION_COOKIE = "mp_session";
@@ -18,16 +18,6 @@ export type Member = typeof members.$inferSelect;
 export const newToken = () => randomBytes(32).toString("base64url");
 export const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
-
-export function isValidInviteCode(code: string): boolean {
-  const expected = process.env.INVITE_CODE;
-  if (!expected) return false;
-  // Hash both sides so the comparison is constant-time whatever the length.
-  return timingSafeEqual(
-    createHash("sha256").update(code).digest(),
-    createHash("sha256").update(expected).digest(),
-  );
-}
 
 const cookieOptions = {
   httpOnly: true,
@@ -52,6 +42,54 @@ export async function endSession() {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)));
   jar.delete(SESSION_COOKIE);
+}
+
+// One-time links to log in on another device (Me, or `pnpm login-link`,
+// which writes the same row): valid for LINK_MINUTES, used by a POST
+// from a button, and deleted as they're used.
+const LINK_MINUTES = 15;
+
+export async function issueLoginLink(memberId: string): Promise<string> {
+  const token = newToken();
+  await db.insert(loginLinks).values({
+    tokenHash: hashToken(token),
+    memberId,
+    expiresAt: new Date(Date.now() + LINK_MINUTES * 60_000),
+  });
+  return token;
+}
+
+// `used_at` is only set on links used before they were deleted on use.
+const liveLink = (token: string, now: Date) =>
+  and(eq(loginLinks.tokenHash, hashToken(token)), isNull(loginLinks.usedAt), gt(loginLinks.expiresAt, now));
+
+// Whose link it is, shown before using it. A removed member's links are
+// deleted; the member check is the backstop.
+export async function loginLinkOwner(token: string): Promise<string | null> {
+  const [row] = await db
+    .select({ name: members.name })
+    .from(loginLinks)
+    .innerJoin(members, eq(loginLinks.memberId, members.id))
+    .where(and(liveLink(token, new Date()), isNull(members.removedAt)))
+    .limit(1);
+  return row?.name ?? null;
+}
+
+// Uses the link up: deleted as it's read, so it can't be used twice.
+// Returns whose it was, if they're still in the club.
+export async function redeemLoginLink(token: string): Promise<string | null> {
+  const [link] = await db
+    .delete(loginLinks)
+    .where(liveLink(token, new Date()))
+    .returning({ memberId: loginLinks.memberId });
+  if (!link) return null;
+  const stillMember = await db.$count(members, and(eq(members.id, link.memberId), isNull(members.removedAt)));
+  return stillMember ? link.memberId : null;
+}
+
+// Expired (or old, used) links, from the daily job.
+export async function purgeLoginLinks(now: Date) {
+  await db.delete(loginLinks).where(or(lt(loginLinks.expiresAt, now), isNotNull(loginLinks.usedAt)));
 }
 
 // This device's session, as stored (its hash), or null.

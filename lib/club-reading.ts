@@ -2,8 +2,9 @@ import "server-only";
 
 import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 
-import { db } from "@/db";
-import { books, club, members, progress } from "@/db/schema";
+import { type Db, db } from "@/db";
+import { books, members, progress } from "@/db/schema";
+import { getClub } from "@/lib/data";
 import { nextMonth } from "@/lib/format";
 import { wallToInstant } from "@/lib/zoned";
 
@@ -15,6 +16,15 @@ import { wallToInstant } from "@/lib/zoned";
 
 export const CLUB_MIN_READERS = 2;
 
+// A book of this month with readers but too few to be a club reading yet:
+// home says so, to invite someone else to join it.
+export const isLonely = (readers: number) => readers > 0 && readers < CLUB_MIN_READERS;
+
+// The first instant of `month` ("YYYY-MM") in `zone`.
+export function monthStartsAt(month: string, zone: string): Date {
+  return wallToInstant(`${month}-01T00:00`, zone) ?? new Date(`${month}-01T00:00:00Z`);
+}
+
 // The first instant after `month` ("YYYY-MM") in `zone`.
 export function monthEndsAt(month: string, zone: string): Date {
   const next = nextMonth(month);
@@ -22,9 +32,17 @@ export function monthEndsAt(month: string, zone: string): Date {
 }
 
 type BookRef = { id: string; month: string };
-// The database, or a transaction: the rating actions re-check the club's
-// readers inside their write transaction.
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+// The two rules on a progress row already read, for callers that read
+// many books at once. `end`: monthEndsAt(book.month, zone).
+// A club reader: joined by the end of the month and didn't leave before.
+export const readWithClub = (r: { joinedAt: Date; leftAt: Date | null }, end: Date) =>
+  r.joinedAt < end && (!r.leftAt || r.leftAt >= end);
+// A club rater: a club reader who still reads it and is still a member.
+export const ratesWithClub = (r: { joinedAt: Date; leftAt: Date | null; removedAt: Date | null }, end: Date) =>
+  r.joinedAt < end && r.leftAt === null && r.removedAt === null;
+// Helpers take a `Db`: the rating actions re-check the club's readers
+// inside their write transaction.
 
 // Who read each book with the club: joined by the end of its month and
 // didn't leave before it ended (removed members included: they read it
@@ -36,10 +54,9 @@ export async function clubReadersOf(list: BookRef[], zone: string, conn: Db = db
     .select({ bookId: progress.bookId, memberId: progress.memberId, joinedAt: progress.joinedAt, leftAt: progress.leftAt })
     .from(progress)
     .where(inArray(progress.bookId, list.map((b) => b.id)));
-  const ends = new Map(list.map((b) => [b.id, monthEndsAt(b.month, zone).getTime()]));
+  const ends = new Map(list.map((b) => [b.id, monthEndsAt(b.month, zone)]));
   for (const r of rows) {
-    const end = ends.get(r.bookId)!;
-    if (r.joinedAt.getTime() < end && (!r.leftAt || r.leftAt.getTime() >= end)) out.get(r.bookId)!.push(r.memberId);
+    if (readWithClub(r, ends.get(r.bookId)!)) out.get(r.bookId)!.push(r.memberId);
   }
   return out;
 }
@@ -69,13 +86,13 @@ export async function clubRaters(book: BookRef, zone: string, conn: Db = db): Pr
 // would count as an October reader. Someone who left after the month
 // ended had read it with the club, and keeps counting.
 export async function rejoinedAt(bookId: string, now: Date) {
-  const [[book], [row]] = await Promise.all([
+  const [[book], clubRow] = await Promise.all([
     db.select({ month: books.month }).from(books).where(eq(books.id, bookId)),
-    db.select({ zone: club.timeZone }).from(club).limit(1),
+    getClub(),
   ]);
   const seconds = (d: Date) => Math.floor(d.getTime() / 1000);
   if (!book) return sql`${progress.joinedAt}`;
-  const end = seconds(monthEndsAt(book.month, row?.zone ?? "UTC"));
+  const end = seconds(monthEndsAt(book.month, clubRow?.timeZone ?? "UTC"));
   return sql`CASE WHEN ${progress.leftAt} IS NOT NULL AND ${progress.leftAt} < ${end} THEN ${seconds(now)} ELSE ${progress.joinedAt} END`;
 }
 

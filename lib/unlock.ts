@@ -1,14 +1,15 @@
 import "server-only";
 
-import { and, eq, gt, isNull, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 
 import { db } from "@/db";
-import { characters, characterTakes, notes, quotes, reflections } from "@/db/schema";
+import { type BookTab, bookTabs, characters, characterTakes, notes, quotes, reflections } from "@/db/schema";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { AnchorUnit } from "@/lib/format";
 import { plural } from "@/lib/format";
+import { unlockedBetween, visibleAt } from "@/lib/spoilers";
 
 // The unlock notice (PLAN.md, "Unlocking while reading", 2026-11-27): what
 // moving a reader's progress from `from` to `to` made visible to them,
@@ -16,7 +17,6 @@ import { plural } from "@/lib/format";
 // keeps `from < position <= to`, the spoiler rule's own boundary.
 
 export type UnlockKind = "notes" | "replies" | "characters" | "takes" | "quotes" | "reflections";
-export type UnlockTab = "notes" | "characters" | "quotes";
 
 export type Unlocked = {
   counts: Record<UnlockKind, number>;
@@ -27,8 +27,6 @@ export type Unlocked = {
 };
 
 const parents = alias(notes, "unlock_parents");
-const inRange = (column: Parameters<typeof gt>[0], from: number, to: number) =>
-  and(gt(column, from), lte(column, to));
 
 export async function countUnlocked(
   book: { id: string; length: number },
@@ -44,7 +42,7 @@ export async function countUnlocked(
       .select({ isReply: sql<number>`${notes.parentId} is not null`, at: sql<number>`coalesce(${parents.position}, ${notes.position})` })
       .from(notes)
       .leftJoin(parents, eq(notes.parentId, parents.id))
-      .where(and(eq(notes.bookId, book.id), ne(notes.memberId, me), isNull(notes.deletedAt), inRange(notes.position, from, to))),
+      .where(and(eq(notes.bookId, book.id), ne(notes.memberId, me), isNull(notes.deletedAt), unlockedBetween(notes.position, from, to))),
     db
       .select({ at: characters.position })
       .from(characters)
@@ -52,7 +50,7 @@ export async function countUnlocked(
         and(
           eq(characters.bookId, book.id),
           or(isNull(characters.createdBy), ne(characters.createdBy, me)),
-          inRange(characters.position, from, to),
+          unlockedBetween(characters.position, from, to),
         ),
       ),
     // A take shows when both it and its character are within progress:
@@ -65,15 +63,15 @@ export async function countUnlocked(
         and(
           eq(characters.bookId, book.id),
           ne(characterTakes.memberId, me),
-          lte(characterTakes.position, to),
-          lte(characters.position, to),
+          visibleAt(characterTakes.position, to),
+          visibleAt(characters.position, to),
           or(gt(characterTakes.position, from), gt(characters.position, from)),
         ),
       ),
     db
       .select({ at: quotes.position })
       .from(quotes)
-      .where(and(eq(quotes.bookId, book.id), ne(quotes.memberId, me), inRange(quotes.position, from, to))),
+      .where(and(eq(quotes.bookId, book.id), ne(quotes.memberId, me), unlockedBetween(quotes.position, from, to))),
     // Final reflections are read at the book's end: only reaching it now
     // unlocks them.
     from < book.length && to >= book.length
@@ -105,13 +103,13 @@ export async function countUnlocked(
 
 // The tab that holds the most of it (notes first on a tie): where the
 // notice's link goes.
-export function unlockTab({ counts }: Unlocked): UnlockTab {
-  const by: Record<UnlockTab, number> = {
+function unlockTab({ counts }: Unlocked): BookTab {
+  const by: Record<BookTab, number> = {
     notes: counts.notes + counts.replies + counts.reflections,
     characters: counts.characters + counts.takes,
     quotes: counts.quotes,
   };
-  return (["notes", "characters", "quotes"] as const).reduce((best, tab) => (by[tab] > by[best] ? tab : best));
+  return bookTabs.reduce((best, tab) => (by[tab] > by[best] ? tab : best));
 }
 
 export type UnlockNotice = { text: string; href: string; link: string; close: string };

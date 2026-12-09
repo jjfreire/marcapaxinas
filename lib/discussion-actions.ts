@@ -4,13 +4,16 @@ import { z } from "zod";
 
 import { getCurrentMember, type Member } from "@/lib/auth";
 import { type Book, type Club, getClub } from "@/lib/data";
-import { editableUntil, getBook, getReading } from "@/lib/discussion";
+import { withinEditWindow, getBook, getReading } from "@/lib/discussion";
+import { fieldLimits } from "@/lib/limits";
+import { idSchema } from "@/lib/forms";
 
 // Shared checks for the discussion Server Actions. Each action re-reads
 // the session and the viewer's progress from the database: nothing about
 // who you are or how far you've read is trusted from the form.
 
-export type Reader = {
+// The viewer of a book, as an action sees them (a reader or not).
+export type BookViewer = {
   member: Member;
   book: Book;
   club: Club;
@@ -19,7 +22,7 @@ export type Reader = {
   isReader: boolean;
 };
 
-export async function readerFor(bookId: string): Promise<Reader | null> {
+export async function readerFor(bookId: string): Promise<BookViewer | null> {
   const member = await getCurrentMember();
   if (!member) return null;
   const [book, club, reading] = await Promise.all([
@@ -34,24 +37,36 @@ export async function readerFor(bookId: string): Promise<Reader | null> {
 // For actions that add something to a book: the viewer must be one of its
 // readers. Editing or deleting your own things doesn't need it, so leaving
 // a book never strands what you wrote.
-export async function writerFor(bookId: string): Promise<Reader | null> {
+export async function writerFor(bookId: string): Promise<BookViewer | null> {
   const reader = await readerFor(bookId);
   return reader?.isReader ? reader : null;
 }
 
-export const idSchema = z.uuid();
+// Ids bound into an action on the page (`editNote.bind(null, bookId,
+// noteId)`): all valid, or null, so a forged one is "not allowed" rather
+// than a thrown error (a 500).
+export function validIds<K extends string>(ids: Record<K, string>): Record<K, string> | null {
+  return Object.values<string>(ids).every((id) => idSchema.safeParse(id).success) ? ids : null;
+}
 export const positionSchema = z.coerce.number().int().min(0);
-export const pageSchema = z.coerce.number().int().min(1).max(10_000).optional();
+export const pageSchema = z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional();
 
 // A position must be between `min` (0, or what it answers or describes)
 // and the author's own progress.
-export function positionError(position: number, min: number, progress: number) {
-  if (position > progress) return "positionTooFar" as const;
-  if (position < min) return "positionBeforeParent" as const;
+export type PositionError = "positionTooFar" | "positionBeforeParent";
+
+// What editing or deleting your own note, take, quote or reflection can
+// answer (AuthorControls has a message for each).
+export type EditError = "editExpired" | "notAllowed" | "saveFailed";
+export type DeleteError = "notAllowed";
+
+export function positionError(position: number, min: number, progress: number): PositionError | null {
+  if (position > progress) return "positionTooFar";
+  if (position < min) return "positionBeforeParent";
   return null;
 }
 
 // Edits are only allowed within the club's edit window, by server time.
 export function canStillEdit(createdAt: Date, club: Club) {
-  return Date.now() < editableUntil(createdAt, club.editWindowMinutes).getTime();
+  return withinEditWindow(createdAt, club.editWindowMinutes, new Date());
 }

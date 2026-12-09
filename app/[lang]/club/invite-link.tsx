@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 
 import { CopyField } from "@/components/copy-field";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,18 @@ type Copy = { inviteLink: string; copy: string; copied: string; share: string };
 // The invite link (admins only: the page renders this only for them), to
 // copy or hand to the phone's share sheet. "Share" only shows where the
 // browser has navigator.share; the server render never has it.
-export function InviteLink({ url, clubName, copy }: { url: string; clubName: string; copy: Copy }) {
+// `children`: more after them ("Change the link").
+export function InviteLink({
+  url,
+  clubName,
+  copy,
+  children,
+}: {
+  url: string;
+  clubName: string;
+  copy: Copy;
+  children?: ReactNode;
+}) {
   const canShare = useSyncExternalStore(
     noop,
     () => typeof navigator.share === "function",
@@ -30,6 +41,7 @@ export function InviteLink({ url, clubName, copy }: { url: string; clubName: str
           {copy.share}
         </Button>
       )}
+      {children}
     </CopyField>
   );
 }

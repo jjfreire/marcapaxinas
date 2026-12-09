@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 
-import { db } from "@/db";
+import { type Db, db } from "@/db";
 import { books, members, stamps, suggestions, votes } from "@/db/schema";
 
 // M5 votes (PLAN.md, decided 2026-11-25 and 2026-11-27). What stays
@@ -10,13 +10,20 @@ import { books, members, stamps, suggestions, votes } from "@/db/schema";
 // and everyone else's stamps never leave it before the vote closes.
 
 export type Vote = typeof votes.$inferSelect;
-type Db = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // "call": members put forward their book; "voting": 3-2-1 stamps;
 // "closed": results are out, waiting for an admin to confirm the winner;
 // "done": confirmed; "cancelled". With fewer than two candidates there is
 // nothing to vote, so the call goes straight to "closed".
 export type Phase = "call" | "voting" | "closed" | "done" | "cancelled";
+
+// A vote needs at least this many members (decided 2026-11-25): opening
+// one, the Club screen's button and the new vote's page all check it.
+export const MIN_VOTE_MEMBERS = 3;
+
+// A suggestion is withdrawn, while the call is open, by its author or an
+// admin (a duplicate, a joke): the vote's page and the action agree.
+export const mayWithdraw = (mine: boolean, isAdmin: boolean) => mine || isAdmin;
 
 export function votePhase(vote: Vote, now: Date, candidates: number): Phase {
   if (vote.cancelledAt) return "cancelled";
@@ -98,11 +105,13 @@ export type Candidate = {
   anonymous: boolean;
   mine: boolean;
   createdAt: Date;
+  // Its author fixed the title or author after suggesting it.
+  edited: boolean;
   // Null while the author is hidden (anonymous, before the vote closes).
   by: { id: string; name: string; avatar: string | null } | null;
   // Only once the vote has closed: the points and who stamped it.
   points: number | null;
-  stampedBy: { name: string; avatar: string | null; points: number }[];
+  stampedBy: { memberId: string; name: string; avatar: string | null; points: number }[];
 };
 
 // Everything the vote's page shows to `viewerId`, already filtered.
@@ -117,6 +126,7 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
       reason: suggestions.reason,
       anonymous: suggestions.anonymous,
       createdAt: suggestions.createdAt,
+      editedAt: suggestions.editedAt,
       name: members.name,
       avatar: members.avatar,
     })
@@ -154,9 +164,10 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
       anonymous: r.anonymous,
       mine,
       createdAt: r.createdAt,
+      edited: r.editedAt !== null,
       by: !r.anonymous || revealed || mine ? { id: r.memberId, name: r.name, avatar: r.avatar } : null,
       points: revealed ? stampedBy.reduce((sum, s) => sum + s.points, 0) : null,
-      stampedBy: stampedBy.map(({ name, avatar, points }) => ({ name, avatar, points })),
+      stampedBy: stampedBy.map(({ memberId, name, avatar, points }) => ({ memberId, name, avatar, points })),
     };
   });
 

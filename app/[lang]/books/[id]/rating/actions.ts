@@ -9,11 +9,10 @@ import { books, ratings } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin";
 import { getCurrentMember } from "@/lib/auth";
 import { getClub } from "@/lib/data";
-import { idSchema } from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { type FormState, formValues, idSchema } from "@/lib/forms";
 
-import { hideRatings, notifyRevealed, revealIfReady } from "./reveal";
-import { ratingState } from "./state";
+import { hideRatings, notifyRevealed, revealIfReady } from "@/lib/rating-reveal";
+import { ratingState } from "@/lib/rating-state";
 
 // Every action re-reads the session (and the admin role for the reveal)
 // and decides the phase inside one write transaction (libsql's are BEGIN
@@ -24,7 +23,9 @@ import { ratingState } from "./state";
 
 const rateSchema = z.object({ bookId: idSchema, score: z.coerce.number().int().min(1).max(10) });
 
-export async function rateBook(_prev: FormState, formData: FormData): Promise<FormState> {
+type RateBookError = "invalidForm" | "notAllowed" | "notSaved" | "revealed";
+
+export async function rateBook(_prev: FormState<RateBookError>, formData: FormData): Promise<FormState<RateBookError>> {
   const member = await getCurrentMember();
   const club = await getClub();
   if (!member || !club) return { error: "notAllowed" };
@@ -32,7 +33,7 @@ export async function rateBook(_prev: FormState, formData: FormData): Promise<Fo
   if (!parsed.success) return { error: "invalidForm" };
   const { bookId, score } = parsed.data;
 
-  let result: FormState & { revealed?: boolean };
+  let result: FormState<RateBookError> & { revealed?: boolean };
   try {
     result = await db.transaction(async (tx) => {
       const now = new Date();

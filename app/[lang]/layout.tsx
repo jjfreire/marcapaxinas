@@ -1,5 +1,6 @@
 import { locales } from "@/i18n/config";
-import { getLocale } from "@/i18n";
+import { ErrorCopyProvider } from "@/components/error-copy";
+import { getDictionary, getLocale } from "@/i18n";
 import { appMetadata, appViewport, serif } from "@/lib/head";
 
 import "../globals.css";
@@ -12,12 +13,15 @@ export function generateStaticParams() {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
   return (
     <html
-      lang={await getLocale()}
+      lang={locale}
       className={`${serif.variable} h-full antialiased`}
     >
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        <ErrorCopyProvider copy={dict.errorPage}>{children}</ErrorCopyProvider>
+      </body>
     </html>
   );
 }

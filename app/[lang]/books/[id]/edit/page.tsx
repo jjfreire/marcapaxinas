@@ -26,7 +26,7 @@ export default function EditBookPage({ params }: Props) {
 
 async function EditBook({ params }: Pick<Props, "params">) {
   const { id } = await params;
-  return memberPage(async ({ member, dict, locale }) => {
+  return memberPage(async ({ member, club, dict, locale }) => {
     const book = await getBook(id);
     if (!book) notFound();
     if (!canManageBook(member, book)) {
@@ -37,9 +37,9 @@ async function EditBook({ params }: Pick<Props, "params">) {
       );
     }
     const [members, lost, thisMonth] = await Promise.all([
-      listMembers(book.pickedBy),
+      listMembers(locale, book.pickedBy),
       countBookContent(book.id),
-      currentMonth(),
+      currentMonth(club.timeZone),
     ]);
     // Only what there is: no "0 quotes" lines.
     const kinds = (["notes", "quotes", "characters", "reflections"] as const).filter((kind) => lost[kind] > 0);

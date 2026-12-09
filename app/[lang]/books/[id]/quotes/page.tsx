@@ -6,7 +6,8 @@ import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PageField, PositionField, TextField } from "@/components/discussion";
 import { limits } from "@/db/schema";
 import { bookPage, isNewFor } from "@/lib/book-page";
-import { countAhead, listQuotes, minutesLeftToEdit, renderNow } from "@/lib/discussion";
+import { renderNow } from "@/lib/data";
+import { countAhead, listQuotes, minutesLeftToEdit } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
 
 import { createQuote, deleteQuote, editQuote } from "./actions";
@@ -64,7 +65,7 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
             )}
           </Panel>
         ))}
-        <Ahead count={ahead.quotes} one={dict.quotes.aheadOne} other={dict.quotes.aheadOther} />
+        <Ahead count={ahead.quotes} copy={dict.quotes.ahead} />
         {isReader && (
           <ComposeReveal label={dict.quotes.add}>
           <Panel>
@@ -76,6 +77,8 @@ async function Quotes({ params }: Pick<PageProps<"/[lang]/books/[id]/quotes">, "
                 invalidForm: dict.discussion.saveFailed,
                 notAllowed: dict.discussion.notAllowed,
                 positionTooFar: dict.discussion.positionTooFar,
+                // Only replies have a lower bound the form can miss.
+                positionBeforeParent: dict.common.invalidForm,
               }}
             >
               <TextField id="quote-text" name="text" label={dict.quotes.text} max={limits.quote} dict={dict} locale={locale} />

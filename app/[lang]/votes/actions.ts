@@ -12,34 +12,46 @@ import { requireAdmin } from "@/lib/admin";
 import { getCurrentMember } from "@/lib/auth";
 import { newBookCloth } from "@/lib/cloth";
 import { countMembers, getClub } from "@/lib/data";
-import { fieldErrors, type FormState, formValues } from "@/lib/forms";
-import { countSuggestions, getVoteRow, getVoteView, liveVoteForMonth, stampValues, votePhase } from "@/lib/votes";
+import { fieldErrors, type FormState, formValues, idSchema, monthSchema, wallTimeSchema } from "@/lib/forms";
+import { withinEditWindow } from "@/lib/discussion";
+import {
+  countSuggestions,
+  getVoteRow,
+  getVoteView,
+  liveVoteForMonth,
+  mayWithdraw,
+  MIN_VOTE_MEMBERS,
+  stampValues,
+  votePhase,
+} from "@/lib/votes";
 import { wallToInstant } from "@/lib/zoned";
 import { everyoneBut, notify, quietly } from "@/lib/notify";
 import { runDue } from "@/lib/notify-due";
+import { fieldLimits } from "@/lib/limits";
 
 // Every action re-reads the session (and the admin role where it
 // applies), the vote and its phase: the page only showing a form is no
 // permission.
 
-const WALL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-const voteId = z.uuid();
+const voteId = idSchema;
 
 const openSchema = z.object({
   lang: z.enum(locales),
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-  suggestUntil: z.string().regex(WALL),
-  voteUntil: z.string().regex(WALL),
+  month: monthSchema,
+  suggestUntil: wallTimeSchema,
+  voteUntil: wallTimeSchema,
 });
 
-export async function openVote(_prev: FormState, formData: FormData): Promise<FormState> {
+export type OpenVoteError = "alreadyOpen" | "forbidden" | "invalidForm" | "tooFewMembers";
+
+export async function openVote(_prev: FormState<OpenVoteError>, formData: FormData): Promise<FormState<OpenVoteError>> {
   const admin = await requireAdmin();
   const club = await getClub();
   if (!admin || !club) return { error: "forbidden" };
   const parsed = openSchema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { lang, month } = parsed.data;
-  if ((await countMembers()) < 3) return { error: "tooFewMembers" };
+  if ((await countMembers()) < MIN_VOTE_MEMBERS) return { error: "tooFewMembers" };
 
   const now = new Date();
   const suggestUntil = wallToInstant(parsed.data.suggestUntil, club.timeZone);
@@ -70,14 +82,16 @@ export async function openVote(_prev: FormState, formData: FormData): Promise<Fo
 
 const suggestionSchema = z.object({
   voteId,
-  title: z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
-  length: z.coerce.number().int().min(1).max(10_000).optional(),
+  title: z.string().min(1).max(fieldLimits.title),
+  author: z.string().min(1).max(fieldLimits.author),
+  length: z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional(),
   reason: z.string().max(limits.suggestionReason).optional(),
   anonymous: z.literal("on").optional(),
 });
 
-export async function suggestBook(_prev: FormState, formData: FormData): Promise<FormState> {
+type SuggestBookError = "alreadySuggested" | "callClosed" | "forbidden" | "invalidForm";
+
+export async function suggestBook(_prev: FormState<SuggestBookError>, formData: FormData): Promise<FormState<SuggestBookError>> {
   const member = await getCurrentMember();
   const club = await getClub();
   if (!member || !club) return { error: "forbidden" };
@@ -109,25 +123,30 @@ export async function suggestBook(_prev: FormState, formData: FormData): Promise
 }
 
 const fixSchema = z.object({
-  suggestionId: z.uuid(),
-  title: z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
+  suggestionId: idSchema,
+  title: z.string().min(1).max(fieldLimits.title),
+  author: z.string().min(1).max(fieldLimits.author),
 });
+
+type FixSuggestionError = "callClosed" | "editExpired" | "invalidForm" | "notAllowed" | "suggestionGone";
 
 // Its author fixes a typo in the title or author, within the club's edit
 // window and while the vote hasn't closed.
-export async function fixSuggestion(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function fixSuggestion(_prev: FormState<FixSuggestionError>, formData: FormData): Promise<FormState<FixSuggestionError>> {
   const member = await getCurrentMember();
   const club = await getClub();
-  if (!member || !club) return { error: "forbidden" };
+  if (!member || !club) return { error: "notAllowed" };
   const parsed = fixSchema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { suggestionId, title, author } = parsed.data;
 
   const [row] = await db.select().from(suggestions).where(eq(suggestions.id, suggestionId));
-  if (!row || row.memberId !== member.id) return { error: "forbidden" };
+  // Withdrawn (by its author on another device, or by an admin) while
+  // this form was open: say so, not "only admins".
+  if (!row) return { error: "suggestionGone" };
+  if (row.memberId !== member.id) return { error: "notAllowed" };
   const now = new Date();
-  if (now.getTime() - row.createdAt.getTime() > club.editWindowMinutes * 60_000) return { error: "editExpired" };
+  if (!withinEditWindow(row.createdAt, club.editWindowMinutes, now)) return { error: "editExpired" };
   const vote = await getVoteRow(row.voteId);
   const phase = vote && votePhase(vote, now, await countSuggestions(row.voteId));
   if (phase !== "call" && phase !== "voting") return { error: "callClosed" };
@@ -142,13 +161,13 @@ export async function fixSuggestion(_prev: FormState, formData: FormData): Promi
 export async function withdrawSuggestion(formData: FormData) {
   const member = await getCurrentMember();
   if (!member) return;
-  const parsed = z.object({ suggestionId: z.uuid() }).safeParse(formValues(formData));
+  const parsed = z.object({ suggestionId: idSchema }).safeParse(formValues(formData));
   if (!parsed.success) return;
   // Phase checked in the same write transaction as the delete: at the
   // deadline, a withdrawal can't remove a candidate someone just stamped.
   const done = await db.transaction(async (tx) => {
     const [row] = await tx.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
-    if (!row || (row.memberId !== member.id && !member.isAdmin)) return false;
+    if (!row || !mayWithdraw(row.memberId === member.id, member.isAdmin)) return false;
     const [vote] = await tx.select().from(votes).where(eq(votes.id, row.voteId));
     if (!vote || votePhase(vote, new Date(), 0) !== "call") return false;
     await tx.delete(suggestions).where(eq(suggestions.id, row.id));
@@ -159,14 +178,16 @@ export async function withdrawSuggestion(formData: FormData) {
 
 const stampSchema = z.object({
   voteId,
-  p3: z.uuid().optional(),
-  p2: z.uuid().optional(),
-  p1: z.uuid().optional(),
+  p3: idSchema.optional(),
+  p2: idSchema.optional(),
+  p1: idSchema.optional(),
 });
+
+type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampEvery" | "votingClosed";
 
 // Replaces the member's stamps: each value the vote has (3-2-1, or fewer
 // with few candidates) on a different candidate of this vote.
-export async function castStamps(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function castStamps(_prev: FormState<CastStampsError>, formData: FormData): Promise<FormState<CastStampsError>> {
   const member = await getCurrentMember();
   if (!member) return { error: "forbidden" };
   const parsed = stampSchema.safeParse(formValues(formData));
@@ -175,7 +196,7 @@ export async function castStamps(_prev: FormState, formData: FormData): Promise<
 
   // All inside one write transaction, phase included: a stamp can't land
   // after the deadline (or an admin closing it) has revealed the results.
-  let result: FormState;
+  let result: FormState<CastStampsError>;
   try {
     result = await db.transaction(async (tx) => {
       const [vote] = await tx.select().from(votes).where(eq(votes.id, id));
@@ -237,14 +258,16 @@ export async function cancelVote(formData: FormData) {
   redirect(`/${parsed.data.lang}/club`);
 }
 
+type ConfirmWinnerError = "forbidden" | "invalidForm" | "missingLength" | "notWinner";
+
 // Once it has closed, an admin confirms the winner: one of the candidates
 // with the most points (breaking a tie), or the only one. It becomes the
 // month's book, picked by whoever suggested it.
-export async function confirmWinner(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function confirmWinner(_prev: FormState<ConfirmWinnerError>, formData: FormData): Promise<FormState<ConfirmWinnerError>> {
   const admin = await requireAdmin();
   const club = await getClub();
   if (!admin || !club) return { error: "forbidden" };
-  const parsed = z.object({ voteId, suggestionId: z.uuid(), lang: z.enum(locales) }).safeParse(formValues(formData));
+  const parsed = z.object({ voteId, suggestionId: idSchema, lang: z.enum(locales) }).safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { lang } = parsed.data;
   const vote = await getVoteRow(parsed.data.voteId);

@@ -1,26 +1,28 @@
 import { cn } from "cn";
-import { headers } from "next/headers";
 import Link from "next/link";
-import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
-import { PageSkeleton, Title } from "@/components/blocks";
+import { PageSkeleton, Section, Title } from "@/components/blocks";
+import { Confirm, ConfirmButton } from "@/components/confirm";
 import { Timeline } from "@/components/timeline";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { VoteCard } from "@/components/vote-card";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { canAddBooks } from "@/lib/books";
-import { currentMonth } from "@/lib/data";
+import { renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, plural } from "@/lib/format";
+import { currentInviteCode } from "@/lib/invite";
+import { requestOrigin } from "@/lib/origin";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
-import { listLiveVotes, listPastVotes } from "@/lib/votes";
+import { listLiveVotes, listPastVotes, MIN_VOTE_MEMBERS } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
 
+import { changeInviteLink } from "./actions";
 import { InviteLink } from "./invite-link";
-import { MemberSeal, RoleMarks, Section } from "./parts";
+import { MemberSeal, RoleMarks } from "./parts";
 
 export default function ClubPage() {
   return (
@@ -36,9 +38,8 @@ export default function ClubPage() {
 // admins the invite link and the way to run the club.
 function Club() {
   return memberPage(async ({ member, club, dict, locale }) => {
-    const month = await currentMonth();
-    await connection();
-    const now = new Date();
+    const now = await renderNow();
+    const month = instantToWall(now, club.timeZone).slice(0, 7);
     const [board, live, past] = await Promise.all([getClubBoard(month, locale), listLiveVotes(now), listPastVotes(now)]);
     const c = dict.clubPage;
     const { people } = board;
@@ -153,14 +154,38 @@ function Club() {
           </Section>
         )}
 
+        {member.isAdmin && !invite && (
+          // No code yet: INVITE_CODE unset or shorter than 16 characters
+          // (lib/invite.ts). Nothing to lose, so one step.
+          <Section id="club-invite" title={c.invite}>
+            <div className="flex flex-col items-start gap-3 pt-3">
+              <p className="text-muted-foreground">{c.noInviteLink}</p>
+              <form action={changeInviteLink}>
+                <Button type="submit" variant="outline">
+                  {c.createLink}
+                </Button>
+              </form>
+            </div>
+          </Section>
+        )}
         {invite && (
           <Section id="club-invite" title={c.invite}>
             <div className="flex flex-col gap-3 pt-3">
+              {/* Keyed on the link: a new one starts with "Copiar" again
+                  and its confirmation closed. */}
               <InviteLink
+                key={invite}
                 url={invite}
                 clubName={club.name}
                 copy={{ inviteLink: c.inviteLink, copy: c.copy, copied: c.copied, share: c.share }}
-              />
+              >
+                {/* After Copy and Share: neutral, it removes nobody. */}
+                <Confirm tone="neutral" trigger={c.changeLink} warning={c.changeLinkWarning} cancel={c.cancel} className="open:w-full">
+                  <form action={changeInviteLink}>
+                    <ConfirmButton tone="neutral">{c.changeLinkConfirm}</ConfirmButton>
+                  </form>
+                </Confirm>
+              </InviteLink>
               <p className="text-sm text-muted-foreground">{c.inviteHelp}</p>
             </div>
           </Section>
@@ -173,7 +198,7 @@ function Club() {
                   a second one can't be opened. */}
               {live.length === 0 && (
                 <li>
-                  {people.length >= 3 ? (
+                  {people.length >= MIN_VOTE_MEMBERS ? (
                     <RowLink href={`/${locale}/votes/new`}>{dict.votes.open}</RowLink>
                   ) : (
                     <p className="flex min-h-11 items-center border-b border-rule py-2 text-muted-foreground">
@@ -226,19 +251,11 @@ function RowLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 // The link anyone can join with (admins only: never rendered for anyone
-// else). The origin is the one this request came in on, as the proxy in
-// front tells it; a host that doesn't look like one leaves just the path.
+// else), on the origin this request came in on; without one, just the
+// path.
 async function inviteUrl(locale: Locale) {
-  const code = process.env.INVITE_CODE;
+  const code = await currentInviteCode();
   if (!code) return null;
-  const path = `/${locale}/join/${encodeURIComponent(code)}`;
-  const h = await headers();
-  const host = h.get("x-forwarded-host")?.split(",")[0].trim() ?? h.get("host");
-  if (!host || !/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return path;
-  // Without the header, assume TLS (a proxy in front) except on this machine.
-  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
-  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() ?? (local ? "http" : "https");
-  if (!/^https?$/.test(proto)) return path;
-  return `${proto}://${host}${path}`;
+  return `${(await requestOrigin()) ?? ""}/${locale}/join/${encodeURIComponent(code)}`;
 }
 

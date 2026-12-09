@@ -7,17 +7,10 @@ import { z } from "zod";
 import { db } from "@/db";
 import { limits, notes } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import {
-  canStillEdit,
-  idSchema,
-  pageSchema,
-  positionError,
-  positionSchema,
-  readerFor,
-  writerFor,
-} from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { canStillEdit, type DeleteError, type EditError, pageSchema, type PositionError, positionError, positionSchema, readerFor, validIds, writerFor } from "@/lib/discussion-actions";
+import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
+import { canSee } from "@/lib/spoilers";
 
 const createSchema = z.object({
   lang: z.enum(locales),
@@ -28,8 +21,10 @@ const createSchema = z.object({
   body: z.string().min(1).max(limits.note),
 });
 
+type CreateNoteError = "invalidForm" | "notAllowed" | PositionError;
+
 // A note, or a reply when `parentId` is set.
-export async function createNote(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function createNote(_prev: FormState<CreateNoteError>, formData: FormData): Promise<FormState<CreateNoteError>> {
   const parsed = createSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { lang, bookId, parentId, position, page, body } = parsed.data;
@@ -52,7 +47,7 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
           isNull(notes.deletedAt),
         ),
       );
-    if (!parent || parent.position > reader.progress) return { error: "notAllowed" };
+    if (!parent || !canSee(parent.position, reader.progress)) return { error: "notAllowed" };
     min = parent.position;
     parentAuthor = parent.memberId;
   }
@@ -81,7 +76,8 @@ export async function createNote(_prev: FormState, formData: FormData): Promise<
       if (!canSee) return;
       replied = await notify([author], {
         kind: "reply",
-        params: { name: reader.member.name, title: reader.book.title },
+        // `by` finds it again if the replier is deleted for good.
+        params: { name: reader.member.name, by: reader.member.id, title: reader.book.title },
         // Straight to the thread, also past the first page of notes:
         // only ids, never what was written.
         href: `/books/${bookId}/notes/${min}?note=${parentId}`,
@@ -107,17 +103,18 @@ const editSchema = z.object({ text: z.string().trim().min(1).max(limits.note) })
 export async function editNote(
   bookId: string,
   noteId: string,
-  _prev: FormState,
+  _prev: FormState<EditError>,
   formData: FormData,
-): Promise<FormState> {
+): Promise<FormState<EditError>> {
   const parsed = editSchema.safeParse(formValues(formData));
   if (!parsed.success) return { error: "saveFailed" };
-  const reader = await readerFor(idSchema.parse(bookId));
+  if (!validIds({ bookId, noteId })) return { error: "notAllowed" };
+  const reader = await readerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   const [note] = await db
     .select({ memberId: notes.memberId, createdAt: notes.createdAt })
     .from(notes)
-    .where(and(eq(notes.id, idSchema.parse(noteId)), eq(notes.bookId, bookId), isNull(notes.deletedAt)));
+    .where(and(eq(notes.id, noteId), eq(notes.bookId, bookId), isNull(notes.deletedAt)));
   if (!note || note.memberId !== reader.member.id) return { error: "notAllowed" };
   if (!canStillEdit(note.createdAt, reader.club)) return { error: "editExpired" };
   await db.update(notes).set({ body: parsed.data.text, editedAt: new Date() }).where(eq(notes.id, noteId));
@@ -126,15 +123,16 @@ export async function editNote(
 }
 
 // Soft delete: the text is overwritten with NULL; replies stay.
-export async function deleteNote(bookId: string, noteId: string): Promise<FormState> {
-  const reader = await readerFor(idSchema.parse(bookId));
+export async function deleteNote(bookId: string, noteId: string): Promise<FormState<DeleteError>> {
+  if (!validIds({ bookId, noteId })) return { error: "notAllowed" };
+  const reader = await readerFor(bookId);
   if (!reader) return { error: "notAllowed" };
   await db
     .update(notes)
     .set({ body: null, deletedAt: new Date() })
     .where(
       and(
-        eq(notes.id, idSchema.parse(noteId)),
+        eq(notes.id, noteId),
         eq(notes.bookId, bookId),
         eq(notes.memberId, reader.member.id),
         isNull(notes.deletedAt),

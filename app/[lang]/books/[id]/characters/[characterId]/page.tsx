@@ -1,16 +1,17 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { FormField, PageSkeleton, Panel } from "@/components/blocks";
+import { PageSkeleton, Panel } from "@/components/blocks";
 import { ComposeForm, ComposeReveal } from "@/components/compose-form";
 import { Confirm, ConfirmButton } from "@/components/confirm";
+import { MergeTarget } from "@/components/merge-target";
 import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PositionField, positionLabel, TextField } from "@/components/discussion";
-import { Button } from "@/components/ui/button";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { limits } from "@/db/schema";
 import { fmt } from "@/i18n/config";
-import { bookPage, Crumb, isNewFor, Neighbours } from "@/lib/book-page";
+import { bookPage, isNewFor } from "@/lib/book-page";
+import { Crumb, Neighbours } from "@/components/book/nav";
+import { renderNow } from "@/lib/data";
 import {
   characterNeighbours,
   countHiddenTakes,
@@ -18,17 +19,12 @@ import {
   listCharacters,
   listTakes,
   minutesLeftToEdit,
-  renderNow,
 } from "@/lib/discussion";
 import { RichText } from "@/lib/rich-text";
 
 import { createTake, deleteCharacter, deleteTake, editTake, mergeCharacter } from "../actions";
 
 type Props = PageProps<"/[lang]/books/[id]/characters/[characterId]">;
-
-// Merging asks once more before acting: it can't be undone.
-const confirmSummary =
-  "-ml-3 inline-flex h-11 cursor-pointer list-none items-center rounded-lg px-3 text-muted-foreground hover:bg-muted [&::-webkit-details-marker]:hidden";
 
 export default function CharacterPage({ params }: Props) {
   return (
@@ -112,7 +108,7 @@ async function Character({ params }: Pick<Props, "params">) {
             )}
           </Panel>
         ))}
-        <Ahead count={hidden} one={dict.characters.takesAheadOne} other={dict.characters.takesAheadOther} />
+        <Ahead count={hidden} copy={dict.characters.takesAhead} />
 
         {ctx.isReader && (
           <ComposeReveal label={dict.characters.writeTake}>
@@ -145,31 +141,33 @@ async function Character({ params }: Pick<Props, "params">) {
           <Panel className="flex flex-col gap-2">
             <h3 className="font-medium">{dict.characters.adminTitle}</h3>
             {others.length > 1 && (
-              <details>
-                <summary className={confirmSummary}>{dict.characters.merge}</summary>
-                <form action={mergeCharacter} className="flex flex-col gap-3 pt-2">
-                  <input type="hidden" name="lang" value={locale} />
-                  <input type="hidden" name="bookId" value={book.id} />
-                  <input type="hidden" name="characterId" value={character.id} />
-                  <FormField id="merge-target" label={dict.characters.mergeInto} hint={dict.characters.mergeHint}>
-                    <NativeSelect id="merge-target" name="targetId" required defaultValue="">
-                      <NativeSelectOption value="" disabled>
-                        {dict.characters.mergePlaceholder}
-                      </NativeSelectOption>
-                      {others
-                        .filter((c) => c.id !== character.id)
-                        .map((c) => (
-                          <NativeSelectOption key={c.id} value={c.id}>
-                            {c.name}
-                          </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                  </FormField>
-                  <Button type="submit" variant="outline" className="self-start">
-                    {dict.characters.confirmMerge}
-                  </Button>
-                </form>
-              </details>
+              <Confirm
+                tone="danger"
+                trigger={dict.characters.merge}
+                cancel={dict.common.cancel}
+                warning={
+                  <form id="merge-form" action={mergeCharacter} className="flex w-full flex-col gap-3">
+                    <input type="hidden" name="lang" value={locale} />
+                    <input type="hidden" name="bookId" value={book.id} />
+                    <input type="hidden" name="characterId" value={character.id} />
+                    <MergeTarget
+                      from={character.name}
+                      options={others.filter((c) => c.id !== character.id).map((c) => ({ id: c.id, name: c.name }))}
+                      copy={{
+                        label: dict.characters.mergeInto,
+                        hint: dict.characters.mergeHint,
+                        placeholder: dict.characters.mergePlaceholder,
+                        warning: dict.characters.mergeWarning,
+                        warningPick: dict.characters.mergeWarningPick,
+                      }}
+                    />
+                  </form>
+                }
+              >
+                <ConfirmButton tone="danger" form="merge-form">
+                  {dict.characters.confirmMerge}
+                </ConfirmButton>
+              </Confirm>
             )}
             <Confirm
               tone="danger"

@@ -1,9 +1,12 @@
 import "server-only";
 
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
-import { db } from "@/db";
-import { loginLinks, members, sessions } from "@/db/schema";
+import { db, type Tx } from "@/db";
+import { loginLinks, members, notificationPrefs, notifications, pushSubscriptions, sessions } from "@/db/schema";
+import { byName } from "@/lib/format";
+import { rotateInviteCode } from "@/lib/invite";
+import { FORGOTTEN_NAME } from "@/lib/names";
 
 // Member management (decided 2026-11-26). Removing a member is soft: the
 // row stays with `removedAt` set, so everything they wrote keeps their
@@ -13,7 +16,6 @@ import { loginLinks, members, sessions } from "@/db/schema";
 // transaction (BEGIN IMMEDIATE), so two admins acting at once can't both
 // pass the "one admin remains" check.
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const active = isNull(members.removedAt);
 
@@ -64,10 +66,63 @@ export async function removeMember(actorId: string, targetId: string): Promise<b
       const [target] = await tx.select({ id: members.id }).from(members).where(and(eq(members.id, targetId), active));
       if (!target) return false;
       await softRemove(tx, targetId);
+      // So they can't come back with the link they had.
+      await rotateInviteCode(tx);
       if ((await activeAdmins(tx)) === 0) throw new Refused();
       return true;
     })
     .catch(refusedToFalse);
+}
+
+// Former members (decided 2026-12-09): removed or gone, still named on
+// what they wrote, until an admin deletes them for good.
+export async function listFormerMembers(locale: string) {
+  const rows = await db
+    .select({ id: members.id, name: members.name, avatar: members.avatar })
+    .from(members)
+    .where(and(isNotNull(members.removedAt), ne(members.name, FORGOTTEN_NAME)));
+  return rows.sort(byName(locale));
+}
+
+// "Delete for good": the name and avatar go, so their texts read "Former
+// member"; the texts, and others' words about them, stay. Replies they
+// sent leave the name in other people's bells too (`by`, or the name on
+// notifications older than `by`, which may also catch an active member's
+// of the same name: cosmetic, and gone within 30 days). What was only theirs goes: their own
+// notifications and settings. Only for someone already out of the club.
+export async function forgetMember(actorId: string, targetId: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    if (!(await actorIsAdmin(tx, actorId))) return false;
+    const [target] = await tx
+      .select({ name: members.name })
+      .from(members)
+      .where(and(eq(members.id, targetId), isNotNull(members.removedAt), ne(members.name, FORGOTTEN_NAME)));
+    if (!target) return false;
+    await tx
+      .update(members)
+      .set({ name: FORGOTTEN_NAME, avatar: null, locale: null })
+      .where(eq(members.id, targetId));
+    await tx
+      .update(notifications)
+      .set({ params: sql`json_set(${notifications.params}, '$.name', ${FORGOTTEN_NAME})` })
+      .where(
+        and(
+          eq(notifications.kind, "reply"),
+          or(
+            sql`json_extract(${notifications.params}, '$.by') = ${targetId}`,
+            and(
+              sql`json_extract(${notifications.params}, '$.by') is null`,
+              sql`json_extract(${notifications.params}, '$.name') = ${target.name}`,
+            ),
+          ),
+        ),
+      );
+    await tx.delete(notifications).where(eq(notifications.memberId, targetId));
+    await tx.delete(notificationPrefs).where(eq(notificationPrefs.memberId, targetId));
+    // Removed before this deleted them on removal.
+    await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.memberId, targetId));
+    return true;
+  });
 }
 
 // The member leaves the club. The only member left can't. If they were the
@@ -95,6 +150,9 @@ export async function leaveClub(memberId: string): Promise<boolean> {
 // role, so admin counts only ever see members still in the club.
 async function softRemove(tx: Tx, memberId: string) {
   await tx.update(members).set({ removedAt: new Date(), isAdmin: false }).where(eq(members.id, memberId));
+  // Their devices go too (the sessions' cascade would take them, but not
+  // where foreign keys are off).
+  await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.memberId, memberId));
   await tx.delete(sessions).where(eq(sessions.memberId, memberId));
   await tx.delete(loginLinks).where(eq(loginLinks.memberId, memberId));
 }

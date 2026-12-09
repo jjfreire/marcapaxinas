@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { Bell } from "@/components/bell";
@@ -9,6 +8,7 @@ import { UnlockNoticeHost } from "@/components/unlock-notice";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
+import { renderNow } from "@/lib/data";
 import { listInbox } from "@/lib/inbox";
 
 // Header + page body + bottom navigation for a logged-in member.
@@ -74,8 +74,7 @@ async function BellSlot({
   locale: Locale;
   timeZone: string;
 }) {
-  await connection();
-  const now = new Date();
+  const now = await renderNow();
   const items = await listInbox(member.id, dict, locale, now);
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone });
   return (
@@ -96,12 +95,3 @@ async function BellSlot({
   );
 }
 
-// For pages someone without a session can reach.
-export function Bare({ children }: { children: ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-10">
-      <p className="text-sm font-bold tracking-widest text-muted-foreground uppercase">marcapaxinas</p>
-      {children}
-    </main>
-  );
-}

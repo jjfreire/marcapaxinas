@@ -7,8 +7,9 @@ import * as webpush from "web-push";
 
 import { db } from "@/db";
 import { club, members, pushSubscriptions } from "@/db/schema";
-import { isLocale, type Locale } from "@/i18n/config";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
+import { getClub } from "@/lib/data";
 import { type Kind, notificationText, type Params } from "@/lib/notify-text";
 
 // Web Push (M5). The VAPID keys are generated the first time they're
@@ -67,17 +68,18 @@ export type Outgoing = {
 export async function sendPush(items: Outgoing[]) {
   if (items.length === 0) return;
   const ids = [...new Set(items.map((i) => i.memberId))];
-  const [subs, people, keys, [clubRow]] = await Promise.all([
+  const [subs, people, keys, clubRow] = await Promise.all([
     db.select().from(pushSubscriptions).where(inArray(pushSubscriptions.memberId, ids)),
     db.select({ id: members.id, locale: members.locale }).from(members).where(inArray(members.id, ids)),
     vapidKeys(),
-    db.select({ name: club.name }).from(club).limit(1),
+    getClub(),
   ]);
   if (!keys || subs.length === 0) return;
   await Promise.all(
     items.flatMap((item) => {
-      const locale: Locale = people.find((p) => p.id === item.memberId)?.locale ?? "es";
-      const text = notificationText(dictionaryFor(isLocale(locale) ? locale : "es"), locale, item.kind, item.params, item.count);
+      const saved = people.find((p) => p.id === item.memberId)?.locale;
+      const locale: Locale = saved && isLocale(saved) ? saved : defaultLocale;
+      const text = notificationText(dictionaryFor(locale), locale, item.kind, item.params, item.count);
       const payload = JSON.stringify({
         title: clubRow?.name ?? "marcapaxinas",
         body: text,
@@ -111,6 +113,9 @@ export async function deliver(
     const status = (error as { statusCode?: number }).statusCode;
     if (status === 404 || status === 410) {
       await db.delete(pushSubscriptions).where(eq(pushSubscriptions.endpoint, sub.endpoint));
+    } else {
+      // Not the endpoint: it's the device's secret address.
+      console.error("push delivery failed", status ?? error);
     }
     return false;
   }

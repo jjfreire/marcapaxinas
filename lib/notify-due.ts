@@ -2,27 +2,30 @@ import "server-only";
 
 import { and, eq, isNull, like, lt, lte, sql } from "drizzle-orm";
 
-import { db } from "@/db";
+import { db, foreignKeysOn } from "@/db";
 import {
   books,
   characters,
   characterTakes,
-  club,
   members,
   notes,
   notificationEvents,
   notifications,
   progress,
   quotes,
+  reflections,
   stamps,
   suggestions,
 } from "@/db/schema";
-import { revealDue } from "@/app/[lang]/books/[id]/rating/reveal";
+import { purgeLoginLinks } from "@/lib/auth";
+import { getClub } from "@/lib/data";
+import { revealDue } from "@/lib/rating-reveal";
 import { ratingDeadline } from "@/lib/club-reading";
 import { everyoneBut, notify, notifyOrThrow, readersOf } from "@/lib/notify";
 import { waitingRaters } from "@/lib/ratings";
 import { listLiveVotes } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
+import { atEnd, visibleAt } from "@/lib/spoilers";
 
 // Notifications that come from the clock, not from someone doing
 // something (PLAN.md, 2026-11-27): a vote moving to voting or to its
@@ -35,11 +38,17 @@ const DAY = 24 * 3600 * 1000;
 const REMINDER_HOUR = 10;
 let lastRun = 0;
 
+// For callers that can't wait for it (the timer, after a response): a
+// failure is logged, and the next run retries what wasn't claimed.
+export function runDueLogged(now = new Date(), options: { force?: boolean } = {}) {
+  return runDue(now, options).catch((error) => console.error("clock run failed", error));
+}
+
 export async function runDue(now = new Date(), { force = false } = {}) {
   // At most once a minute per server process, unless forced (cron).
   if (!force && now.getTime() - lastRun < 60_000) return;
   lastRun = now.getTime();
-  const [row] = await db.select({ timeZone: club.timeZone }).from(club).limit(1);
+  const row = await getClub();
   if (!row) return;
   await phaseEvents(now, row.timeZone);
   // Blind ratings whose deadline passed (the meetup, or the end of the
@@ -165,7 +174,9 @@ async function dailyReminders(now: Date, zone: string, today: string) {
   // A week with nothing new in this month's book (added over a week ago),
   // for each reader by what they can see: something written past their
   // progress doesn't count, or its absence from this notice would hint
-  // at it.
+  // at it. What they wrote themselves counts (if you wrote, the club
+  // isn't quiet), and so do final reflections, only for readers at the
+  // end, who can read them (2026-12-09).
   const since = new Date(now.getTime() - 7 * DAY);
   // In seconds, as the columns store it: a Date in raw SQL binds as
   // milliseconds, which no created_at ever passes, so every week looked
@@ -184,14 +195,16 @@ async function dailyReminders(now: Date, zone: string, today: string) {
       const recent = await db.get<{ n: number }>(sql`
         SELECT
           (SELECT count(*) FROM ${notes} WHERE ${notes.bookId} = ${book.id} AND ${notes.deletedAt} IS NULL
-            AND ${notes.position} <= ${upTo} AND ${notes.createdAt} > ${sinceS}) +
+            AND ${visibleAt(notes.position, upTo)} AND ${notes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${characters} WHERE ${characters.bookId} = ${book.id}
-            AND ${characters.position} <= ${upTo} AND ${characters.createdAt} > ${sinceS}) +
+            AND ${visibleAt(characters.position, upTo)} AND ${characters.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${characterTakes} JOIN ${characters} ON ${characters.id} = ${characterTakes.characterId}
-            WHERE ${characters.bookId} = ${book.id} AND ${characters.position} <= ${upTo}
-            AND ${characterTakes.position} <= ${upTo} AND ${characterTakes.createdAt} > ${sinceS}) +
+            WHERE ${characters.bookId} = ${book.id} AND ${visibleAt(characters.position, upTo)}
+            AND ${visibleAt(characterTakes.position, upTo)} AND ${characterTakes.createdAt} > ${sinceS}) +
           (SELECT count(*) FROM ${quotes} WHERE ${quotes.bookId} = ${book.id}
-            AND ${quotes.position} <= ${upTo} AND ${quotes.createdAt} > ${sinceS}) AS n`);
+            AND ${visibleAt(quotes.position, upTo)} AND ${quotes.createdAt} > ${sinceS}) +
+          (SELECT count(*) FROM ${reflections} WHERE ${reflections.bookId} = ${book.id}
+            AND ${atEnd(upTo, book.length) ? sql`1` : sql`0`} AND ${reflections.createdAt} > ${sinceS}) AS n`);
       if (Number(recent?.n ?? 0) > 0) continue;
       await notify([reader.id], {
         kind: "clubQuiet",
@@ -238,7 +251,16 @@ async function dailyReminders(now: Date, zone: string, today: string) {
     }
   }
 
-  // Kept 30 days.
+  await purgeLoginLinks(now);
+  if (!(await foreignKeysOn())) {
+    console.error("PRAGMA foreign_keys is off: deleting a book or a character would leave its rows behind (docs/deploy.md)");
+  }
+  // Kept 30 days; reminders' claims a year, longer than any stays due.
+  // The once-only events' claims stay: a closed vote nobody confirmed is
+  // still live, and would announce its results again.
   await db.delete(notifications).where(lt(notifications.updatedAt, new Date(now.getTime() - 30 * DAY)));
+  await db
+    .delete(notificationEvents)
+    .where(and(like(notificationEvents.key, "remind:%"), lt(notificationEvents.createdAt, new Date(now.getTime() - 365 * DAY))));
   await claim(`daily:${today}`);
 }
