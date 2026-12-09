@@ -220,15 +220,19 @@ test("a late reader of a past book rates once finished, shown apart", async () =
   await expect(scoreOf(ana, "Lecturas más tarde", "Eva")).toContainText("9");
 });
 
-test("the last missing rater leaving the book reveals it", async () => {
+test("the last missing rater leaving the book doesn't reveal it: the deadline or an admin does", async () => {
   await newRating(ids.ana, leftBook, 4);
   await newRating(ids.bea, leftBook, 8);
   await caio.goto(`/es/books/${leftBook}`);
   await expect(rating(caio).getByText("2 de 3 han puntuado")).toBeVisible();
   await caio.getByRole("button", { name: "Dejar de leerlo" }).click();
   await expect(caio.getByRole("button", { name: "Me apunto" })).toBeVisible();
-  await expect(rating(caio).getByRole("img", { name: "Nota del club: 6 de 10" })).toBeVisible();
-  await expect((await bell(bea)).getByText("Ya está la valoración de «Camiños de ferro»")).toBeVisible();
+  // Leaving to see the blind scores doesn't show them (2026-12-09).
+  await expect(rating(caio).getByRole("img", { name: /Nota del club/ })).toBeHidden();
+  await bea.goto(`/es/books/${leftBook}`);
+  await expect(rating(bea).getByText("2 de 2 han puntuado")).toBeVisible();
+  await expect(rating(bea).getByRole("img", { name: /Nota del club/ })).toBeHidden();
+  await expect((await bell(bea)).getByText("Ya está la valoración de «Camiños de ferro»")).toBeHidden();
 });
 
 test("someone who left in the book's month and rejoins counts as joining now: a later reader", async () => {
