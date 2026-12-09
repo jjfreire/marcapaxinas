@@ -119,7 +119,7 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 
 ### M7: Hardening (from the architecture review, 2026-12-09)
 - [ ] The invite code lives in the database and rotates: on every removal, and on demand from "Change the link" next to Copy and Share (a neutral `Confirm`). `INVITE_CODE` only seeds it and stops working once rotated; codes are random, 16+ characters, and an `INVITE_CODE` shorter than 16 doesn't work as an invite.
-- [ ] Member names are unique among active members (case and accents ignored), on joining and on renaming.
+- [x] Member names are unique among active members (case and accents ignored), on joining and on renaming. There is no renaming yet, so joining is the only place: `memberNameKey` (`lib/names.ts`) inside the join transaction.
 - [ ] Former members listed in Club → Manage → Members, with "Delete for good" (red `Confirm`): the name becomes "Former member" and the avatar goes; their texts, and others' mentions of them, stay.
 - [x] A branded error page (`app/[lang]/error.tsx`) in three languages, with "Try again" and "Back home".
 - [x] `/api/cron` takes an optional `CRON_SECRET` (Vercel sends it by itself), answers 404 outside Vercel and runs forced passes at most every 5 minutes; documented in `docs/deploy.md`. With the secret set, it exists anywhere (the e2e server sets one) and calls that carry it run every time; the 5-minute limit is for calls without one.

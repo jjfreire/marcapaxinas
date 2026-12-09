@@ -79,6 +79,7 @@ export const en: Dictionary = {
     avatar: "Pick an icon",
     submit: "Join",
     invalidInvite: "This invite link isn't valid.",
+    nameTaken: "Someone in the club already has that name. Add an initial or a nickname.",
   },
   home: {
     newsCount: { one: "1 new item", other: "{count} new items" },

@@ -79,6 +79,7 @@ export const gl: Dictionary = {
     avatar: "Escolle unha icona",
     submit: "Entrar",
     invalidInvite: "Esta ligazón de invitación non é válida.",
+    nameTaken: "Xa hai alguén no club con ese nome. Engade unha inicial ou un alcume.",
   },
   home: {
     newsCount: { one: "1 novidade", other: "{count} novidades" },

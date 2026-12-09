@@ -83,6 +83,7 @@ export const es = {
     avatar: "Elige un icono",
     submit: "Entrar",
     invalidInvite: "Este enlace de invitación no es válido.",
+    nameTaken: "Ya hay alguien en el club con ese nombre. Añade una inicial o un apodo.",
   },
   home: {
     newsCount: { one: "1 novedad", other: "{count} novedades" },

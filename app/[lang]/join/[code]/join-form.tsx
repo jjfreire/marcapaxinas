@@ -35,12 +35,15 @@ export function JoinForm({
     () => "",
   );
   const fieldError = (name: string) => {
+    if (name === "name" && state.error === "nameTaken") return dict.join.nameTaken;
     const key = state.fields?.[name];
     return key ? dict.common[key] : undefined;
   };
   const formError = messageFor(state.error, {
     invalidInvite: dict.join.invalidInvite,
     invalidForm: dict.common.invalidForm,
+    // Said by the name field.
+    nameTaken: dict.common.invalidForm,
   });
 
   return (
