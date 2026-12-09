@@ -27,7 +27,15 @@ export async function createQuote(_prev: FormState<CreateQuoteError>, formData: 
   if (!reader) return { error: "notAllowed" };
   const error = positionError(position, 0, reader.progress);
   if (error) return { error };
-  await db.insert(quotes).values({ bookId, memberId: reader.member.id, text, page, position });
+  // The page in your edition only means something on a book anchored by
+  // chapter (the form only asks then), as for notes.
+  await db.insert(quotes).values({
+    bookId,
+    memberId: reader.member.id,
+    text,
+    page: reader.book.anchorUnit === "chapter" ? page : undefined,
+    position,
+  });
   await notifyBookNews(reader.book, reader.member.id, position);
   refresh();
   return { ok: true, nonce: Date.now() };
