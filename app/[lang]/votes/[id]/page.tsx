@@ -22,6 +22,7 @@ import { withinEditWindow } from "@/lib/discussion";
 import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
 
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
+import { fieldLimits } from "@/lib/limits";
 
 export default function VotePage({ params }: PageProps<"/[lang]/votes/[id]">) {
   return (
@@ -272,10 +273,10 @@ function Candidates(ctx: Ctx) {
                             }}
                           >
                             <FormField id={`fix-title-${c.id}`} label={dict.book.title}>
-                              <Input id={`fix-title-${c.id}`} name="title" required maxLength={200} defaultValue={c.title} />
+                              <Input id={`fix-title-${c.id}`} name="title" required maxLength={fieldLimits.title} defaultValue={c.title} />
                             </FormField>
                             <FormField id={`fix-author-${c.id}`} label={dict.book.author}>
-                              <Input id={`fix-author-${c.id}`} name="author" required maxLength={200} defaultValue={c.author} />
+                              <Input id={`fix-author-${c.id}`} name="author" required maxLength={fieldLimits.author} defaultValue={c.author} />
                             </FormField>
                           </ComposeForm>
                         </div>
@@ -329,10 +330,10 @@ function SuggestForm({ vote, club, dict }: Ctx) {
         }}
       >
         <FormField id="title" label={dict.book.title}>
-          <Input id="title" name="title" required maxLength={200} autoComplete="off" />
+          <Input id="title" name="title" required maxLength={fieldLimits.title} autoComplete="off" />
         </FormField>
         <FormField id="author" label={dict.book.author}>
-          <Input id="author" name="author" required maxLength={200} autoComplete="off" />
+          <Input id="author" name="author" required maxLength={fieldLimits.author} autoComplete="off" />
         </FormField>
         {club.anchorUnit !== "percent" && (
           <FormField id="length" label={dict.units[club.anchorUnit].length}>
@@ -342,7 +343,7 @@ function SuggestForm({ vote, club, dict }: Ctx) {
               type="number"
               inputMode="numeric"
               min={1}
-              max={10000}
+              max={fieldLimits.bookLength}
               required
               autoComplete="transaction-amount"
             />

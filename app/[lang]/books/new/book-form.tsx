@@ -12,6 +12,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookFormState } from "@/lib/books";
 import type { AnchorUnit, MeetingFormat } from "@/lib/format";
+import { fieldLimits } from "@/lib/limits";
 
 
 
@@ -85,10 +86,10 @@ export function BookForm({
     >
       <input type="hidden" name="lang" value={locale} />
       <FormField id="title" label={dict.book.title} error={fieldError("title")}>
-        <Input id="title" name="title" required maxLength={200} defaultValue={initial.title} />
+        <Input id="title" name="title" required maxLength={fieldLimits.title} defaultValue={initial.title} />
       </FormField>
       <FormField id="author" label={dict.book.author} error={fieldError("author")}>
-        <Input id="author" name="author" required maxLength={200} defaultValue={initial.author} />
+        <Input id="author" name="author" required maxLength={fieldLimits.author} defaultValue={initial.author} />
       </FormField>
       <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
         <MonthField
@@ -108,7 +109,7 @@ export function BookForm({
               type="number"
               inputMode="numeric"
               min={1}
-              max={10000}
+              max={fieldLimits.bookLength}
               required
               // MonthField's month/year selects + a Spanish "Número…" label match
               // Chromium's credit-card heuristic, which ignores `autocomplete="off"`.
@@ -146,7 +147,7 @@ export function BookForm({
         label={optional(dict.book.meetingPlace)}
         error={fieldError("meetingPlace")}
       >
-        <Input id="meetingPlace" name="meetingPlace" maxLength={200} defaultValue={initial.meetingPlace ?? undefined} />
+        <Input id="meetingPlace" name="meetingPlace" maxLength={fieldLimits.place} defaultValue={initial.meetingPlace ?? undefined} />
       </FormField>
       {formError && (
         <p role="alert" className="text-sm text-destructive">

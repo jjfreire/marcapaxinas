@@ -10,13 +10,14 @@ import { getCurrentMember, isValidInviteCode, startSession } from "@/lib/auth";
 import { avatars } from "@/lib/avatars";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 import { isTimeZone } from "@/lib/zoned";
+import { fieldLimits } from "@/lib/limits";
 
 const schema = z.object({
   lang: z.enum(locales),
   code: z.string(),
-  name: z.string().min(1).max(40),
+  name: z.string().min(1).max(fieldLimits.memberName),
   avatar: z.enum(avatars).optional(),
-  clubName: z.string().min(1).max(60).optional(),
+  clubName: z.string().min(1).max(fieldLimits.clubName).optional(),
   // The creator's browser zone, for a new club; anything odd is ignored.
   timeZone: z.string().max(64).optional(),
 });

@@ -12,6 +12,7 @@ import type { FormState } from "@/lib/forms";
 import type { AnchorUnit } from "@/lib/format";
 
 import { saveClub } from "./actions";
+import { fieldLimits } from "@/lib/limits";
 
 const units: AnchorUnit[] = ["chapter", "page", "percent"];
 const bookAdders: Club["booksAddedBy"][] = ["everyone", "admins"];
@@ -45,7 +46,7 @@ export function ClubForm({
   return (
     <form action={action} className="flex flex-col gap-5">
       <FormField id="name" label={dict.club.name} error={fieldError("name")}>
-        <Input id="name" name="name" required maxLength={60} defaultValue={initial.name} />
+        <Input id="name" name="name" required maxLength={fieldLimits.clubName} defaultValue={initial.name} />
       </FormField>
       <FormField
         id="anchorUnit"

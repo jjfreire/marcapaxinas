@@ -8,7 +8,8 @@ import { characters, characterTakes, members, notes, progress, quotes, reflectio
 import { locales } from "@/i18n/config";
 import type { Member } from "@/lib/auth";
 import type { Book, Club } from "@/lib/data";
-import type { FormState } from "@/lib/forms";
+import { type FormState, monthSchema, wallTimeSchema } from "@/lib/forms";
+import { fieldLimits } from "@/lib/limits";
 
 // Who may do what with books (decided 2026-11-25). Server Actions call
 // these after re-reading the session; pages call them to decide what to
@@ -60,16 +61,13 @@ export async function countBookContent(bookId: string) {
 // The fields of the book form, shared by adding and editing a book.
 export const bookFields = z.object({
   lang: z.enum(locales),
-  title: z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  title: z.string().min(1).max(fieldLimits.title),
+  author: z.string().min(1).max(fieldLimits.author),
+  month: monthSchema,
   pickedBy: z.uuid().optional(),
-  length: z.coerce.number().int().min(1).max(10_000).optional(),
-  meetingAt: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-    .optional(),
-  meetingPlace: z.string().max(200).optional(),
+  length: z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional(),
+  meetingAt: wallTimeSchema.optional(),
+  meetingPlace: z.string().max(fieldLimits.place).optional(),
 });
 
 // What the book form's actions return: `minLength` comes with the

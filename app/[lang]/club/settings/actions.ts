@@ -8,9 +8,10 @@ import { anchorUnits, bookAdders, club } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
 import { isTimeZone } from "@/lib/zoned";
+import { fieldLimits } from "@/lib/limits";
 
 const schema = z.object({
-  name: z.string().min(1).max(60),
+  name: z.string().min(1).max(fieldLimits.clubName),
   anchorUnit: z.enum(anchorUnits),
   editWindowMinutes: z.coerce.number().int().min(0).max(120),
   booksAddedBy: z.enum(bookAdders),

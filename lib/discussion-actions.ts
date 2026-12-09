@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getCurrentMember, type Member } from "@/lib/auth";
 import { type Book, type Club, getClub } from "@/lib/data";
 import { withinEditWindow, getBook, getReading } from "@/lib/discussion";
+import { fieldLimits } from "@/lib/limits";
 
 // Shared checks for the discussion Server Actions. Each action re-reads
 // the session and the viewer's progress from the database: nothing about
@@ -49,7 +50,7 @@ export function validIds<K extends string>(ids: Record<K, string>): Record<K, st
   return Object.values<string>(ids).every((id) => idSchema.safeParse(id).success) ? ids : null;
 }
 export const positionSchema = z.coerce.number().int().min(0);
-export const pageSchema = z.coerce.number().int().min(1).max(10_000).optional();
+export const pageSchema = z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional();
 
 // A position must be between `min` (0, or what it answers or describes)
 // and the author's own progress.

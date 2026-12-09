@@ -11,6 +11,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Author } from "@/lib/discussion";
 import { type AnchorUnit, formatPosition } from "@/lib/format";
+import { fieldLimits } from "@/lib/limits";
 
 export function positionLabel(dict: Dictionary, unit: AnchorUnit, n: number) {
   return n === 0 ? dict.discussion.beforeStart : formatPosition(dict, unit, n);
@@ -67,7 +68,7 @@ export function PositionField({
 export function PageField({ id, dict }: { id: string; dict: Dictionary }) {
   return (
     <FormField id={id} label={dict.discussion.pageInEdition} hint={dict.discussion.pageHint}>
-      <Input id={id} name="page" type="number" inputMode="numeric" min={1} max={10000} className="w-32" />
+      <Input id={id} name="page" type="number" inputMode="numeric" min={1} max={fieldLimits.bookLength} className="w-32" />
     </FormField>
   );
 }

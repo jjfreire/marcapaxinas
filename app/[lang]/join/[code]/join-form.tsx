@@ -12,6 +12,7 @@ import { avatars } from "@/lib/avatars";
 import type { FormState } from "@/lib/forms";
 
 import { join } from "./actions";
+import { fieldLimits } from "@/lib/limits";
 
 export function JoinForm({
   dict,
@@ -47,11 +48,11 @@ export function JoinForm({
       {isFirst && <input type="hidden" name="timeZone" value={timeZone} />}
       {isFirst && (
         <FormField id="clubName" label={dict.join.clubName} error={fieldError("clubName")}>
-          <Input id="clubName" name="clubName" required maxLength={60} />
+          <Input id="clubName" name="clubName" required maxLength={fieldLimits.clubName} />
         </FormField>
       )}
       <FormField id="name" label={dict.join.name} error={fieldError("name")}>
-        <Input id="name" name="name" required maxLength={40} autoComplete="given-name" />
+        <Input id="name" name="name" required maxLength={fieldLimits.memberName} autoComplete="given-name" />
       </FormField>
       <FieldSet>
         <FieldLegend variant="label">{dict.join.avatar}</FieldLegend>

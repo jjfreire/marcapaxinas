@@ -12,7 +12,7 @@ import { requireAdmin } from "@/lib/admin";
 import { getCurrentMember } from "@/lib/auth";
 import { newBookCloth } from "@/lib/cloth";
 import { countMembers, getClub } from "@/lib/data";
-import { fieldErrors, type FormState, formValues } from "@/lib/forms";
+import { fieldErrors, type FormState, formValues, monthSchema, wallTimeSchema } from "@/lib/forms";
 import { withinEditWindow } from "@/lib/discussion";
 import {
   countSuggestions,
@@ -27,19 +27,19 @@ import {
 import { wallToInstant } from "@/lib/zoned";
 import { everyoneBut, notify, quietly } from "@/lib/notify";
 import { runDue } from "@/lib/notify-due";
+import { fieldLimits } from "@/lib/limits";
 
 // Every action re-reads the session (and the admin role where it
 // applies), the vote and its phase: the page only showing a form is no
 // permission.
 
-const WALL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const voteId = z.uuid();
 
 const openSchema = z.object({
   lang: z.enum(locales),
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-  suggestUntil: z.string().regex(WALL),
-  voteUntil: z.string().regex(WALL),
+  month: monthSchema,
+  suggestUntil: wallTimeSchema,
+  voteUntil: wallTimeSchema,
 });
 
 export async function openVote(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -80,9 +80,9 @@ export async function openVote(_prev: FormState, formData: FormData): Promise<Fo
 
 const suggestionSchema = z.object({
   voteId,
-  title: z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
-  length: z.coerce.number().int().min(1).max(10_000).optional(),
+  title: z.string().min(1).max(fieldLimits.title),
+  author: z.string().min(1).max(fieldLimits.author),
+  length: z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional(),
   reason: z.string().max(limits.suggestionReason).optional(),
   anonymous: z.literal("on").optional(),
 });
@@ -122,8 +122,8 @@ export async function suggestBook(_prev: FormState<SuggestBookError>, formData: 
 
 const fixSchema = z.object({
   suggestionId: z.uuid(),
-  title: z.string().min(1).max(200),
-  author: z.string().min(1).max(200),
+  title: z.string().min(1).max(fieldLimits.title),
+  author: z.string().min(1).max(fieldLimits.author),
 });
 
 type FixSuggestionError = "callClosed" | "editExpired" | "invalidForm" | "notAllowed" | "suggestionGone";
