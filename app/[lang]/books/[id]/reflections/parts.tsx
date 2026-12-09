@@ -9,7 +9,7 @@ import { countReflections, listReflections } from "@/lib/reflections";
 import { RichText } from "@/lib/rich-text";
 
 import { createReflection, deleteReflection, editReflection } from "./actions";
-import { FocusWhenMine, ScrollToHash } from "./focus";
+import { FocusWhenMine, ScrollToHash } from "@/components/focus";
 
 // How many reflections someone who hasn't finished will find at the end:
 // the notes tab says so in its ahead marker (only a number).

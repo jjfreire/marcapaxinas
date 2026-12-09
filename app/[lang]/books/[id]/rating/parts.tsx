@@ -10,7 +10,7 @@ import type { BookContext } from "@/lib/book-page";
 import { formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
-import { ScrollToHash } from "../reflections/focus";
+import { ScrollToHash } from "@/components/focus";
 import { hideRatingsAgain, rateBook, revealRatings } from "./actions";
 import type { RatingRow, RatingState } from "@/lib/rating-state";
 

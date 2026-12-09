@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
-import { CancelButton } from "@/app/[lang]/club/cancel-button";
+import { CancelButton } from "@/components/cancel-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 // A two-step action (DESIGN.md, "Two-step actions"), on <details> so it

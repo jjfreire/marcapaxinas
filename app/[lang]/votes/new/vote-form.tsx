@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 
-import { MonthField } from "@/app/[lang]/books/new/book-form";
-import { MeetingAtField } from "@/app/[lang]/books/new/meeting-at-field";
+import { MeetingAtField } from "@/components/meeting-at-field";
+import { MonthField } from "@/components/month-field";
 import { Button } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
