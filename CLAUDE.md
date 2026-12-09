@@ -23,7 +23,7 @@ Self-hosted, open-source (AGPL-3.0) book club app for small groups of friends. I
 - Validate every server action input with Zod.
 - Dependencies wait 7 days after release (`minimumReleaseAge` and `trustPolicy` in `pnpm-workspace.yaml`, `cooldown` in `.github/dependabot.yml`). A version that can't wait, usually a security fix, goes in `minimumReleaseAgeExclude` as `name@version` only after checking its publisher, repository, dependencies, install scripts and diff, with a comment saying why.
 - Schema changes: edit `db/schema.ts`, then `pnpm db:generate`. Never edit a migration once it has been deployed anywhere; add a new one.
-- `pnpm check` must pass before committing. The e2e suite runs in CI on every push to `main` and to an open pull request: work on a branch with a draft PR, and merge only with CI green. Run `pnpm test:e2e` locally only to write a test or debug a failure. Each milestone adds an e2e test that walks its flows (`tests/e2e/`).
+- `pnpm check` must pass before committing (lint, types, the unit tests in `tests/unit/` with Vitest, and the SQLite lock check). Pure logic (dates, phases, the spoiler helpers) gets a unit test; a bug in it gets one that fails first. The e2e suite runs in CI on every push to `main` and to an open pull request: work on a branch with a draft PR, and merge only with CI green. Run `pnpm test:e2e` locally only to write a test or debug a failure. Each milestone adds an e2e test that walks its flows (`tests/e2e/`).
 
 ## How the app is put together
 

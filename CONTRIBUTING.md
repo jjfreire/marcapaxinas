@@ -21,7 +21,7 @@ marcapaxinas is one club per deployment, with as few settings as possible. [PLAN
 ## Before opening a pull request
 
 ```sh
-pnpm check      # lint, typecheck, SQLite concurrency check
+pnpm check      # lint, typecheck, unit tests (Vitest), SQLite concurrency check
 pnpm test:e2e   # end-to-end tests in Chrome, against a production build
 ```
 

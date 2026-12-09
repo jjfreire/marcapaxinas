@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "pnpm lint && pnpm typecheck && pnpm test:sqlite-busy",
+    "check": "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:sqlite-busy",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
     "db:studio": "drizzle-kit studio",
@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "test:sqlite-busy": "node --no-warnings scripts/sqlite-busy.mjs",
     "setup:agent": "impeccable install -y --providers=claude --scope=project",
-    "lint:design": "impeccable detect app components"
+    "lint:design": "impeccable detect app components",
+    "test:unit": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -47,7 +48,8 @@
     "eslint-config-next": "16.4.6",
     "impeccable": "^4.11.1",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.23.0",
   "license": "AGPL-3.0-or-later",
