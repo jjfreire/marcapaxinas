@@ -34,7 +34,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 - [ ] **Copied UI** (R3-04, R3-13): `cardClass`, the section header, `readers()` and the id hash between Home, Books and Club; `ShelfTabs` vs `Tabs`, which claim to match and no longer do.
 - [ ] **Dictionaries** (R3-05, R3-14, R3-16): one plural shape (14 `xOne`/`xOther` pairs vs 25 `{one, other}`); dead key `shelf.empty`; Client Components get the keys they use, not whole sections (`VoteForm` gets about 85).
 - [ ] **Small consistency** (F12, R3-10, R3-11, R3-17, R3-18, R3-19): push's default locale `"es"` vs `defaultLocale`; people sorted three ways (two `Intl.Collator`s and bytes in SQL); the request origin computed twice; dead exports (`hasReflection`, `getMyPositions`, `ReflectionView`) and needless ones; four `"use server"` files not named `actions.ts`; parallel reads inside a transaction follow two rules.
-- [ ] **Build-only packages out of `dependencies`** (R3-01): `shadcn` (the whole CLI, 193 of 326 production packages) and `tw-animate-css` are only CSS imports compiled at build time.
+- [x] **Build-only packages out of `dependencies`** (R3-01): `shadcn` (the whole CLI, 193 of 326 production packages) and `tw-animate-css` are only CSS imports compiled at build time.
 
 ## 3. Operations
 
