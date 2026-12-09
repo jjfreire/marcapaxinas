@@ -27,7 +27,10 @@ self.addEventListener("push", (event) => {
 // Tapping it opens its page, in an open window of the app if there is one.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  // Only this app's pages: a URL elsewhere (never sent by the server, but
+  // the payload is just data) opens the home page instead.
+  const target = new URL(event.notification.data?.url || "/", self.location.origin);
+  const url = target.origin === self.location.origin ? target.href : self.location.origin + "/";
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
