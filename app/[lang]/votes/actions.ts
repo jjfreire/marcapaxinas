@@ -12,7 +12,7 @@ import { requireAdmin } from "@/lib/admin";
 import { getCurrentMember } from "@/lib/auth";
 import { newBookCloth } from "@/lib/cloth";
 import { countMembers, getClub } from "@/lib/data";
-import { fieldErrors, type FormState, formValues, monthSchema, wallTimeSchema } from "@/lib/forms";
+import { fieldErrors, type FormState, formValues, idSchema, monthSchema, wallTimeSchema } from "@/lib/forms";
 import { withinEditWindow } from "@/lib/discussion";
 import {
   countSuggestions,
@@ -33,7 +33,7 @@ import { fieldLimits } from "@/lib/limits";
 // applies), the vote and its phase: the page only showing a form is no
 // permission.
 
-const voteId = z.uuid();
+const voteId = idSchema;
 
 const openSchema = z.object({
   lang: z.enum(locales),
@@ -121,7 +121,7 @@ export async function suggestBook(_prev: FormState<SuggestBookError>, formData: 
 }
 
 const fixSchema = z.object({
-  suggestionId: z.uuid(),
+  suggestionId: idSchema,
   title: z.string().min(1).max(fieldLimits.title),
   author: z.string().min(1).max(fieldLimits.author),
 });
@@ -159,7 +159,7 @@ export async function fixSuggestion(_prev: FormState<FixSuggestionError>, formDa
 export async function withdrawSuggestion(formData: FormData) {
   const member = await getCurrentMember();
   if (!member) return;
-  const parsed = z.object({ suggestionId: z.uuid() }).safeParse(formValues(formData));
+  const parsed = z.object({ suggestionId: idSchema }).safeParse(formValues(formData));
   if (!parsed.success) return;
   // Phase checked in the same write transaction as the delete: at the
   // deadline, a withdrawal can't remove a candidate someone just stamped.
@@ -176,9 +176,9 @@ export async function withdrawSuggestion(formData: FormData) {
 
 const stampSchema = z.object({
   voteId,
-  p3: z.uuid().optional(),
-  p2: z.uuid().optional(),
-  p1: z.uuid().optional(),
+  p3: idSchema.optional(),
+  p2: idSchema.optional(),
+  p1: idSchema.optional(),
 });
 
 type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampEvery" | "votingClosed";
@@ -265,7 +265,7 @@ export async function confirmWinner(_prev: FormState<ConfirmWinnerError>, formDa
   const admin = await requireAdmin();
   const club = await getClub();
   if (!admin || !club) return { error: "forbidden" };
-  const parsed = z.object({ voteId, suggestionId: z.uuid(), lang: z.enum(locales) }).safeParse(formValues(formData));
+  const parsed = z.object({ voteId, suggestionId: idSchema, lang: z.enum(locales) }).safeParse(formValues(formData));
   if (!parsed.success) return { error: "invalidForm" };
   const { lang } = parsed.data;
   const vote = await getVoteRow(parsed.data.voteId);

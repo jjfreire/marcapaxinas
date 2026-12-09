@@ -8,7 +8,7 @@ import { characters, characterTakes, members, notes, progress, quotes, reflectio
 import { locales } from "@/i18n/config";
 import type { Member } from "@/lib/auth";
 import type { Book, Club } from "@/lib/data";
-import { type FormState, monthSchema, wallTimeSchema } from "@/lib/forms";
+import { type FormState, idSchema, monthSchema, wallTimeSchema } from "@/lib/forms";
 import { fieldLimits } from "@/lib/limits";
 
 // Who may do what with books (decided 2026-11-25). Server Actions call
@@ -64,7 +64,7 @@ export const bookFields = z.object({
   title: z.string().min(1).max(fieldLimits.title),
   author: z.string().min(1).max(fieldLimits.author),
   month: monthSchema,
-  pickedBy: z.uuid().optional(),
+  pickedBy: idSchema.optional(),
   length: z.coerce.number().int().min(1).max(fieldLimits.bookLength).optional(),
   meetingAt: wallTimeSchema.optional(),
   meetingPlace: z.string().max(fieldLimits.place).optional(),

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { markSeen } from "@/app/[lang]/books/[id]/seen";
+import { markSeen } from "@/app/[lang]/books/[id]/seen-actions";
 
 // Records that this book's tab was opened, once it is on screen (not
 // while rendering: a prefetch must not count as a visit), as of `at`,

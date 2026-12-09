@@ -9,8 +9,7 @@ import { books, ratings } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin";
 import { getCurrentMember } from "@/lib/auth";
 import { getClub } from "@/lib/data";
-import { idSchema } from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { type FormState, formValues, idSchema } from "@/lib/forms";
 
 import { hideRatings, notifyRevealed, revealIfReady } from "@/lib/rating-reveal";
 import { ratingState } from "@/lib/rating-state";

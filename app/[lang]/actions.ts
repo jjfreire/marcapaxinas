@@ -13,9 +13,10 @@ import { rejoinedAt } from "@/lib/club-reading";
 import { getReading } from "@/lib/discussion";
 import { countUnlocked, unlockNotice, type UnlockNotice } from "@/lib/unlock";
 import { effectiveProgress } from "@/lib/spoilers";
+import { idSchema } from "@/lib/forms";
 
 const schema = z.object({
-  bookId: z.uuid(),
+  bookId: idSchema,
   position: z.coerce.number().int().min(0),
   // Only for the notice's language: a form without it still saves.
   lang: z.enum(locales).catch(defaultLocale),
@@ -70,7 +71,7 @@ export async function setProgress(formData: FormData): Promise<UnlockNotice | nu
         ),
       );
   }
-  // A reader is behind their own progress again (see books/reading.ts).
+  // A reader is behind their own progress again (see books/reading-actions.ts).
   await db
     .delete(spoilerPeeks)
     .where(and(eq(spoilerPeeks.memberId, member.id), eq(spoilerPeeks.bookId, bookId)));

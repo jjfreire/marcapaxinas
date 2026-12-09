@@ -116,7 +116,7 @@ export async function newByCharacter(bookId: string, me: string, progress: numbe
 
 // Final reflections others left after `since`: only for a viewer at the
 // book's end (they're about the whole book).
-export async function countNewReflections(bookId: string, me: string, progress: number, since: Date | null) {
+async function countNewReflections(bookId: string, me: string, progress: number, since: Date | null) {
   const rows = await db
     .select({ id: reflections.id })
     .from(reflections)
@@ -132,7 +132,7 @@ export async function countNewReflections(bookId: string, me: string, progress: 
   return rows.length;
 }
 
-export async function countNewQuotes(bookId: string, me: string, progress: number, since: Date | null) {
+async function countNewQuotes(bookId: string, me: string, progress: number, since: Date | null) {
   return db.$count(
     quotes,
     and(eq(quotes.bookId, bookId), ne(quotes.memberId, me), visibleAt(quotes.position, progress), after(quotes.createdAt, since)),

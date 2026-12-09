@@ -103,7 +103,7 @@ export async function countUnlocked(
 
 // The tab that holds the most of it (notes first on a tie): where the
 // notice's link goes.
-export function unlockTab({ counts }: Unlocked): BookTab {
+function unlockTab({ counts }: Unlocked): BookTab {
   const by: Record<BookTab, number> = {
     notes: counts.notes + counts.replies + counts.reflections,
     characters: counts.characters + counts.takes,

@@ -9,8 +9,8 @@ import { db } from "@/db";
 import { characters, characterTakes, limits } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { getCharacter, nameKey } from "@/lib/discussion";
-import { canStillEdit, idSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
-import { type FormState, formValues, parseForm } from "@/lib/forms";
+import { canStillEdit, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { type FormState, formValues, idSchema, parseForm } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
 import { visibleAt } from "@/lib/spoilers";
 

@@ -8,6 +8,7 @@ import { db } from "@/db";
 import { books, progress, spoilerPeeks } from "@/db/schema";
 import { getCurrentMember } from "@/lib/auth";
 import { rejoinedAt } from "@/lib/club-reading";
+import { idSchema } from "@/lib/forms";
 
 
 // Joining and leaving a book ("Apúntome"). Anyone in the club can join any
@@ -17,7 +18,7 @@ import { rejoinedAt } from "@/lib/club-reading";
 // spoilers (peekBook), and undo it (unpeekBook). Joining undoes it too, so
 // a member who starts reading is back behind their own progress.
 
-const schema = z.object({ bookId: z.uuid() });
+const schema = z.object({ bookId: idSchema });
 
 export async function joinBook(formData: FormData) {
   const member = await getCurrentMember();

@@ -7,8 +7,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { limits, notes } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import { canStillEdit, idSchema, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
-import { type FormState, formValues } from "@/lib/forms";
+import { canStillEdit, pageSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
+import { type FormState, formValues, idSchema } from "@/lib/forms";
 import { notify, notifyBookNews, quietly, readersAt } from "@/lib/notify";
 import { canSee } from "@/lib/spoilers";
 

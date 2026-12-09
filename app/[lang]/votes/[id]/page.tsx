@@ -23,6 +23,7 @@ import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from 
 
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
 import { fieldLimits } from "@/lib/limits";
+import { idSchema } from "@/lib/forms";
 
 export default function VotePage({ params }: PageProps<"/[lang]/votes/[id]">) {
   return (
@@ -41,7 +42,7 @@ type Ctx = { vote: Vote; view: View; member: Member; club: Club; dict: Dictionar
 async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "params">) {
   const { id } = await params;
   return memberPage(async ({ member, club, dict, locale }) => {
-    const vote = /^[0-9a-f-]{36}$/.test(id) ? await getVoteRow(id) : null;
+    const vote = idSchema.safeParse(id).success ? await getVoteRow(id) : null;
     if (!vote) notFound();
     const now = await renderNow();
     const view = await getVoteView(vote, member.id, now);

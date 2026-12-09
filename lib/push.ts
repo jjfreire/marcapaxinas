@@ -7,7 +7,7 @@ import * as webpush from "web-push";
 
 import { db } from "@/db";
 import { club, members, pushSubscriptions } from "@/db/schema";
-import { isLocale, type Locale } from "@/i18n/config";
+import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
 import { getClub } from "@/lib/data";
 import { type Kind, notificationText, type Params } from "@/lib/notify-text";
@@ -77,8 +77,9 @@ export async function sendPush(items: Outgoing[]) {
   if (!keys || subs.length === 0) return;
   await Promise.all(
     items.flatMap((item) => {
-      const locale: Locale = people.find((p) => p.id === item.memberId)?.locale ?? "es";
-      const text = notificationText(dictionaryFor(isLocale(locale) ? locale : "es"), locale, item.kind, item.params, item.count);
+      const saved = people.find((p) => p.id === item.memberId)?.locale;
+      const locale: Locale = saved && isLocale(saved) ? saved : defaultLocale;
+      const text = notificationText(dictionaryFor(locale), locale, item.kind, item.params, item.count);
       const payload = JSON.stringify({
         title: clubRow?.name ?? "marcapaxinas",
         body: text,

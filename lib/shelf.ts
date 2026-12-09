@@ -37,15 +37,6 @@ export async function listBooksWithReaders() {
 
 export type ShelfRow = Awaited<ReturnType<typeof listBooksWithReaders>>[number];
 
-// Where `memberId` is on each book they read (joined, not left).
-export async function getMyPositions(memberId: string) {
-  const rows = await db
-    .select({ bookId: progress.bookId, position: progress.position })
-    .from(progress)
-    .where(and(eq(progress.memberId, memberId), isNull(progress.leftAt)));
-  return new Map(rows.map((r) => [r.bookId, r.position]));
-}
-
 // --- The two shelves (M6, decided 2026-11-27) --------------------------------
 
 // The viewer's relation to a book: their progress row (also after
@@ -154,7 +145,7 @@ export type ShelfCard = {
   waiting: Awaited<ReturnType<typeof countBookContent>> | null;
 };
 
-export const CARD_QUOTES = 3;
+const CARD_QUOTES = 3;
 
 export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Promise<Map<string, ShelfCard>> {
   const out = new Map<string, ShelfCard>();

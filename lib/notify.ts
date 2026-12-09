@@ -14,7 +14,7 @@ import { reachedBy } from "@/lib/spoilers";
 // a notification says follows the spoiler rule (the callers below pick
 // who may hear about what) and never includes anything anyone wrote.
 
-export const categoryOf: Record<Kind, Category> = {
+const categoryOf: Record<Kind, Category> = {
   bookNews: "news",
   reply: "replies",
   voteOpened: "votes",

@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Every row is keyed by a UUID: ids from forms, bound arguments and
+// route params are checked with this.
+export const idSchema = z.uuid();
+
 // What a form's Server Action returns to `useActionState`. Errors are keys
 // into `dict.common` (or the form's own section), translated by the form.
 // `E` lists the errors an action can return, so the form that shows them

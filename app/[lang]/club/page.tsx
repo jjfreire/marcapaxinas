@@ -1,5 +1,4 @@
 import { cn } from "cn";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
@@ -13,6 +12,7 @@ import type { Member } from "@/lib/auth";
 import { canAddBooks } from "@/lib/books";
 import { renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, plural } from "@/lib/format";
+import { requestOrigin } from "@/lib/origin";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
 import { listLiveVotes, listPastVotes, MIN_VOTE_MEMBERS } from "@/lib/votes";
@@ -224,19 +224,11 @@ function RowLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 // The link anyone can join with (admins only: never rendered for anyone
-// else). The origin is the one this request came in on, as the proxy in
-// front tells it; a host that doesn't look like one leaves just the path.
+// else), on the origin this request came in on; without one, just the
+// path.
 async function inviteUrl(locale: Locale) {
   const code = process.env.INVITE_CODE;
   if (!code) return null;
-  const path = `/${locale}/join/${encodeURIComponent(code)}`;
-  const h = await headers();
-  const host = h.get("x-forwarded-host")?.split(",")[0].trim() ?? h.get("host");
-  if (!host || !/^[a-z0-9.-]+(:\d{1,5})?$/i.test(host)) return path;
-  // Without the header, assume TLS (a proxy in front) except on this machine.
-  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
-  const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() ?? (local ? "http" : "https");
-  if (!/^https?$/.test(proto)) return path;
-  return `${proto}://${host}${path}`;
+  return `${(await requestOrigin()) ?? ""}/${locale}/join/${encodeURIComponent(code)}`;
 }
 

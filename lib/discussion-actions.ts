@@ -6,6 +6,7 @@ import { getCurrentMember, type Member } from "@/lib/auth";
 import { type Book, type Club, getClub } from "@/lib/data";
 import { withinEditWindow, getBook, getReading } from "@/lib/discussion";
 import { fieldLimits } from "@/lib/limits";
+import { idSchema } from "@/lib/forms";
 
 // Shared checks for the discussion Server Actions. Each action re-reads
 // the session and the viewer's progress from the database: nothing about
@@ -40,8 +41,6 @@ export async function writerFor(bookId: string): Promise<BookViewer | null> {
   const reader = await readerFor(bookId);
   return reader?.isReader ? reader : null;
 }
-
-export const idSchema = z.uuid();
 
 // Ids bound into an action on the page (`editNote.bind(null, bookId,
 // noteId)`): all valid, or null, so a forged one is "not allowed" rather

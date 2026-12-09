@@ -6,8 +6,9 @@ import { getCurrentMember } from "@/lib/auth";
 import { getBook } from "@/lib/discussion";
 import { bookTabs } from "@/db/schema";
 import { recordVisit } from "@/lib/news";
+import { idSchema } from "@/lib/forms";
 
-const schema = z.object({ bookId: z.uuid(), tab: z.enum(bookTabs), at: z.number().int().positive() });
+const schema = z.object({ bookId: idSchema, tab: z.enum(bookTabs), at: z.number().int().positive() });
 
 // "New" marks: the member opened this tab of the book now. No refresh: the
 // page keeps showing what was new when it rendered.

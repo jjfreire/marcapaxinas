@@ -1,7 +1,6 @@
 "use server";
 
 import { and, asc, eq } from "drizzle-orm";
-import { headers } from "next/headers";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
@@ -11,6 +10,7 @@ import { locales } from "@/i18n/config";
 import { dictionaryFor } from "@/i18n/all";
 import { currentSessionHash, getCurrentMember } from "@/lib/auth";
 import { getClub } from "@/lib/data";
+import { requestOrigin } from "@/lib/origin";
 import { type FormState, formValues } from "@/lib/forms";
 import { type Category, notifyCategories, type Prefs } from "@/lib/notify-text";
 import { deliver, isPushEndpoint, vapidKeys } from "@/lib/push";
@@ -58,11 +58,8 @@ export async function savePushSubscription(input: unknown): Promise<boolean> {
     .insert(pushSubscriptions)
     .values({ endpoint, p256dh, auth, memberId: member.id, sessionHash })
     .onConflictDoUpdate({ target: pushSubscriptions.endpoint, set: { p256dh, auth, sessionHash, memberId: member.id } });
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host && /^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) && (h.get("x-forwarded-proto") ?? "http") === "https") {
-    await db.update(club).set({ pushSubject: `https://${host}` });
-  }
+  const origin = await requestOrigin();
+  if (origin?.startsWith("https://")) await db.update(club).set({ pushSubject: origin });
   return true;
 }
 

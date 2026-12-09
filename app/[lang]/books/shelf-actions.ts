@@ -9,13 +9,14 @@ import { db } from "@/db";
 import { progress } from "@/db/schema";
 import { locales } from "@/i18n/config";
 import { getCurrentMember } from "@/lib/auth";
+import { idSchema } from "@/lib/forms";
 
-import { joinBook } from "./reading";
+import { joinBook } from "./reading-actions";
 
 // "Léelo ahora" on a shelf card (M6, reading late): join the book with
 // the usual action, then go to it. The spoiler rule unlocks what the club
 // wrote as the late reader moves on.
-const schema = z.object({ lang: z.enum(locales), bookId: z.uuid() });
+const schema = z.object({ lang: z.enum(locales), bookId: idSchema });
 
 export async function readNow(formData: FormData) {
   const member = await getCurrentMember();

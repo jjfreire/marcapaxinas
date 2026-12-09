@@ -7,14 +7,15 @@ import { requireAdmin } from "@/lib/admin";
 import { removeMember, setAdmin } from "@/lib/members";
 
 import { recheckReveals } from "@/lib/rating-reveal";
+import { idSchema } from "@/lib/forms";
 
 // Admin controls on the Club screen. Each one re-checks the session and
 // the admin role; lib/members.ts re-checks the invariants (one admin
 // remains, nobody removes themselves here). A refused change just
 // refreshes the page, which then shows how things really are.
 
-const roleSchema = z.object({ memberId: z.uuid(), admin: z.enum(["1", "0"]) });
-const removeSchema = z.object({ memberId: z.uuid() });
+const roleSchema = z.object({ memberId: idSchema, admin: z.enum(["1", "0"]) });
+const removeSchema = z.object({ memberId: idSchema });
 
 export async function changeRole(formData: FormData) {
   const admin = await requireAdmin();

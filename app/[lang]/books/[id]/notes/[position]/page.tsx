@@ -11,6 +11,7 @@ import { bookPage } from "@/lib/book-page";
 import { Crumb, Neighbours } from "@/components/book/nav";
 import { renderNow } from "@/lib/data";
 import { listThreadsAt, neighbourPositions, threadRank } from "@/lib/discussion";
+import { idSchema } from "@/lib/forms";
 
 import { FocusHash } from "../focus-hash";
 import { NoteComposer, ThreadItem } from "../parts";
@@ -21,7 +22,7 @@ type Props = PageProps<"/[lang]/books/[id]/notes/[position]">;
 const PAGE = 20;
 const MAX = 2000;
 
-const noteParam = z.uuid();
+const noteParam = idSchema;
 
 const positionParam = z
   .string()

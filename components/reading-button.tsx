@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
-import { joinBook, leaveBook, peekBook, unpeekBook } from "@/app/[lang]/books/reading";
+import { joinBook, leaveBook, peekBook, unpeekBook } from "@/app/[lang]/books/reading-actions";
 
 type Mode = "join" | "leave" | "peek" | "unpeek";
 

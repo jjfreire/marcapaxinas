@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
 import { revealDue } from "@/lib/rating-reveal";
-import { joinBook } from "@/app/[lang]/books/reading";
+import { joinBook } from "@/app/[lang]/books/reading-actions";
 import { Kicker, PageSkeleton, Title } from "@/components/blocks";
 import { BookCardHeader, checkoutCardClass, readerCount } from "@/components/book-card";
 import { MeetingLine } from "@/components/meeting-line";
