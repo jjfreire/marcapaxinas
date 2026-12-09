@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { FormField, PageSkeleton, Panel } from "@/components/blocks";
 import { ComposeForm, ComposeReveal } from "@/components/compose-form";
+import { Confirm, ConfirmButton } from "@/components/confirm";
 import { AuthorControls } from "@/components/author-controls";
 import { Ahead, authorCopy, Byline, PositionField, positionLabel, TextField } from "@/components/discussion";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ import { createTake, deleteCharacter, deleteTake, editTake, mergeCharacter } fro
 
 type Props = PageProps<"/[lang]/books/[id]/characters/[characterId]">;
 
-// Admin actions ask once more before acting: they can't be undone.
+// Merging asks once more before acting: it can't be undone.
 const confirmSummary =
   "-ml-3 inline-flex h-11 cursor-pointer list-none items-center rounded-lg px-3 text-muted-foreground hover:bg-muted [&::-webkit-details-marker]:hidden";
 
@@ -170,18 +171,19 @@ async function Character({ params }: Pick<Props, "params">) {
                 </form>
               </details>
             )}
-            <details>
-              <summary className={confirmSummary}>{dict.characters.deleteCharacter}</summary>
-              <form action={deleteCharacter} className="flex flex-col gap-3 pt-2">
+            <Confirm
+              tone="danger"
+              trigger={dict.characters.deleteCharacter}
+              warning={dict.characters.deleteCharacterHint}
+              cancel={dict.common.cancel}
+            >
+              <form action={deleteCharacter}>
                 <input type="hidden" name="lang" value={locale} />
                 <input type="hidden" name="bookId" value={book.id} />
                 <input type="hidden" name="characterId" value={character.id} />
-                <p className="text-sm text-muted-foreground">{dict.characters.deleteCharacterHint}</p>
-                <Button type="submit" variant="destructive" className="self-start">
-                  {dict.characters.confirmDeleteCharacter}
-                </Button>
+                <ConfirmButton tone="danger">{dict.characters.confirmDeleteCharacter}</ConfirmButton>
               </form>
-            </details>
+            </Confirm>
           </Panel>
         )}
       </>

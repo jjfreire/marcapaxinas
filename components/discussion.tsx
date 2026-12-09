@@ -200,6 +200,8 @@ export function authorCopy(
     delete: d.delete,
     confirmDelete: d.confirmDelete,
     deleteHint,
+    deleteWarning: d.deleteWarning,
+    cancel: dict.common.cancel,
     errors: { saveFailed: d.saveFailed, editExpired: d.editExpired, notAllowed: d.notAllowed },
   };
 }

@@ -73,6 +73,8 @@ export async function Reflections({ ctx }: { ctx: BookContext }) {
                     save: dict.discussion.save,
                     delete: dict.discussion.delete,
                     confirmDelete: dict.discussion.confirmDelete,
+                    deleteWarning: dict.discussion.deleteWarning,
+                    cancel: dict.common.cancel,
                     errors: { saveFailed: dict.discussion.saveFailed, notAllowed: dict.discussion.notAllowed },
                   }}
                 />

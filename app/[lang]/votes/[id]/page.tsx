@@ -4,11 +4,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
-import { CancelButton } from "@/app/[lang]/club/cancel-button";
 import { FormField, PageSkeleton, Panel, StampText, Title } from "@/components/blocks";
 import { ComposeForm } from "@/components/compose-form";
+import { Confirm, ConfirmButton } from "@/components/confirm";
 import { RefreshForm } from "@/components/refresh-form";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -282,17 +282,22 @@ function Candidates(ctx: Ctx) {
                       </details>
                     )}
                     {canWithdraw && (
-                      <RefreshForm action={withdrawSuggestion}>
-                        <input type="hidden" name="suggestionId" value={c.id} />
-                        <Button
-                          type="submit"
-                          variant="link"
-                          className="px-0 text-sm text-muted-foreground"
-                          aria-label={fmt(c.mine ? v.withdrawMineFor : v.withdrawFor, { title: c.title })}
-                        >
-                          {c.mine ? v.withdraw : v.withdrawAny}
-                        </Button>
-                      </RefreshForm>
+                      <Confirm
+                        tone="danger"
+                        trigger={c.mine ? v.withdraw : v.withdrawAny}
+                        triggerLabel={fmt(c.mine ? v.withdrawMineFor : v.withdrawFor, { title: c.title })}
+                        warning={c.mine ? v.withdrawMineWarning : v.withdrawWarning}
+                        cancel={v.keep}
+                        quiet
+                        className="open:w-full"
+                      >
+                        <RefreshForm action={withdrawSuggestion}>
+                          <input type="hidden" name="suggestionId" value={c.id} />
+                          <ConfirmButton tone="danger" label={fmt(v.withdrawConfirmFor, { title: c.title })}>
+                            {v.withdrawConfirm}
+                          </ConfirmButton>
+                        </RefreshForm>
+                      </Confirm>
                     )}
                   </div>
                 )}
@@ -360,40 +365,43 @@ function SuggestForm({ vote, club, dict }: Ctx) {
   );
 }
 
-// For admins: end the current phase now, or cancel the vote after
-// confirming here (no browser dialog).
+// For admins, last on the page and in plain sight (two actions don't need
+// a disclosure): end the current phase now, then, under its own heading
+// and in red, cancel the vote. Both ask once more in a box that says what
+// happens (no browser dialog).
 function Manage({ vote, view, dict, locale }: Ctx) {
   const v = dict.votes;
-  const summary = cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden");
+  const closing = view.phase === "call" || view.phase === "voting";
   return (
-    <details className="mt-2">
-      <summary className={summary}>{v.manage}</summary>
-      <div className="mt-3 flex flex-col items-start gap-4">
-        {(view.phase === "call" || view.phase === "voting") && (
+    <section aria-labelledby="manage-title" className="mt-4 flex flex-col gap-4">
+      <h2 id="manage-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
+        {v.manage}
+      </h2>
+      {closing && (
+        <Confirm
+          tone="neutral"
+          trigger={view.phase === "call" ? v.closeCall : v.closeVoting}
+          warning={view.phase === "call" ? v.closeCallWarning : v.closeVotingWarning}
+          cancel={v.keep}
+          className="w-full"
+        >
           <RefreshForm action={closePhase}>
             <input type="hidden" name="voteId" value={vote.id} />
-            <Button type="submit" variant="outline">
-              {view.phase === "call" ? v.closeCall : v.closeVoting}
-            </Button>
+            <ConfirmButton tone="neutral">{view.phase === "call" ? v.closeCallConfirm : v.closeVotingConfirm}</ConfirmButton>
           </RefreshForm>
-        )}
-        <details className="w-full">
-          <summary className={summary}>{v.cancel}</summary>
-          <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
-            <p>{v.cancelWarning}</p>
-            <div className="flex flex-wrap gap-3">
-              <form action={cancelVote}>
-                <input type="hidden" name="voteId" value={vote.id} />
-                <input type="hidden" name="lang" value={locale} />
-                <Button type="submit" variant="destructive">
-                  {v.cancelConfirm}
-                </Button>
-              </form>
-              <CancelButton label={v.keep} />
-            </div>
-          </div>
-        </details>
+        </Confirm>
+      )}
+      <div className="flex flex-col gap-2">
+        <h3 className="font-medium">{v.cancel}</h3>
+        <p className="text-sm text-muted-foreground">{v.cancelWarning}</p>
+        <Confirm tone="danger" trigger={v.cancel} cancel={v.keep} className="w-full">
+          <form action={cancelVote}>
+            <input type="hidden" name="voteId" value={vote.id} />
+            <input type="hidden" name="lang" value={locale} />
+            <ConfirmButton tone="danger">{v.cancelConfirm}</ConfirmButton>
+          </form>
+        </Confirm>
       </div>
-    </details>
+    </section>
   );
 }

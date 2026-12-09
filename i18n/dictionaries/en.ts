@@ -3,6 +3,8 @@ import type { Dictionary } from "./es";
 export const en: Dictionary = {
   common: {
     save: "Save",
+    // The way back out of a two-step action (components/confirm.tsx).
+    cancel: "Cancel",
     saved: "Saved.",
     forbidden: "Only club admins can do this.",
     invalidForm: "Check the highlighted fields.",
@@ -189,6 +191,8 @@ export const en: Dictionary = {
     save: "Save changes",
     delete: "Delete",
     confirmDelete: "Yes, delete",
+    // In the box before deleting, when there is nothing more particular to say.
+    deleteWarning: "It is deleted for the whole club and can't be undone.",
     editWindow: "{minutes} min left to edit.",
     editShort: "Edit ({minutes} min)",
     edited: "edited",
@@ -400,6 +404,10 @@ export const en: Dictionary = {
     withdraw: "Withdraw my suggestion",
     withdrawAny: "Withdraw",
     withdrawFor: "Withdraw “{title}”",
+    withdrawMineWarning: "Your suggestion leaves the vote. You can suggest another book while suggestions are open.",
+    withdrawWarning: "It leaves the vote. Whoever suggested it can suggest another while suggestions are open.",
+    withdrawConfirm: "Yes, withdraw it",
+    withdrawConfirmFor: "Yes, withdraw “{title}”",
     alreadySuggested: "You already suggested a book in this vote.",
     callClosed: "Suggestions are closed.",
     editExpired: "It can't be fixed any more: the editing time is over.",
@@ -430,6 +438,10 @@ export const en: Dictionary = {
     manage: "Manage the vote",
     closeCall: "Close suggestions now",
     closeVoting: "Close voting now",
+    closeCallWarning: "Nobody will be able to suggest more books, voting starts and the whole club is told.",
+    closeCallConfirm: "Yes, close suggestions",
+    closeVotingWarning: "Nobody will be able to vote or change their vote, the results are out and the whole club is told.",
+    closeVotingConfirm: "Yes, close voting",
     cancel: "Cancel the vote",
     cancelWarning: "Nobody will be able to suggest or vote any more, and there will be no winning book.",
     cancelConfirm: "Yes, cancel it",

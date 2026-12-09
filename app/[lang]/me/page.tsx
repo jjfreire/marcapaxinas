@@ -1,9 +1,9 @@
-import { cn } from "cn";
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
 import { SourceLink } from "@/components/source-link";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Confirm, ConfirmButton } from "@/components/confirm";
+import { Button } from "@/components/ui/button";
 import { localeNames, locales } from "@/i18n/config";
 import { leaveContext } from "@/lib/members";
 import { getPrefs } from "@/lib/notify";
@@ -11,15 +11,9 @@ import { memberPage } from "@/lib/page";
 import { APP_VERSION } from "@/lib/source";
 
 import { leave, logout, setLanguage } from "./actions";
-import { CancelButton } from "../club/cancel-button";
 import { DeviceLink } from "./device-link";
 import { NotificationTypes, PushDevice } from "./push-settings";
 
-const dangerSummary = cn(
-  buttonVariants({ variant: "destructive" }),
-  "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-);
-const confirmBox = "mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-destructive p-3";
 
 export default function MePage() {
   return (
@@ -82,16 +76,17 @@ function Me() {
           <div className="flex flex-col gap-2">
             <h3 className="font-medium">{dict.me.logout}</h3>
             <p className="text-sm text-muted-foreground">{dict.me.logoutHelp}</p>
-            <details className="w-full">
-              <summary className={dangerSummary}>{dict.me.logoutOpen}</summary>
-              <form action={logout} className={confirmBox}>
+            <Confirm
+              tone="danger"
+              trigger={dict.me.logoutOpen}
+              cancel={dict.me.leaveCancel}
+              className="w-full"
+            >
+              <form action={logout}>
                 <input type="hidden" name="lang" value={locale} />
-                <Button type="submit" variant="destructive" className="h-auto min-h-11 w-full py-2 whitespace-normal">
-                  {dict.me.logoutConfirm}
-                </Button>
-                <CancelButton label={dict.me.leaveCancel} />
+                <ConfirmButton tone="danger">{dict.me.logoutConfirm}</ConfirmButton>
               </form>
-            </details>
+            </Confirm>
           </div>
           <div className="flex flex-col gap-2">
             <h3 className="font-medium">{dict.me.leaveTitle}</h3>
@@ -102,17 +97,18 @@ function Me() {
                 <p className="text-sm text-muted-foreground">
                   {dict.me.leaveHelp} {dict.me.leaveWarning}
                 </p>
-                <details className="w-full">
-                  <summary className={dangerSummary}>{dict.me.leave}</summary>
-                  <form action={leave} className={confirmBox}>
-                    {member.isAdmin && lastAdmin && <p>{dict.me.leaveLastAdmin}</p>}
+                <Confirm
+                  tone="danger"
+                  trigger={dict.me.leave}
+                  warning={member.isAdmin && lastAdmin ? dict.me.leaveLastAdmin : undefined}
+                  cancel={dict.me.leaveCancel}
+                  className="w-full"
+                >
+                  <form action={leave}>
                     <input type="hidden" name="lang" value={locale} />
-                    <Button type="submit" variant="destructive" className="h-auto min-h-11 w-full py-2 whitespace-normal">
-                      {dict.me.leaveConfirm}
-                    </Button>
-                    <CancelButton label={dict.me.leaveCancel} />
+                    <ConfirmButton tone="danger">{dict.me.leaveConfirm}</ConfirmButton>
                   </form>
-                </details>
+                </Confirm>
               </>
             )}
           </div>

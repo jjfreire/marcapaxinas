@@ -1,10 +1,9 @@
 import { cn } from "cn";
 
-import { CancelButton } from "@/app/[lang]/club/cancel-button";
 import { ComposeForm } from "@/components/compose-form";
+import { Confirm, ConfirmButton } from "@/components/confirm";
 import { RefreshForm } from "@/components/refresh-form";
 import { RatingBar } from "@/components/rating-bar";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
@@ -228,24 +227,13 @@ function AdminStep({
 }) {
   const r = dict.ratings;
   return (
-    <details className="mt-1">
-      <summary
-        className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}
-      >
-        {copy.open}
-      </summary>
-      <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-destructive p-3">
-        <p>{copy.warning}</p>
-        <div className="flex flex-wrap gap-3">
-          <RefreshForm action={action}>
-            <input type="hidden" name="bookId" value={bookId} />
-            <Button type="submit" variant="destructive">
-              {copy.confirm}
-            </Button>
-          </RefreshForm>
-          <CancelButton label={r.keep} />
-        </div>
-      </div>
-    </details>
+    // Not red: revealing or hiding the scores destroys nothing, but it
+    // can't be taken back from those who saw them.
+    <Confirm tone="neutral" trigger={copy.open} warning={copy.warning} cancel={r.keep} className="mt-1 w-full">
+      <RefreshForm action={action}>
+        <input type="hidden" name="bookId" value={bookId} />
+        <ConfirmButton tone="neutral">{copy.confirm}</ConfirmButton>
+      </RefreshForm>
+    </Confirm>
   );
 }

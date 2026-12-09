@@ -243,7 +243,6 @@ test("cancelling a vote goes back to Club, where votes hang from", async () => {
   const voteId = await newVotingVote("2031-05", [ids.iria, ids.brais]);
   made.votes.push(voteId);
   await iria.goto(`/es/votes/${voteId}`);
-  await iria.locator("summary", { hasText: "Administrar la votación" }).click();
   await iria.locator("summary", { hasText: "Cancelar la votación" }).click();
   await iria.getByRole("button", { name: "Sí, cancelarla" }).click();
   await expect(iria).toHaveURL(/\/es\/club$/);

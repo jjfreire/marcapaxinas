@@ -4,6 +4,8 @@
 export const es = {
   common: {
     save: "Guardar",
+    // The way back out of a two-step action (components/confirm.tsx).
+    cancel: "Cancelar",
     saved: "Guardado.",
     forbidden: "Solo quien administra el club puede hacer esto.",
     invalidForm: "Revisa los campos marcados.",
@@ -196,6 +198,8 @@ export const es = {
     save: "Guardar cambios",
     delete: "Borrar",
     confirmDelete: "Sí, borrar",
+    // In the box before deleting, when there is nothing more particular to say.
+    deleteWarning: "Se borra para todo el club y no se puede deshacer.",
     editWindow: "Te quedan {minutes} min para editar.",
     editShort: "Editar ({minutes} min)",
     edited: "con cambios",
@@ -407,6 +411,10 @@ export const es = {
     withdraw: "Retirar mi propuesta",
     withdrawAny: "Retirar",
     withdrawFor: "Retirar «{title}»",
+    withdrawMineWarning: "Tu propuesta sale de la votación. Puedes proponer otro libro mientras sigan abiertas las propuestas.",
+    withdrawWarning: "Sale de la votación. Quien lo propuso podrá proponer otro mientras sigan abiertas las propuestas.",
+    withdrawConfirm: "Sí, retirarla",
+    withdrawConfirmFor: "Sí, retirar «{title}»",
     alreadySuggested: "Ya propusiste un libro en esta votación.",
     callClosed: "El plazo de propuestas ya ha terminado.",
     editExpired: "Ya no se puede corregir: ha pasado el tiempo para editar.",
@@ -437,6 +445,10 @@ export const es = {
     manage: "Administrar la votación",
     closeCall: "Cerrar las propuestas ahora",
     closeVoting: "Cerrar la votación ahora",
+    closeCallWarning: "Nadie podrá proponer más libros, empieza la votación y se avisa a todo el club.",
+    closeCallConfirm: "Sí, cerrar las propuestas",
+    closeVotingWarning: "Nadie podrá votar ni cambiar su voto, salen los resultados y se avisa a todo el club.",
+    closeVotingConfirm: "Sí, cerrar la votación",
     cancel: "Cancelar la votación",
     cancelWarning: "Nadie podrá seguir proponiendo ni votando, y no habrá libro ganador.",
     cancelConfirm: "Sí, cancelarla",

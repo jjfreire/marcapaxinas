@@ -1,10 +1,8 @@
-import { cn } from "cn";
-import { ChevronDownIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { PageSkeleton, Panel, Title } from "@/components/blocks";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Confirm, ConfirmButton } from "@/components/confirm";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canManageBook, countBookContent } from "@/lib/books";
@@ -73,45 +71,37 @@ async function EditBook({ params }: Pick<Props, "params">) {
         </Panel>
 
         <Panel>
-          {/* Asks once more before acting: it can't be undone. */}
-          <details className="group">
-            <summary
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "cursor-pointer list-none text-muted-foreground [&::-webkit-details-marker]:hidden",
-              )}
-            >
-              {dict.book.delete}
-              <ChevronDownIcon aria-hidden className="transition-transform group-open:rotate-180 motion-reduce:transition-none" />
-            </summary>
-            <form action={deleteBook} className="flex flex-col gap-3 pt-3">
+          {/* Asks once more, saying what goes with it: it can't be undone. */}
+          <Confirm
+            tone="danger"
+            trigger={dict.book.delete}
+            cancel={dict.common.cancel}
+            warning={
+              <div className="flex w-full flex-col gap-3">
+                <p>{dict.book.deleteWarning}</p>
+                {kinds.length === 0 ? (
+                  <p>{dict.book.nothingLost}</p>
+                ) : (
+                  <>
+                    <p>{dict.book.lostIntro}</p>
+                    <ul className="flex flex-col text-sm">
+                      {kinds.map((kind) => (
+                        <li key={kind} className="border-b border-rule py-2">
+                          {lostLine(dict, kind, lost[kind])}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            }
+          >
+            <form action={deleteBook}>
               <input type="hidden" name="lang" value={locale} />
               <input type="hidden" name="bookId" value={book.id} />
-              <p>{dict.book.deleteWarning}</p>
-              {kinds.length === 0 ? (
-                <p>{dict.book.nothingLost}</p>
-              ) : (
-                <>
-                  <p>{dict.book.lostIntro}</p>
-                  <ul className="flex flex-col text-sm">
-                    {kinds.map((kind) => (
-                      <li key={kind} className="border-b border-rule py-2">
-                        {lostLine(dict, kind, lost[kind])}
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {/* The point of no return: a solid fill, unlike the step before. */}
-              <Button
-                type="submit"
-                variant="destructive"
-                className="self-start bg-destructive text-background hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90"
-              >
-                {dict.book.confirmDelete}
-              </Button>
+              <ConfirmButton tone="danger">{dict.book.confirmDelete}</ConfirmButton>
             </form>
-          </details>
+          </Confirm>
         </Panel>
       </>
     );

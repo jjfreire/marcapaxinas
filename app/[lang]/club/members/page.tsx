@@ -1,8 +1,8 @@
-import { cn } from "cn";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 
 import { PageSkeleton, Title } from "@/components/blocks";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Confirm, ConfirmButton } from "@/components/confirm";
+import { Button } from "@/components/ui/button";
 import { fmt } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
@@ -10,7 +10,6 @@ import { listMembers } from "@/lib/data";
 import { memberPage } from "@/lib/page";
 
 import { changeRole, removeFromClub } from "../actions";
-import { CancelButton } from "../cancel-button";
 import { MemberSeal, RoleMarks } from "../parts";
 
 export default function MembersPage() {
@@ -71,15 +70,19 @@ function AdminControls({ target, self, dict }: { target: Member; self: boolean; 
     // Side by side; an open confirmation takes the whole row.
     <div className="flex flex-row flex-wrap items-start gap-3">
       {self ? (
+        // Only another admin can give it back, but nothing is lost: neutral.
         <Confirm
-          open={dict.removeAdmin}
-          openLabel={fmt(dict.removeAdminFor, name)}
+          tone="neutral"
+          trigger={dict.removeAdmin}
+          triggerLabel={fmt(dict.removeAdminFor, name)}
           warning={dict.removeOwnAdminWarning}
-          confirm={dict.removeOwnAdminConfirm}
           cancel={dict.cancel}
-          action={changeRole}
+          className="open:w-full"
         >
-          {roleFields}
+          <form action={changeRole}>
+            {roleFields}
+            <ConfirmButton tone="neutral">{dict.removeOwnAdminConfirm}</ConfirmButton>
+          </form>
         </Confirm>
       ) : (
         <form action={changeRole}>
@@ -95,57 +98,21 @@ function AdminControls({ target, self, dict }: { target: Member; self: boolean; 
       )}
       {!self && (
         <Confirm
-          open={dict.remove}
-          openLabel={fmt(dict.removeFor, name)}
+          tone="danger"
+          trigger={dict.remove}
+          triggerLabel={fmt(dict.removeFor, name)}
           warning={fmt(dict.removeWarning, name)}
-          confirm={dict.removeConfirm}
-          confirmLabel={fmt(dict.removeConfirmFor, name)}
           cancel={dict.cancel}
-          action={removeFromClub}
+          className="open:w-full"
         >
-          <input type="hidden" name="memberId" value={target.id} />
+          <form action={removeFromClub}>
+            <input type="hidden" name="memberId" value={target.id} />
+            <ConfirmButton tone="danger" label={fmt(dict.removeConfirmFor, name)}>
+              {dict.removeConfirm}
+            </ConfirmButton>
+          </form>
         </Confirm>
       )}
     </div>
-  );
-}
-
-const summaryClass = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
-
-// A two-step action: the summary opens a box that says what happens, with
-// the real button (filling the box, so a long label wraps) and "Cancel".
-function Confirm({
-  open,
-  openLabel,
-  warning,
-  confirm,
-  confirmLabel,
-  cancel,
-  action,
-  children,
-}: {
-  open: string;
-  openLabel: string;
-  warning: string;
-  confirm: string;
-  confirmLabel?: string;
-  cancel: string;
-  action: (formData: FormData) => Promise<void>;
-  children: ReactNode;
-}) {
-  return (
-    <details className="open:w-full">
-      <summary aria-label={openLabel} className={cn(buttonVariants({ variant: "outline" }), summaryClass)}>
-        {open}
-      </summary>
-      <form action={action} className="mt-3 flex flex-col gap-3 rounded-md border-2 border-dashed border-stamp p-3">
-        <p className="break-words">{warning}</p>
-        {children}
-        <Button type="submit" aria-label={confirmLabel} className="h-auto min-h-11 w-full py-2 whitespace-normal">
-          {confirm}
-        </Button>
-        <CancelButton label={cancel} />
-      </form>
-    </details>
   );
 }

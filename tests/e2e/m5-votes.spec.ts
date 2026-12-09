@@ -121,17 +121,24 @@ test("home shows the vote; everyone suggests one book, optionally without their 
 
   // An admin withdraws a joke.
   await ana.reload();
-  await candidate(ana, "Unha broma").getByRole("button", { name: "Retirar «Unha broma»" }).click();
+  // Two steps: the box says what happens before anything is gone.
+  await candidate(ana, "Unha broma").getByLabel("Retirar «Unha broma»", { exact: true }).click();
+  await expect(candidate(ana, "Unha broma")).toContainText("Quien lo propuso podrá proponer otro");
+  await candidate(ana, "Unha broma").getByRole("button", { name: "Sí, retirar «Unha broma»" }).click();
   await expect(ana.getByRole("heading", { name: "Unha broma" })).toBeHidden();
   // Not anyone else's to withdraw.
   await breixo.reload();
-  await expect(candidate(breixo, "Os Eoas (edición completa)").getByRole("button", { name: /Retirar/ })).toHaveCount(0);
+  await expect(candidate(breixo, "Os Eoas (edición completa)").getByText(/Retirar/)).toHaveCount(0);
+  await expect(candidate(breixo, "Os Eoas (edición completa)").getByLabel(/Retirar/)).toHaveCount(0);
 });
 
 test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden until it closes", async () => {
   await ana.goto(voteUrl);
-  await ana.getByText("Administrar la votación").click();
-  await ana.getByRole("button", { name: "Cerrar las propuestas ahora" }).click();
+  // In plain sight for admins, and it asks first: it can't be taken back.
+  await expect(ana.getByRole("heading", { name: "Administrar la votación" })).toBeVisible();
+  await ana.getByText("Cerrar las propuestas ahora").click();
+  await expect(ana.getByText("Nadie podrá proponer más libros, empieza la votación y se avisa a todo el club.")).toBeVisible();
+  await ana.getByRole("button", { name: "Sí, cerrar las propuestas" }).click();
   await expect(ana.getByText(/^Votación hasta el .*, 22:00$/)).toBeVisible();
 
   await dani.goto(voteUrl);
@@ -165,8 +172,8 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
 
 test("once it closes: points, who stamped what, the anonymous name; an admin confirms the winner", async () => {
   await ana.goto(voteUrl);
-  await ana.getByText("Administrar la votación").click();
-  await ana.getByRole("button", { name: "Cerrar la votación ahora" }).click();
+  await ana.getByText("Cerrar la votación ahora").click();
+  await ana.getByRole("button", { name: "Sí, cerrar la votación" }).click();
   await expect(ana.getByRole("heading", { name: "Resultados" })).toBeVisible();
 
   await breixo.goto(voteUrl);

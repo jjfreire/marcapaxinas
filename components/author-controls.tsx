@@ -18,7 +18,11 @@ export type AuthorControlsCopy = {
   save: string;
   delete: string;
   confirmDelete: string;
+  // What deleting does: the particular hint (a note stays as "deleted"),
+  // else the general warning.
   deleteHint?: string;
+  deleteWarning: string;
+  cancel: string;
   errors: Record<string, string> & { saveFailed: string };
 };
 
@@ -75,12 +79,13 @@ export function AuthorControls({
             {copy.edit}
           </Button>
         )}
+        {/* Red text, not a red button: it sits under every note you wrote. */}
         <Button
           type="button"
           variant="ghost"
           aria-expanded={mode === "delete"}
           onClick={() => toggle("delete")}
-          className="text-muted-foreground"
+          className="text-destructive hover:text-destructive"
         >
           {copy.delete}
         </Button>
@@ -103,17 +108,30 @@ export function AuthorControls({
         </form>
       )}
 
+      {/* The same box as every two-step action (components/confirm.tsx). */}
       {mode === "delete" && (
-        <form onSubmit={submit(remove)} className="flex flex-col gap-3">
-          {copy.deleteHint && <p className="text-sm text-muted-foreground">{copy.deleteHint}</p>}
+        <form
+          onSubmit={submit(remove)}
+          className="flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-destructive p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
+        >
+          <p className="break-words">{copy.deleteHint ?? copy.deleteWarning}</p>
           {errorText(deleteState) && (
             <p role="alert" className="text-sm text-destructive">
               {errorText(deleteState)}
             </p>
           )}
-          <Button type="submit" variant="destructive" disabled={deleting} className="self-start">
-            {copy.confirmDelete}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="submit"
+              disabled={deleting}
+              className="h-auto min-h-11 bg-destructive py-2 whitespace-normal text-background hover:bg-destructive/90 dark:bg-destructive dark:hover:bg-destructive/90"
+            >
+              {copy.confirmDelete}
+            </Button>
+            <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => setMode(null)}>
+              {copy.cancel}
+            </Button>
+          </div>
         </form>
       )}
     </div>

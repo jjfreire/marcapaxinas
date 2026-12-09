@@ -3,6 +3,8 @@ import type { Dictionary } from "./es";
 export const gl: Dictionary = {
   common: {
     save: "Gardar",
+    // The way back out of a two-step action (components/confirm.tsx).
+    cancel: "Cancelar",
     saved: "Gardado.",
     forbidden: "Só quen administra o club pode facer isto.",
     invalidForm: "Revisa os campos marcados.",
@@ -189,6 +191,8 @@ export const gl: Dictionary = {
     save: "Gardar cambios",
     delete: "Borrar",
     confirmDelete: "Si, borrar",
+    // In the box before deleting, when there is nothing more particular to say.
+    deleteWarning: "Bórrase para todo o club e non se pode desfacer.",
     editWindow: "Quédanche {minutes} min para editar.",
     editShort: "Editar ({minutes} min)",
     edited: "con cambios",
@@ -400,6 +404,10 @@ export const gl: Dictionary = {
     withdraw: "Retirar a miña proposta",
     withdrawAny: "Retirar",
     withdrawFor: "Retirar «{title}»",
+    withdrawMineWarning: "A túa proposta sae da votación. Podes propoñer outro libro mentres sigan abertas as propostas.",
+    withdrawWarning: "Sae da votación. Quen o propuxo poderá propoñer outro mentres sigan abertas as propostas.",
+    withdrawConfirm: "Si, retirala",
+    withdrawConfirmFor: "Si, retirar «{title}»",
     alreadySuggested: "Xa propuxeches un libro nesta votación.",
     callClosed: "O prazo de propostas xa rematou.",
     editExpired: "Xa non se pode corrixir: pasou o tempo para editar.",
@@ -430,6 +438,10 @@ export const gl: Dictionary = {
     manage: "Administrar a votación",
     closeCall: "Pechar as propostas agora",
     closeVoting: "Pechar a votación agora",
+    closeCallWarning: "Ninguén poderá propoñer máis libros, empeza a votación e avísase a todo o club.",
+    closeCallConfirm: "Si, pechar as propostas",
+    closeVotingWarning: "Ninguén poderá votar nin cambiar o seu voto, saen os resultados e avísase a todo o club.",
+    closeVotingConfirm: "Si, pechar a votación",
     cancel: "Cancelar a votación",
     cancelWarning: "Ninguén poderá seguir propoñendo nin votando, e non haberá libro gañador.",
     cancelConfirm: "Si, cancelala",
