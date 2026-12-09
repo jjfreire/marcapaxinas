@@ -55,7 +55,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 - [x] **Former members and "Delete for good"** (R2-14): see M7.
 - [x] **Error page** (F11): see M7. `app/[lang]/error.tsx` gets its words from the `[lang]` layout through `ErrorCopyProvider` (it must be a Client Component); `Bare` moved to `components/blocks.tsx` so it can render there. `tests/e2e/m7-errors.spec.ts` breaks the club's time zone to make Home throw.
 - [x] **`CRON_SECRET`** (F15): see M7. `tests/e2e/m7-cron.spec.ts`; the specs that call the clock use `runCron()`.
-- [ ] **`PLAN.md` Status down to about ten lines** (F18), when M7 ends.
+- [x] **`PLAN.md` Status down to about ten lines** (F18), when M7 ends.
 
 ## Not doing
 
