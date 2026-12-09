@@ -53,7 +53,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 - [ ] **Rotating invite code** (R1-01, R2-05): see M7.
 - [ ] **Unique member names** (R2-06): see M7.
 - [ ] **Former members and "Delete for good"** (R2-14): see M7.
-- [ ] **Error page** (F11): see M7.
+- [x] **Error page** (F11): see M7. `app/[lang]/error.tsx` gets its words from the `[lang]` layout through `ErrorCopyProvider` (it must be a Client Component); `Bare` moved to `components/blocks.tsx` so it can render there. `tests/e2e/m7-errors.spec.ts` breaks the club's time zone to make Home throw.
 - [ ] **`CRON_SECRET`** (F15): see M7.
 - [ ] **`PLAN.md` Status down to about ten lines** (F18), when M7 ends.
 

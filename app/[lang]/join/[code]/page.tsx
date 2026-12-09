@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { PageSkeleton, Title } from "@/components/blocks";
-import { Bare } from "@/components/shell";
+import { Bare, PageSkeleton, Title } from "@/components/blocks";
 import { getDictionary, getLocale } from "@/i18n";
 import { getCurrentMember, isValidInviteCode } from "@/lib/auth";
 import { countMembers } from "@/lib/data";

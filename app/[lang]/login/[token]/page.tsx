@@ -2,8 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { Bare } from "@/components/shell";
-import { PageSkeleton, Title } from "@/components/blocks";
+import { Bare, PageSkeleton, Title } from "@/components/blocks";
 import { fmt } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n";
 import { getCurrentMember, loginLinkOwner } from "@/lib/auth";

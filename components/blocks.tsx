@@ -127,6 +127,16 @@ export function Section({ id, title, children }: { id: string; title: string; ch
   );
 }
 
+// For pages someone without a session can reach, and the error page.
+export function Bare({ children }: { children: ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-5 px-4 py-10">
+      <p className="text-sm font-bold tracking-widest text-muted-foreground uppercase">marcapaxinas</p>
+      {children}
+    </main>
+  );
+}
+
 export function PageSkeleton() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4 p-4" aria-hidden>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 
-import { Title } from "@/components/blocks";
-import { Bare } from "@/components/shell";
+import { Bare, Title } from "@/components/blocks";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";

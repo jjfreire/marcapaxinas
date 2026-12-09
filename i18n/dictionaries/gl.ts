@@ -600,4 +600,10 @@ export const gl: Dictionary = {
     body: "Esta páxina non existe ou xa non está.",
     home: "Ir ao inicio",
   },
+  errorPage: {
+    title: "Algo fallou",
+    body: "Non se puido amosar esta páxina. Téntao de novo nun momento.",
+    retry: "Tentar de novo",
+    home: "Ir ao inicio",
+  },
 };

@@ -121,9 +121,9 @@ Goal: something the club can use in January 2027, built in a couple of afternoon
 - [ ] The invite code lives in the database and rotates: on every removal, and on demand from "Change the link" next to Copy and Share (a neutral `Confirm`). `INVITE_CODE` only seeds it and stops working once rotated; codes are random, 16+ characters, and an `INVITE_CODE` shorter than 16 doesn't work as an invite.
 - [ ] Member names are unique among active members (case and accents ignored), on joining and on renaming.
 - [ ] Former members listed in Club → Manage → Members, with "Delete for good" (red `Confirm`): the name becomes "Former member" and the avatar goes; their texts, and others' mentions of them, stay.
-- [ ] A branded error page (`app/[lang]/error.tsx`) in three languages, with "Try again" and "Back home".
+- [x] A branded error page (`app/[lang]/error.tsx`) in three languages, with "Try again" and "Back home".
 - [ ] `/api/cron` takes an optional `CRON_SECRET` (Vercel sends it by itself), answers 404 outside Vercel and runs forced passes at most every 5 minutes; documented in `docs/deploy.md`.
-- [ ] Small fixes: merging characters confirms like every irreversible action; a withdrawn suggestion says so instead of "only admins"; a suggestion shows "edited"; leaving a book without having rated doesn't reveal the blind ratings; the "club is quiet" reminder counts final reflections; dates use the club's time zone everywhere (the month and the meetup were in the server's).
+- [x] Small fixes: merging characters confirms like every irreversible action; a withdrawn suggestion says so instead of "only admins"; a suggestion shows "edited"; leaving a book without having rated doesn't reveal the blind ratings; the "club is quiet" reminder counts final reflections; dates use the club's time zone everywhere (the month and the meetup were in the server's).
 - [ ] Unit tests (Vitest) for the pure logic, in `pnpm check`; the rest of the review's findings (duplication, coupling, consistency, operations) fixed without changing behaviour.
 
 ### Later, maybe

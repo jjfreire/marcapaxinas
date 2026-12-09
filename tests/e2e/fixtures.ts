@@ -121,6 +121,11 @@ export async function setClubTimeZone(zone: string) {
   await db.execute({ sql: "UPDATE club SET time_zone = ? WHERE id = 1", args: [zone] });
 }
 
+export async function clubTimeZone(): Promise<string> {
+  const { rows } = await db.execute("SELECT time_zone FROM club WHERE id = 1");
+  return String(rows[0].time_zone);
+}
+
 // A vote's deadlines as stored (instants).
 export async function voteDeadlines(voteId: string): Promise<{ suggestUntil: Date; voteUntil: Date }> {
   const r = await db.execute({ sql: "SELECT suggest_until, vote_until FROM votes WHERE id = ?", args: [voteId] });

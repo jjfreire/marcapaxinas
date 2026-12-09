@@ -610,6 +610,12 @@ export const es = {
     body: "Esta página no existe o ya no está.",
     home: "Ir al inicio",
   },
+  errorPage: {
+    title: "Algo ha fallado",
+    body: "No se pudo mostrar esta página. Inténtalo de nuevo en un momento.",
+    retry: "Volver a intentarlo",
+    home: "Ir al inicio",
+  },
 };
 
 export type Dictionary = typeof es;

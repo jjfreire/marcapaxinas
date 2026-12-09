@@ -600,4 +600,10 @@ export const en: Dictionary = {
     body: "This page doesn't exist, or it's gone.",
     home: "Go to home",
   },
+  errorPage: {
+    title: "Something went wrong",
+    body: "This page couldn't be shown. Try again in a moment.",
+    retry: "Try again",
+    home: "Go to home",
+  },
 };
