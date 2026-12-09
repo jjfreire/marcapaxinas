@@ -263,7 +263,9 @@ export const es = {
     merge: "Fusionar",
     confirmMerge: "Sí, fusionar",
     mergePlaceholder: "Elige un personaje",
-    mergeHint: "Sus opiniones pasan al otro personaje, que sigue apareciendo donde estaba; este desaparece. Fusiona en el que aparece antes.",
+    mergeHint: "Fusiona en el que aparece antes: sigue apareciendo donde estaba.",
+    mergeWarning: "Las opiniones de «{from}» pasan a «{to}» y «{from}» desaparece. No se puede deshacer.",
+    mergeWarningPick: "Las opiniones de «{from}» pasan al personaje que elijas y «{from}» desaparece. No se puede deshacer.",
   },
   quotes: {
     empty: "Aún no hay citas hasta aquí.",

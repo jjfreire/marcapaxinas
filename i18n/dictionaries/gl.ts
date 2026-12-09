@@ -256,7 +256,9 @@ export const gl: Dictionary = {
     merge: "Fusionar",
     confirmMerge: "Si, fusionar",
     mergePlaceholder: "Escolle un personaxe",
-    mergeHint: "As súas opinións pasan ao outro personaxe, que segue aparecendo onde estaba; este desaparece. Fusiona no que aparece antes.",
+    mergeHint: "Fusiona no que aparece antes: segue aparecendo onde estaba.",
+    mergeWarning: "As opinións de «{from}» pasan a «{to}» e «{from}» desaparece. Non se pode desfacer.",
+    mergeWarningPick: "As opinións de «{from}» pasan ao personaxe que escollas e «{from}» desaparece. Non se pode desfacer.",
   },
   quotes: {
     empty: "Aínda non hai citas ata aquí.",

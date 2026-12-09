@@ -74,10 +74,23 @@ export function Confirm({
 }
 
 // The point of no return: a solid fill, unlike the trigger before it.
-export function ConfirmButton({ tone, label, children }: { tone: Tone; label?: string; children: ReactNode }) {
+// `form` names the form it submits when that form sits in the warning
+// (merging a character: the target's select is part of what it says).
+export function ConfirmButton({
+  tone,
+  label,
+  form,
+  children,
+}: {
+  tone: Tone;
+  label?: string;
+  form?: string;
+  children: ReactNode;
+}) {
   return (
     <Button
       type="submit"
+      form={form}
       aria-label={label}
       className={cn(
         "h-auto min-h-11 py-2 whitespace-normal",

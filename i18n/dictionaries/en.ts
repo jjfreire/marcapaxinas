@@ -256,7 +256,9 @@ export const en: Dictionary = {
     merge: "Merge",
     confirmMerge: "Yes, merge",
     mergePlaceholder: "Pick a character",
-    mergeHint: "Their takes move to the other character, which keeps where it appears; this one disappears. Merge into the one that appears first.",
+    mergeHint: "Merge into the one that appears first: it keeps where it appears.",
+    mergeWarning: "The takes on “{from}” move to “{to}” and “{from}” disappears. This can't be undone.",
+    mergeWarningPick: "The takes on “{from}” move to the character you pick and “{from}” disappears. This can't be undone.",
   },
   quotes: {
     empty: "No quotes up to here yet.",
