@@ -36,7 +36,7 @@ cp .env.example .env      # set INVITE_CODE
 docker compose up -d
 ```
 
-The app listens on port 3000. The database lives in `./data/marcapaxinas.db`, in the `data/` folder next to `docker-compose.yml`, which is mounted into the container (Docker creates it on the first start, and the container makes it its own). Migrations run every time the container starts. The app runs as the image's `node` user (uid 1000), so on the host the database files belong to uid 1000.
+The app listens on port 3000 of this machine only (`127.0.0.1`): the HTTPS proxy or tunnel below reaches it there. To open it to your network without one, change the port in `docker-compose.yml` to `"3000:3000"`. Docker keeps at most 30 MB of its logs. The database lives in `./data/marcapaxinas.db`, in the `data/` folder next to `docker-compose.yml`, which is mounted into the container (Docker creates it on the first start, and the container makes it its own). Migrations run every time the container starts. The app runs as the image's `node` user (uid 1000), so on the host the database files belong to uid 1000.
 
 To create the club, open `https://<your address>/join/<INVITE_CODE>`. The first person to join names the club and becomes its admin. Everyone else joins with the same link.
 
@@ -48,10 +48,22 @@ On a VPS, put Caddy or another reverse proxy with a certificate in front of port
 
 ### Backups
 
-Back up the whole `data/` folder. The database runs in write-ahead logging mode, so while it's running the `-wal` and `-shm` files next to it hold recent changes. Either stop the container and copy the folder, or take a consistent copy while it runs:
+The database runs in write-ahead logging mode, so while it's running the `-wal` and `-shm` files next to it hold recent changes: copying `marcapaxinas.db` alone can miss them. Take a consistent copy while it runs (no `sqlite3` needed on the host):
 
 ```sh
-sqlite3 data/marcapaxinas.db ".backup backup.db"
+docker compose exec -u node marcapaxinas node scripts/backup.mjs
+```
+
+It writes `data/backup-<date>.db`, a single file with everything. Copy it somewhere else (another disk, another machine). Or stop the container and copy the whole `data/` folder.
+
+To restore a backup:
+
+```sh
+docker compose down
+mv data/marcapaxinas.db data/marcapaxinas.db.old
+rm -f data/marcapaxinas.db-wal data/marcapaxinas.db-shm
+cp backup-<date>.db data/marcapaxinas.db
+docker compose up -d
 ```
 
 ### Scheduled tasks

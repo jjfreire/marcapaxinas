@@ -1,10 +1,18 @@
 services:
   marcapaxinas:
     build: .
+    # Only this machine: the HTTPS proxy or tunnel in front reaches it
+    # (docs/deploy.md). "3000:3000" opens it to the network, without TLS.
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       INVITE_CODE: ${INVITE_CODE:?set INVITE_CODE in .env}
     volumes:
       - ./data:/app/data
     restart: unless-stopped
+    # Docker keeps at most 3 × 10 MB of logs.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

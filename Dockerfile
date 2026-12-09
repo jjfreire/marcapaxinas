@@ -1,5 +1,6 @@
 # One container, one SQLite file in /app/data. Mount a volume there.
-FROM node:22-slim AS base
+# Pinned by digest (Dependabot proposes newer ones after 7 days).
+FROM node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
 WORKDIR /app
 RUN corepack enable
 
