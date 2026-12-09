@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
 import { db, type Tx } from "@/db";
-import { loginLinks, members, notificationPrefs, notifications, sessions } from "@/db/schema";
+import { loginLinks, members, notificationPrefs, notifications, pushSubscriptions, sessions } from "@/db/schema";
 import { byName } from "@/lib/format";
 import { rotateInviteCode } from "@/lib/invite";
 import { FORGOTTEN_NAME } from "@/lib/names";
@@ -87,7 +87,8 @@ export async function listFormerMembers(locale: string) {
 // "Delete for good": the name and avatar go, so their texts read "Former
 // member"; the texts, and others' words about them, stay. Replies they
 // sent leave the name in other people's bells too (`by`, or the name on
-// notifications older than `by`). What was only theirs goes: their own
+// notifications older than `by`, which may also catch an active member's
+// of the same name: cosmetic, and gone within 30 days). What was only theirs goes: their own
 // notifications and settings. Only for someone already out of the club.
 export async function forgetMember(actorId: string, targetId: string): Promise<boolean> {
   return db.transaction(async (tx) => {
@@ -118,6 +119,8 @@ export async function forgetMember(actorId: string, targetId: string): Promise<b
       );
     await tx.delete(notifications).where(eq(notifications.memberId, targetId));
     await tx.delete(notificationPrefs).where(eq(notificationPrefs.memberId, targetId));
+    // Removed before this deleted them on removal.
+    await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.memberId, targetId));
     return true;
   });
 }
@@ -147,6 +150,9 @@ export async function leaveClub(memberId: string): Promise<boolean> {
 // role, so admin counts only ever see members still in the club.
 async function softRemove(tx: Tx, memberId: string) {
   await tx.update(members).set({ removedAt: new Date(), isAdmin: false }).where(eq(members.id, memberId));
+  // Their devices go too (the sessions' cascade would take them, but not
+  // where foreign keys are off).
+  await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.memberId, memberId));
   await tx.delete(sessions).where(eq(sessions.memberId, memberId));
   await tx.delete(loginLinks).where(eq(loginLinks.memberId, memberId));
 }

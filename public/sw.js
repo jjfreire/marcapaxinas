@@ -29,8 +29,11 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   // Only this app's pages: a URL elsewhere (never sent by the server, but
   // the payload is just data) opens the home page instead.
-  const target = new URL(event.notification.data?.url || "/", self.location.origin);
-  const url = target.origin === self.location.origin ? target.href : self.location.origin + "/";
+  let url = self.location.origin + "/";
+  try {
+    const target = new URL(event.notification.data?.url || "/", self.location.origin);
+    if (target.origin === self.location.origin) url = target.href;
+  } catch {}
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });

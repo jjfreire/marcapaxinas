@@ -114,16 +114,20 @@ async function store(memberIds: string[], notice: Notice) {
   }
   // Reminders: only those whose claim is new.
   const dedupeKey = (memberId: string) => notice.dedupeKey && `${notice.dedupeKey}:${memberId}`;
+  let claims: string[] = [];
   if (notice.dedupeKey && ids.length > 0) {
     const claimed = await db
       .insert(notificationEvents)
       .values(ids.map((id) => ({ key: `remind:${dedupeKey(id)}` })))
       .onConflictDoNothing()
       .returning({ key: notificationEvents.key });
-    const fresh = new Set(claimed.map((c) => c.key));
+    claims = claimed.map((c) => c.key);
+    const fresh = new Set(claims);
     ids = ids.filter((id) => fresh.has(`remind:${dedupeKey(id)}`));
   }
   if (ids.length > 0) {
+    // Not one transaction (a caller may be inside one): if storing fails,
+    // the claims are given back, so the clock's retry sends the reminder.
     const inserted = await db
       .insert(notifications)
       .values(
@@ -138,7 +142,11 @@ async function store(memberIds: string[], notice: Notice) {
         })),
       )
       .onConflictDoNothing()
-      .returning({ memberId: notifications.memberId });
+      .returning({ memberId: notifications.memberId })
+      .catch(async (error: unknown) => {
+        if (claims.length > 0) await db.delete(notificationEvents).where(inArray(notificationEvents.key, claims));
+        throw error;
+      });
     for (const row of inserted) out.push({ memberId: row.memberId, ...notice, collapseKey: notice.collapseKey ?? null, count: 1 });
   }
   later(() => sendPush(out).catch((error) => console.error("push failed", notice.kind, error)));
