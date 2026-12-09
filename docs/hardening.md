@@ -17,7 +17,7 @@ Line numbers drift: find each item by its symbol. Tick an item in the commit tha
 - [x] **"Club is quiet" counts final reflections** (F02). `clubQuiet` in `lib/notify-due.ts` counts your own writing (kept) but not reflections.
 - [x] **A suggestion shows "edited"** (R3-17): `suggestions.edited_at` is written and never read.
 - [x] **Quotes store `page` only on chapter books**, like notes (R1-04).
-- [ ] **Docker first start** (R2-02). After `git clone`, `./data` doesn't exist; Docker creates it as root and the `node` user can't create the database. Create it in the image or document `mkdir data` (check it with a real `docker compose up`).
+- [x] **Docker first start** (R2-02). After `git clone`, `./data` doesn't exist; Docker creates it as root and the `node` user can't create the database. Create it in the image or document `mkdir data` (checked with a real container: `Permission denied`). Fixed by `scripts/docker-start.sh`: it starts as root, hands `/app/data` to `node` and runs again as `node` with `setpriv` (no new privileges), then `exec`s Next, which also makes Node PID 1 so `docker stop` takes 0.2 s instead of 10 (half of R2-10).
 
 ## 2. Structure, without behaviour changes
 

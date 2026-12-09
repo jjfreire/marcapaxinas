@@ -36,7 +36,7 @@ cp .env.example .env      # set INVITE_CODE
 docker compose up -d
 ```
 
-The app listens on port 3000. The database lives in `./data/marcapaxinas.db`, in the `data/` folder next to `docker-compose.yml`, which is mounted into the container. Migrations run every time the container starts.
+The app listens on port 3000. The database lives in `./data/marcapaxinas.db`, in the `data/` folder next to `docker-compose.yml`, which is mounted into the container (Docker creates it on the first start, and the container makes it its own). Migrations run every time the container starts. The app runs as the image's `node` user (uid 1000), so on the host the database files belong to uid 1000.
 
 To create the club, open `https://<your address>/join/<INVITE_CODE>`. The first person to join names the club and becomes its admin. Everyone else joins with the same link.
 
@@ -138,7 +138,7 @@ If someone clears their browser data on their only device, or the club's only ad
 - Docker:
 
   ```sh
-  docker compose exec marcapaxinas node scripts/login-link.mjs "Name"
+  docker compose exec -u node marcapaxinas node scripts/login-link.mjs "Name"
   ```
 
 - Vercel + Turso, from a local clone with the production database credentials:

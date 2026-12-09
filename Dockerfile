@@ -25,7 +25,8 @@ COPY package.json next.config.ts ./
 COPY db/migrations ./db/migrations
 COPY scripts ./scripts
 RUN mkdir -p /app/data && chown node:node /app/data
-USER node
 VOLUME /app/data
 EXPOSE 3000
-CMD ["sh", "-c", "node scripts/migrate.mjs && node_modules/.bin/next start"]
+# Starts as root to hand /app/data to `node`, then runs as `node`
+# (scripts/docker-start.sh).
+CMD ["sh", "scripts/docker-start.sh"]
