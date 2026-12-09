@@ -17,6 +17,14 @@ export type Vote = typeof votes.$inferSelect;
 // nothing to vote, so the call goes straight to "closed".
 export type Phase = "call" | "voting" | "closed" | "done" | "cancelled";
 
+// A vote needs at least this many members (decided 2026-11-25): opening
+// one, the Club screen's button and the new vote's page all check it.
+export const MIN_VOTE_MEMBERS = 3;
+
+// A suggestion is withdrawn, while the call is open, by its author or an
+// admin (a duplicate, a joke): the vote's page and the action agree.
+export const mayWithdraw = (mine: boolean, isAdmin: boolean) => mine || isAdmin;
+
 export function votePhase(vote: Vote, now: Date, candidates: number): Phase {
   if (vote.cancelledAt) return "cancelled";
   if (vote.confirmedAt) return "done";

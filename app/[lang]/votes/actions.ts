@@ -13,7 +13,17 @@ import { getCurrentMember } from "@/lib/auth";
 import { newBookCloth } from "@/lib/cloth";
 import { countMembers, getClub } from "@/lib/data";
 import { fieldErrors, type FormState, formValues } from "@/lib/forms";
-import { countSuggestions, getVoteRow, getVoteView, liveVoteForMonth, stampValues, votePhase } from "@/lib/votes";
+import { withinEditWindow } from "@/lib/discussion";
+import {
+  countSuggestions,
+  getVoteRow,
+  getVoteView,
+  liveVoteForMonth,
+  mayWithdraw,
+  MIN_VOTE_MEMBERS,
+  stampValues,
+  votePhase,
+} from "@/lib/votes";
 import { wallToInstant } from "@/lib/zoned";
 import { everyoneBut, notify, quietly } from "@/lib/notify";
 import { runDue } from "@/lib/notify-due";
@@ -39,7 +49,7 @@ export async function openVote(_prev: FormState, formData: FormData): Promise<Fo
   const parsed = openSchema.safeParse(formValues(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { lang, month } = parsed.data;
-  if ((await countMembers()) < 3) return { error: "tooFewMembers" };
+  if ((await countMembers()) < MIN_VOTE_MEMBERS) return { error: "tooFewMembers" };
 
   const now = new Date();
   const suggestUntil = wallToInstant(parsed.data.suggestUntil, club.timeZone);
@@ -134,7 +144,7 @@ export async function fixSuggestion(_prev: FormState<FixSuggestionError>, formDa
   if (!row) return { error: "suggestionGone" };
   if (row.memberId !== member.id) return { error: "notAllowed" };
   const now = new Date();
-  if (now.getTime() - row.createdAt.getTime() > club.editWindowMinutes * 60_000) return { error: "editExpired" };
+  if (!withinEditWindow(row.createdAt, club.editWindowMinutes, now)) return { error: "editExpired" };
   const vote = await getVoteRow(row.voteId);
   const phase = vote && votePhase(vote, now, await countSuggestions(row.voteId));
   if (phase !== "call" && phase !== "voting") return { error: "callClosed" };
@@ -155,7 +165,7 @@ export async function withdrawSuggestion(formData: FormData) {
   // deadline, a withdrawal can't remove a candidate someone just stamped.
   const done = await db.transaction(async (tx) => {
     const [row] = await tx.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
-    if (!row || (row.memberId !== member.id && !member.isAdmin)) return false;
+    if (!row || !mayWithdraw(row.memberId === member.id, member.isAdmin)) return false;
     const [vote] = await tx.select().from(votes).where(eq(votes.id, row.voteId));
     if (!vote || votePhase(vote, new Date(), 0) !== "call") return false;
     await tx.delete(suggestions).where(eq(suggestions.id, row.id));

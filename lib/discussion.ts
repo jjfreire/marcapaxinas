@@ -59,6 +59,12 @@ export function editableUntil(createdAt: Date, editWindowMinutes: number) {
 }
 
 // Minutes left to edit, or 0 if the window is over.
+// Still inside the club's edit window at `now`: the one comparison, for
+// notes, takes, quotes and vote suggestions, on the page and in actions.
+export function withinEditWindow(createdAt: Date, editWindowMinutes: number, now: Date) {
+  return now.getTime() < editableUntil(createdAt, editWindowMinutes).getTime();
+}
+
 export function minutesLeftToEdit(createdAt: Date, editWindowMinutes: number, now: Date) {
   const left = editableUntil(createdAt, editWindowMinutes).getTime() - now.getTime();
   return left > 0 ? Math.ceil(left / 60_000) : 0;

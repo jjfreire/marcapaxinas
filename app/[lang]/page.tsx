@@ -22,6 +22,7 @@ import { getHome, type HomeBook } from "@/lib/home";
 import { countNewsForBooks } from "@/lib/news";
 import { waitingRaters } from "@/lib/ratings";
 import { reflectedBooks } from "@/lib/reflections";
+import { isLonely } from "@/lib/club-reading";
 import { listLiveVotes } from "@/lib/votes";
 import { memberPage } from "@/lib/page";
 
@@ -104,7 +105,7 @@ function Home() {
                 book={book}
                 me={member.id}
                 news={news.get(book.id) ?? 0}
-                lonely={isLonely(book, month)}
+                lonely={lonelyThisMonth(book, month)}
                 zone={club.timeZone}
                 dict={dict}
                 locale={locale}
@@ -136,7 +137,7 @@ function Home() {
             dict={dict}
           >
             {home.toJoin.map((book) => (
-              <JoinCard key={book.id} book={book} lonely={isLonely(book, month)} dict={dict} locale={locale} />
+              <JoinCard key={book.id} book={book} lonely={lonelyThisMonth(book, month)} dict={dict} locale={locale} />
             ))}
           </HomeSection>
         )}
@@ -348,8 +349,8 @@ function JoinCard({ book, lonely, dict, locale }: { book: HomeBook; lonely: bool
 
 // A book of this month with a single reader isn't a club reading yet: it
 // needs another one by the end of its month (M6, decided 2026-11-27).
-function isLonely(book: HomeBook, month: string) {
-  return book.month === month && book.readers.length === 1;
+function lonelyThisMonth(book: HomeBook, month: string) {
+  return book.month === month && isLonely(book.readers.length);
 }
 
 function LonelyLine({ lonely, dict }: { lonely: boolean; dict: Dictionary }) {

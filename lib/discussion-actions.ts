@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { getCurrentMember, type Member } from "@/lib/auth";
 import { type Book, type Club, getClub } from "@/lib/data";
-import { editableUntil, getBook, getReading } from "@/lib/discussion";
+import { withinEditWindow, getBook, getReading } from "@/lib/discussion";
 
 // Shared checks for the discussion Server Actions. Each action re-reads
 // the session and the viewer's progress from the database: nothing about
@@ -63,5 +63,5 @@ export function positionError(position: number, min: number, progress: number): 
 
 // Edits are only allowed within the club's edit window, by server time.
 export function canStillEdit(createdAt: Date, club: Club) {
-  return Date.now() < editableUntil(createdAt, club.editWindowMinutes).getTime();
+  return withinEditWindow(createdAt, club.editWindowMinutes, new Date());
 }

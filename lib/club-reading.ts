@@ -15,6 +15,10 @@ import { wallToInstant } from "@/lib/zoned";
 
 export const CLUB_MIN_READERS = 2;
 
+// A book of this month with readers but too few to be a club reading yet:
+// home says so, to invite someone else to join it.
+export const isLonely = (readers: number) => readers > 0 && readers < CLUB_MIN_READERS;
+
 // The first instant of `month` ("YYYY-MM") in `zone`.
 export function monthStartsAt(month: string, zone: string): Date {
   return wallToInstant(`${month}-01T00:00`, zone) ?? new Date(`${month}-01T00:00:00Z`);

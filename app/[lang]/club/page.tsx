@@ -15,7 +15,7 @@ import { renderNow } from "@/lib/data";
 import { formatMonth, formatMonthInText, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
 import { getClubBoard } from "@/lib/shelf";
-import { listLiveVotes, listPastVotes } from "@/lib/votes";
+import { listLiveVotes, listPastVotes, MIN_VOTE_MEMBERS } from "@/lib/votes";
 import { instantToWall } from "@/lib/zoned";
 
 import { InviteLink } from "./invite-link";
@@ -171,7 +171,7 @@ function Club() {
                   a second one can't be opened. */}
               {live.length === 0 && (
                 <li>
-                  {people.length >= 3 ? (
+                  {people.length >= MIN_VOTE_MEMBERS ? (
                     <RowLink href={`/${locale}/votes/new`}>{dict.votes.open}</RowLink>
                   ) : (
                     <p className="flex min-h-11 items-center border-b border-rule py-2 text-muted-foreground">

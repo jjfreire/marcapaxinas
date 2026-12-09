@@ -18,7 +18,8 @@ import type { Member } from "@/lib/auth";
 import { type Club, renderNow } from "@/lib/data";
 import { formatDeadline, formatMonthInText, plural } from "@/lib/format";
 import { memberPage } from "@/lib/page";
-import { type Candidate, getVoteRow, getVoteView, type Vote } from "@/lib/votes";
+import { withinEditWindow } from "@/lib/discussion";
+import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
 
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
 
@@ -227,7 +228,6 @@ function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; 
 function Candidates(ctx: Ctx) {
   const { view, dict, member, club, now } = ctx;
   const v = dict.votes;
-  const windowMs = club.editWindowMinutes * 60_000;
   return (
     <section aria-labelledby="candidates-title" className="flex flex-col gap-3">
       <h2 id="candidates-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
@@ -238,8 +238,8 @@ function Candidates(ctx: Ctx) {
       ) : (
         <ul className="border-b border-rule">
           {view.candidates.map((c) => {
-            const canFix = c.mine && now.getTime() - c.createdAt.getTime() < windowMs;
-            const canWithdraw = view.phase === "call" && (c.mine || member.isAdmin);
+            const canFix = c.mine && withinEditWindow(c.createdAt, club.editWindowMinutes, now);
+            const canWithdraw = view.phase === "call" && mayWithdraw(c.mine, member.isAdmin);
             return (
               <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
                 <CandidateHead c={c} dict={dict} />
