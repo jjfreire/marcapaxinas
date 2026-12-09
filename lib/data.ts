@@ -1,10 +1,12 @@
 import "server-only";
 
-import { asc, eq, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { db } from "@/db";
-import { books, club, members } from "@/db/schema";
+import { books, club, members, progress } from "@/db/schema";
+import type { TimelineReader } from "@/components/timeline-view";
+import { byName } from "@/lib/format";
 import { instantToWall } from "@/lib/zoned";
 
 // Everything but the push keys, which only lib/push.ts reads: the club
@@ -34,13 +36,45 @@ export async function countMembers(): Promise<number> {
 
 // `keep` is listed even if removed: the member a book already names as
 // its picker, so editing the book doesn't silently drop them.
-export async function listMembers(keep?: string | null) {
+export async function listMembers(locale: string, keep?: string | null) {
   const active = isNull(members.removedAt);
-  return db
+  const rows = await db
     .select()
     .from(members)
-    .where(keep ? or(active, eq(members.id, keep)) : active)
-    .orderBy(asc(members.name));
+    .where(keep ? or(active, eq(members.id, keep)) : active);
+  return rows.sort(byName(locale));
+}
+
+// Names by id, removed members included: their name stays on what they
+// did (picking a book).
+export async function namesOf(ids: (string | null)[]): Promise<Map<string, string>> {
+  const wanted = [...new Set(ids.filter((id) => id !== null))];
+  if (wanted.length === 0) return new Map();
+  const rows = await db.select({ id: members.id, name: members.name }).from(members).where(inArray(members.id, wanted));
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
+// Each book's readers (joined, not left, still in the club) and where
+// they are, by name: the faces on Home's and the Club's cards. Progress,
+// not content: no spoiler rule applies.
+export async function readersByBook(bookIds: string[], locale: string): Promise<Map<string, TimelineReader[]>> {
+  const out = new Map<string, TimelineReader[]>();
+  if (bookIds.length === 0) return out;
+  const rows = await db
+    .select({
+      bookId: progress.bookId,
+      id: members.id,
+      name: members.name,
+      avatar: members.avatar,
+      position: progress.position,
+    })
+    .from(progress)
+    .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
+    .where(and(inArray(progress.bookId, bookIds), isNull(progress.leftAt)));
+  for (const { bookId, ...reader } of rows.sort(byName(locale))) {
+    out.set(bookId, [...(out.get(bookId) ?? []), reader]);
+  }
+  return out;
 }
 
 // "Now" in a render or an action: the one way to read the clock. Reading

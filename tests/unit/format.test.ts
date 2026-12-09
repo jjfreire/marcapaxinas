@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { locales, negotiateLocale } from "@/i18n/config";
-import { formatMeeting, formatMeetingWith, meetingFormat } from "@/lib/format";
+import { byName, formatMeeting, formatMeetingWith, meetingFormat } from "@/lib/format";
 
 describe("formatMeetingWith", () => {
   // The browser's copy must write a meetup exactly as the server does.
@@ -23,5 +23,12 @@ describe("negotiateLocale", () => {
     expect(negotiateLocale(null)).toBe("en");
     expect(negotiateLocale("de, fr;q=0.5")).toBe("en");
     expect(negotiateLocale("es;q=0")).toBe("en");
+  });
+});
+
+describe("byName", () => {
+  it("sorts people in the reader's language, not by bytes", () => {
+    const people = [{ name: "Zoe" }, { name: "Óscar" }, { name: "ana" }, { name: "Bruno" }];
+    expect(people.sort(byName("es")).map((p) => p.name)).toEqual(["ana", "Bruno", "Óscar", "Zoe"]);
   });
 });

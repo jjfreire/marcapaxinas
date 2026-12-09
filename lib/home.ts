@@ -1,11 +1,11 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNull, lt } from "drizzle-orm";
 
 import { db } from "@/db";
-import { books, members, progress } from "@/db/schema";
+import { books, progress } from "@/db/schema";
 import type { TimelineReader } from "@/components/timeline-view";
-import type { Book } from "@/lib/data";
+import { type Book, namesOf, readersByBook } from "@/lib/data";
 
 // Queries for home. Everything here is progress (who reads what and where
 // they are), never content: no spoiler rule applies, and nothing a member
@@ -15,7 +15,7 @@ import type { Book } from "@/lib/data";
 export type HomeBook = Book & { pickerName: string | null; readers: TimelineReader[] };
 
 // `now` is the club's wall time ("YYYY-MM-DDTHH:mm", see currentWallTime).
-export async function getHome(memberId: string, now: string) {
+export async function getHome(memberId: string, now: string, locale: string) {
   const month = now.slice(0, 7);
   const [total, mine, done, monthBooks, [next]] = await Promise.all([
     db.$count(books),
@@ -44,31 +44,16 @@ export async function getHome(memberId: string, now: string) {
       .limit(1),
   ]);
 
-  const ids = [...new Set([...mine.map((r) => r.book.id), ...monthBooks.map((b) => b.id)])];
-  const [rows, people] = await Promise.all([
-    ids.length
-      ? db
-          .select({
-            bookId: progress.bookId,
-            id: members.id,
-            name: members.name,
-            avatar: members.avatar,
-            position: progress.position,
-          })
-          .from(progress)
-          .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
-          .where(and(inArray(progress.bookId, ids), isNull(progress.leftAt)))
-          .orderBy(asc(members.name))
-      : [],
-    db.select({ id: members.id, name: members.name }).from(members),
+  const all = [...mine.map((r) => r.book), ...monthBooks];
+  const [readers, pickers] = await Promise.all([
+    readersByBook([...new Set(all.map((b) => b.id))], locale),
+    namesOf(all.map((b) => b.pickedBy)),
   ]);
 
   const withReaders = (book: Book): HomeBook => ({
     ...book,
-    pickerName: people.find((p) => p.id === book.pickedBy)?.name ?? null,
-    readers: rows
-      .filter((r) => r.bookId === book.id)
-      .map(({ id, name, avatar, position }) => ({ id, name, avatar, position })),
+    pickerName: book.pickedBy ? (pickers.get(book.pickedBy) ?? null) : null,
+    readers: readers.get(book.id) ?? [],
   });
 
   return {
@@ -80,7 +65,7 @@ export async function getHome(memberId: string, now: string) {
       // whole day (both are the club's wall time).
       .filter((b) => (b.meetingAt ? b.meetingAt.slice(0, 10) >= now.slice(0, 10) : b.month >= month)),
     // This month's books I don't read (never joined, or left).
-    toJoin: monthBooks.filter((b) => !rows.some((r) => r.bookId === b.id && r.id === memberId)).map(withReaders),
+    toJoin: monthBooks.filter((b) => !readers.get(b.id)?.some((r) => r.id === memberId)).map(withReaders),
     thisMonthCount: monthBooks.length,
     next: next ?? null,
   };

@@ -7,7 +7,7 @@ import { RatingBar } from "@/components/rating-bar";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { BookContext } from "@/lib/book-page";
-import { formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
+import { byName, formatDayMonth, formatScore, formatWeekday } from "@/lib/format";
 import { ratingSummaries } from "@/lib/ratings";
 
 import { ScrollToHash } from "@/components/focus";
@@ -71,8 +71,8 @@ export async function Rating({ ctx, state }: { ctx: BookContext; state: RatingSt
               })}
             </p>
           )}
-          <Who title={r.whoClub} rows={state.club} />
-          <Who title={r.whoLater} rows={state.later} />
+          <Who title={r.whoClub} rows={state.club} locale={locale} />
+          <Who title={r.whoLater} rows={state.later} locale={locale} />
         </>
       )}
       <Mine state={state} dict={dict} />
@@ -143,13 +143,13 @@ function Mine({ state, dict }: { state: RatingState; dict: Dictionary }) {
 
 // After the reveal, who gave what (like a vote's stamps): ruled lines,
 // your own name in stamp.
-function Who({ title, rows }: { title: string; rows: RatingRow[] }) {
+function Who({ title, rows, locale }: { title: string; rows: RatingRow[]; locale: Locale }) {
   if (rows.length === 0) return null;
   return (
     <div className="flex flex-col gap-1">
       <h3 className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{title}</h3>
       <ul className="border-y border-rule">
-        {rows.map((row) => (
+        {[...rows].sort(byName(locale)).map((row) => (
           <li key={row.id} className="flex items-baseline justify-between gap-3 border-b border-rule py-2 last:border-b-0">
             <span className={cn(row.mine && "font-bold text-stamp")}>
               {row.avatar && <span aria-hidden>{row.avatar} </span>}

@@ -45,7 +45,7 @@ function Home() {
     // Ratings whose deadline passed are revealed first: no invite to rate
     // a book that is no longer blind.
     await revealDue(instant);
-    const [home, liveVotes] = await Promise.all([getHome(member.id, now), listLiveVotes(instant)]);
+    const [home, liveVotes] = await Promise.all([getHome(member.id, now, locale), listLiveVotes(instant)]);
     // What others wrote since my last visit to each book's tabs (M5), and
     // the finished books I'm still to rate with the club (2026-12-02).
     const [news, reflected, waiting] = await Promise.all([

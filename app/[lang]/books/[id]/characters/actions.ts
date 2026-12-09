@@ -8,11 +8,11 @@ import { z } from "zod";
 import { db } from "@/db";
 import { characters, characterTakes, limits } from "@/db/schema";
 import { locales } from "@/i18n/config";
-import { nameKey } from "@/lib/discussion";
+import { getCharacter, nameKey } from "@/lib/discussion";
 import { canStillEdit, idSchema, positionError, positionSchema, readerFor, validIds, writerFor, type PositionError } from "@/lib/discussion-actions";
 import { type FormState, formValues, parseForm } from "@/lib/forms";
 import { notifyBookNews } from "@/lib/notify";
-import { canSee, visibleAt } from "@/lib/spoilers";
+import { visibleAt } from "@/lib/spoilers";
 
 const createSchema = z.object({
   lang: z.enum(locales),
@@ -54,15 +54,6 @@ export async function createCharacter(_prev: FormState<CreateCharacterError>, fo
   return { ok: true, nonce: Date.now(), href: `/${lang}/books/${bookId}/characters/${created.id}` };
 }
 
-// The character, only if it is in this book and the reader has reached it.
-async function visibleCharacter(bookId: string, characterId: string, progress: number) {
-  const [row] = await db
-    .select({ id: characters.id, position: characters.position })
-    .from(characters)
-    .where(and(eq(characters.id, characterId), eq(characters.bookId, bookId)));
-  return row && canSee(row.position, progress) ? row : null;
-}
-
 const takeSchema = z.object({
   bookId: idSchema,
   characterId: idSchema,
@@ -78,7 +69,7 @@ export async function createTake(_prev: FormState<CreateTakeError>, formData: Fo
   const { bookId, characterId, position, body } = parsed.data;
   const reader = await writerFor(bookId);
   if (!reader) return { error: "notAllowed" };
-  const character = await visibleCharacter(bookId, characterId, reader.progress);
+  const character = await getCharacter(bookId, characterId, reader.progress);
   if (!character) return { error: "notAllowed" };
   // A take can't be anchored before the character appears.
   const error = positionError(position, character.position, reader.progress);

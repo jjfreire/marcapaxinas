@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { books, members, progress, quotes, spoilerPeeks } from "@/db/schema";
 import { countBookContent } from "@/lib/books";
 import { clubReadings } from "@/lib/club-reading";
+import { namesOf, readersByBook } from "@/lib/data";
+import { byName } from "@/lib/format";
 import { ratingSummaries, type RatingSummary } from "@/lib/ratings";
 import { instantToWall } from "@/lib/zoned";
 import { effectiveProgress, visibleAt } from "@/lib/spoilers";
@@ -160,7 +162,7 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
   const ids = list.map((b) => b.id);
   const [summaries, people, totals] = await Promise.all([
     ratingSummaries(ids),
-    db.select({ id: members.id, name: members.name }).from(members),
+    namesOf(list.map((b) => b.pickedBy)),
     db
       .select({ bookId: quotes.bookId, n: count() })
       .from(quotes)
@@ -186,7 +188,7 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
         hasRead(m) ? null : countBookContent(book.id),
       ]);
       out.set(book.id, {
-        pickerName: people.find((p) => p.id === book.pickedBy)?.name ?? null,
+        pickerName: book.pickedBy ? (people.get(book.pickedBy) ?? null) : null,
         rating: summaries.get(book.id) ?? null,
         quotes: shown,
         visibleQuotes,
@@ -203,12 +205,8 @@ export async function shelfCards(list: ShelfRow[], mine: Map<string, Mine>): Pro
 // books of `month` with their readers (joined, not left, still in the
 // club). Positions are progress, not content: no spoiler rule applies.
 export async function getClubBoard(month: string, locale: string) {
-  // SQLite sorts by bytes ("Zoe" before "Óscar"): sort by the reader's
-  // language instead.
-  const collator = new Intl.Collator(locale, { sensitivity: "base" });
-  const byName = (a: { name: string }, b: { name: string }) => collator.compare(a.name, b.name);
   const [people, [first], monthBooks] = await Promise.all([
-    db.select().from(members).where(isNull(members.removedAt)).orderBy(asc(members.name)),
+    db.select().from(members).where(isNull(members.removedAt)),
     db.select({ at: members.createdAt }).from(members).orderBy(asc(members.createdAt)).limit(1),
     db
       .select({ id: books.id, title: books.title, author: books.author, anchorUnit: books.anchorUnit, length: books.length })
@@ -216,37 +214,13 @@ export async function getClubBoard(month: string, locale: string) {
       .where(eq(books.month, month))
       .orderBy(asc(books.createdAt)),
   ]);
-  const rows = monthBooks.length
-    ? await db
-        .select({
-          bookId: progress.bookId,
-          id: members.id,
-          name: members.name,
-          avatar: members.avatar,
-          position: progress.position,
-        })
-        .from(progress)
-        .innerJoin(members, and(eq(members.id, progress.memberId), isNull(members.removedAt)))
-        .where(
-          and(
-            inArray(
-              progress.bookId,
-              monthBooks.map((b) => b.id),
-            ),
-            isNull(progress.leftAt),
-          ),
-        )
-        .orderBy(asc(members.name))
-    : [];
+  const readers = await readersByBook(
+    monthBooks.map((b) => b.id),
+    locale,
+  );
   return {
-    people: people.sort(byName),
+    people: people.sort(byName(locale)),
     since: first?.at ?? null,
-    books: monthBooks.map((book) => ({
-      ...book,
-      readers: rows
-        .filter((r) => r.bookId === book.id)
-        .sort(byName)
-        .map(({ id, name, avatar, position }) => ({ id, name, avatar, position })),
-    })),
+    books: monthBooks.map((book) => ({ ...book, readers: readers.get(book.id) ?? [] })),
   };
 }

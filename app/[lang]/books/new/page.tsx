@@ -27,7 +27,7 @@ function NewBook() {
           </Panel>
         );
       }
-      const [members, defaultMonth] = await Promise.all([listMembers(), currentMonth(club.timeZone)]);
+      const [members, defaultMonth] = await Promise.all([listMembers(locale), currentMonth(club.timeZone)]);
       return (
         <>
           <Title back={{ href: `/${locale}/books?tab=club`, label: dict.bookPage.backToBooks }}>{dict.book.newTitle}</Title>

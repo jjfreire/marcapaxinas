@@ -160,6 +160,14 @@ export function formatDeadline(locale: Locale, date: Date, zone: string) {
 
 // A rating, "7,8" or "8" in the reader's language: one decimal, dropped
 // when whole.
+// People in a list, by name in the reader's language ("Óscar" before
+// "Zoe"). SQLite sorts by bytes, so lists of people sort with this, not
+// in the query.
+export function byName(locale: string) {
+  const collator = new Intl.Collator(locale, { sensitivity: "base" });
+  return (a: { name: string }, b: { name: string }) => collator.compare(a.name, b.name);
+}
+
 export function formatScore(locale: string, score: number) {
   return score.toLocaleString(locale, { maximumFractionDigits: 1 });
 }

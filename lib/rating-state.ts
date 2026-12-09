@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { type Db, db } from "@/db";
 import { books, members, progress, ratings } from "@/db/schema";
@@ -83,8 +83,7 @@ export async function ratingState(
     })
     .from(ratings)
     .innerJoin(members, eq(members.id, ratings.memberId))
-    .where(eq(ratings.bookId, book.id))
-    .orderBy(asc(members.name));
+    .where(eq(ratings.bookId, book.id));
   const [reading] = await conn
     .select({ position: progress.position, leftAt: progress.leftAt })
     .from(progress)
