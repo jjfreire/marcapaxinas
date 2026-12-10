@@ -58,7 +58,7 @@ Then open `https://<your address>/join/<invite code>`. The first person to join 
 
 ## Work on the code
 
-You need Node 22 and pnpm.
+You need Node 26 and pnpm.
 
 ```sh
 pnpm install
