@@ -20,14 +20,14 @@ updates:
         patterns: ["*"]
     # Held back until the tools that depend on them catch up (2026-12-03):
     # typescript-eslint doesn't support TypeScript 6+, eslint-config-next
-    # is on eslint 9, and @types/node follows the Node we run (22).
+    # is on eslint 9, and @types/node follows the Node we run (26).
     ignore:
       - dependency-name: typescript
         versions: [">=6"]
       - dependency-name: eslint
         versions: [">=10"]
       - dependency-name: "@types/node"
-        versions: [">=23"]
+        versions: [">=27"]
 
   # Actions are pinned by commit SHA in ci.yml, with the version in a
   # comment; Dependabot updates both.
@@ -52,3 +52,8 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 1
+    # A new Node major moves the image, .nvmrc (CI), @types/node and Vercel's
+    # Node version together, by hand: only patches and minors here.
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]

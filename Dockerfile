@@ -1,8 +1,10 @@
 # One container, one SQLite file in /app/data. Mount a volume there.
 # Pinned by digest (Dependabot proposes newer ones after 7 days).
-FROM node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS base
+FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS base
 WORKDIR /app
-RUN corepack enable
+# Node 25+ no longer ships corepack: install it from npm, pinned (npm doesn't
+# apply pnpm's 7-day wait), then it fetches the pnpm in packageManager.
+RUN npm install -g corepack@0.36.0 && corepack enable
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
