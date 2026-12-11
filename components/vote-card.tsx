@@ -5,7 +5,7 @@ import { Kicker } from "@/components/blocks";
 import { buttonVariants } from "@/components/ui/button";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
-import { formatDeadline, formatMonthInText } from "@/lib/format";
+import { formatDeadline, formatDeadlineDay, formatMonthInText } from "@/lib/format";
 import type { Phase, Vote } from "@/lib/votes";
 
 // A vote running or waiting for its winner (home and Club): flat on the
@@ -27,7 +27,14 @@ export function VoteCard({
   const v = dict.votes;
   const [state, line] =
     phase === "call"
-      ? [v.kickerCall, fmt(v.homeCall, { date: formatDeadline(locale, vote.suggestUntil, zone) })]
+      ? [
+          v.kickerCall,
+          fmt(v.homeCall, {
+            date: formatDeadline(locale, vote.suggestUntil, zone),
+            // With its month, in case voting ends in the next one.
+            voteDay: formatDeadlineDay(locale, vote.voteUntil, zone),
+          }),
+        ]
       : phase === "voting"
         ? [v.kickerVoting, fmt(v.homeVoting, { date: formatDeadline(locale, vote.voteUntil, zone) })]
         : [v.kickerClosed, v.homeClosed];

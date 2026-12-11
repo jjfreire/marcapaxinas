@@ -382,11 +382,14 @@ export const es = {
     withdrawMineFor: "Retirar mi propuesta: «{title}»",
     title: "Votación para {month}",
     call: "Propuestas hasta el {date}",
+    // The call explained, for everyone on the vote's page: both deadlines
+    // (day and month) and what the vote is for.
+    callHow: "Hasta el {suggestDay}, cada persona propone un libro. Después, hasta el {voteDay}, se vota con sellos de 3, 2 y 1 puntos. El que gane se leerá en {month}.",
     voting: "Votación hasta el {date}",
     closed: "Votación cerrada",
     done: "Votación terminada",
     cancelled: "Votación cancelada",
-    homeCall: "Propón tu libro hasta el {date}.",
+    homeCall: "Propón tu libro hasta el {date}. Después se vota, hasta el {voteDay}.",
     homeVoting: "Vota hasta el {date}.",
     homeClosed: "Ya hay resultados.",
     goToVote: "Ir a la votación",
@@ -403,7 +406,7 @@ export const es = {
     candidatesTitle: "Libros propuestos",
     noCandidates: "Aún nadie ha propuesto un libro.",
     suggestTitle: "Propón tu libro",
-    suggestHelp: "Uno por persona. Entra directamente en la votación.",
+    suggestHelp: "Cada persona puede proponer un libro. El tuyo saldrá enseguida en la lista de propuestas, junto a los demás, y cuando se cierren las propuestas, el {date}, todo el club votará entre ellos.",
     reason: "Por qué lo propones",
     // Before the reason on a suggestion, so it doesn't read as the book's details.
     reasonLabel: "Por qué:",
@@ -445,6 +448,7 @@ export const es = {
     winner: "Gana",
     tie: "Empate: quien administra el club decide cuál se lee.",
     single: "Solo hubo un libro propuesto.",
+    othersNotCarried: "Los demás libros no pasan a la próxima votación: se pueden volver a proponer.",
     noWinner: "Nadie propuso ningún libro.",
     confirm: "Añadir «{title}» a {month}",
     waitingConfirm: "Falta que quien administra el club lo confirme.",

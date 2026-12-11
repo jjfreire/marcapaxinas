@@ -163,6 +163,13 @@ export function formatDeadline(locale: Locale, date: Date, zone: string) {
   return formatMeeting(locale, instantToWall(date, zone));
 }
 
+// Only the deadline's day, with its month: "21 de decembro", "December
+// 21". The month is always there, so two deadlines in different months
+// still read right side by side.
+export function formatDeadlineDay(locale: Locale, date: Date, zone: string) {
+  return formatDayMonth(locale, instantToWall(date, zone).slice(0, 10));
+}
+
 // A rating, "7,8" or "8" in the reader's language: one decimal, dropped
 // when whole.
 // People in a list, by name in the reader's language ("Óscar" before
