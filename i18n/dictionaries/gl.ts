@@ -374,7 +374,7 @@ export const gl: Dictionary = {
     withdrawMineFor: "Retirar a miña proposta: «{title}»",
     title: "Votación para {month}",
     call: "Propostas ata o {date}",
-    callHow: "Ata o {suggestDay}, cada persoa propón un libro. Despois, ata o {voteDay}, vótase con selos de 3, 2 e 1 puntos. O que gañe lerase en {month}.",
+    callHow: "Despois, ata o {voteDay}, vótase con selos de 3, 2 e 1 puntos.",
     voting: "Votación ata o {date}",
     closed: "Votación pechada",
     done: "Votación rematada",
@@ -396,7 +396,7 @@ export const gl: Dictionary = {
     candidatesTitle: "Libros propostos",
     noCandidates: "Aínda ninguén propuxo un libro.",
     suggestTitle: "Propón o teu libro",
-    suggestHelp: "Cada persoa pode propoñer un libro. O teu sairá axiña na lista de propostas, xunto cos demais, e cando se pechen as propostas, o {date}, todo o club votará entre eles.",
+    suggestHelp: "Podes propoñer un libro. Sairá axiña na lista, e cando se pechen as propostas votará todo o club.",
     reason: "Por que o propós",
     // Before the reason on a suggestion, so it doesn't read as the book's details.
     reasonLabel: "Por que:",

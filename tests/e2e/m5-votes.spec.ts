@@ -15,8 +15,7 @@ let breixo: Page;
 let carme: Page;
 let dani: Page;
 let voteUrl: string;
-let suggestDay: string; // "18 de diciembre", the deadlines' days in the club's zone
-let voteDay: string;
+let voteDay: string; // "25 de diciembre", the vote's last day in the club's zone
 
 test.beforeAll(async ({ browser }) => {
   await ensureClub(10);
@@ -68,15 +67,9 @@ test("only an admin opens a vote, from Club, with deadlines at 22:00 club time",
   expect(tokyo(voteUntil)).toBe("22:00");
   expect(voteUntil.getTime() - suggestUntil.getTime()).toBe(7 * 24 * 3600 * 1000);
 
-  // The call says what comes next, with both days (each with its month).
-  const day = new Intl.DateTimeFormat("es", { day: "numeric", month: "long", timeZone: "Asia/Tokyo" });
-  suggestDay = day.format(suggestUntil);
-  voteDay = day.format(voteUntil);
-  await expect(
-    ana.getByText(
-      `Hasta el ${suggestDay}, cada persona propone un libro. Después, hasta el ${voteDay}, se vota con sellos de 3, 2 y 1 puntos. El que gane se leerá en `,
-    ),
-  ).toBeVisible();
+  // The call says what comes next: until when the vote runs (with its month).
+  voteDay = new Intl.DateTimeFormat("es", { day: "numeric", month: "long", timeZone: "Asia/Tokyo" }).format(voteUntil);
+  await expect(ana.getByText(`Después, hasta el ${voteDay}, se vota con sellos de 3, 2 y 1 puntos.`, { exact: true })).toBeVisible();
 
   // A second vote for the same month is refused.
   await ana.goto("/es/votes/new");
@@ -93,8 +86,10 @@ test("home shows the vote; everyone suggests one book, optionally without their 
   await card.getByRole("link", { name: "Ir a la votación" }).click();
   await expect(breixo).toHaveURL(new RegExp(`${voteUrl}$`));
 
-  // The form says the book shows at once and when the vote starts.
-  await expect(breixo.getByText(`cuando se cierren las propuestas, el ${suggestDay}, todo el club votará entre ellos.`)).toBeVisible();
+  // The form says the book shows at once and that the vote comes after.
+  await expect(
+    breixo.getByText("Puedes proponer un libro. Saldrá enseguida en la lista, y cuando se cierren las propuestas votará todo el club."),
+  ).toBeVisible();
   await breixo.getByLabel("Título").fill("Longa noite de pedra");
   await breixo.getByLabel("Autor/a").fill("Celso Emilio Ferreiro");
   await breixo.getByLabel("Número de capítulos").fill("12");

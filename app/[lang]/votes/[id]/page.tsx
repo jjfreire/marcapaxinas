@@ -80,11 +80,7 @@ function Call(ctx: Ctx) {
   return (
     <>
       <p>
-        {fmt(dict.votes.callHow, {
-          suggestDay: formatDeadlineDay(locale, vote.suggestUntil, club.timeZone),
-          voteDay: formatDeadlineDay(locale, vote.voteUntil, club.timeZone),
-          month: formatMonthInText(locale, vote.month),
-        })}
+        {fmt(dict.votes.callHow, { voteDay: formatDeadlineDay(locale, vote.voteUntil, club.timeZone) })}
       </p>
       <Candidates {...ctx} />
       {!mine && <SuggestForm {...ctx} />}
@@ -323,15 +319,13 @@ function Candidates(ctx: Ctx) {
   );
 }
 
-function SuggestForm({ vote, club, dict, locale }: Ctx) {
+function SuggestForm({ vote, club, dict }: Ctx) {
   const v = dict.votes;
   const optional = (label: string) => `${label} (${dict.book.optional})`;
   return (
     <Panel className="flex flex-col gap-4">
       <h2 className="font-serif text-lg font-bold">{v.suggestTitle}</h2>
-      <p className="text-muted-foreground">
-        {fmt(v.suggestHelp, { date: formatDeadlineDay(locale, vote.suggestUntil, club.timeZone) })}
-      </p>
+      <p className="text-muted-foreground">{v.suggestHelp}</p>
       <ComposeForm
         action={suggestBook}
         hidden={{ voteId: vote.id }}
