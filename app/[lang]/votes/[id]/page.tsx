@@ -16,7 +16,7 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { type Club, renderNow } from "@/lib/data";
-import { formatDeadline, formatMonthInText, plural } from "@/lib/format";
+import { formatDeadline, formatDeadlineDay, formatMonthInText, plural } from "@/lib/format";
 import { shownName } from "@/lib/names";
 import { memberPage } from "@/lib/page";
 import { withinEditWindow } from "@/lib/discussion";
@@ -72,11 +72,20 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
   });
 }
 
+// The call says what comes next, for everyone: a member who has just put
+// forward a book otherwise looks for the vote and finds none yet.
 function Call(ctx: Ctx) {
-  const { view } = ctx;
+  const { view, vote, club, dict, locale } = ctx;
   const mine = view.candidates.some((c) => c.mine);
   return (
     <>
+      <p>
+        {fmt(dict.votes.callHow, {
+          suggestDay: formatDeadlineDay(locale, vote.suggestUntil, club.timeZone),
+          voteDay: formatDeadlineDay(locale, vote.voteUntil, club.timeZone),
+          month: formatMonthInText(locale, vote.month),
+        })}
+      </p>
       <Candidates {...ctx} />
       {!mine && <SuggestForm {...ctx} />}
     </>
@@ -192,6 +201,7 @@ function Results(ctx: Ctx) {
           ))}
         </ol>
       )}
+      {view.candidates.length > 1 && <p className="text-muted-foreground">{v.othersNotCarried}</p>}
       {view.phase === "closed" && !member.isAdmin && view.candidates.length > 0 && (
         <p className="text-muted-foreground">{v.waitingConfirm}</p>
       )}
@@ -313,13 +323,15 @@ function Candidates(ctx: Ctx) {
   );
 }
 
-function SuggestForm({ vote, club, dict }: Ctx) {
+function SuggestForm({ vote, club, dict, locale }: Ctx) {
   const v = dict.votes;
   const optional = (label: string) => `${label} (${dict.book.optional})`;
   return (
     <Panel className="flex flex-col gap-4">
       <h2 className="font-serif text-lg font-bold">{v.suggestTitle}</h2>
-      <p className="text-muted-foreground">{v.suggestHelp}</p>
+      <p className="text-muted-foreground">
+        {fmt(v.suggestHelp, { date: formatDeadlineDay(locale, vote.suggestUntil, club.timeZone) })}
+      </p>
       <ComposeForm
         action={suggestBook}
         hidden={{ voteId: vote.id }}

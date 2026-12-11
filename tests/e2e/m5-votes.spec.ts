@@ -2,6 +2,7 @@
 // book (optionally without their name, revealed when it closes), then
 // stamps 3-2-1; once it closes everyone sees the points and who stamped
 // what, and an admin confirms the winner, which becomes the month's book.
+// Each step says what comes next (the club asked where the vote was).
 
 import { expect, type Page, test } from "@playwright/test";
 
@@ -14,6 +15,8 @@ let breixo: Page;
 let carme: Page;
 let dani: Page;
 let voteUrl: string;
+let suggestDay: string; // "18 de diciembre", the deadlines' days in the club's zone
+let voteDay: string;
 
 test.beforeAll(async ({ browser }) => {
   await ensureClub(10);
@@ -65,6 +68,16 @@ test("only an admin opens a vote, from Club, with deadlines at 22:00 club time",
   expect(tokyo(voteUntil)).toBe("22:00");
   expect(voteUntil.getTime() - suggestUntil.getTime()).toBe(7 * 24 * 3600 * 1000);
 
+  // The call says what comes next, with both days (each with its month).
+  const day = new Intl.DateTimeFormat("es", { day: "numeric", month: "long", timeZone: "Asia/Tokyo" });
+  suggestDay = day.format(suggestUntil);
+  voteDay = day.format(voteUntil);
+  await expect(
+    ana.getByText(
+      `Hasta el ${suggestDay}, cada persona propone un libro. Después, hasta el ${voteDay}, se vota con sellos de 3, 2 y 1 puntos. El que gane se leerá en `,
+    ),
+  ).toBeVisible();
+
   // A second vote for the same month is refused.
   await ana.goto("/es/votes/new");
   await ana.getByRole("button", { name: "Abrir la votación" }).click();
@@ -74,10 +87,14 @@ test("only an admin opens a vote, from Club, with deadlines at 22:00 club time",
 test("home shows the vote; everyone suggests one book, optionally without their name", async () => {
   await breixo.goto("/es");
   const card = breixo.locator("section").filter({ hasText: "Propuestas abiertas" });
-  await expect(card.getByText(/^Propón tu libro hasta el /)).toBeVisible();
+  await expect(card.getByText(/^Propón tu libro hasta el .*, 22:00\. Después se vota, hasta el /)).toContainText(
+    `hasta el ${voteDay}.`,
+  );
   await card.getByRole("link", { name: "Ir a la votación" }).click();
   await expect(breixo).toHaveURL(new RegExp(`${voteUrl}$`));
 
+  // The form says the book shows at once and when the vote starts.
+  await expect(breixo.getByText(`cuando se cierren las propuestas, el ${suggestDay}, todo el club votará entre ellos.`)).toBeVisible();
   await breixo.getByLabel("Título").fill("Longa noite de pedra");
   await breixo.getByLabel("Autor/a").fill("Celso Emilio Ferreiro");
   await breixo.getByLabel("Número de capítulos").fill("12");
@@ -188,6 +205,8 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
   await carme.goto(voteUrl);
   await expect(candidate(carme, "Longa noite de pedra")).toContainText("Propuesta de Breixo");
   await expect(carme.getByText("Votaron 4 personas.")).toBeVisible();
+  // The others don't wait for the next vote.
+  await expect(carme.getByText("Los demás libros no pasan a la próxima votación: se pueden volver a proponer.")).toBeVisible();
   await expect(carme.getByText("Falta que quien administra el club lo confirme.")).toBeVisible();
   await expect(carme.getByRole("button", { name: /^Añadir/ })).toHaveCount(0);
 
