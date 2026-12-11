@@ -382,9 +382,9 @@ export const es = {
     withdrawMineFor: "Retirar mi propuesta: «{title}»",
     title: "Votación para {month}",
     call: "Propuestas hasta el {date}",
-    // The call explained, for everyone on the vote's page: both deadlines
-    // (day and month) and what the vote is for.
-    callHow: "Hasta el {suggestDay}, cada persona propone un libro. Después, hasta el {voteDay}, se vota con sellos de 3, 2 y 1 puntos. El que gane se leerá en {month}.",
+    // What follows the call, for everyone on the vote's page, under the
+    // line with the call's own deadline (each piece said once).
+    callHow: "Después, hasta el {voteDay}, se vota con sellos de 3, 2 y 1 puntos.",
     voting: "Votación hasta el {date}",
     closed: "Votación cerrada",
     done: "Votación terminada",
@@ -406,7 +406,7 @@ export const es = {
     candidatesTitle: "Libros propuestos",
     noCandidates: "Aún nadie ha propuesto un libro.",
     suggestTitle: "Propón tu libro",
-    suggestHelp: "Cada persona puede proponer un libro. El tuyo saldrá enseguida en la lista de propuestas, junto a los demás, y cuando se cierren las propuestas, el {date}, todo el club votará entre ellos.",
+    suggestHelp: "Puedes proponer un libro. Saldrá enseguida en la lista, y cuando se cierren las propuestas votará todo el club.",
     reason: "Por qué lo propones",
     // Before the reason on a suggestion, so it doesn't read as the book's details.
     reasonLabel: "Por qué:",

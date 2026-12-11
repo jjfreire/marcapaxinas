@@ -374,7 +374,7 @@ export const en: Dictionary = {
     withdrawMineFor: "Withdraw my suggestion: “{title}”",
     title: "Vote for {month}",
     call: "Suggestions until {date}",
-    callHow: "Until {suggestDay}, everyone suggests one book. Then, until {voteDay}, you vote with stamps worth 3, 2 and 1 points. The winner is the book for {month}.",
+    callHow: "Then, until {voteDay}, you vote with stamps worth 3, 2 and 1 points.",
     voting: "Voting until {date}",
     closed: "Voting closed",
     done: "Vote finished",
@@ -396,7 +396,7 @@ export const en: Dictionary = {
     candidatesTitle: "Suggested books",
     noCandidates: "Nobody has suggested a book yet.",
     suggestTitle: "Suggest your book",
-    suggestHelp: "Everyone can suggest one book. Yours shows up in the list of suggestions straight away, with the others, and when suggestions close on {date} the whole club votes on them.",
+    suggestHelp: "You can suggest one book. It shows up in the list straight away, and when suggestions close the whole club votes.",
     reason: "Why you suggest it",
     // Before the reason on a suggestion, so it doesn't read as the book's details.
     reasonLabel: "Why:",
