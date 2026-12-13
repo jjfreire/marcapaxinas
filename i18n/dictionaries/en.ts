@@ -426,7 +426,7 @@ export const en: Dictionary = {
     stamp: "Stamp worth {points} for “{title}”",
     points: { one: "1 point", other: "{count} points" },
     cast: "Vote",
-    recast: "Change my vote",
+    recast: "Save changes",
     castSaved: "Vote saved. You can change it until it closes.",
     hiddenUntilClose: "Nobody sees the votes until voting closes.",
     stampNone: "Put down at least one stamp.",
