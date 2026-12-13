@@ -252,6 +252,16 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await expect(bar).not.toHaveAttribute("inert");
   await expect(bar.getByRole("link", { name: "Volver al club" })).toBeInViewport();
   await expect(bar).toContainText("Han votado 4 de 4");
+  // Through the app (the page left behind stays mounted, hidden): out by
+  // the bar's "←" and back in, the bar still follows this page's title.
+  await bar.getByRole("link", { name: "Volver al club" }).click();
+  await expect(breixo).toHaveURL(/\/es\/club$/);
+  await breixo.getByRole("link", { name: "Ir a la votación" }).first().click();
+  await expect(breixo).toHaveURL(new RegExp(`${voteUrl}$`));
+  const shownBar = breixo.locator("[data-compact-bar]").filter({ visible: true });
+  await expect(shownBar).toHaveCount(0);
+  await breixo.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(shownBar.getByRole("link", { name: "Volver al club" })).toBeInViewport();
 
   // Before it closes nobody sees points or anyone else's stamps.
   await breixo.reload();

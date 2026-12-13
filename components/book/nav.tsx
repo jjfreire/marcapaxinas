@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BackLink } from "@/components/blocks";
-import { ShowWhenPast } from "@/components/compact-bar";
+import { ShowWhenPastHeader } from "@/components/compact-bar";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Book } from "@/lib/data";
@@ -39,10 +39,14 @@ export function BookBar({
   back: { href: string; label: string };
 }) {
   return (
-    <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
-      <ShowWhenPast watch="book-header">
+    <div
+      data-book-bar
+      className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4"
+    >
+      {/* Right after the book's header (lib/book-page.tsx): it watches it. */}
+      <ShowWhenPastHeader>
         <BackLink {...back} />
-      </ShowWhenPast>
+      </ShowWhenPastHeader>
       <Tabs book={book} tab={tab} level={level} news={news} dict={dict} locale={locale} />
     </div>
   );

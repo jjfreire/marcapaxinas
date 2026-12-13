@@ -29,14 +29,14 @@ export function Title({
   barAside?: ReactNode;
 }) {
   return (
-    <div id="page-title" className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
+    <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
       <div className="flex min-w-0 items-start gap-1">
         {back && <BackLink {...back} />}
         <h1 className="min-w-0 font-serif text-[2rem] leading-tight font-bold break-words">{children}</h1>
       </div>
       {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
       {back && (
-        <CompactBar watch="page-title">
+        <CompactBar>
           <BackLink {...back} />
           {/* The h1 above already names the page for screen readers. */}
           <span aria-hidden className="min-w-0 flex-1 truncate font-serif text-lg font-bold">
