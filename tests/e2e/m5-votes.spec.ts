@@ -150,10 +150,21 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await ana.goto(voteUrl);
   // In plain sight for admins, and it asks first: it can't be taken back.
   await expect(ana.getByRole("heading", { name: "Administrar la votación" })).toBeVisible();
+  // A second tab left with the box open, as a stale page or a second tap.
+  const stale = await ana.context().newPage();
+  await stale.goto(voteUrl);
+  await stale.getByText("Cerrar las propuestas ahora").click();
   await ana.getByText("Cerrar las propuestas ahora").click();
   await expect(ana.getByText("Nadie podrá proponer más libros, empieza la votación y se avisa a todo el club.")).toBeVisible();
   await ana.getByRole("button", { name: "Sí, cerrar las propuestas" }).click();
   await expect(ana.getByText(/^Votación hasta el .*, 22:00$/)).toBeVisible();
+  // The box folds away: no "close the voting" under the same finger.
+  await expect(ana.getByRole("button", { name: "Sí, cerrar la votación" })).toBeHidden();
+  // Closing the call again closes nothing else: voting stays open (a
+  // vote once closed 3 seconds after its call).
+  await stale.getByRole("button", { name: "Sí, cerrar las propuestas" }).click();
+  await expect(stale.getByText(/^Votación hasta el .*, 22:00$/)).toBeVisible();
+  await stale.close();
 
   await dani.goto(voteUrl);
   await expect(dani.getByLabel("Sello de 3 puntos")).toHaveCount(0);
@@ -203,14 +214,14 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
   // The others don't wait for the next vote.
   await expect(carme.getByText("Los demás libros no pasan a la próxima votación: se pueden volver a proponer.")).toBeVisible();
   await expect(carme.getByText("Falta que quien administra el club lo confirme.")).toBeVisible();
-  await expect(carme.getByRole("button", { name: /^Añadir/ })).toHaveCount(0);
+  await expect(carme.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
 
   await ana.reload();
-  await expect(ana.getByRole("button", { name: /^Añadir «Longa/ })).toHaveCount(0);
-  // The button shows only the month (the title is right above it); its
-  // name for screen readers has the title.
-  const confirm = ana.getByRole("button", { name: /^Añadir «Os Eoas \(edición completa\)» a / });
-  await expect(confirm).toHaveText(/^Añadir a \S+ de \d{4}$/);
+  await expect(ana.getByRole("button", { name: /^Elegir «Longa/ })).toHaveCount(0);
+  // The button says neither the title (right above it) nor the month (the
+  // page's title); its name for screen readers has both.
+  const confirm = ana.getByRole("button", { name: /^Elegir «Os Eoas \(edición completa\)» para \S+ de \d{4}$/ });
+  await expect(confirm).toHaveText("Elegir este libro");
   await confirm.click();
   await expect(ana).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);
   await expect(ana.getByRole("heading", { level: 1, name: "Os Eoas (edición completa)" })).toBeVisible();
