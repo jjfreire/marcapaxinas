@@ -182,7 +182,8 @@ function Results(ctx: Ctx) {
                 <ComposeForm
                   action={confirmWinner}
                   hidden={{ voteId: vote.id, suggestionId: c.id, lang: locale }}
-                  submitLabel={fmt(v.confirm, { title: c.title, month: formatMonthInText(locale, vote.month) })}
+                  submitLabel={v.confirm}
+                  submitFor={fmt(v.confirmFor, { title: c.title, month: formatMonthInText(locale, vote.month) })}
                   messages={{
                     invalidForm: dict.common.invalidForm,
                     forbidden: dict.common.forbidden,
@@ -387,7 +388,10 @@ function Manage({ vote, view, dict, locale }: Ctx) {
         {v.manage}
       </h2>
       {closing && (
+        // Keyed by phase: once the call closes, the box folds away instead of
+        // offering "close the voting" under the same finger.
         <Confirm
+          key={view.phase}
           tone="neutral"
           trigger={view.phase === "call" ? v.closeCall : v.closeVoting}
           warning={view.phase === "call" ? v.closeCallWarning : v.closeVotingWarning}
@@ -396,6 +400,7 @@ function Manage({ vote, view, dict, locale }: Ctx) {
         >
           <RefreshForm action={closePhase}>
             <input type="hidden" name="voteId" value={vote.id} />
+            <input type="hidden" name="phase" value={view.phase} />
             <ConfirmButton tone="neutral">{view.phase === "call" ? v.closeCallConfirm : v.closeVotingConfirm}</ConfirmButton>
           </RefreshForm>
         </Confirm>

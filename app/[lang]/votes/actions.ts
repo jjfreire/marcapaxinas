@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -229,16 +229,32 @@ export async function castStamps(_prev: FormState<CastStampsError>, formData: Fo
 // voting (results are out).
 export async function closePhase(formData: FormData) {
   if (!(await requireAdmin())) return;
-  const parsed = z.object({ voteId }).safeParse(formValues(formData));
+  // The phase the admin meant to close, from the page they saw. Without it
+  // a second tap closed the next phase too: after the call closed, the
+  // confirm box stayed open with "close the voting" in the same place, and
+  // a vote closed 3 seconds after its call, with no stamps (2026-12-13).
+  const parsed = z.object({ voteId, phase: z.enum(["call", "voting"]) }).safeParse(formValues(formData));
   if (!parsed.success) return;
   const vote = await getVoteRow(parsed.data.voteId);
   if (!vote) return;
   const now = new Date();
   const phase = votePhase(vote, now, await countSuggestions(vote.id));
+  // Already moved on (a second tap, a stale page, a retried request): the
+  // page just shows where it is now.
+  if (phase !== parsed.data.phase) {
+    refresh();
+    return;
+  }
   if (phase === "call") {
-    await db.update(votes).set({ suggestUntil: now }).where(and(eq(votes.id, vote.id), isNull(votes.confirmedAt)));
-  } else if (phase === "voting") {
-    await db.update(votes).set({ voteUntil: now }).where(and(eq(votes.id, vote.id), isNull(votes.confirmedAt)));
+    await db
+      .update(votes)
+      .set({ suggestUntil: now })
+      .where(and(eq(votes.id, vote.id), isNull(votes.confirmedAt), gt(votes.suggestUntil, now)));
+  } else {
+    await db
+      .update(votes)
+      .set({ voteUntil: now })
+      .where(and(eq(votes.id, vote.id), isNull(votes.confirmedAt), gt(votes.voteUntil, now)));
   }
   // Voting started, or results out: tell the club now.
   await quietly(() => runDue(new Date(), { force: true }));
