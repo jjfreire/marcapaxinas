@@ -26,12 +26,17 @@ export function ComposeForm<E extends string>({
   action,
   hidden,
   submitLabel,
+  submitFor,
   messages,
   children,
 }: {
   action: (state: FormState<E>, formData: FormData) => Promise<FormState<E>>;
   hidden: Record<string, string>;
   submitLabel: string;
+  // The button's name for screen readers, when the label alone is vague
+  // because the form repeats down a list ("Añadir a enero" under each
+  // tied book → "Añadir «…» a enero").
+  submitFor?: string;
   // Error key -> translated message, one for every error the action can
   // return; `invalidForm` is also the fallback.
   messages: Record<E | "invalidForm", string>;
@@ -87,7 +92,13 @@ export function ComposeForm<E extends string>({
           {messageFor(state.error, messages)}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="self-start">
+      {/* Wraps instead of running out of the column on a phone. */}
+      <Button
+        type="submit"
+        disabled={pending}
+        aria-label={submitFor}
+        className="h-auto min-h-11 self-start py-2 whitespace-normal"
+      >
         {submitLabel}
       </Button>
     </form>

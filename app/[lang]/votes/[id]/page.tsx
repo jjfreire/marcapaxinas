@@ -182,7 +182,8 @@ function Results(ctx: Ctx) {
                 <ComposeForm
                   action={confirmWinner}
                   hidden={{ voteId: vote.id, suggestionId: c.id, lang: locale }}
-                  submitLabel={fmt(v.confirm, { title: c.title, month: formatMonthInText(locale, vote.month) })}
+                  submitLabel={fmt(v.confirm, { month: formatMonthInText(locale, vote.month) })}
+                  submitFor={fmt(v.confirmFor, { title: c.title, month: formatMonthInText(locale, vote.month) })}
                   messages={{
                     invalidForm: dict.common.invalidForm,
                     forbidden: dict.common.forbidden,

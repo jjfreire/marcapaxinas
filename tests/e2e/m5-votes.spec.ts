@@ -207,7 +207,11 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
 
   await ana.reload();
   await expect(ana.getByRole("button", { name: /^Añadir «Longa/ })).toHaveCount(0);
-  await ana.getByRole("button", { name: /^Añadir «Os Eoas \(edición completa\)» a / }).click();
+  // The button shows only the month (the title is right above it); its
+  // name for screen readers has the title.
+  const confirm = ana.getByRole("button", { name: /^Añadir «Os Eoas \(edición completa\)» a / });
+  await expect(confirm).toHaveText(/^Añadir a \S+ de \d{4}$/);
+  await confirm.click();
   await expect(ana).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);
   await expect(ana.getByRole("heading", { level: 1, name: "Os Eoas (edición completa)" })).toBeVisible();
 

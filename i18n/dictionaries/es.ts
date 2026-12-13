@@ -450,7 +450,10 @@ export const es = {
     single: "Solo hubo un libro propuesto.",
     othersNotCarried: "Los demás libros no pasan a la próxima votación: se pueden volver a proponer.",
     noWinner: "Nadie propuso ningún libro.",
-    confirm: "Añadir «{title}» a {month}",
+    // The button under each winner: the title is right above it, so it
+    // says only the month; screen readers get the title too (confirmFor).
+    confirm: "Añadir a {month}",
+    confirmFor: "Añadir «{title}» a {month}",
     waitingConfirm: "Falta que quien administra el club lo confirme.",
     notWinner: "Ese libro no puede ser el ganador.",
     missingLength: "A esta propuesta le falta la longitud: añade el libro a mano.",
