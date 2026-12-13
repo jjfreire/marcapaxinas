@@ -184,11 +184,11 @@ const stampSchema = z.object({
   p1: idSchema.optional(),
 });
 
-type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampNone" | "votingClosed";
+type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampNone" | "stampOwn" | "votingClosed";
 
 // Replaces the member's stamps: at least one of the values the vote has
 // (3-2-1, or fewer with few candidates), each on a different candidate of
-// this vote (pickStamps).
+// this vote, never your own suggestion (pickStamps).
 export async function castStamps(_prev: FormState<CastStampsError>, formData: FormData): Promise<FormState<CastStampsError>> {
   const member = await getCurrentMember();
   if (!member) return { error: "forbidden" };
@@ -203,9 +203,13 @@ export async function castStamps(_prev: FormState<CastStampsError>, formData: Fo
     result = await db.transaction(async (tx) => {
       const [vote] = await tx.select().from(votes).where(eq(votes.id, id));
       if (!vote) return { error: "forbidden" };
-      const rows = await tx.select({ id: suggestions.id }).from(suggestions).where(eq(suggestions.voteId, id));
+      const rows = await tx
+        .select({ id: suggestions.id, memberId: suggestions.memberId })
+        .from(suggestions)
+        .where(eq(suggestions.voteId, id));
       if (votePhase(vote, new Date(), rows.length) !== "voting") return { error: "votingClosed" };
-      const pick = pickStamps(stampValues(rows.length), parsed.data, new Set(rows.map((r) => r.id)));
+      const own = rows.find((r) => r.memberId === member.id)?.id ?? null;
+      const pick = pickStamps(stampValues(rows.length), parsed.data, new Set(rows.map((r) => r.id)), own);
       if ("error" in pick) return { error: pick.error };
       const { picked } = pick;
       await tx.delete(stamps).where(and(eq(stamps.voteId, id), eq(stamps.memberId, member.id)));

@@ -113,6 +113,7 @@ function Voting(ctx: Ctx) {
           invalidForm: dict.common.invalidForm,
           forbidden: dict.common.forbidden,
           stampNone: v.stampNone,
+          stampOwn: v.stampOwn,
           stampDifferent: v.stampDifferent,
           votingClosed: v.votingClosed,
           notSaved: v.notSaved,
@@ -252,7 +253,8 @@ function Candidates(ctx: Ctx) {
             return (
               <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
                 <CandidateHead c={c} dict={dict} />
-                {view.phase === "voting" && (
+                {/* Not on your own suggestion (2026-12-13): only you see that. */}
+                {view.phase === "voting" && !c.mine && (
                   <StampRow
                     candidateId={c.id}
                     values={view.values}

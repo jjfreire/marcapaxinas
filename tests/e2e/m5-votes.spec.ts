@@ -206,12 +206,16 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await expect(dani.getByText(/sin poner$/)).toBeHidden();
 
   for (const [page, two, one] of [
-    [breixo, "Longa noite de pedra", "Made in Galiza"],
+    [breixo, "Os Eoas (edición completa)", "Made in Galiza"],
     // Carme leaves her 1 unplaced: fewer stamps is a vote too.
-    [carme, "Os Eoas (edición completa)", null],
+    [carme, "Longa noite de pedra", null],
     [ana, "Os Eoas (edición completa)", "Longa noite de pedra"],
   ] as const) {
     await page.goto(voteUrl);
+    // No seals on your own suggestion (Breixo's Longa, Carme's Os Eoas, Ana's Made in Galiza).
+    const own = page.getByRole("listitem").filter({ hasText: "Tu propuesta" });
+    await expect(own).toHaveCount(1);
+    await expect(own.getByRole("radio")).toHaveCount(0);
     await stamp(page, 2, two);
     if (one) await stamp(page, 1, one);
     await page.getByRole("button", { name: "Votar" }).click();
@@ -233,7 +237,7 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
 
   await breixo.goto(voteUrl);
   const eoas = candidate(breixo, "Os Eoas (edición completa)");
-  // Dani 2 + Carme 2 + Ana 2 = 6; Longa: Breixo 2 + Dani 1 + Ana 1 = 4.
+  // Dani 2 + Breixo 2 + Ana 2 = 6; Longa: Carme 2 + Dani 1 + Ana 1 = 4.
   await expect(eoas).toContainText("6 puntos");
   await expect(eoas).toContainText("Gana");
   await expect(eoas).toContainText("Dani (2 puntos)");

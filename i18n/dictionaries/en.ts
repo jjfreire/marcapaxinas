@@ -430,6 +430,7 @@ export const en: Dictionary = {
     castSaved: "Vote saved. You can change it until it closes.",
     hiddenUntilClose: "Nobody sees the votes until voting closes.",
     stampNone: "Put down at least one stamp.",
+    stampOwn: "You can't stamp your own suggestion.",
     stampsLeft: { one: "You have 1 stamp left to place", other: "You have {count} stamps left to place" },
     stampDifferent: "Each stamp goes on a different book.",
     votingClosed: "Voting is closed.",

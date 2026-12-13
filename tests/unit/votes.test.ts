@@ -52,7 +52,7 @@ describe("pickStamps", () => {
   const ids = new Set(["a", "b", "c", "d"]);
 
   it("takes every stamp put down", () => {
-    expect(pickStamps([3, 2, 1], { p3: "a", p2: "b", p1: "c" }, ids)).toEqual({
+    expect(pickStamps([3, 2, 1], { p3: "a", p2: "b", p1: "c" }, ids, "d")).toEqual({
       picked: [
         { points: 3, suggestionId: "a" },
         { points: 2, suggestionId: "b" },
@@ -62,24 +62,28 @@ describe("pickStamps", () => {
   });
 
   it("lets the rest stay unplaced, whichever they are", () => {
-    expect(pickStamps([3, 2, 1], { p3: "a" }, ids)).toEqual({ picked: [{ points: 3, suggestionId: "a" }] });
-    expect(pickStamps([3, 2, 1], { p1: "d" }, ids)).toEqual({ picked: [{ points: 1, suggestionId: "d" }] });
+    expect(pickStamps([3, 2, 1], { p3: "a" }, ids, null)).toEqual({ picked: [{ points: 3, suggestionId: "a" }] });
+    expect(pickStamps([3, 2, 1], { p1: "d" }, ids, null)).toEqual({ picked: [{ points: 1, suggestionId: "d" }] });
   });
 
   it("needs at least one", () => {
-    expect(pickStamps([3, 2, 1], {}, ids)).toEqual({ error: "stampNone" });
+    expect(pickStamps([3, 2, 1], {}, ids, null)).toEqual({ error: "stampNone" });
   });
 
   it("ignores stamps the vote doesn't have", () => {
     // 3 candidates: only 2 and 1.
-    expect(pickStamps([2, 1], { p3: "a" }, ids)).toEqual({ error: "stampNone" });
+    expect(pickStamps([2, 1], { p3: "a" }, ids, null)).toEqual({ error: "stampNone" });
   });
 
   it("keeps each stamp on a different book", () => {
-    expect(pickStamps([3, 2, 1], { p3: "a", p1: "a" }, ids)).toEqual({ error: "stampDifferent" });
+    expect(pickStamps([3, 2, 1], { p3: "a", p1: "a" }, ids, null)).toEqual({ error: "stampDifferent" });
+  });
+
+  it("never on your own suggestion", () => {
+    expect(pickStamps([3, 2, 1], { p3: "a", p2: "d" }, ids, "d")).toEqual({ error: "stampOwn" });
   });
 
   it("only on this vote's candidates", () => {
-    expect(pickStamps([3, 2, 1], { p3: "z" }, ids)).toEqual({ error: "invalidForm" });
+    expect(pickStamps([3, 2, 1], { p3: "z" }, ids, null)).toEqual({ error: "invalidForm" });
   });
 });

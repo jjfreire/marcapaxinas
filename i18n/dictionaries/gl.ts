@@ -430,6 +430,7 @@ export const gl: Dictionary = {
     castSaved: "Voto gardado. Podes cambialo ata o peche.",
     hiddenUntilClose: "Ninguén ve os votos ata que se peche a votación.",
     stampNone: "Pon polo menos un selo.",
+    stampOwn: "Non podes poñer selos na túa propia proposta.",
     stampsLeft: { one: "Quédache 1 selo sen poñer", other: "Quédanche {count} selos sen poñer" },
     stampDifferent: "Cada selo vai nun libro distinto.",
     votingClosed: "A votación xa rematou.",
