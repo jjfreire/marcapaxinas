@@ -437,6 +437,7 @@ export const en: Dictionary = {
     notSaved: "Your vote couldn't be saved. Try again.",
     resultsTitle: "Results",
     voters: { one: "1 person voted.", other: "{count} people voted." },
+    turnout: { one: "1 of {of} has voted", other: "{count} of {of} have voted" },
     winner: "Winner",
     tie: "It's a tie: whoever runs the club picks which one you read.",
     single: "Only one book was suggested.",

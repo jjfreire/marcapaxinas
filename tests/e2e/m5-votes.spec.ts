@@ -193,6 +193,8 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await expect(dani.getByText(/sin poner$/)).toBeHidden();
   await dani.getByRole("button", { name: "Votar" }).click();
   await expect(dani.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
+  // How many have voted, for everyone, never who.
+  await expect(dani.getByText("Ha votado 1 de 4").filter({ visible: true }).first()).toBeVisible();
   // Your stamps stay on their books after a reload.
   await dani.reload();
   await expect(radio(dani, 2, "Os Eoas (edición completa)")).toBeChecked();
@@ -238,6 +240,28 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
     await page.getByRole("button", { name: "Votar" }).click();
     await expect(page.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
   }
+
+  await breixo.reload();
+  await expect(breixo.getByText("Han votado 4 de 4").filter({ visible: true }).first()).toBeVisible();
+  // Scrolled down, the compact bar keeps the way back and the count.
+  const bar = breixo.locator("[data-compact-bar]");
+  // (A reload may keep the scroll: from the top.)
+  await breixo.evaluate(() => window.scrollTo(0, 0));
+  await expect(bar).toHaveAttribute("inert");
+  await breixo.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(bar).not.toHaveAttribute("inert");
+  await expect(bar.getByRole("link", { name: "Volver al club" })).toBeInViewport();
+  await expect(bar).toContainText("Han votado 4 de 4");
+  // Through the app (the page left behind stays mounted, hidden): out by
+  // the bar's "←" and back in, the bar still follows this page's title.
+  await bar.getByRole("link", { name: "Volver al club" }).click();
+  await expect(breixo).toHaveURL(/\/es\/club$/);
+  await breixo.getByRole("link", { name: "Ir a la votación" }).first().click();
+  await expect(breixo).toHaveURL(new RegExp(`${voteUrl}$`));
+  const shownBar = breixo.locator("[data-compact-bar]").filter({ visible: true });
+  await expect(shownBar).toHaveCount(0);
+  await breixo.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(shownBar.getByRole("link", { name: "Volver al club" })).toBeInViewport();
 
   // Before it closes nobody sees points or anyone else's stamps.
   await breixo.reload();

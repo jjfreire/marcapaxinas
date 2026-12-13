@@ -6,6 +6,8 @@ import { cn } from "cn";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BackLink } from "@/components/blocks";
+import { ShowWhenPastHeader } from "@/components/compact-bar";
 import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Book } from "@/lib/data";
@@ -13,7 +15,8 @@ import type { BookTab } from "@/db/schema";
 import type { Level } from "@/lib/book-page";
 
 // One 44px row that sticks to the top: the tabs, on the ink line (the
-// way back is next to the title, 2026-11-30). Paper behind it so the page doesn't show through. Its height
+// way back is next to the title, 2026-11-30, and slides in here once the
+// title has scrolled away, 2026-12-13). Paper behind it so the page doesn't show through. Its height
 // is covered by `scroll-padding-top` on <html> (globals.css), so focus
 // and anchors land below it.
 export function BookBar({
@@ -23,6 +26,7 @@ export function BookBar({
   news,
   dict,
   locale,
+  back,
 }: {
   book: Book;
   tab: BookTab;
@@ -30,9 +34,19 @@ export function BookBar({
   news: Record<BookTab, number>;
   dict: Dictionary;
   locale: Locale;
+  // The same "←" as by the book's title, sliding in here once the title
+  // has scrolled away (2026-12-13).
+  back: { href: string; label: string };
 }) {
   return (
-    <div className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4">
+    <div
+      data-book-bar
+      className="sticky top-[env(safe-area-inset-top,0px)] z-10 -mx-4 flex items-end border-b-[1.5px] border-foreground bg-background px-4"
+    >
+      {/* Right after the book's header (lib/book-page.tsx): it watches it. */}
+      <ShowWhenPastHeader>
+        <BackLink {...back} />
+      </ShowWhenPastHeader>
       <Tabs book={book} tab={tab} level={level} news={news} dict={dict} locale={locale} />
     </div>
   );

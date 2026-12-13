@@ -49,6 +49,7 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
     const view = await getVoteView(vote, member.id, now);
     const ctx: Ctx = { vote, view, member, club, dict, locale, now };
     const v = dict.votes;
+    const turnout = view.turnout && plural(v.turnout, view.turnout.voted, { of: view.turnout.of });
     const status = {
       call: fmt(v.call, { date: formatDeadline(locale, vote.suggestUntil, club.timeZone) }),
       voting: fmt(v.voting, { date: formatDeadline(locale, vote.voteUntil, club.timeZone) }),
@@ -59,8 +60,13 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
 
     return (
       <>
-        <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }}>{fmt(v.title, { month: formatMonthInText(locale, vote.month) })}</Title>
-        <p className="font-medium">{status}</p>
+        <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }} barAside={turnout}>
+          {fmt(v.title, { month: formatMonthInText(locale, vote.month) })}
+        </Title>
+        <div>
+          <p className="font-medium">{status}</p>
+          {turnout && <p className="text-muted-foreground">{turnout}</p>}
+        </div>
         {view.phase === "call" && <Call {...ctx} />}
         {view.phase === "voting" && <Voting {...ctx} />}
         {(view.phase === "closed" || view.phase === "done") && <Results {...ctx} />}

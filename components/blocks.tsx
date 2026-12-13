@@ -5,6 +5,7 @@ import Link from "next/link";
 import type React from "react";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 
+import { CompactBar } from "@/components/compact-bar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,10 +19,14 @@ export function Title({
   children,
   aside,
   back,
+  barAside,
 }: {
   children: ReactNode;
   aside?: ReactNode;
   back?: { href: string; label: string };
+  // What the compact bar shows on the right, once the title has scrolled
+  // away (a vote's "Votaron 3 de 7").
+  barAside?: ReactNode;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b-2 border-foreground pb-1.5">
@@ -30,6 +35,16 @@ export function Title({
         <h1 className="min-w-0 font-serif text-[2rem] leading-tight font-bold break-words">{children}</h1>
       </div>
       {aside && <span className="text-sm text-muted-foreground">{aside}</span>}
+      {back && (
+        <CompactBar>
+          <BackLink {...back} />
+          {/* The h1 above already names the page for screen readers. */}
+          <span aria-hidden className="min-w-0 flex-1 truncate font-serif text-lg font-bold">
+            {children}
+          </span>
+          {barAside && <span className="shrink-0 text-sm text-muted-foreground">{barAside}</span>}
+        </CompactBar>
+      )}
     </div>
   );
 }

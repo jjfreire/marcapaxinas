@@ -79,13 +79,14 @@ export function bookPage(
     };
     // Someone who doesn't read the book and has seen none of it gets the
     // choice (join, or see everything) instead of empty tabs.
+    const back = { href: `/${ctx.locale}/books`, label: ctx.dict.bookPage.backToBooks };
     const nothingToShow = !full.isReader && !full.peeking && full.progress === 0;
     return (
       <>
         {/* The "←" always goes to Books, on every book page ("Up": the
             same target for the same screen); an item's page says where it
             sits with a crumb under the tabs instead (2026-11-30). */}
-        <BookHeader {...full} back={{ href: `/${ctx.locale}/books`, label: ctx.dict.bookPage.backToBooks }} />
+        <BookHeader {...full} back={back} />
         {!nothingToShow && (
           <>
             <BookBar
@@ -95,6 +96,7 @@ export function bookPage(
               news={await countNews(book.id, ctx.member.id, full.progress, visits)}
               dict={ctx.dict}
               locale={ctx.locale}
+              back={back}
             />
             {await render(full)}
             {/* Only a tab's own page counts as a visit (its index: the

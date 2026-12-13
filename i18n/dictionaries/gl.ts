@@ -437,6 +437,7 @@ export const gl: Dictionary = {
     notSaved: "Non se puido gardar o voto. Inténtao de novo.",
     resultsTitle: "Resultados",
     voters: { one: "Votou 1 persoa.", other: "Votaron {count} persoas." },
+    turnout: { one: "Votou 1 de {of}", other: "Votaron {count} de {of}" },
     winner: "Gaña",
     tie: "Empate: quen administra o club decide cal se le.",
     single: "Só houbo un libro proposto.",
