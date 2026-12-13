@@ -42,18 +42,23 @@ export function stampValues(candidates: number): number[] {
 
 // The stamps a member puts down, from the form: any of the vote's values
 // (at least one; the rest can stay unplaced, 2026-12-13), each on a
-// different candidate of this vote.
+// different candidate of this vote, never on their own suggestion
+// (2026-12-13).
 export function pickStamps(
   values: number[],
   form: Partial<Record<"p1" | "p2" | "p3", string>>,
   candidates: Set<string>,
-): { error: "stampNone" | "invalidForm" | "stampDifferent" } | { picked: { points: number; suggestionId: string }[] } {
+  own: string | null,
+):
+  | { error: "stampNone" | "invalidForm" | "stampDifferent" | "stampOwn" }
+  | { picked: { points: number; suggestionId: string }[] } {
   const picked = values.flatMap((points) => {
     const suggestionId = form[`p${points}` as "p1" | "p2" | "p3"];
     return suggestionId ? [{ points, suggestionId }] : [];
   });
   if (picked.length === 0) return { error: "stampNone" };
   if (picked.some((p) => !candidates.has(p.suggestionId))) return { error: "invalidForm" };
+  if (picked.some((p) => p.suggestionId === own)) return { error: "stampOwn" };
   if (new Set(picked.map((p) => p.suggestionId)).size !== picked.length) return { error: "stampDifferent" };
   return { picked };
 }

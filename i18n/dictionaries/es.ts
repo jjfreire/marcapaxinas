@@ -440,6 +440,7 @@ export const es = {
     castSaved: "Voto guardado. Puedes cambiarlo hasta el cierre.",
     hiddenUntilClose: "Nadie ve los votos hasta que se cierre la votación.",
     stampNone: "Pon al menos un sello.",
+    stampOwn: "No puedes poner sellos en tu propia propuesta.",
     // A light note above "Votar" while some stamps are unplaced: you may
     // vote with fewer (2026-12-13).
     stampsLeft: { one: "Te queda 1 sello sin poner", other: "Te quedan {count} sellos sin poner" },
