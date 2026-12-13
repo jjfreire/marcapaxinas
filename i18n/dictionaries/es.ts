@@ -449,6 +449,9 @@ export const es = {
     notSaved: "No se pudo guardar el voto. Inténtalo de nuevo.",
     resultsTitle: "Resultados",
     voters: { one: "Votó 1 persona.", other: "Votaron {count} personas." },
+    // While voting, under the deadline and in the compact bar: how many
+    // have voted, never who.
+    turnout: { one: "Ha votado 1 de {of}", other: "Han votado {count} de {of}" },
     winner: "Gana",
     tie: "Empate: quien administra el club decide cuál se lee.",
     single: "Solo hubo un libro propuesto.",

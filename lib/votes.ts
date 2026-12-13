@@ -203,6 +203,22 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
     stampRows.filter((s) => s.memberId === viewerId).map((s) => [s.points, s.suggestionId] as const),
   );
   const voters = revealed ? new Set(stampRows.map((s) => s.memberId)).size : null;
+  // While voting, how many of the club have voted, for everyone
+  // (2026-12-13): a count only, never who or what.
+  const turnout = phase === "voting" ? await countTurnout(vote.id) : null;
 
-  return { phase, candidates, winners, myStamps, voters, values: stampValues(rows.length) };
+  return { phase, candidates, winners, myStamps, voters, turnout, values: stampValues(rows.length) };
+}
+
+// Members still in the club who have voted, of all of them.
+async function countTurnout(voteId: string) {
+  const [voted, of] = [
+    await db
+      .selectDistinct({ memberId: stamps.memberId })
+      .from(stamps)
+      .innerJoin(members, eq(members.id, stamps.memberId))
+      .where(and(eq(stamps.voteId, voteId), isNull(members.removedAt))),
+    await db.$count(members, isNull(members.removedAt)),
+  ];
+  return { voted: voted.length, of };
 }

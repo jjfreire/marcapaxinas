@@ -66,7 +66,7 @@ export function BookHeader({
   return (
     // "←" left of the title, as on every screen below a section (decided
     // 2026-11-30); the lines under it start where the title does.
-    <header className="flex flex-col gap-1">
+    <header id="book-header" className="flex flex-col gap-1">
       <div className="flex items-start gap-1">
         <BackLink {...back} />
         <div className="flex min-w-0 gap-2.5">
