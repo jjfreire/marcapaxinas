@@ -28,15 +28,16 @@ test.beforeAll(async ({ browser }) => {
   dani = (await newMember(browser, "Dani", { avatar: "🐙" })).page;
 });
 
-// How each candidate reads in the stamp selects: title (author).
-const authors: Record<string, string> = {
-  "Longa noite de pedra": "Longa noite de pedra (Celso Emilio Ferreiro)",
-  "Os Eoas (edición completa)": "Os Eoas (edición completa) (Eduardo Pondal)",
-  "Made in Galiza": "Made in Galiza (Alguén)",
-};
-
 const candidate = (page: Page, title: string) =>
   page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+
+// Taps the seal worth `points` under a book, as a member does (the radio
+// itself is visually hidden behind it).
+async function stamp(page: Page, points: number, title: string) {
+  const radio = page.getByRole("radio", { name: `Sello de ${points} ${points === 1 ? "punto" : "puntos"} para «${title}»` });
+  await page.locator(`label[for="${await radio.getAttribute("id")}"]`).click();
+  await expect(radio).toBeChecked();
+}
 
 test("only an admin opens a vote, from Club, with deadlines at 22:00 club time", async () => {
   await breixo.goto("/es/club");
@@ -166,24 +167,47 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await expect(stale.getByText(/^Votación hasta el .*, 22:00$/)).toBeVisible();
   await stale.close();
 
+  // The stamps are on each book's card: tap the seal under it.
   await dani.goto(voteUrl);
-  await expect(dani.getByLabel("Sello de 3 puntos")).toHaveCount(0);
-  await dani.getByLabel("Sello de 2 puntos").selectOption({ label: "Os Eoas (edición completa) (Eduardo Pondal)" });
-  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Os Eoas (edición completa) (Eduardo Pondal)" });
+  await expect(dani.getByText("Debajo de cada libro están tus sellos: pon cada uno en un libro distinto, el de más puntos en el que más te guste.")).toBeVisible();
+  // 3 candidates: stamps of 2 and 1 only.
+  await expect(dani.getByRole("radio", { name: /^Sello de 3 puntos/ })).toHaveCount(0);
+  await expect(dani.getByRole("radio", { name: /^Sello de 2 puntos/ })).toHaveCount(3);
+  const radio = (page: Page, points: number, title: string) =>
+    page.getByRole("radio", { name: `Sello de ${points} ${points === 1 ? "punto" : "puntos"} para «${title}»` });
+  // At least one stamp; a light note says how many are left.
+  await expect(dani.getByText("Te quedan 2 sellos sin poner")).toBeVisible();
   await dani.getByRole("button", { name: "Votar" }).click();
-  await expect(dani.getByText("Cada sello va en un libro distinto.")).toBeVisible();
-  await dani.getByLabel("Sello de 1 punto").selectOption({ label: "Longa noite de pedra (Celso Emilio Ferreiro)" });
+  await expect(dani.getByText("Pon al menos un sello.")).toBeVisible();
+  // The last tap wins: a second stamp on a book takes the first one off.
+  await stamp(dani, 2, "Os Eoas (edición completa)");
+  await expect(dani.getByText("Te queda 1 sello sin poner")).toBeVisible();
+  await stamp(dani, 1, "Os Eoas (edición completa)");
+  await expect(radio(dani, 2, "Os Eoas (edición completa)")).not.toBeChecked();
+  await expect(dani.getByText("Te queda 1 sello sin poner")).toBeVisible();
+  // And a stamp put on another book leaves the first.
+  await stamp(dani, 1, "Longa noite de pedra");
+  await expect(radio(dani, 1, "Os Eoas (edición completa)")).not.toBeChecked();
+  await stamp(dani, 2, "Os Eoas (edición completa)");
+  await expect(radio(dani, 1, "Longa noite de pedra")).toBeChecked();
+  await expect(dani.getByText(/sin poner$/)).toBeHidden();
   await dani.getByRole("button", { name: "Votar" }).click();
   await expect(dani.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
+  // Your stamps stay on their books after a reload.
+  await dani.reload();
+  await expect(radio(dani, 2, "Os Eoas (edición completa)")).toBeChecked();
+  await expect(radio(dani, 1, "Longa noite de pedra")).toBeChecked();
+  await expect(dani.getByRole("button", { name: "Cambiar mi voto" })).toBeVisible();
 
   for (const [page, two, one] of [
     [breixo, "Longa noite de pedra", "Made in Galiza"],
-    [carme, "Os Eoas (edición completa)", "Made in Galiza"],
+    // Carme leaves her 1 unplaced: fewer stamps is a vote too.
+    [carme, "Os Eoas (edición completa)", null],
     [ana, "Os Eoas (edición completa)", "Longa noite de pedra"],
   ] as const) {
     await page.goto(voteUrl);
-    await page.getByLabel("Sello de 2 puntos").selectOption({ label: authors[two] });
-    await page.getByLabel("Sello de 1 punto").selectOption({ label: authors[one] });
+    await stamp(page, 2, two);
+    if (one) await stamp(page, 1, one);
     await page.getByRole("button", { name: "Votar" }).click();
     await expect(page.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeVisible();
   }
@@ -208,6 +232,8 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
   await expect(eoas).toContainText("Gana");
   await expect(eoas).toContainText("Dani (2 puntos)");
   await expect(candidate(breixo, "Longa noite de pedra")).toContainText("4 puntos");
+  // Made in Galiza: only Breixo's 1 (Carme left hers unplaced).
+  await expect(candidate(breixo, "Made in Galiza")).toContainText("1 punto");
   await carme.goto(voteUrl);
   await expect(candidate(carme, "Longa noite de pedra")).toContainText("Propuesta de Breixo");
   await expect(carme.getByText("Votaron 4 personas.")).toBeVisible();

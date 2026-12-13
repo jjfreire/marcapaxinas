@@ -21,6 +21,7 @@ import {
   liveVoteForMonth,
   mayWithdraw,
   MIN_VOTE_MEMBERS,
+  pickStamps,
   stampValues,
   votePhase,
 } from "@/lib/votes";
@@ -183,10 +184,11 @@ const stampSchema = z.object({
   p1: idSchema.optional(),
 });
 
-type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampEvery" | "votingClosed";
+type CastStampsError = "forbidden" | "invalidForm" | "notSaved" | "stampDifferent" | "stampNone" | "votingClosed";
 
-// Replaces the member's stamps: each value the vote has (3-2-1, or fewer
-// with few candidates) on a different candidate of this vote.
+// Replaces the member's stamps: at least one of the values the vote has
+// (3-2-1, or fewer with few candidates), each on a different candidate of
+// this vote (pickStamps).
 export async function castStamps(_prev: FormState<CastStampsError>, formData: FormData): Promise<FormState<CastStampsError>> {
   const member = await getCurrentMember();
   if (!member) return { error: "forbidden" };
@@ -203,17 +205,13 @@ export async function castStamps(_prev: FormState<CastStampsError>, formData: Fo
       if (!vote) return { error: "forbidden" };
       const rows = await tx.select({ id: suggestions.id }).from(suggestions).where(eq(suggestions.voteId, id));
       if (votePhase(vote, new Date(), rows.length) !== "voting") return { error: "votingClosed" };
-      const picked = stampValues(rows.length).map((points) => ({
-        points,
-        suggestionId: parsed.data[`p${points}` as "p1" | "p2" | "p3"],
-      }));
-      const ids = new Set(rows.map((r) => r.id));
-      if (picked.some((p) => !p.suggestionId || !ids.has(p.suggestionId))) return { error: "stampEvery" };
-      if (new Set(picked.map((p) => p.suggestionId)).size !== picked.length) return { error: "stampDifferent" };
+      const pick = pickStamps(stampValues(rows.length), parsed.data, new Set(rows.map((r) => r.id)));
+      if ("error" in pick) return { error: pick.error };
+      const { picked } = pick;
       await tx.delete(stamps).where(and(eq(stamps.voteId, id), eq(stamps.memberId, member.id)));
       await tx
         .insert(stamps)
-        .values(picked.map((p) => ({ voteId: id, memberId: member.id, suggestionId: p.suggestionId!, points: p.points })));
+        .values(picked.map((p) => ({ voteId: id, memberId: member.id, suggestionId: p.suggestionId, points: p.points })));
       return { ok: true, nonce: Date.now() };
     });
   } catch {

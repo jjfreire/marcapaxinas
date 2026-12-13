@@ -9,7 +9,6 @@ import { Confirm, ConfirmButton } from "@/components/confirm";
 import { RefreshForm } from "@/components/refresh-form";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { limits } from "@/db/schema";
 import { fmt, type Locale } from "@/i18n/config";
@@ -22,6 +21,7 @@ import { memberPage } from "@/lib/page";
 import { withinEditWindow } from "@/lib/discussion";
 import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
 
+import { StampRow, STAMPS_FORM, StampsLeft } from "./stamp-row";
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
 import { fieldLimits } from "@/lib/limits";
 import { idSchema } from "@/lib/forms";
@@ -88,45 +88,41 @@ function Call(ctx: Ctx) {
   );
 }
 
+// Voting: the stamps sit on each book's card (2026-12-13, the
+// maintainer: three selects repeated every title below the list), and
+// the form at the end only sends them (StampRow).
+
 function Voting(ctx: Ctx) {
   const { view, vote, dict } = ctx;
   const v = dict.votes;
   const voted = view.myStamps.size > 0;
   return (
     <>
+      <p>{plural(v.stampsHelp, view.values.length)}</p>
       <Candidates {...ctx} />
-      <Panel className="flex flex-col gap-4">
-        <h2 className="font-serif text-lg font-bold">{v.stampsTitle}</h2>
-        <p className="text-muted-foreground">{plural(v.stampsHelp, view.values.length)}</p>
-        {voted && <p className="text-sm">{v.castSaved}</p>}
-        <ComposeForm
-          action={castStamps}
-          hidden={{ voteId: vote.id }}
-          submitLabel={voted ? v.recast : v.cast}
-          messages={{
-            invalidForm: dict.common.invalidForm,
-            forbidden: dict.common.forbidden,
-            stampEvery: v.stampEvery,
-            stampDifferent: v.stampDifferent,
-            votingClosed: v.votingClosed,
-            notSaved: v.notSaved,
-          }}
-        >
-          {view.values.map((points) => (
-            <FormField key={points} id={`p${points}`} label={fmt(v.stamp, { points: plural(v.points, points) })}>
-              <NativeSelect id={`p${points}`} name={`p${points}`} defaultValue={view.myStamps.get(points) ?? ""} required>
-                <NativeSelectOption value="">{v.choose}</NativeSelectOption>
-                {view.candidates.map((c) => (
-                  <NativeSelectOption key={c.id} value={c.id}>
-                    {c.title} ({c.author})
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </FormField>
-          ))}
-        </ComposeForm>
-        <p className="text-sm text-muted-foreground">{v.hiddenUntilClose}</p>
-      </Panel>
+      {voted && <p className="text-sm">{v.castSaved}</p>}
+      <ComposeForm
+        id={STAMPS_FORM}
+        action={castStamps}
+        hidden={{ voteId: vote.id }}
+        submitLabel={voted ? v.recast : v.cast}
+        messages={{
+          invalidForm: dict.common.invalidForm,
+          forbidden: dict.common.forbidden,
+          stampNone: v.stampNone,
+          stampDifferent: v.stampDifferent,
+          votingClosed: v.votingClosed,
+          notSaved: v.notSaved,
+        }}
+      >
+        <StampsLeft
+          key={[...view.myStamps].join()}
+          values={view.values}
+          placed={[...view.myStamps.keys()]}
+          messages={Object.fromEntries(view.values.map((_, i) => [i + 1, plural(v.stampsLeft, i + 1)]))}
+        />
+      </ComposeForm>
+      <p className="text-sm text-muted-foreground">{v.hiddenUntilClose}</p>
     </>
   );
 }
@@ -253,6 +249,17 @@ function Candidates(ctx: Ctx) {
             return (
               <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">
                 <CandidateHead c={c} dict={dict} />
+                {view.phase === "voting" && (
+                  <StampRow
+                    candidateId={c.id}
+                    values={view.values}
+                    mine={[...view.myStamps].find(([, id]) => id === c.id)?.[0] ?? null}
+                    rowLabel={v.stampsTitle}
+                    names={Object.fromEntries(
+                      view.values.map((points) => [points, fmt(v.stamp, { points: plural(v.points, points), title: c.title })]),
+                    )}
+                  />
+                )}
                 {(canFix || canWithdraw) && (
                   <div className="flex flex-wrap items-center gap-x-4">
                     {canFix && (

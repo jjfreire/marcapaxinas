@@ -40,6 +40,24 @@ export function stampValues(candidates: number): number[] {
   return Array.from({ length: n }, (_, i) => n - i);
 }
 
+// The stamps a member puts down, from the form: any of the vote's values
+// (at least one; the rest can stay unplaced, 2026-12-13), each on a
+// different candidate of this vote.
+export function pickStamps(
+  values: number[],
+  form: Partial<Record<"p1" | "p2" | "p3", string>>,
+  candidates: Set<string>,
+): { error: "stampNone" | "invalidForm" | "stampDifferent" } | { picked: { points: number; suggestionId: string }[] } {
+  const picked = values.flatMap((points) => {
+    const suggestionId = form[`p${points}` as "p1" | "p2" | "p3"];
+    return suggestionId ? [{ points, suggestionId }] : [];
+  });
+  if (picked.length === 0) return { error: "stampNone" };
+  if (picked.some((p) => !candidates.has(p.suggestionId))) return { error: "invalidForm" };
+  if (new Set(picked.map((p) => p.suggestionId)).size !== picked.length) return { error: "stampDifferent" };
+  return { picked };
+}
+
 export async function getVoteRow(id: string): Promise<Vote | null> {
   const [vote] = await db.select().from(votes).where(eq(votes.id, id));
   return vote ?? null;
