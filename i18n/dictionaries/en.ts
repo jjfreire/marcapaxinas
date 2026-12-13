@@ -441,7 +441,7 @@ export const en: Dictionary = {
     othersNotCarried: "The other books don't carry over to the next vote: they can be suggested again.",
     noWinner: "Nobody suggested a book.",
     confirm: "Pick this book",
-    confirmFor: "Pick “{title}” for {month}",
+    confirmFor: "Pick this book: “{title}” for {month}",
     waitingConfirm: "Waiting for whoever runs the club to confirm it.",
     notWinner: "That book can't be the winner.",
     missingLength: "This suggestion has no length: add the book by hand.",

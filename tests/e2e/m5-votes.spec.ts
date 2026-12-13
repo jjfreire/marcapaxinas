@@ -217,10 +217,10 @@ test("once it closes: points, who stamped what, the anonymous name; an admin con
   await expect(carme.getByRole("button", { name: /^Elegir/ })).toHaveCount(0);
 
   await ana.reload();
-  await expect(ana.getByRole("button", { name: /^Elegir «Longa/ })).toHaveCount(0);
+  await expect(ana.getByRole("button", { name: /^Elegir este libro: «Longa/ })).toHaveCount(0);
   // The button says neither the title (right above it) nor the month (the
   // page's title); its name for screen readers has both.
-  const confirm = ana.getByRole("button", { name: /^Elegir «Os Eoas \(edición completa\)» para \S+ de \d{4}$/ });
+  const confirm = ana.getByRole("button", { name: /^Elegir este libro: «Os Eoas \(edición completa\)» para \S+ de \d{4}$/ });
   await expect(confirm).toHaveText("Elegir este libro");
   await confirm.click();
   await expect(ana).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);

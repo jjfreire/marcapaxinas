@@ -441,7 +441,7 @@ export const gl: Dictionary = {
     othersNotCarried: "Os demais libros non pasan á seguinte votación: pódense volver propoñer.",
     noWinner: "Ninguén propuxo ningún libro.",
     confirm: "Escoller este libro",
-    confirmFor: "Escoller «{title}» para {month}",
+    confirmFor: "Escoller este libro: «{title}» para {month}",
     waitingConfirm: "Falta que quen administra o club o confirme.",
     notWinner: "Ese libro non pode ser o gañador.",
     missingLength: "A esta proposta fáltalle a lonxitude: engade o libro a man.",

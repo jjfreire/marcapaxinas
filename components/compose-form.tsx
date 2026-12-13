@@ -35,7 +35,8 @@ export function ComposeForm<E extends string>({
   submitLabel: string;
   // The button's name for screen readers, when the label alone is vague
   // because the form repeats down a list ("Elegir este libro" under each
-  // tied book → "Elegir «…» para enero de 2027").
+  // tied book → "Elegir este libro: «…» para enero de
+  // 2027"); start it with the label, so voice control finds it..
   submitFor?: string;
   // Error key -> translated message, one for every error the action can
   // return; `invalidForm` is also the fallback.

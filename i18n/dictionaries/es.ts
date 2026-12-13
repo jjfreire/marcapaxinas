@@ -452,9 +452,9 @@ export const es = {
     noWinner: "Nadie propuso ningún libro.",
     // The button under each winner: the title is right above it and the
     // month in the page's title, so it says neither; screen readers get
-    // both (confirmFor).
+    // both (confirmFor), after the same words, so voice control finds it.
     confirm: "Elegir este libro",
-    confirmFor: "Elegir «{title}» para {month}",
+    confirmFor: "Elegir este libro: «{title}» para {month}",
     waitingConfirm: "Falta que quien administra el club lo confirme.",
     notWinner: "Ese libro no puede ser el ganador.",
     missingLength: "A esta propuesta le falta la longitud: añade el libro a mano.",
