@@ -422,6 +422,7 @@ export const gl: Dictionary = {
     editExpired: "Xa non se pode corrixir: pasou o tempo para editar.",
     stampsTitle: "Os teus selos",
     stampsHelp: { one: "Debaixo de cada libro está o teu selo: póñeo no que prefiras.", other: "Debaixo de cada libro están os teus selos: pon cada un nun libro distinto, o de máis puntos no que máis che guste." },
+    stampsKeys: "As frechas levan un selo a outro libro, e a barra de espazo nun selo posto quítao.",
     stamp: "Selo de {points} para «{title}»",
     points: { one: "1 punto", other: "{count} puntos" },
     cast: "Votar",

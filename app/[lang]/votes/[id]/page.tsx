@@ -99,6 +99,9 @@ function Voting(ctx: Ctx) {
   return (
     <>
       <p>{plural(v.stampsHelp, view.values.length)}</p>
+      <p id="stamps-keys" className="sr-only">
+        {v.stampsKeys}
+      </p>
       <Candidates {...ctx} />
       {voted && <p className="text-sm">{v.castSaved}</p>}
       <ComposeForm
@@ -255,6 +258,7 @@ function Candidates(ctx: Ctx) {
                     values={view.values}
                     mine={[...view.myStamps].find(([, id]) => id === c.id)?.[0] ?? null}
                     rowLabel={v.stampsTitle}
+                    hintId="stamps-keys"
                     names={Object.fromEntries(
                       view.values.map((points) => [points, fmt(v.stamp, { points: plural(v.points, points), title: c.title })]),
                     )}

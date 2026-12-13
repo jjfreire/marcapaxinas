@@ -198,6 +198,12 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await expect(radio(dani, 2, "Os Eoas (edición completa)")).toBeChecked();
   await expect(radio(dani, 1, "Longa noite de pedra")).toBeChecked();
   await expect(dani.getByRole("button", { name: "Cambiar mi voto" })).toBeVisible();
+  // Tapping a stamp that's on takes it off; tapping again puts it back.
+  await dani.locator(`label[for="${await radio(dani, 1, "Longa noite de pedra").getAttribute("id")}"]`).click();
+  await expect(radio(dani, 1, "Longa noite de pedra")).not.toBeChecked();
+  await expect(dani.getByText("Te queda 1 sello sin poner")).toBeVisible();
+  await stamp(dani, 1, "Longa noite de pedra");
+  await expect(dani.getByText(/sin poner$/)).toBeHidden();
 
   for (const [page, two, one] of [
     [breixo, "Longa noite de pedra", "Made in Galiza"],

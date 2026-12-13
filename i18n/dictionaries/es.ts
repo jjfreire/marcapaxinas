@@ -432,6 +432,7 @@ export const es = {
     editExpired: "Ya no se puede corregir: ha pasado el tiempo para editar.",
     stampsTitle: "Tus sellos",
     stampsHelp: { one: "Debajo de cada libro está tu sello: ponlo en el que prefieras.", other: "Debajo de cada libro están tus sellos: pon cada uno en un libro distinto, el de más puntos en el que más te guste." },
+    stampsKeys: "Las flechas llevan un sello a otro libro, y la barra espaciadora en uno puesto lo quita.",
     stamp: "Sello de {points} para «{title}»",
     points: { one: "1 punto", other: "{count} puntos" },
     cast: "Votar",

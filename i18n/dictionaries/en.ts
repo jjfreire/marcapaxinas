@@ -422,6 +422,7 @@ export const en: Dictionary = {
     editExpired: "It can't be fixed any more: the editing time is over.",
     stampsTitle: "Your stamps",
     stampsHelp: { one: "Your stamp is under each book: put it on the one you prefer.", other: "Your stamps are under each book: put each on a different book, the one worth most on the book you like best." },
+    stampsKeys: "Arrow keys move a stamp to another book; Space on a placed one takes it off.",
     stamp: "Stamp worth {points} for “{title}”",
     points: { one: "1 point", other: "{count} points" },
     cast: "Vote",
