@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { stampValues, type Vote, votePhase } from "@/lib/votes";
+import { pickStamps, stampValues, type Vote, votePhase } from "@/lib/votes";
 
 const vote = (over: Partial<Vote> = {}): Vote =>
   ({
@@ -45,5 +45,41 @@ describe("stampValues", () => {
     expect(stampValues(2)).toEqual([1]);
     expect(stampValues(3)).toEqual([2, 1]);
     expect(stampValues(7)).toEqual([3, 2, 1]);
+  });
+});
+
+describe("pickStamps", () => {
+  const ids = new Set(["a", "b", "c", "d"]);
+
+  it("takes every stamp put down", () => {
+    expect(pickStamps([3, 2, 1], { p3: "a", p2: "b", p1: "c" }, ids)).toEqual({
+      picked: [
+        { points: 3, suggestionId: "a" },
+        { points: 2, suggestionId: "b" },
+        { points: 1, suggestionId: "c" },
+      ],
+    });
+  });
+
+  it("lets the rest stay unplaced, whichever they are", () => {
+    expect(pickStamps([3, 2, 1], { p3: "a" }, ids)).toEqual({ picked: [{ points: 3, suggestionId: "a" }] });
+    expect(pickStamps([3, 2, 1], { p1: "d" }, ids)).toEqual({ picked: [{ points: 1, suggestionId: "d" }] });
+  });
+
+  it("needs at least one", () => {
+    expect(pickStamps([3, 2, 1], {}, ids)).toEqual({ error: "stampNone" });
+  });
+
+  it("ignores stamps the vote doesn't have", () => {
+    // 3 candidates: only 2 and 1.
+    expect(pickStamps([2, 1], { p3: "a" }, ids)).toEqual({ error: "stampNone" });
+  });
+
+  it("keeps each stamp on a different book", () => {
+    expect(pickStamps([3, 2, 1], { p3: "a", p1: "a" }, ids)).toEqual({ error: "stampDifferent" });
+  });
+
+  it("only on this vote's candidates", () => {
+    expect(pickStamps([3, 2, 1], { p3: "z" }, ids)).toEqual({ error: "invalidForm" });
   });
 });

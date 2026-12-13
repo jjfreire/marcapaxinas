@@ -23,6 +23,7 @@ import { messageFor } from "@/i18n/config";
 // only cleared after a success: React would otherwise reset the form after
 // any action, losing what was typed when, say, a name is a duplicate.
 export function ComposeForm<E extends string>({
+  id,
   action,
   hidden,
   submitLabel,
@@ -30,6 +31,9 @@ export function ComposeForm<E extends string>({
   messages,
   children,
 }: {
+  // For fields that live elsewhere on the page and join with `form=`
+  // (a vote's stamps, on each book's card).
+  id?: string;
   action: (state: FormState<E>, formData: FormData) => Promise<FormState<E>>;
   hidden: Record<string, string>;
   submitLabel: string;
@@ -76,6 +80,7 @@ export function ComposeForm<E extends string>({
 
   return (
     <form
+      id={id}
       ref={formRef}
       className="flex flex-col gap-4"
       onSubmit={(event) => {
