@@ -36,7 +36,10 @@ export function ComposeForm<E extends string>({
   id?: string;
   action: (state: FormState<E>, formData: FormData) => Promise<FormState<E>>;
   hidden: Record<string, string>;
-  submitLabel: string;
+  // Left out when a child renders its own submit button (a vote's
+  // stamps: only while there's something to save), reading `pending`
+  // from useComposePending().
+  submitLabel?: string;
   // The button's name for screen readers, when the label alone is vague
   // because the form repeats down a list ("Elegir este libro" under each
   // tied book → "Elegir este libro: «…» para enero de
@@ -92,26 +95,32 @@ export function ComposeForm<E extends string>({
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      {children}
+      <Pending value={pending}>{children}</Pending>
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
           {messageFor(state.error, messages)}
         </p>
       )}
-      {/* Wraps instead of running out of the column on a phone. */}
-      <Button
-        type="submit"
-        disabled={pending}
-        aria-label={submitFor}
-        className="h-auto min-h-11 self-start py-2 whitespace-normal"
-      >
-        {submitLabel}
-      </Button>
+      {submitLabel !== undefined && (
+        // Wraps instead of running out of the column on a phone.
+        <Button
+          type="submit"
+          disabled={pending}
+          aria-label={submitFor}
+          className="h-auto min-h-11 self-start py-2 whitespace-normal"
+        >
+          {submitLabel}
+        </Button>
+      )}
     </form>
   );
 }
 
 const CloseReveal = createContext<(() => void) | null>(null);
+
+// Whether the form is being sent, for a submit button of its own.
+const Pending = createContext(false);
+export const useComposePending = () => useContext(Pending);
 
 // A composer folded behind one button at the end of a list ("Escribir una
 // nota"), out of the way until asked for. A disclosure: the button says

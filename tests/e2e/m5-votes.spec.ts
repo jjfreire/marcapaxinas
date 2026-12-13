@@ -197,13 +197,30 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await dani.reload();
   await expect(radio(dani, 2, "Os Eoas (edición completa)")).toBeChecked();
   await expect(radio(dani, 1, "Longa noite de pedra")).toBeChecked();
-  await expect(dani.getByRole("button", { name: "Cambiar mi voto" })).toBeVisible();
-  // Tapping a stamp that's on takes it off; tapping again puts it back.
+  // Saved and unchanged: nothing to press.
+  const save = dani.getByRole("button", { name: "Guardar los cambios" });
+  await expect(save).toBeHidden();
+  await expect(dani.getByRole("button", { name: "Votar" })).toBeHidden();
+  // Tapping a stamp that's on takes it off: now there's a change to save.
   await dani.locator(`label[for="${await radio(dani, 1, "Longa noite de pedra").getAttribute("id")}"]`).click();
   await expect(radio(dani, 1, "Longa noite de pedra")).not.toBeChecked();
   await expect(dani.getByText("Te queda 1 sello sin poner")).toBeVisible();
+  await expect(save).toBeVisible();
+  // Putting it back is no change: the button and the note go.
   await stamp(dani, 1, "Longa noite de pedra");
+  await expect(save).toBeHidden();
   await expect(dani.getByText(/sin poner$/)).toBeHidden();
+  // A real change, saved: the button goes once it's saved.
+  await stamp(dani, 1, "Made in Galiza");
+  await save.click();
+  await expect(save).toBeHidden();
+  // The button that had focus is gone: focus lands on the saved note.
+  await expect(dani.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeFocused();
+  await expect(radio(dani, 1, "Made in Galiza")).toBeChecked();
+  await stamp(dani, 1, "Longa noite de pedra");
+  await save.click();
+  await expect(save).toBeHidden();
+  await expect(radio(dani, 1, "Longa noite de pedra")).toBeChecked();
 
   for (const [page, two, one] of [
     [breixo, "Os Eoas (edición completa)", "Made in Galiza"],

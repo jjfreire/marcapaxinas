@@ -426,7 +426,7 @@ export const gl: Dictionary = {
     stamp: "Selo de {points} para «{title}»",
     points: { one: "1 punto", other: "{count} puntos" },
     cast: "Votar",
-    recast: "Cambiar o meu voto",
+    recast: "Gardar os cambios",
     castSaved: "Voto gardado. Podes cambialo ata o peche.",
     hiddenUntilClose: "Ninguén ve os votos ata que se peche a votación.",
     stampNone: "Pon polo menos un selo.",

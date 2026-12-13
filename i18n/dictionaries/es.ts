@@ -436,7 +436,7 @@ export const es = {
     stamp: "Sello de {points} para «{title}»",
     points: { one: "1 punto", other: "{count} puntos" },
     cast: "Votar",
-    recast: "Cambiar mi voto",
+    recast: "Guardar los cambios",
     castSaved: "Voto guardado. Puedes cambiarlo hasta el cierre.",
     hiddenUntilClose: "Nadie ve los votos hasta que se cierre la votación.",
     stampNone: "Pon al menos un sello.",

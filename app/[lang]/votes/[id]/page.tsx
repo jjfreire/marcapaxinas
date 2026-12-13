@@ -21,7 +21,7 @@ import { memberPage } from "@/lib/page";
 import { withinEditWindow } from "@/lib/discussion";
 import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
 
-import { StampRow, STAMPS_FORM, StampsLeft } from "./stamp-row";
+import { StampRow, STAMPS_FORM, StampsSubmit } from "./stamp-row";
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
 import { fieldLimits } from "@/lib/limits";
 import { idSchema } from "@/lib/forms";
@@ -95,7 +95,6 @@ function Call(ctx: Ctx) {
 function Voting(ctx: Ctx) {
   const { view, vote, dict } = ctx;
   const v = dict.votes;
-  const voted = view.myStamps.size > 0;
   return (
     <>
       <p>{plural(v.stampsHelp, view.values.length)}</p>
@@ -103,12 +102,10 @@ function Voting(ctx: Ctx) {
         {v.stampsKeys}
       </p>
       <Candidates {...ctx} />
-      {voted && <p className="text-sm">{v.castSaved}</p>}
       <ComposeForm
         id={STAMPS_FORM}
         action={castStamps}
         hidden={{ voteId: vote.id }}
-        submitLabel={voted ? v.recast : v.cast}
         messages={{
           invalidForm: dict.common.invalidForm,
           forbidden: dict.common.forbidden,
@@ -119,10 +116,12 @@ function Voting(ctx: Ctx) {
           notSaved: v.notSaved,
         }}
       >
-        <StampsLeft
+        <StampsSubmit
           key={[...view.myStamps].join()}
           values={view.values}
-          placed={[...view.myStamps.keys()]}
+          saved={Object.fromEntries(view.myStamps)}
+          labels={{ cast: v.cast, save: v.recast }}
+          savedNote={v.castSaved}
           messages={Object.fromEntries(view.values.map((_, i) => [i + 1, plural(v.stampsLeft, i + 1)]))}
         />
       </ComposeForm>
