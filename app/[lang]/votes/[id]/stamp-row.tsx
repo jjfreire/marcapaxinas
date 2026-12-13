@@ -1,10 +1,10 @@
 "use client";
 
 import { cn } from "cn";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { useComposePending } from "@/components/compose-form";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 // The form the stamps belong to (at the end of the vote's page), through
 // `form=`: each stamp is one radio group across the cards, so the browser
@@ -66,7 +66,7 @@ export function StampRow({
                   const input = event.currentTarget;
                   if (input.dataset.wasOn === "true") {
                     input.checked = false;
-                    // For StampsLeft, which counts on every change.
+                    // For StampsSubmit, which reads the stamps on every change.
                     input.dispatchEvent(new Event("change", { bubbles: true }));
                   }
                   delete input.dataset.wasOn;
@@ -119,6 +119,7 @@ export function StampsSubmit({
   values,
   saved,
   labels,
+  savedNote,
   messages,
 }: {
   values: number[];
@@ -126,10 +127,14 @@ export function StampsSubmit({
   // saved vote starts it again).
   saved: Record<number, string>;
   labels: { cast: string; save: string };
+  // "Voto gardado. Podes cambialo ata o peche.", while nothing changed;
+  // focused after saving, since the button that had focus goes away.
+  savedNote: string;
   // The note for each count left, already in the viewer's language.
   messages: Record<number, string>;
 }) {
   const pending = useComposePending();
+  const savedRef = useRef<HTMLParagraphElement>(null);
   const voted = Object.keys(saved).length > 0;
   const [current, setCurrent] = useState<Record<number, string>>(saved);
   useEffect(() => {
@@ -144,6 +149,11 @@ export function StampsSubmit({
       });
     const form = document.getElementById(STAMPS_FORM);
     read();
+    // Just saved: this mounted again with the new stamps (the page's key).
+    if (justSaved) {
+      justSaved = false;
+      savedRef.current?.focus();
+    }
     document.addEventListener("change", read);
     form?.addEventListener("reset", read);
     return () => {
@@ -156,14 +166,39 @@ export function StampsSubmit({
   const open = !voted || changed;
   return (
     <>
+      {voted && !changed && (
+        <p ref={savedRef} tabIndex={-1} className="text-sm outline-none">
+          {savedNote}
+        </p>
+      )}
       <p aria-live="polite" className={open && left > 0 ? "text-sm text-muted-foreground" : "sr-only"}>
         {open && left > 0 ? messages[left] : null}
       </p>
       {open && (
-        <Button type="submit" disabled={pending} className="self-start">
+        <Button
+          type="submit"
+          disabled={pending}
+          className={submitClass}
+          onClick={() => {
+            justSaved = true;
+          }}
+        >
           {voted ? labels.save : labels.cast}
         </Button>
+      )}
+      {/* Without JS nothing tells a change apart: the button is always there. */}
+      {voted && (
+        <noscript>
+          <button type="submit" className={cn(buttonVariants(), submitClass)}>
+            {labels.save}
+          </button>
+        </noscript>
       )}
     </>
   );
 }
+
+// Set by the button, read once by the next mount: focus the saved note.
+let justSaved = false;
+
+const submitClass = "h-auto min-h-11 self-start py-2 whitespace-normal";

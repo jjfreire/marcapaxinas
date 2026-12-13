@@ -101,7 +101,7 @@ export function ComposeForm<E extends string>({
           {messageFor(state.error, messages)}
         </p>
       )}
-      {submitLabel && (
+      {submitLabel !== undefined && (
         // Wraps instead of running out of the column on a phone.
         <Button
           type="submit"

@@ -95,7 +95,6 @@ function Call(ctx: Ctx) {
 function Voting(ctx: Ctx) {
   const { view, vote, dict } = ctx;
   const v = dict.votes;
-  const voted = view.myStamps.size > 0;
   return (
     <>
       <p>{plural(v.stampsHelp, view.values.length)}</p>
@@ -103,7 +102,6 @@ function Voting(ctx: Ctx) {
         {v.stampsKeys}
       </p>
       <Candidates {...ctx} />
-      {voted && <p className="text-sm">{v.castSaved}</p>}
       <ComposeForm
         id={STAMPS_FORM}
         action={castStamps}
@@ -123,6 +121,7 @@ function Voting(ctx: Ctx) {
           values={view.values}
           saved={Object.fromEntries(view.myStamps)}
           labels={{ cast: v.cast, save: v.recast }}
+          savedNote={v.castSaved}
           messages={Object.fromEntries(view.values.map((_, i) => [i + 1, plural(v.stampsLeft, i + 1)]))}
         />
       </ComposeForm>

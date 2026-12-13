@@ -214,6 +214,8 @@ test("voting: 3 candidates give stamps of 2 and 1, on different books, hidden un
   await stamp(dani, 1, "Made in Galiza");
   await save.click();
   await expect(save).toBeHidden();
+  // The button that had focus is gone: focus lands on the saved note.
+  await expect(dani.getByText("Voto guardado. Puedes cambiarlo hasta el cierre.")).toBeFocused();
   await expect(radio(dani, 1, "Made in Galiza")).toBeChecked();
   await stamp(dani, 1, "Longa noite de pedra");
   await save.click();
