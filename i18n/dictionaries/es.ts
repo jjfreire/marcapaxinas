@@ -453,7 +453,21 @@ export const es = {
     // have voted, never who.
     turnout: { one: "Ha votado 1 de {of}", other: "Han votado {count} de {of}" },
     winner: "Gana",
-    tie: "Empate: quien administra el club decide cuál se lee.",
+    tie: "Empate: quien administra el club elige cuál se lee o abre una segunda vuelta entre ellos.",
+    // A second round among the books still tied (2026-12-13): opened by
+    // an admin instead of picking one.
+    runoffTitle: "Segunda vuelta para {month}",
+    runoffOpen: "Hacer una segunda vuelta",
+    runoffWarning: "Se vota solo entre los libros empatados, desde ahora, y se avisa a todo el club.",
+    runoffConfirm: "Sí, abrir la segunda vuelta",
+    notTied: "Ya no hay empate que resolver.",
+    runoffHappening: "Hubo empate: se decide en una segunda vuelta.",
+    goToRunoff: "Ir a la segunda vuelta",
+    firstRound: "Ver la primera vuelta",
+    // A tie on points broken by the rules (2026-12-13): more stamps, then
+    // more of the highest one; still tied, `tie` (an admin picks).
+    tieByStamps: "Empate a {points}: gana «{title}» por tener más sellos.",
+    tieByTopStamps: "Empate a {points} y en número de sellos: gana «{title}» por tener más sellos de {top}.",
     single: "Solo hubo un libro propuesto.",
     othersNotCarried: "Los demás libros no pasan a la próxima votación: se pueden volver a proponer.",
     noWinner: "Nadie propuso ningún libro.",
@@ -491,6 +505,7 @@ export const es = {
     reply: "{name} ha respondido a tu nota en «{title}»",
     voteOpened: "Votación para {month}: propón tu libro hasta el {date}",
     votingStarted: "Ya se puede votar el libro de {month}, hasta el {date}",
+    runoffStarted: "Segunda vuelta: ya se puede votar el libro de {month} entre los empatados, hasta el {date}",
     voteResults: "Ya están los resultados de la votación para {month}",
     winnerConfirmed: "«{title}» será el libro de {month}",
     bookAdded: "Nuevo libro para {month}: «{title}»",

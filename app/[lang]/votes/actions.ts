@@ -22,6 +22,7 @@ import {
   mayWithdraw,
   MIN_VOTE_MEMBERS,
   pickStamps,
+  runoffOf,
   stampValues,
   votePhase,
 } from "@/lib/votes";
@@ -103,7 +104,8 @@ export async function suggestBook(_prev: FormState<SuggestBookError>, formData: 
   if (length === undefined) return { error: "invalidForm", fields: { length: "required" } };
 
   const vote = await getVoteRow(id);
-  if (!vote || votePhase(vote, new Date(), 0) !== "call") return { error: "callClosed" };
+  // A second round takes no new books (its call ends as it opens).
+  if (!vote || vote.runoffOf || votePhase(vote, new Date(), 0) !== "call") return { error: "callClosed" };
   const inserted = await db
     .insert(suggestions)
     .values({
@@ -150,7 +152,8 @@ export async function fixSuggestion(_prev: FormState<FixSuggestionError>, formDa
   if (!withinEditWindow(row.createdAt, club.editWindowMinutes, now)) return { error: "editExpired" };
   const vote = await getVoteRow(row.voteId);
   const phase = vote && votePhase(vote, now, await countSuggestions(row.voteId));
-  if (phase !== "call" && phase !== "voting") return { error: "callClosed" };
+  // A second round's books stay as the first round voted them.
+  if ((phase !== "call" && phase !== "voting") || vote?.runoffOf) return { error: "callClosed" };
 
   await db.update(suggestions).set({ title, author, editedAt: now }).where(eq(suggestions.id, suggestionId));
   refresh();
@@ -170,7 +173,7 @@ export async function withdrawSuggestion(formData: FormData) {
     const [row] = await tx.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
     if (!row || !mayWithdraw(row.memberId === member.id, member.isAdmin)) return false;
     const [vote] = await tx.select().from(votes).where(eq(votes.id, row.voteId));
-    if (!vote || votePhase(vote, new Date(), 0) !== "call") return false;
+    if (!vote || vote.runoffOf || votePhase(vote, new Date(), 0) !== "call") return false;
     await tx.delete(suggestions).where(eq(suggestions.id, row.id));
     return true;
   });
@@ -267,10 +270,15 @@ export async function cancelVote(formData: FormData) {
   if (!(await requireAdmin())) return;
   const parsed = z.object({ voteId, lang: z.enum(locales) }).safeParse(formValues(formData));
   if (!parsed.success) return;
-  await db
-    .update(votes)
-    .set({ cancelledAt: new Date() })
-    .where(and(eq(votes.id, parsed.data.voteId), isNull(votes.confirmedAt), isNull(votes.cancelledAt)));
+  // A first round handed to a second one isn't cancelled: the second is.
+  // Checked in the write lock, against an admin opening one meanwhile.
+  await db.transaction(async (tx) => {
+    if (await runoffOf(parsed.data.voteId, tx)) return;
+    await tx
+      .update(votes)
+      .set({ cancelledAt: new Date() })
+      .where(and(eq(votes.id, parsed.data.voteId), isNull(votes.confirmedAt), isNull(votes.cancelledAt)));
+  });
   revalidatePath(`/${parsed.data.lang}`, "layout");
   // Votes hang from Club: back there (2026-11-30).
   redirect(`/${parsed.data.lang}/club`);
@@ -291,7 +299,9 @@ export async function confirmWinner(_prev: FormState<ConfirmWinnerError>, formDa
   const vote = await getVoteRow(parsed.data.voteId);
   if (!vote) return { error: "forbidden" };
   const view = await getVoteView(vote, admin.id, new Date());
-  if (view.phase !== "closed" || !view.winners.includes(parsed.data.suggestionId)) return { error: "notWinner" };
+  if (view.phase !== "closed" || view.runoff || !view.winners.includes(parsed.data.suggestionId)) {
+    return { error: "notWinner" };
+  }
   const [winner] = await db.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
   // The unit the club had when it was suggested, even if it changed since:
   // each book keeps its own.
@@ -299,6 +309,8 @@ export async function confirmWinner(_prev: FormState<ConfirmWinnerError>, formDa
   if (!length) return { error: "missingLength" };
 
   const bookId = await db.transaction(async (tx) => {
+    // Not once a second round took over (opened by another admin meanwhile).
+    if (await runoffOf(vote.id, tx)) return null;
     // Only one confirmation wins if two admins tap at once.
     const claimed = await tx
       .update(votes)
@@ -334,4 +346,64 @@ export async function confirmWinner(_prev: FormState<ConfirmWinnerError>, formDa
   );
   revalidatePath(`/${lang}`, "layout");
   redirect(`/${lang}/books/${bookId}`);
+}
+
+export type OpenRunoffError = "forbidden" | "invalidForm" | "notTied";
+
+// Instead of picking among books still tied after the tiebreaks, an
+// admin opens a second round among them (2026-12-13): a new vote for the
+// same month, voting from now until the given day and time in the
+// club's zone, with copies of the tied suggestions (names shown: the
+// first round has revealed them). Everyone hears that voting started.
+export async function openRunoff(_prev: FormState<OpenRunoffError>, formData: FormData): Promise<FormState<OpenRunoffError>> {
+  const admin = await requireAdmin();
+  const club = await getClub();
+  if (!admin || !club) return { error: "forbidden" };
+  const parsed = z
+    .object({ voteId, lang: z.enum(locales), voteUntil: wallTimeSchema })
+    .safeParse(formValues(formData));
+  if (!parsed.success) return fieldErrors(parsed.error);
+  const { lang } = parsed.data;
+  const vote = await getVoteRow(parsed.data.voteId);
+  if (!vote) return { error: "forbidden" };
+  const now = new Date();
+  const voteUntil = wallToInstant(parsed.data.voteUntil, club.timeZone);
+  if (!voteUntil || voteUntil <= now) return { error: "invalidForm", fields: { voteUntil: "invalid" } };
+  const view = await getVoteView(vote, admin.id, now);
+  if (view.phase !== "closed" || view.winners.length < 2) return { error: "notTied" };
+  const tied = new Set(view.winners);
+
+  const created = await db.transaction(async (tx) => {
+    // Checked again inside the write lock: another admin may have
+    // confirmed a winner or opened a second round meanwhile.
+    const [fresh] = await tx.select().from(votes).where(eq(votes.id, vote.id));
+    if (!fresh || fresh.confirmedAt || fresh.cancelledAt) return null;
+    if (await runoffOf(vote.id, tx)) return null;
+    const [runoff] = await tx
+      .insert(votes)
+      .values({ month: vote.month, suggestUntil: now, voteUntil, createdBy: admin.id, runoffOf: vote.id })
+      .returning({ id: votes.id });
+    const rows = await tx.select().from(suggestions).where(eq(suggestions.voteId, vote.id));
+    const copies = rows
+      .filter((r) => tied.has(r.id))
+      .map((r) => ({
+        voteId: runoff.id,
+        memberId: r.memberId,
+        title: r.title,
+        author: r.author,
+        anchorUnit: r.anchorUnit,
+        length: r.length,
+        reason: r.reason,
+        anonymous: false,
+        // In the order they were put forward, as in the first round.
+        createdAt: r.createdAt,
+      }));
+    await tx.insert(suggestions).values(copies);
+    return runoff.id;
+  });
+  if (!created) return { error: "notTied" };
+  // Voting started: tell the club now (the clock run sends it once).
+  await quietly(() => runDue(new Date(), { force: true }));
+  revalidatePath(`/${lang}`, "layout");
+  redirect(`/${lang}/votes/${created}`);
 }
