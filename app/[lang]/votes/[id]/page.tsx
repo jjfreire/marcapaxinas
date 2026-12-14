@@ -251,7 +251,8 @@ function Results(ctx: Ctx) {
           </ConfirmButton>
         </Confirm>
       )}
-      {view.phase === "closed" && !member.isAdmin && !view.runoff && view.candidates.length > 0 && (
+      {/* On a tie the note above already says who decides. */}
+      {view.phase === "closed" && !member.isAdmin && !view.runoff && top.length === 1 && (
         <p className="text-muted-foreground">{v.waitingConfirm}</p>
       )}
       {view.phase === "done" && vote.bookId && (
@@ -288,7 +289,7 @@ function CandidateHead({ c, dict, children }: { c: Candidate; dict: Dictionary; 
 }
 
 function Candidates(ctx: Ctx) {
-  const { view, dict, member, club, now } = ctx;
+  const { vote, view, dict, member, club, now } = ctx;
   const v = dict.votes;
   return (
     <section aria-labelledby="candidates-title" className="flex flex-col gap-3">
@@ -300,7 +301,8 @@ function Candidates(ctx: Ctx) {
       ) : (
         <ul className="border-b border-rule">
           {view.candidates.map((c) => {
-            const canFix = c.mine && withinEditWindow(c.createdAt, club.editWindowMinutes, now);
+            // A second round's books are the first round's, as they were voted.
+            const canFix = c.mine && !vote.runoffOf && withinEditWindow(c.createdAt, club.editWindowMinutes, now);
             const canWithdraw = view.phase === "call" && mayWithdraw(c.mine, member.isAdmin);
             return (
               <li key={c.id} className="flex flex-col gap-1.5 border-b border-rule py-3 last:border-b-0">

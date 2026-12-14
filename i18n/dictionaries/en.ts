@@ -449,7 +449,7 @@ export const en: Dictionary = {
     goToRunoff: "Go to the second round",
     firstRound: "See the first round",
     tieByStamps: "Tied on {points}: “{title}” wins with more stamps.",
-    tieByTopStamps: "Tied on {points} and on stamps: “{title}” wins with more stamps worth {top}.",
+    tieByTopStamps: "Tied on {points} and on number of stamps: “{title}” wins with more stamps worth {top}.",
     single: "Only one book was suggested.",
     othersNotCarried: "The other books don't carry over to the next vote: they can be suggested again.",
     noWinner: "Nobody suggested a book.",

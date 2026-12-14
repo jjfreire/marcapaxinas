@@ -104,7 +104,8 @@ export async function suggestBook(_prev: FormState<SuggestBookError>, formData: 
   if (length === undefined) return { error: "invalidForm", fields: { length: "required" } };
 
   const vote = await getVoteRow(id);
-  if (!vote || votePhase(vote, new Date(), 0) !== "call") return { error: "callClosed" };
+  // A second round takes no new books (its call ends as it opens).
+  if (!vote || vote.runoffOf || votePhase(vote, new Date(), 0) !== "call") return { error: "callClosed" };
   const inserted = await db
     .insert(suggestions)
     .values({
@@ -151,7 +152,8 @@ export async function fixSuggestion(_prev: FormState<FixSuggestionError>, formDa
   if (!withinEditWindow(row.createdAt, club.editWindowMinutes, now)) return { error: "editExpired" };
   const vote = await getVoteRow(row.voteId);
   const phase = vote && votePhase(vote, now, await countSuggestions(row.voteId));
-  if (phase !== "call" && phase !== "voting") return { error: "callClosed" };
+  // A second round's books stay as the first round voted them.
+  if ((phase !== "call" && phase !== "voting") || vote?.runoffOf) return { error: "callClosed" };
 
   await db.update(suggestions).set({ title, author, editedAt: now }).where(eq(suggestions.id, suggestionId));
   refresh();
@@ -171,7 +173,7 @@ export async function withdrawSuggestion(formData: FormData) {
     const [row] = await tx.select().from(suggestions).where(eq(suggestions.id, parsed.data.suggestionId));
     if (!row || !mayWithdraw(row.memberId === member.id, member.isAdmin)) return false;
     const [vote] = await tx.select().from(votes).where(eq(votes.id, row.voteId));
-    if (!vote || votePhase(vote, new Date(), 0) !== "call") return false;
+    if (!vote || vote.runoffOf || votePhase(vote, new Date(), 0) !== "call") return false;
     await tx.delete(suggestions).where(eq(suggestions.id, row.id));
     return true;
   });
@@ -269,12 +271,14 @@ export async function cancelVote(formData: FormData) {
   const parsed = z.object({ voteId, lang: z.enum(locales) }).safeParse(formValues(formData));
   if (!parsed.success) return;
   // A first round handed to a second one isn't cancelled: the second is.
-  if (!(await runoffOf(parsed.data.voteId))) {
-    await db
+  // Checked in the write lock, against an admin opening one meanwhile.
+  await db.transaction(async (tx) => {
+    if (await runoffOf(parsed.data.voteId, tx)) return;
+    await tx
       .update(votes)
       .set({ cancelledAt: new Date() })
       .where(and(eq(votes.id, parsed.data.voteId), isNull(votes.confirmedAt), isNull(votes.cancelledAt)));
-  }
+  });
   revalidatePath(`/${parsed.data.lang}`, "layout");
   // Votes hang from Club: back there (2026-11-30).
   redirect(`/${parsed.data.lang}/club`);

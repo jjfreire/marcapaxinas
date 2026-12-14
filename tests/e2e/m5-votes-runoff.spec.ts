@@ -66,6 +66,8 @@ test("a tie no tiebreak settles: the admin can pick one or open a second round",
   await bea.goto(firstUrl);
   await expect(bea.getByText(tie)).toBeVisible();
   await expect(bea.getByText("Hacer una segunda vuelta")).toHaveCount(0);
+  // The note already says who decides: no second line saying it again.
+  await expect(bea.getByText("Falta que quien administra el club lo confirme.")).toBeHidden();
 
   // Either of the tied books, or a second round.
   await expect(ana.getByText(tie)).toBeVisible();
@@ -112,6 +114,8 @@ test("the second round: only the tied books, voting at once, everyone told", asy
   // Two books: one stamp of 1 each; still none on your own.
   await vote(caio, runoffUrl, [[1, "Candidato 1"]]);
   await expect(candidate(caio, "Candidato 2").getByRole("radio")).toHaveCount(0);
+  // The books stay as the first round voted them, even within the edit window.
+  await expect(candidate(caio, "Candidato 2").getByText("Corregir título o autor")).toHaveCount(0);
   await vote(dora, runoffUrl, [[1, "Candidato 1"]]);
   await vote(ana, runoffUrl, [[1, "Candidato 2"]]);
 
