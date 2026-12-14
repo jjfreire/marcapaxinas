@@ -38,7 +38,7 @@ export function notificationText(
     case "voteOpened":
       return fmt(n.voteOpened, { month: month(), date: until() });
     case "votingStarted":
-      return fmt(n.votingStarted, { month: month(), date: until() });
+      return fmt(params.runoff ? n.runoffStarted : n.votingStarted, { month: month(), date: until() });
     case "voteResults":
       return fmt(n.voteResults, { month: month() });
     case "winnerConfirmed":

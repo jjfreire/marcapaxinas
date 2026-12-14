@@ -133,4 +133,10 @@ describe("rank", () => {
   it("no candidates, no winner", () => {
     expect(rank([])).toEqual({ order: [], winners: [], tiebreak: null });
   });
+
+  it("keeps one order for a tie put forward in the same second (a second round's copies)", () => {
+    const tied = [t("b", 1, 1, 1), t("a", 1, 1, 1)];
+    expect(rank(tied).order).toEqual(["a", "b"]);
+    expect(rank([...tied].reverse()).order).toEqual(["a", "b"]);
+  });
 });

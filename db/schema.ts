@@ -385,10 +385,16 @@ export const votes = sqliteTable(
     // the vote stays done (`confirmedAt`).
     bookId: text("book_id").references(() => books.id, { onDelete: "set null" }),
     confirmedAt: timestamp("confirmed_at"),
+    // A second round (2026-12-13): a vote among the books still tied in
+    // this one, opened by an admin instead of picking one. Voting starts at
+    // once (`suggestUntil` is when it was opened). While it isn't
+    // cancelled, the first round is over and waits for nothing.
+    runoffOf: text("runoff_of").references((): AnySQLiteColumn => votes.id),
     createdAt: createdAt(),
   },
   (t) => [
     index("votes_month").on(t.month),
+    index("votes_runoff_of").on(t.runoffOf),
     check("votes_deadlines_in_order", sql.raw(`"vote_until" >= "suggest_until"`)),
   ],
 );

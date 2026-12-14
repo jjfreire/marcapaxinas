@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 
 import { type Db, db } from "@/db";
 import { books, members, stamps, suggestions, votes } from "@/db/schema";
@@ -72,17 +72,40 @@ export async function countSuggestions(voteId: string) {
   return db.$count(suggestions, eq(suggestions.voteId, voteId));
 }
 
+// The second round of a vote (2026-12-13), if one is running or done:
+// the latest one not cancelled. A cancelled one gives the tie back to
+// the first round.
+export async function runoffOf(voteId: string, tx: Db = db): Promise<string | null> {
+  const [row] = await tx
+    .select({ id: votes.id })
+    .from(votes)
+    .where(and(eq(votes.runoffOf, voteId), isNull(votes.cancelledAt)))
+    .orderBy(desc(votes.createdAt))
+    .limit(1);
+  return row?.id ?? null;
+}
+
 // A vote still running or waiting for its winner: not cancelled, not
-// confirmed, and either before its voting deadline or with candidates to
-// confirm. At most one per month (openVote checks it).
+// confirmed, not handed to a second round, and either before its voting
+// deadline or with candidates to confirm. At most one per month
+// (openVote checks it).
 export async function listLiveVotes(now: Date, tx: Db = db) {
   const rows = await tx
     .select()
     .from(votes)
     .where(and(isNull(votes.cancelledAt), isNull(votes.confirmedAt)))
     .orderBy(asc(votes.month), asc(votes.createdAt));
+  const handedOn = new Set(
+    (
+      await tx
+        .select({ of: votes.runoffOf })
+        .from(votes)
+        .where(and(isNull(votes.cancelledAt), isNotNull(votes.runoffOf)))
+    ).map((r) => r.of),
+  );
   const counts = await countByVote(rows.map((v) => v.id), tx);
   return rows
+    .filter((vote) => !handedOn.has(vote.id))
     .map((vote) => ({ vote, candidates: counts.get(vote.id) ?? 0 }))
     .filter(({ vote, candidates }) => now < vote.voteUntil || candidates > 0)
     .map(({ vote, candidates }) => ({ vote, candidates, phase: votePhase(vote, now, candidates) }));
@@ -151,7 +174,12 @@ export function rank(tallies: Tally[]): {
 } {
   const sorted = [...tallies].sort(
     (a, b) =>
-      b.points - a.points || b.stamps - a.stamps || b.topStamps - a.topStamps || +a.createdAt - +b.createdAt,
+      b.points - a.points ||
+      b.stamps - a.stamps ||
+      b.topStamps - a.topStamps ||
+      +a.createdAt - +b.createdAt ||
+      // Same second (a second round's copies): any fixed order.
+      a.id.localeCompare(b.id),
   );
   const order = sorted.map((t) => t.id);
   if (sorted.length === 0) return { order, winners: [], tiebreak: null };
@@ -184,7 +212,7 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
     .from(suggestions)
     .innerJoin(members, eq(members.id, suggestions.memberId))
     .where(eq(suggestions.voteId, vote.id))
-    .orderBy(asc(suggestions.createdAt));
+    .orderBy(asc(suggestions.createdAt), asc(suggestions.id));
 
   const phase = votePhase(vote, now, rows.length);
   const revealed = phase === "closed" || phase === "done";
@@ -247,7 +275,11 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
   // (2026-12-13): a count only, never who or what.
   const turnout = phase === "voting" ? await countTurnout(vote.id) : null;
 
-  return { phase, candidates, winners, tiebreak, myStamps, voters, turnout, values };
+  // Closed and handed to a second round: its id (the page links to it,
+  // and nobody confirms a winner here any more).
+  const runoff = revealed ? await runoffOf(vote.id) : null;
+
+  return { phase, candidates, winners, tiebreak, runoff, myStamps, voters, turnout, values };
 }
 
 // Members still in the club who have voted, of all of them.

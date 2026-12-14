@@ -152,6 +152,7 @@
   <text x="530" y="680" font-size="12" fill="#334155">Votes live outside /club but hang from it:</text>
   <text x="530" y="696" font-size="12" fill="#334155">the bottom nav lights Club on them, and</text>
   <text x="530" y="712" font-size="12" fill="#334155">their ← goes to Club.</text>
+  <text x="530" y="728" font-size="12" fill="#334155">A second round and its first link both ways.</text>
 
   <!-- Section: Me -->
   <g>

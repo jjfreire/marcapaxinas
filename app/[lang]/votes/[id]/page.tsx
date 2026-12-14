@@ -15,12 +15,14 @@ import { fmt, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import type { Member } from "@/lib/auth";
 import { type Club, renderNow } from "@/lib/data";
-import { formatDeadline, formatDeadlineDay, formatMonthInText, plural } from "@/lib/format";
+import { formatDeadline, formatDeadlineDay, formatMonthInText, meetingFormat, plural } from "@/lib/format";
+import { wallDaysAhead } from "@/lib/zoned";
 import { shownName } from "@/lib/names";
 import { memberPage } from "@/lib/page";
 import { withinEditWindow } from "@/lib/discussion";
 import { type Candidate, getVoteRow, getVoteView, mayWithdraw, type Vote } from "@/lib/votes";
 
+import { RUNOFF_FORM, RunoffForm } from "./runoff-form";
 import { StampRow, STAMPS_FORM, StampsSubmit } from "./stamp-row";
 import { cancelVote, castStamps, closePhase, confirmWinner, fixSuggestion, suggestBook, withdrawSuggestion } from "../actions";
 import { fieldLimits } from "@/lib/limits";
@@ -61,16 +63,23 @@ async function VoteScreen({ params }: Pick<PageProps<"/[lang]/votes/[id]">, "par
     return (
       <>
         <Title back={{ href: `/${locale}/club`, label: dict.clubPage.backToClub }} barAside={turnout}>
-          {fmt(v.title, { month: formatMonthInText(locale, vote.month) })}
+          {fmt(vote.runoffOf ? v.runoffTitle : v.title, { month: formatMonthInText(locale, vote.month) })}
         </Title>
         <div>
           <p className="font-medium">{status}</p>
           {turnout && <p className="text-muted-foreground">{turnout}</p>}
+          {vote.runoffOf && (
+            <Link href={`/${locale}/votes/${vote.runoffOf}`} className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4"
+            >
+              {v.firstRound}
+            </Link>
+          )}
         </div>
         {view.phase === "call" && <Call {...ctx} />}
         {view.phase === "voting" && <Voting {...ctx} />}
         {(view.phase === "closed" || view.phase === "done") && <Results {...ctx} />}
-        {member.isAdmin && (view.phase === "call" || view.phase === "voting" || view.phase === "closed") && (
+        {/* A first round handed to a second one has nothing left to manage. */}
+        {member.isAdmin && !view.runoff && (view.phase === "call" || view.phase === "voting" || view.phase === "closed") && (
           <Manage {...ctx} />
         )}
       </>
@@ -140,20 +149,23 @@ function Results(ctx: Ctx) {
   const { view, vote, member, dict, locale } = ctx;
   const v = dict.votes;
   const top = view.winners;
+  const winner = top.length === 1 ? view.candidates.find((c) => c.id === top[0]) : undefined;
   const note =
     view.candidates.length === 0
       ? v.noWinner
       : view.candidates.length === 1
         ? v.single
-        : top.length > 1
-          ? v.tie
-          : view.tiebreak
-            ? fmt(view.tiebreak === "stamps" ? v.tieByStamps : v.tieByTopStamps, {
-                points: plural(v.points, view.candidates[0].points ?? 0),
-                title: view.candidates[0].title,
-                top: view.values[0],
-              })
-            : null;
+        : view.runoff
+          ? v.runoffHappening
+          : top.length > 1
+            ? v.tie
+            : view.tiebreak && winner
+              ? fmt(view.tiebreak === "stamps" ? v.tieByStamps : v.tieByTopStamps, {
+                  points: plural(v.points, winner.points ?? 0),
+                  title: winner.title,
+                  top: plural(v.points, view.values[0]),
+                })
+              : null;
   return (
     <section aria-labelledby="results-title" className="flex flex-col gap-3">
       <h2 id="results-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">
@@ -189,7 +201,7 @@ function Results(ctx: Ctx) {
                   ))}
                 </ul>
               )}
-              {view.phase === "closed" && member.isAdmin && top.includes(c.id) && (
+              {view.phase === "closed" && member.isAdmin && !view.runoff && top.includes(c.id) && (
                 <ComposeForm
                   action={confirmWinner}
                   hidden={{ voteId: vote.id, suggestionId: c.id, lang: locale }}
@@ -210,7 +222,36 @@ function Results(ctx: Ctx) {
         </ol>
       )}
       {view.candidates.length > 1 && <p className="text-muted-foreground">{v.othersNotCarried}</p>}
-      {view.phase === "closed" && !member.isAdmin && view.candidates.length > 0 && (
+      {view.runoff && (
+        <Link href={`/${locale}/votes/${view.runoff}`} className={cn(buttonVariants({ variant: "outline" }), "self-start")}>
+          {v.goToRunoff}
+        </Link>
+      )}
+      {/* Still tied after the tiebreaks: an admin picks one above, or
+          opens a second round among them (2026-12-13). */}
+      {view.phase === "closed" && member.isAdmin && !view.runoff && top.length > 1 && (
+        <Confirm
+          tone="neutral"
+          trigger={v.runoffOpen}
+          warning={
+            <RunoffForm
+              voteId={vote.id}
+              locale={locale}
+              initial={wallDaysAhead(ctx.now, ctx.club.timeZone, 3, 22)}
+              format={meetingFormat(locale)}
+              zone={ctx.club.timeZone}
+              dict={{ votes: v, common: dict.common }}
+            />
+          }
+          cancel={dict.common.cancel}
+          className="w-full"
+        >
+          <ConfirmButton tone="neutral" form={RUNOFF_FORM}>
+            {v.runoffConfirm}
+          </ConfirmButton>
+        </Confirm>
+      )}
+      {view.phase === "closed" && !member.isAdmin && !view.runoff && view.candidates.length > 0 && (
         <p className="text-muted-foreground">{v.waitingConfirm}</p>
       )}
       {view.phase === "done" && vote.bookId && (
@@ -432,7 +473,7 @@ function Manage({ vote, view, dict, locale }: Ctx) {
       <div className="flex flex-col gap-2">
         <h3 className="font-medium">{v.cancel}</h3>
         <p className="text-sm text-muted-foreground">{v.cancelWarning}</p>
-        <Confirm tone="danger" trigger={v.cancel} cancel={v.keep} className="w-full">
+        <Confirm tone="danger" trigger={v.cancel} cancel={dict.common.cancel} className="w-full">
           <form action={cancelVote}>
             <input type="hidden" name="voteId" value={vote.id} />
             <input type="hidden" name="lang" value={locale} />

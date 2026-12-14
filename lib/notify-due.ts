@@ -87,7 +87,8 @@ async function phaseEvents(now: Date, zone: string) {
       await once(`votingStarted:${vote.id}`, async () =>
         notifyOrThrow(await everyoneBut(null), {
           kind: "votingStarted",
-          params: { month: vote.month, until: vote.voteUntil.toISOString(), zone },
+          // A second round says so (2026-12-13).
+          params: { month: vote.month, until: vote.voteUntil.toISOString(), zone, runoff: vote.runoffOf ? 1 : null },
           href: `/votes/${vote.id}`,
         }),
       );
