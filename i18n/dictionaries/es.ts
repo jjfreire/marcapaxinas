@@ -454,6 +454,10 @@ export const es = {
     turnout: { one: "Ha votado 1 de {of}", other: "Han votado {count} de {of}" },
     winner: "Gana",
     tie: "Empate: quien administra el club decide cuál se lee.",
+    // A tie on points broken by the rules (2026-12-13): more stamps, then
+    // more of the highest one; still tied, `tie` (an admin picks).
+    tieByStamps: "Empate a {points}: gana «{title}» por tener más sellos.",
+    tieByTopStamps: "Empate a {points} y en sellos: gana «{title}» por tener más sellos de {top}.",
     single: "Solo hubo un libro propuesto.",
     othersNotCarried: "Los demás libros no pasan a la próxima votación: se pueden volver a proponer.",
     noWinner: "Nadie propuso ningún libro.",

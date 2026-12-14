@@ -147,7 +147,13 @@ function Results(ctx: Ctx) {
         ? v.single
         : top.length > 1
           ? v.tie
-          : null;
+          : view.tiebreak
+            ? fmt(view.tiebreak === "stamps" ? v.tieByStamps : v.tieByTopStamps, {
+                points: plural(v.points, view.candidates[0].points ?? 0),
+                title: view.candidates[0].title,
+                top: view.values[0],
+              })
+            : null;
   return (
     <section aria-labelledby="results-title" className="flex flex-col gap-3">
       <h2 id="results-title" className="border-b border-foreground pb-1.5 font-serif text-lg font-bold">

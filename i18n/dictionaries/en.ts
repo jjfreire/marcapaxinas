@@ -440,6 +440,8 @@ export const en: Dictionary = {
     turnout: { one: "1 of {of} has voted", other: "{count} of {of} have voted" },
     winner: "Winner",
     tie: "It's a tie: whoever runs the club picks which one you read.",
+    tieByStamps: "Tied on {points}: “{title}” wins with more stamps.",
+    tieByTopStamps: "Tied on {points} and on stamps: “{title}” wins with more {top}-point stamps.",
     single: "Only one book was suggested.",
     othersNotCarried: "The other books don't carry over to the next vote: they can be suggested again.",
     noWinner: "Nobody suggested a book.",

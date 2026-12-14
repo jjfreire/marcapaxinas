@@ -137,6 +137,34 @@ export type Candidate = {
   stampedBy: { memberId: string; name: string; avatar: string | null; points: number }[];
 };
 
+// The results' order and who wins (2026-12-13, with the maintainer): the
+// most points; a tie on points goes to the one more people stamped, then
+// to the one with more of the highest stamp (the 3s); still tied, they
+// are all `winners` and an admin picks. `tiebreak` says which rule
+// decided, if one had to.
+export type Tally = { id: string; points: number; stamps: number; topStamps: number; createdAt: Date };
+
+export function rank(tallies: Tally[]): {
+  order: string[];
+  winners: string[];
+  tiebreak: "stamps" | "topStamps" | null;
+} {
+  const sorted = [...tallies].sort(
+    (a, b) =>
+      b.points - a.points || b.stamps - a.stamps || b.topStamps - a.topStamps || +a.createdAt - +b.createdAt,
+  );
+  const order = sorted.map((t) => t.id);
+  if (sorted.length === 0) return { order, winners: [], tiebreak: null };
+  const best = sorted[0];
+  const onPoints = sorted.filter((t) => t.points === best.points);
+  if (onPoints.length === 1) return { order, winners: [best.id], tiebreak: null };
+  const onStamps = onPoints.filter((t) => t.stamps === best.stamps);
+  if (onStamps.length === 1) return { order, winners: [best.id], tiebreak: "stamps" };
+  const onTop = onStamps.filter((t) => t.topStamps === best.topStamps);
+  if (onTop.length === 1) return { order, winners: [best.id], tiebreak: "topStamps" };
+  return { order, winners: onTop.map((t) => t.id), tiebreak: null };
+}
+
 // Everything the vote's page shows to `viewerId`, already filtered.
 export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
   const rows = await db
@@ -194,11 +222,23 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
     };
   });
 
-  if (revealed) candidates.sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || +a.createdAt - +b.createdAt);
-  const top = revealed && candidates.length > 0 ? (candidates[0].points ?? 0) : null;
-  // Who an admin may confirm: the candidates with the most points (a tie
-  // is theirs to break), or the only one.
-  const winners = top === null ? [] : candidates.filter((c) => c.points === top).map((c) => c.id);
+  const values = stampValues(rows.length);
+  // Who an admin may confirm: the winner, or the candidates still tied
+  // after the tiebreaks (theirs to break), or the only one.
+  const ranking = revealed
+    ? rank(
+        candidates.map((c) => ({
+          id: c.id,
+          points: c.points ?? 0,
+          stamps: c.stampedBy.length,
+          topStamps: c.stampedBy.filter((s) => s.points === values[0]).length,
+          createdAt: c.createdAt,
+        })),
+      )
+    : null;
+  if (ranking) candidates.sort((a, b) => ranking.order.indexOf(a.id) - ranking.order.indexOf(b.id));
+  const winners = ranking?.winners ?? [];
+  const tiebreak = ranking?.tiebreak ?? null;
   const myStamps = new Map(
     stampRows.filter((s) => s.memberId === viewerId).map((s) => [s.points, s.suggestionId] as const),
   );
@@ -207,7 +247,7 @@ export async function getVoteView(vote: Vote, viewerId: string, now: Date) {
   // (2026-12-13): a count only, never who or what.
   const turnout = phase === "voting" ? await countTurnout(vote.id) : null;
 
-  return { phase, candidates, winners, myStamps, voters, turnout, values: stampValues(rows.length) };
+  return { phase, candidates, winners, tiebreak, myStamps, voters, turnout, values };
 }
 
 // Members still in the club who have voted, of all of them.

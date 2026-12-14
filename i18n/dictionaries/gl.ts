@@ -440,6 +440,8 @@ export const gl: Dictionary = {
     turnout: { one: "Votou 1 de {of}", other: "Votaron {count} de {of}" },
     winner: "Gaña",
     tie: "Empate: quen administra o club decide cal se le.",
+    tieByStamps: "Empate a {points}: gaña «{title}» por ter máis selos.",
+    tieByTopStamps: "Empate a {points} e en selos: gaña «{title}» por ter máis selos de {top}.",
     single: "Só houbo un libro proposto.",
     othersNotCarried: "Os demais libros non pasan á seguinte votación: pódense volver propoñer.",
     noWinner: "Ninguén propuxo ningún libro.",

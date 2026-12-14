@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pickStamps, stampValues, type Vote, votePhase } from "@/lib/votes";
+import { pickStamps, rank, stampValues, type Tally, type Vote, votePhase } from "@/lib/votes";
 
 const vote = (over: Partial<Vote> = {}): Vote =>
   ({
@@ -85,5 +85,52 @@ describe("pickStamps", () => {
 
   it("only on this vote's candidates", () => {
     expect(pickStamps([3, 2, 1], { p3: "z" }, ids, null)).toEqual({ error: "invalidForm" });
+  });
+});
+
+describe("rank", () => {
+  const t = (id: string, points: number, stamps: number, topStamps: number, day = 1): Tally => ({
+    id,
+    points,
+    stamps,
+    topStamps,
+    createdAt: new Date(`2026-12-0${day}T10:00:00Z`),
+  });
+
+  it("the most points wins, no tiebreak needed", () => {
+    expect(rank([t("a", 8, 3, 1), t("b", 11, 4, 2), t("c", 10, 5, 1)])).toEqual({
+      order: ["b", "c", "a"],
+      winners: ["b"],
+      tiebreak: null,
+    });
+  });
+
+  it("a tie on points goes to the one more people stamped", () => {
+    // The January 2027 vote, if one more 1 lands on the second.
+    expect(rank([t("verano", 11, 4, 2), t("asasinato", 11, 6, 1)])).toEqual({
+      order: ["asasinato", "verano"],
+      winners: ["asasinato"],
+      tiebreak: "stamps",
+    });
+  });
+
+  it("then to the one with more of the highest stamp", () => {
+    expect(rank([t("a", 9, 4, 1), t("b", 9, 4, 2)])).toEqual({ order: ["b", "a"], winners: ["b"], tiebreak: "topStamps" });
+  });
+
+  it("still tied: all of them, for an admin to pick", () => {
+    expect(rank([t("a", 6, 3, 1, 2), t("b", 6, 3, 1, 1), t("c", 2, 1, 0)])).toEqual({
+      order: ["b", "a", "c"],
+      winners: ["b", "a"],
+      tiebreak: null,
+    });
+  });
+
+  it("nobody voted: every candidate tied at 0", () => {
+    expect(rank([t("a", 0, 0, 0, 1), t("b", 0, 0, 0, 2)]).winners).toEqual(["a", "b"]);
+  });
+
+  it("no candidates, no winner", () => {
+    expect(rank([])).toEqual({ order: [], winners: [], tiebreak: null });
   });
 });
