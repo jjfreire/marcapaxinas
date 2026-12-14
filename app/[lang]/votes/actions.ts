@@ -366,6 +366,8 @@ export async function openRunoff(_prev: FormState<OpenRunoffError>, formData: Fo
   const { lang } = parsed.data;
   const vote = await getVoteRow(parsed.data.voteId);
   if (!vote) return { error: "forbidden" };
+  // A tie in a second round goes to the admin: no third (2026-12-15).
+  if (vote.runoffOf) return { error: "notTied" };
   const now = new Date();
   const voteUntil = wallToInstant(parsed.data.voteUntil, club.timeZone);
   if (!voteUntil || voteUntil <= now) return { error: "invalidForm", fields: { voteUntil: "invalid" } };

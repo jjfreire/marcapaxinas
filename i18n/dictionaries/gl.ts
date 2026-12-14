@@ -440,6 +440,7 @@ export const gl: Dictionary = {
     turnout: { one: "Votou 1 de {of}", other: "Votaron {count} de {of}" },
     winner: "Gaña",
     tie: "Empate: quen administra o club escolle cal se le ou abre unha segunda volta entre eles.",
+    tieAgain: "Empate outra vez: quen administra o club escolle cal se le.",
     runoffTitle: "Segunda volta para {month}",
     runoffOpen: "Facer unha segunda volta",
     runoffWarning: "Vótase só entre os libros empatados, desde agora, e avísase a todo o club.",

@@ -454,6 +454,8 @@ export const es = {
     turnout: { one: "Ha votado 1 de {of}", other: "Han votado {count} de {of}" },
     winner: "Gana",
     tie: "Empate: quien administra el club elige cuál se lee o abre una segunda vuelta entre ellos.",
+    // A tie in a second round: no third one (2026-12-15).
+    tieAgain: "Empate otra vez: quien administra el club elige cuál se lee.",
     // A second round among the books still tied (2026-12-13): opened by
     // an admin instead of picking one.
     runoffTitle: "Segunda vuelta para {month}",
