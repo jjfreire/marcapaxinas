@@ -158,7 +158,9 @@ function Results(ctx: Ctx) {
         : view.runoff
           ? v.runoffHappening
           : top.length > 1
-            ? v.tie
+            ? vote.runoffOf
+              ? v.tieAgain
+              : v.tie
             : view.tiebreak && winner
               ? fmt(view.tiebreak === "stamps" ? v.tieByStamps : v.tieByTopStamps, {
                   points: plural(v.points, winner.points ?? 0),
@@ -229,7 +231,7 @@ function Results(ctx: Ctx) {
       )}
       {/* Still tied after the tiebreaks: an admin picks one above, or
           opens a second round among them (2026-12-13). */}
-      {view.phase === "closed" && member.isAdmin && !view.runoff && top.length > 1 && (
+      {view.phase === "closed" && member.isAdmin && !view.runoff && !vote.runoffOf && top.length > 1 && (
         <Confirm
           tone="neutral"
           trigger={v.runoffOpen}

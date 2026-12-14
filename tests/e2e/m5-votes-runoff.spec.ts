@@ -84,7 +84,7 @@ test("a tie no tiebreak settles: the admin can pick one or open a second round",
   await expect(ana.getByText(/^Votación hasta el .*, 22:00$/)).toBeVisible();
 });
 
-test("the second round: only the tied books, voting at once, everyone told", async () => {
+test("the second round: only the tied books, voting at once, everyone told; tied again, the admin picks", async () => {
   // Everyone is told, without waiting for the cron.
   await caio.goto("/es");
   await caio.getByRole("button", { name: /^Avisos/ }).click();
@@ -116,13 +116,17 @@ test("the second round: only the tied books, voting at once, everyone told", asy
   await expect(candidate(caio, "Candidato 2").getByRole("radio")).toHaveCount(0);
   // The books stay as the first round voted them, even within the edit window.
   await expect(candidate(caio, "Candidato 2").getByText("Corregir título o autor")).toHaveCount(0);
-  await vote(dora, runoffUrl, [[1, "Candidato 1"]]);
   await vote(ana, runoffUrl, [[1, "Candidato 2"]]);
 
+  // Tied again, 1 to 1: the admin picks, no third round (2026-12-15).
   await ana.goto(runoffUrl);
   await ana.getByText("Cerrar la votación ahora").click();
   await ana.getByRole("button", { name: "Sí, cerrar la votación" }).click();
-  await expect(candidate(ana, "Candidato 1")).toContainText("Gana");
+  const again = "Empate otra vez: quien administra el club elige cuál se lee.";
+  await expect(ana.getByText(again)).toBeVisible();
+  await expect(ana.getByText("Hacer una segunda vuelta")).toHaveCount(0);
+  await dora.goto(runoffUrl);
+  await expect(dora.getByText(again)).toBeVisible();
   const confirm = ana.getByRole("button", { name: /^Elegir este libro: «Candidato 1»/ });
   await confirm.click();
   await expect(ana).toHaveURL(/\/es\/books\/[0-9a-f-]{36}$/);

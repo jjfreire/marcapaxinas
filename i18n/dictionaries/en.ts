@@ -440,6 +440,7 @@ export const en: Dictionary = {
     turnout: { one: "1 of {of} has voted", other: "{count} of {of} have voted" },
     winner: "Winner",
     tie: "It's a tie: whoever runs the club picks one or opens a second round between them.",
+    tieAgain: "A tie again: whoever runs the club picks which one to read.",
     runoffTitle: "Second round for {month}",
     runoffOpen: "Hold a second round",
     runoffWarning: "Only the tied books, voting from now, and the whole club is told.",
