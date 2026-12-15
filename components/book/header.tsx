@@ -3,19 +3,22 @@
 // the choice to join or see it all.
 
 import { cn } from "cn";
+import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { BackLink, StampText } from "@/components/blocks";
+import { BackLink, Section, StampText } from "@/components/blocks";
 import { ClothStrip } from "@/components/cloth";
 import { MeetingLine } from "@/components/meeting-line";
 import { ProgressForm } from "@/components/progress-form";
 import { ProgressToggle } from "@/components/progress-toggle";
 import { ReadingButton } from "@/components/reading-button";
+import { Timeline } from "@/components/timeline";
 import { buttonVariants } from "@/components/ui/button";
-import { formatPosition } from "@/lib/format";
+import { formatPosition, plural } from "@/lib/format";
 import type { Dictionary } from "@/i18n/dictionaries/es";
 import { canManageBook } from "@/lib/books";
+import { readersByBook } from "@/lib/data";
 import type { BookContext } from "@/lib/book-page";
 
 // Merged with cn: buttonVariants alone only concatenates, so the size's
@@ -64,8 +67,9 @@ export function BookHeader({
     </Link>
   );
   return (
-    // "←" left of the title, as on every screen below a section (decided
-    // 2026-11-30); the lines under it start where the title does.
+    <>
+    {/* "←" left of the title, as on every screen below a section (decided
+        2026-11-30); the lines under it start where the title does. */}
     <header className="flex flex-col gap-1">
       <div className="flex items-start gap-1">
         <BackLink {...back} />
@@ -112,37 +116,66 @@ export function BookHeader({
           <ReadingButton bookId={book.id} mode="join" label={dict.bookPage.join} />
         </div>
       ) : (
-        <>
-          {editLink && <div>{editLink}</div>}
-          <NotReading bookId={book.id} dict={dict} />
-        </>
+        editLink && <div>{editLink}</div>
       )}
       </div>
     </header>
+    {/* Full width, under the title block: not a card (cards are books). */}
+    {!isReader && !peeking && <NotReading book={book} me={member.id} dict={dict} locale={locale} />}
+    </>
   );
 }
 
-// For someone who doesn't read the book: join it (spoiler-safe, up to
-// their progress) or, after confirming here, see all of it with spoilers.
-function NotReading({ bookId, dict }: { bookId: string; dict: Dictionary }) {
+// For someone who doesn't read the book: who does and where they are
+// (progress, not content: no spoilers), joining (the one loud control),
+// and, quietly and after confirming, seeing all of it with spoilers.
+async function NotReading({
+  book,
+  me,
+  dict,
+  locale,
+}: {
+  book: BookContext["book"];
+  me: string;
+  dict: Dictionary;
+  locale: string;
+}) {
+  const readers = (await readersByBook([book.id], locale)).get(book.id) ?? [];
   return (
-    <section aria-labelledby="not-reading" className="mt-3 flex flex-col gap-3 rounded-md border border-border bg-card p-4">
+    <section aria-labelledby="not-reading" className="flex flex-col gap-3">
       <h2 id="not-reading" className="font-serif text-lg font-bold">
         {dict.bookPage.notReadingTitle}
       </h2>
       <p>{dict.bookPage.notReadingHint}</p>
-      <div className="flex flex-col items-start gap-3">
-        <ReadingButton bookId={bookId} mode="join" label={dict.bookPage.join} />
-        <details className="group w-full">
-          <summary className={cn(buttonVariants({ variant: "outline" }), "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-            {dict.bookPage.peek}
-          </summary>
-          <div className="mt-3 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
-            <p>{dict.bookPage.peekWarning}</p>
-            <ReadingButton bookId={bookId} mode="peek" label={dict.bookPage.peekConfirm} />
-          </div>
-        </details>
+      <ReadingButton bookId={book.id} mode="join" label={dict.bookPage.join} />
+      <div className="mt-4">
+        <Section id="not-reading-readers" level={3} title={readers.length > 0 ? plural(dict.shelf.readers, readers.length) : dict.shelf.readersNone}>
+          {readers.length > 0 && (
+            <div className="pt-3">
+              <Timeline unit={book.anchorUnit} length={book.length} readers={readers} me={me} dict={dict} showDetails />
+            </div>
+          )}
+        </Section>
       </div>
+      <details className="group mt-6 w-full">
+        <summary
+          className={cn(
+            buttonVariants({ variant: "link" }),
+            "h-auto min-h-11 cursor-pointer list-none gap-1 px-0 text-muted-foreground [&::-webkit-details-marker]:hidden",
+          )}
+        >
+          {dict.bookPage.peek}
+          {/* It opens a box that asks first: a chevron says so. */}
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          />
+        </summary>
+        <div className="mt-1 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
+          <p>{dict.bookPage.peekWarning}</p>
+          <ReadingButton bookId={book.id} mode="peek" label={dict.bookPage.peekConfirm} />
+        </div>
+      </details>
     </section>
   );
 }
