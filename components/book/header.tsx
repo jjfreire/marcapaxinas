@@ -3,6 +3,7 @@
 // the choice to join or see it all.
 
 import { cn } from "cn";
+import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -66,8 +67,9 @@ export function BookHeader({
     </Link>
   );
   return (
-    // "←" left of the title, as on every screen below a section (decided
-    // 2026-11-30); the lines under it start where the title does.
+    <>
+    {/* "←" left of the title, as on every screen below a section (decided
+        2026-11-30); the lines under it start where the title does. */}
     <header className="flex flex-col gap-1">
       <div className="flex items-start gap-1">
         <BackLink {...back} />
@@ -117,9 +119,10 @@ export function BookHeader({
         editLink && <div>{editLink}</div>
       )}
       </div>
-      {/* Full width, under the title block: not a card (cards are books). */}
-      {!isReader && !peeking && <NotReading book={book} me={member.id} dict={dict} locale={locale} />}
     </header>
+    {/* Full width, under the title block: not a card (cards are books). */}
+    {!isReader && !peeking && <NotReading book={book} me={member.id} dict={dict} locale={locale} />}
+    </>
   );
 }
 
@@ -139,14 +142,14 @@ async function NotReading({
 }) {
   const readers = (await readersByBook([book.id], locale)).get(book.id) ?? [];
   return (
-    <section aria-labelledby="not-reading" className="mt-5 flex flex-col gap-3">
+    <section aria-labelledby="not-reading" className="flex flex-col gap-3">
       <h2 id="not-reading" className="font-serif text-lg font-bold">
         {dict.bookPage.notReadingTitle}
       </h2>
       <p>{dict.bookPage.notReadingHint}</p>
       <ReadingButton bookId={book.id} mode="join" label={dict.bookPage.join} />
       <div className="mt-4">
-        <Section id="not-reading-readers" title={readers.length > 0 ? plural(dict.shelf.readers, readers.length) : dict.shelf.readersNone}>
+        <Section id="not-reading-readers" level={3} title={readers.length > 0 ? plural(dict.shelf.readers, readers.length) : dict.shelf.readersNone}>
           {readers.length > 0 && (
             <div className="pt-3">
               <Timeline unit={book.anchorUnit} length={book.length} readers={readers} me={me} dict={dict} showDetails />
@@ -154,14 +157,19 @@ async function NotReading({
           )}
         </Section>
       </div>
-      <details className="group mt-2 w-full">
+      <details className="group mt-6 w-full">
         <summary
           className={cn(
             buttonVariants({ variant: "link" }),
-            "h-auto min-h-11 cursor-pointer list-none px-0 text-muted-foreground [&::-webkit-details-marker]:hidden",
+            "h-auto min-h-11 cursor-pointer list-none gap-1 px-0 text-muted-foreground [&::-webkit-details-marker]:hidden",
           )}
         >
           {dict.bookPage.peek}
+          {/* It opens a box that asks first: a chevron says so. */}
+          <ChevronDownIcon
+            aria-hidden
+            className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          />
         </summary>
         <div className="mt-1 flex flex-col items-start gap-3 rounded-md border-2 border-dashed border-stamp p-3">
           <p>{dict.bookPage.peekWarning}</p>

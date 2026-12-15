@@ -130,13 +130,25 @@ export function FormField({
 // dictionary and can be prerendered.
 // A section of a screen (Books, Club): a kicker for a heading and a rule
 // that fills the row.
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+// `level` 3 when it sits inside another section.
+export function Section({
+  id,
+  title,
+  level = 2,
+  children,
+}: {
+  id: string;
+  title: string;
+  level?: 2 | 3;
+  children: ReactNode;
+}) {
+  const Heading = level === 3 ? "h3" : "h2";
   return (
     <section aria-labelledby={id} className="flex flex-col">
-      <h2 id={id} className="flex items-center gap-3">
+      <Heading id={id} className="flex items-center gap-3">
         <Kicker>{title}</Kicker>
         <span className="h-px flex-1 bg-rule" aria-hidden />
-      </h2>
+      </Heading>
       {children}
     </section>
   );
